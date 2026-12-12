@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-Dock Flow Planner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 47 · Cross-Dock Flow Planner<span class="badge">SAMPLE DATA</span></h1>
+<p>Inbound cartons matched to outbound needs — store replenishment, preorders, FBA — with direct-flow vs putaway decisions and reasons, dwell-time flags, and a dock-door schedule with conflict detection.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Cross-dock plan — SAMPLE dock</h2>
+<p class="sub">16 inbound cartons against 12 outbound needs (store replenishment, Shopify preorders, Amazon FBA). Matching is exact model/size/width — a 10D never fills a 10&nbsp;2E need — and a carton only flows direct when a need is due inside the window. Everything else gets a putaway decision <em>with its reason</em>.</p>
+<div class="controls"><label>Direct-flow window (hours)<input type="number" id="windowHrs" value="48" min="4" max="168"></label>
+<button id="runBtn">Re-run planner</button><button id="csvBtn" class="secondary">Export plan CSV</button></div>
+<div class="cards" id="cards"></div><p class="small" id="msg"></p></section>
+<section><h2>Carton decisions</h2><div class="tblwrap" id="cartons"></div></section>
+<section><h2>Needs still short after cross-dock</h2><p class="sub">What the dock could not fill — these fall back to bin stock, transfers, or a wait. Naming the shortfall is the job; pretending the dock filled it is how promises break.</p><div id="unfilled"></div></section>
+<section><h2>Dwell-time flags</h2><p class="sub">Cartons sitting on the dock over 8 hours (amber) and over 24 hours (red). Dock staging is not storage — every dwell hour is a pair no channel can sell.</p><div id="dwell"></div></section>
+<section><h2>Dock-door schedule — SAMPLE day</h2><p class="sub">Four doors, inbound and outbound appointments. Overlapping bookings on the same door are flagged with the overlap in minutes.</p><div class="tblwrap" id="doors"></div><div id="conflicts"></div></section>
+<section><h2>Why this layer</h2><p class="sub">Whether inbound cartons currently cross-dock to stores/FBA or go putaway-first is unknown from outside — this planner makes the decision explicit either way, carton by carton, with reasons a lead can override. It extends the owner's receiving flow; it does not replace it.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every asset, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Inbound cartons at the dock (SAMPLE) vs outbound needs. Exact model/size/width match only —
+   a 10D never fills a 10 2E need. */
+var INBOUND=[
+{id:"IN-101",model:"Velocity Runner",size:"10",width:"D",pairs:24,arrivedHrsAgo:3,qc:"pass",door:1},
+{id:"IN-102",model:"Velocity Runner",size:"9.5",width:"D",pairs:18,arrivedHrsAgo:5,qc:"pass",door:1},
+{id:"IN-103",model:"Trail Beast GTX",size:"11",width:"2E",pairs:12,arrivedHrsAgo:9,qc:"pass",door:2},
+{id:"IN-104",model:"Tempo Racer",size:"9",width:"D",pairs:30,arrivedHrsAgo:2,qc:"pass",door:2},
+{id:"IN-105",model:"Cloud Walker",size:"8",width:"D",pairs:20,arrivedHrsAgo:14,qc:"pass",door:3},
+{id:"IN-106",model:"Marathon Pro",size:"10.5",width:"D",pairs:16,arrivedHrsAgo:6,qc:"hold",door:3},
+{id:"IN-107",model:"Court Classic",size:"12",width:"D",pairs:10,arrivedHrsAgo:26,qc:"pass",door:4},
+{id:"IN-108",model:"Velocity Runner",size:"10",width:"2E",pairs:14,arrivedHrsAgo:4,qc:"pass",door:1},
+{id:"IN-109",model:"Trail Beast GTX",size:"10",width:"D",pairs:22,arrivedHrsAgo:7,qc:"pass",door:2},
+{id:"IN-110",model:"Tempo Racer",size:"10",width:"D",pairs:26,arrivedHrsAgo:1,qc:"pass",door:4},
+{id:"IN-111",model:"Cloud Walker",size:"9",width:"2E",pairs:12,arrivedHrsAgo:31,qc:"pass",door:3},
+{id:"IN-112",model:"Marathon Pro",size:"9.5",width:"D",pairs:18,arrivedHrsAgo:8,qc:"pass",door:4},
+{id:"IN-113",model:"Velocity Runner",size:"11",width:"D",pairs:15,arrivedHrsAgo:12,qc:"pass",door:1},
+{id:"IN-114",model:"Court Classic",size:"9",width:"D",pairs:28,arrivedHrsAgo:18,qc:"pass",door:2},
+{id:"IN-115",model:"Trail Beast GTX",size:"9.5",width:"D",pairs:16,arrivedHrsAgo:3,qc:"pass",door:3},
+{id:"IN-116",model:"Tempo Racer",size:"11.5",width:"D",pairs:8,arrivedHrsAgo:44,qc:"pass",door:4}
+];
+/* Outbound needs: kind store/preorder/fba, dueInHrs, priority 1(high)-3 */
+var NEEDS=[
+{id:"ND-01",kind:"store",dest:"Store 1 — Cooper-Young replenishment",model:"Velocity Runner",size:"10",width:"D",pairs:12,dueInHrs:20,priority:1},
+{id:"ND-02",kind:"preorder",dest:"Shopify preorders (14 orders)",model:"Velocity Runner",size:"10",width:"D",pairs:14,dueInHrs:30,priority:1},
+{id:"ND-03",kind:"fba",dest:"Amazon FBA shipment",model:"Velocity Runner",size:"9.5",width:"D",pairs:18,dueInHrs:48,priority:2},
+{id:"ND-04",kind:"store",dest:"Store 3 replenishment",model:"Trail Beast GTX",size:"11",width:"2E",pairs:8,dueInHrs:24,priority:2},
+{id:"ND-05",kind:"fba",dest:"Amazon FBA shipment",model:"Tempo Racer",size:"9",width:"D",pairs:24,dueInHrs:72,priority:3},
+{id:"ND-06",kind:"store",dest:"Store 5 replenishment",model:"Cloud Walker",size:"8",width:"D",pairs:10,dueInHrs:96,priority:3},
+{id:"ND-07",kind:"preorder",dest:"Shopify preorders (6 orders)",model:"Marathon Pro",size:"10.5",width:"D",pairs:6,dueInHrs:26,priority:1},
+{id:"ND-08",kind:"store",dest:"Store 2 replenishment",model:"Velocity Runner",size:"10",width:"2E",pairs:10,dueInHrs:22,priority:1},
+{id:"ND-09",kind:"fba",dest:"Amazon FBA shipment",model:"Trail Beast GTX",size:"10",width:"D",pairs:20,dueInHrs:60,priority:2},
+{id:"ND-10",kind:"store",dest:"Store 6 replenishment",model:"Tempo Racer",size:"10",width:"D",pairs:12,dueInHrs:28,priority:2},
+{id:"ND-11",kind:"preorder",dest:"Shopify preorders (9 orders)",model:"Marathon Pro",size:"9.5",width:"D",pairs:9,dueInHrs:34,priority:1},
+{id:"ND-12",kind:"store",dest:"Store 8 replenishment",model:"Velocity Runner",size:"11",width:"D",pairs:15,dueInHrs:120,priority:3}
+];
+function skuKey(x){return x.model+"|"+x.size+"|"+x.width}
+/* Direct-flow rule: cross-dock only if a need is due within windowHrs (default 48) —
+   later needs are cheaper served from a bin than from dock staging. QC hold never flows. */
+function planCrossDock(inbound,needs,windowHrs){
+  windowHrs=(typeof windowHrs==="number"&&windowHrs>0)?windowHrs:48;
+  var remaining={};needs.forEach(function(n){remaining[n.id]=n.pairs});
+  var sortedNeeds=needs.slice().sort(function(a,b){return a.priority-b.priority||a.dueInHrs-b.dueInHrs});
+  var cartons=inbound.map(function(c){
+    var alloc=[],left=c.pairs;
+    if(c.qc!=="hold"){
+      sortedNeeds.forEach(function(n){
+        if(left<=0||remaining[n.id]<=0)return;
+        if(skuKey(n)!==skuKey(c))return;
+        if(n.dueInHrs>windowHrs)return;
+        var take=Math.min(left,remaining[n.id]);
+        alloc.push({needId:n.id,dest:n.dest,kind:n.kind,pairs:take,dueInHrs:n.dueInHrs});
+        left-=take;remaining[n.id]-=take;
+      });
+    }
+    var flowed=c.pairs-left,decision,reason;
+    if(c.qc==="hold"){decision="qc-hold";reason="QC hold — nothing flows until cleared"}
+    else if(flowed===c.pairs){decision="direct";reason="Fully matched to need(s) due within "+windowHrs+"h — skip putaway"}
+    else if(flowed>0){decision="split";reason=flowed+" pairs flow direct; "+left+" excess to putaway"}
+    else{
+      var anyNeed=needs.some(function(n){return skuKey(n)===skuKey(c)});
+      var lateNeed=needs.some(function(n){return skuKey(n)===skuKey(c)&&n.dueInHrs>windowHrs&&remaining[n.id]>0});
+      decision="putaway";
+      reason=lateNeed?"Matching need is due after the "+windowHrs+"h window — bin it, pick later"
+        :anyNeed?"Matching needs already filled by earlier cartons — excess to putaway"
+        :"No outbound need for this model/size/width — putaway";
+    }
+    return{id:c.id,sku:c.model+" "+c.size+c.width,pairs:c.pairs,flowed:flowed,putaway:left,
+      decision:decision,reason:reason,alloc:alloc,arrivedHrsAgo:c.arrivedHrsAgo,door:c.door};
+  });
+  var unfilled=needs.map(function(n){return{id:n.id,dest:n.dest,kind:n.kind,short:remaining[n.id],dueInHrs:n.dueInHrs}})
+    .filter(function(n){return n.short>0});
+  var totalPairs=inbound.reduce(function(s,c){return s+c.pairs},0);
+  var flowedPairs=cartons.reduce(function(s,c){return s+c.flowed},0);
+  return{cartons:cartons,unfilled:unfilled,totalPairs:totalPairs,flowedPairs:flowedPairs,
+    putawayPairs:totalPairs-flowedPairs,flowPct:totalPairs?Math.round(flowedPairs/totalPairs*1000)/10:0,windowHrs:windowHrs};
+}
+/* Dwell flags: cartons sitting on the dock. >24h red, >8h amber. */
+function dwellFlag(hrs){return hrs>24?"red":hrs>8?"amber":"green"}
+function dwellList(inbound){return inbound.filter(function(c){return c.arrivedHrsAgo>8})
+  .sort(function(a,b){return b.arrivedHrsAgo-a.arrivedHrsAgo})
+  .map(function(c){return{id:c.id,sku:c.model+" "+c.size+c.width,hrs:c.arrivedHrsAgo,flag:dwellFlag(c.arrivedHrsAgo),door:c.door}})}
+/* Dock-door schedule: sample appointments; conflict = same door overlapping windows. */
+var DOOR_SCHEDULE=[
+{door:1,label:"Inbound — footwear vendor A",start:"06:00",end:"07:30",kind:"inbound"},
+{door:1,label:"Store transfer truck (Stores 1–3)",start:"08:00",end:"09:00",kind:"outbound"},
+{door:2,label:"Inbound — footwear vendor B",start:"06:30",end:"08:00",kind:"inbound"},
+{door:2,label:"Amazon FBA pickup",start:"10:00",end:"11:00",kind:"outbound"},
+{door:3,label:"Returns trailer",start:"07:00",end:"08:30",kind:"inbound"},
+{door:3,label:"Inbound — apparel",start:"08:00",end:"09:30",kind:"inbound"},
+{door:4,label:"Carrier parcel pickup",start:"15:30",end:"16:30",kind:"outbound"},
+{door:4,label:"Store transfer truck (Stores 4–8)",start:"09:30",end:"10:30",kind:"outbound"}
+];
+function toMin(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+function doorConflicts(schedule){
+  var out=[];
+  for(var i=0;i<schedule.length;i++)for(var j=i+1;j<schedule.length;j++){
+    var a=schedule[i],b=schedule[j];
+    if(a.door===b.door&&toMin(a.start)<toMin(b.end)&&toMin(b.start)<toMin(a.end))
+      out.push({door:a.door,a:a.label,b:b.label,overlapMin:Math.min(toMin(a.end),toMin(b.end))-Math.max(toMin(a.start),toMin(b.start))});
+  }return out;
+}
+function validateWindow(h){return (typeof h==="number"&&isFinite(h)&&h>=4&&h<=168)?null:"Direct-flow window must be 4–168 hours."}
+function csvEscape(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function planCSV(plan){
+  var rows=[["carton","sku","pairs","decision","flowed","putaway","reason","allocations"].join(",")];
+  plan.cartons.forEach(function(c){rows.push([c.id,c.sku,c.pairs,c.decision,c.flowed,c.putaway,c.reason,
+    c.alloc.map(function(a){return a.pairs+" → "+a.dest}).join("; ")].map(csvEscape).join(","))});
+  return rows.join("\n");
+}
+
+/*LOGIC_END*/
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function download(name,text){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+
+var KEY="grivet47";var saved=load(KEY,null);var windowHrs=(saved&&saved.windowHrs)||48;
+document.getElementById("windowHrs").value=windowHrs;
+var plan=null;
+function decPill(d){return pill(d,{"direct":"green","split":"orange","putaway":"grey","qc-hold":"red"}[d])}
+function render(){
+ plan=planCrossDock(INBOUND,NEEDS,windowHrs);
+ document.getElementById("cards").innerHTML=
+  '<div class="card"><div class="v">'+plan.totalPairs+'</div><div class="l">sample pairs on the dock</div></div>'+
+  '<div class="card good"><div class="v">'+plan.flowedPairs+'</div><div class="l">pairs flow direct ('+plan.flowPct+'%)</div></div>'+
+  '<div class="card warn"><div class="v">'+plan.putawayPairs+'</div><div class="l">pairs to putaway / hold</div></div>'+
+  '<div class="card bad"><div class="v">'+plan.unfilled.length+'</div><div class="l">needs still short</div></div>'+
+  '<div class="card bad"><div class="v">'+dwellList(INBOUND).filter(function(d){return d.flag==="red"}).length+'</div><div class="l">cartons dwelling &gt;24h</div></div>';
+ document.getElementById("cartons").innerHTML="<table><tr><th>Carton</th><th>SKU</th><th class='n'>Pairs</th><th>Decision</th><th>Allocations</th><th>Reason</th></tr>"+
+  plan.cartons.map(function(c){return "<tr><td><strong>"+esc(c.id)+"</strong><br><span class='small'>door "+c.door+" · "+c.arrivedHrsAgo+"h ago</span></td><td>"+esc(c.sku)+"</td><td class='n'>"+c.pairs+"</td><td>"+decPill(c.decision)+"<br><span class='small'>"+c.flowed+" flow / "+c.putaway+" putaway</span></td><td>"+
+   (c.alloc.length?c.alloc.map(function(a){return a.pairs+" → "+esc(a.dest)+" "+pill(a.kind,"pine")}).join("<br>"):"—")+"</td><td>"+esc(c.reason)+"</td></tr>"}).join("")+"</table>";
+ document.getElementById("unfilled").innerHTML=plan.unfilled.length?plan.unfilled.map(function(n){
+  return '<div class="note"><strong>'+esc(n.id)+"</strong> "+esc(n.dest)+" "+pill(n.kind,"pine")+" — short "+n.short+" pairs, due in "+n.dueInHrs+"h</div>"}).join("")
+  :"<p>"+pill("filled","green")+" Every need filled from the dock.</p>";
+ var dwell=dwellList(INBOUND);
+ document.getElementById("dwell").innerHTML=dwell.length?dwell.map(function(d){
+  return "<p>"+pill(d.hrs+"h",d.flag)+" <strong>"+esc(d.id)+"</strong> "+esc(d.sku)+" · door "+d.door+"</p>"}).join(""):"<p>No dwell flags.</p>";
+ document.getElementById("doors").innerHTML="<table><tr><th>Door</th><th>Window</th><th>Kind</th><th>Appointment</th></tr>"+
+  DOOR_SCHEDULE.slice().sort(function(a,b){return a.door-b.door||toMin(a.start)-toMin(b.start)}).map(function(s){
+   return "<tr><td><strong>Door "+s.door+"</strong></td><td>"+s.start+"–"+s.end+"</td><td>"+pill(s.kind,s.kind==="inbound"?"orange":"pine")+"</td><td>"+esc(s.label)+"</td></tr>"}).join("")+"</table>";
+ var conf=doorConflicts(DOOR_SCHEDULE);
+ document.getElementById("conflicts").innerHTML=conf.length?conf.map(function(c){
+  return '<div class="note">'+pill("conflict","red")+" <strong>Door "+c.door+"</strong>: “"+esc(c.a)+"” overlaps “"+esc(c.b)+"” by "+c.overlapMin+" min — move one.</div>"}).join("")
+  :"<p>"+pill("no conflicts","green")+"</p>";
+}
+document.getElementById("runBtn").onclick=function(){var h=parseFloat(document.getElementById("windowHrs").value);
+ var e=validateWindow(h);if(e){document.getElementById("msg").textContent=e;return}
+ windowHrs=h;store(KEY,{windowHrs:h});render();
+ document.getElementById("msg").textContent="Planner re-run with a "+h+"h direct-flow window — watch late needs flip between direct and putaway."};
+document.getElementById("csvBtn").onclick=function(){download("cross-dock-plan-SAMPLE.csv",planCSV(plan))};
+render();
+
+</script></body></html>

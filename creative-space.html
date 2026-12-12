@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grivet Outdoors — Creative Space</title>
+<meta name="description" content="Every Grivet warehouse function mapped deep: pain points to rank, 53 AI systems to star, a pilot path, and discovery questions. Your picks save as you go. Sample data, real logic.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grivet Outdoors — Creative Space">
+<meta property="og:description" content="Map the warehouse, rank the pain, star the builds. Picks save as you go.">
+<meta property="og:image" content="https://uncommonpope-png.github.io/grivet-warehouse-ai/hero.jpg">
+<meta property="og:url" content="https://uncommonpope-png.github.io/grivet-warehouse-ai/creative-space.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="hero">
+  <div class="brand">Grivet Outdoors · Creative Space</div>
+  <h1>Walk the warehouse. Rank what hurts. Star what to build first.</h1>
+  <p>Everything below is built from public information and labeled verified or inferred. Your picks and answers save as you type — leave, come back, they're still here.</p>
+  <div class="progress-wrap"><div id="progress-bar"></div></div>
+  <div id="progress-label">0% explored — your picks save as you go</div>
+</header>
+<nav class="menu">
+  <a href="index.html">Home</a>
+  <a href="#who">Who Grivet Is</a>
+  <a href="#pain">Pain Points</a>
+  <a href="#functions">10 Functions</a>
+  <a href="#builds">Builds</a>
+  <a href="mock-warehouse/index.html">Mock Warehouse</a>
+  <a href="systems/index.html">53 Systems</a>
+  <a href="#pilot">Pilot</a>
+  <a href="#questions">Questions</a>
+  <a href="#proof">Proof</a>
+</nav>
+<main>
+
+<section id="who">
+  <h2>Who Grivet is <span class="tag">VERIFIED</span></h2>
+  <p class="sub">A Memphis running-and-outdoor specialty retailer, founded 2015, grown from eBay clearance reselling into stores plus a serious multi-channel operation. One warehouse on Pleasant Hill Road feeds Shopify, Amazon (FBA and seller-fulfilled), an eBay department that resells returns, Walmart Marketplace, and the physical stores — eight locations today including the Bink's Outfitters stores and Cumberland Transit in Nashville. Running shoes first, wide widths and extended sizes, free foot scanning in store. You even publish a page written for AI systems to read — somebody there already thinks about this.</p>
+  <p class="sub">And the starting point is clean: <b>no AI systems running today</b>. Everything below is greenfield — nothing to rip out.</p>
+</section>
+
+<section id="pain">
+  <h2>Where it hurts — rank your top pain</h2>
+  <p class="sub">From your own customer and employee reviews, plus footwear-warehouse benchmarks. Pick the one that costs you most; star the rest in the questions if we missed one.</p>
+  <div class="pickrow" role="group" aria-label="Top pain point">
+    <button class="pick" data-pick="pain_top" data-value="pick-errors">Wrong item / wrong size shipped</button>
+    <button class="pick" data-pick="pain_top" data-value="returns-grading">Returns volume &amp; grading</button>
+    <button class="pick" data-pick="pain_top" data-value="inventory-truth">Too much inventory, stale counts</button>
+    <button class="pick" data-pick="pain_top" data-value="cs-load">Customer service load</button>
+    <button class="pick" data-pick="pain_top" data-value="turnover">Turnover &amp; training</button>
+    <button class="pick" data-pick="pain_top" data-value="listings">Listing &amp; product-data work</button>
+  </div>
+  <ul class="tight">
+    <li><b>Pick errors:</b> one style × whole/half sizes × widths × colors = dozens of near-identical SKUs. Reviews describe wrong sizes and wrong items arriving.</li>
+    <li><b>Returns:</b> footwear e-commerce returns run high; grading inconsistency shows up as refund variance — and, worst signal, used shoes arriving sold as new.</li>
+    <li><b>Inventory truth:</b> the same stock promised to five channels. Oversells and stale counts are the classic failure; odd sizes are your edge and need exact counts.</li>
+    <li><b>People:</b> high turnover means locations, size matrices, FBA prep and grading rules live in heads — and walk out the door.</li>
+  </ul>
+</section>
+
+<section id="functions">
+  <h2>The ten functions</h2>
+  <p class="sub">Every function of the warehouse, what comparable operations do, and where AI honestly helps. Mark how confident you are each one runs well today.</p>
+  <div class="grid" id="function-grid"></div>
+</section>
+
+<section id="builds">
+  <h2>Builds, ranked — star your first build</h2>
+  <p class="sub">All 22 are coded and playable on the <a href="systems/index.html">systems page</a>, and running together in the <a href="mock-warehouse/index.html">mock warehouse</a>. These ten rank highest on evidenced pain × honest buildability.</p>
+  <div class="pickrow" role="group" aria-label="First build">
+    <button class="pick" data-pick="first_build" data-value="returns-grading-triage">1 · Returns grading triage</button>
+    <button class="pick" data-pick="first_build" data-value="inventory-truth-digest">2 · Inventory-truth digest</button>
+    <button class="pick" data-pick="first_build" data-value="warehouse-staff-assistant">3 · Staff assistant (pilot)</button>
+    <button class="pick" data-pick="first_build" data-value="listing-pipeline-qa">4 · Listing pipeline + MAP QA</button>
+    <button class="pick" data-pick="first_build" data-value="pick-error-account-health">5 · Pick-error early warning</button>
+    <button class="pick" data-pick="first_build" data-value="onboarding-training-hub">6 · Training hub</button>
+    <button class="pick" data-pick="first_build" data-value="fba-prep-qc">7 · FBA prep QC</button>
+    <button class="pick" data-pick="first_build" data-value="customer-deflection">8 · Customer deflection</button>
+    <button class="pick" data-pick="first_build" data-value="cycle-count-variance">9 · Cycle counts</button>
+    <button class="pick" data-pick="first_build" data-value="compliance-inspection">10 · Compliance checklists</button>
+  </div>
+  <p class="sub"><b>Buy, don't build:</b> real-time channel sync, WMS, rate shopping, returns portal/labels, forecasting engine, helpdesk, scanners/RFID/robotics. Recommending the right buys proves we're not selling hammers.</p>
+</section>
+
+<section id="pilot">
+  <h2>Pilot path — where would you start?</h2>
+  <div class="pickrow" role="group" aria-label="Pilot phase">
+    <button class="pick" data-pick="pilot_phase" data-value="phase1-assistant">Phase 1 · Staff assistant</button>
+    <button class="pick" data-pick="pilot_phase" data-value="phase2-returns-inventory">Phase 2 · Returns + inventory</button>
+    <button class="pick" data-pick="pilot_phase" data-value="phase3-listings-errors">Phase 3 · Listings &amp; errors</button>
+    <button class="pick" data-pick="pilot_phase" data-value="phase4-full-floor">Phase 4 · Full floor</button>
+  </div>
+  <p class="sub">The staff assistant is the recommended pilot: it needs only your SOPs and a lead's time, and its question log shows exactly where the operation breaks — evidence for everything after.</p>
+</section>
+
+<section id="questions">
+  <h2>Discovery questions</h2>
+  <p class="sub">Answer any of these, in any order, whenever. Short answers are fine — they shape what gets built first.</p>
+  <div id="question-list"></div>
+</section>
+
+<section id="proof">
+  <h2>Proof &amp; sources</h2>
+  <ul class="tight">
+    <li>Grivet's own site: refund policy, FAQs, store locations, and the llms page written for AI systems.</li>
+    <li>Customer reviews (Trustpilot) and employee reviews (Indeed/Glassdoor) for pain evidence.</li>
+    <li>Comparables: Fleet Feet, Road Runner, Running Warehouse, Backcountry, Zappos, REI, Dick's, footwear 3PLs, returns platforms.</li>
+    <li>Every prototype's logic is tested; sample assumptions are labeled in the open on each system page.</li>
+    <li><span class="tag inferred">INFERRED</span> No WMS/OMS/helpdesk is named anywhere public — the working assumption is Shopify + seller centrals + spreadsheets + human coordination. Correct us in the questions.</li>
+  </ul>
+</section>
+
+</main>
+<footer>Built for Grivet Outdoors by Craig Jones. Sample-data prototypes — not connected to any Grivet system. Your picks save to this device and to our progress tracker so we can see what you explored.</footer>
+<div id="toast" role="status"></div>
+<script>
+var FUNCTIONS = [
+  ['inbound','1 · Inbound','Receiving, QC, labeling, putaway, slotting. Cartons checked against what was ordered; defects logged by brand.'],
+  ['inventory','2 · Inventory control','Cycle counting, channel sync, replenishment, dead stock, broken size runs. One truth across five channels.'],
+  ['outbound','3 · Outbound','Routing, picking, packing, carriers, FBA prep, store replenishment, outlet flow. Scan-verified, every time.'],
+  ['returns','4 · Returns','Intake, grading, refurb, restock, eBay resale, liquidation, refunds, brand claims. The eBay craft, applied everywhere.'],
+  ['marketplace','5 · Marketplace ops','Listing, photography, product data, sync, repricing, account health across Amazon, eBay, Walmart.'],
+  ['cs','6 · Customer service','Order status, wrong items, return labels, sizing — the warehouse questions customers actually ask.'],
+  ['people','7 · People','Hiring, onboarding, training, scheduling, quality, safety, turnover. Knowledge that stays when people leave.'],
+  ['planning','8 · Planning','Forecasting, open-to-buy, seasonality, markdowns, brand rules and MAP.'],
+  ['systems','9 · Systems','WMS, OMS, shipping, integrators, barcode/RFID, dashboards — build the layer, buy the plumbing.'],
+  ['facilities','10 · Facilities & compliance','Layout, storage, fire/safety, insurance, vendor compliance, packaging.']
+];
+document.getElementById('function-grid').innerHTML = FUNCTIONS.map(function (f) {
+  return '<div class="card"><h3>' + f[1] + '</h3><p>' + f[2] + '</p>' +
+    '<div class="pickrow" role="group" aria-label="Confidence: ' + f[1] + '">' +
+    '<button class="pick" data-pick="fn_' + f[0] + '" data-value="strong">Runs strong</button>' +
+    '<button class="pick" data-pick="fn_' + f[0] + '" data-value="shaky">Shaky</button>' +
+    '<button class="pick" data-pick="fn_' + f[0] + '" data-value="hurts">Hurts</button></div></div>';
+}).join('');
+
+var QUESTIONS = [
+  ['q_role','Who signs off on a pilot, and what would proof of value look like in your numbers?'],
+  ['q_systems','What systems run the warehouse today — WMS, shipping, helpdesk, spreadsheets?'],
+  ['q_returns_policy','Your policy page and FAQ read differently on returns. Which promise do customers actually meet?'],
+  ['q_grading','What is the grading rubric today — written, photo-based, or judgment? Who second-checks restock-as-new?'],
+  ['q_inventory_truth','What owns inventory truth across Shopify, Amazon, eBay, Walmart and the stores? How stale can counts get?'],
+  ['q_scan','Is every pick and pack scan-verified? What scanners and printers are on the floor?'],
+  ['q_volume','Rough volume: orders/day by channel, returns/day, eBay listings/day, FBA shipment cadence?'],
+  ['q_counts','Cycle counts: how often, what accuracy, who can approve a markdown?'],
+  ['q_amazon','Which Amazon metric drags most — late ship, cancels, defects, pricing?'],
+  ['q_brands','Brand terms: MAP rules, defect recovery, which brands allow open-box/eBay resale?'],
+  ['q_people','Headcount by station, turnover, how training sign-off works today?'],
+  ['q_cs','Customer service: team size, tickets/day, what tool, how much can an agent fix on the spot?'],
+  ['q_planning','Forecasting and open-to-buy: method, tool, who owns the promo calendar?'],
+  ['q_ai_tried','What AI or automation have you tried or looked at so far?']
+];
+document.getElementById('question-list').innerHTML = QUESTIONS.map(function (q) {
+  return '<div class="q"><p>' + q[1] + '</p><textarea data-answer="' + q[0] + '" placeholder="Type here — saves as you go"></textarea></div>';
+}).join('');
+</script>
+<script src="assets/save.js"></script>
+</body>
+</html>

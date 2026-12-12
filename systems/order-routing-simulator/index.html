@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Routing Simulator — Grivet Outdoors Warehouse Systems (SAMPLE)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:.2em 0;font-size:1.7rem}h2{font-size:1.3rem}h3{font-size:1.1rem}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.05em;font-size:.85rem}
+main{max-width:1080px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea{width:100%;min-height:52px;font:inherit;padding:10px;border:2px solid #9aa79f;border-radius:10px;background:#fff}
+input[type=checkbox]{width:26px;min-height:26px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+button{min-height:54px;font:inherit;font-weight:750;padding:12px 20px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#14342B}button.orange{background:#E86A2C;border-color:#E86A2C}
+.tabs button[aria-selected=true]{background:#E86A2C;border-color:#E86A2C}
+.warn{border-left:8px solid #B7791F;background:#FFF6E0;padding:12px 16px;border-radius:8px}
+.bad{border-left:8px solid #B3261E;background:#FDECEA;padding:12px 16px;border-radius:8px}
+.good{border-left:8px solid #1E7A46;background:#EAF6EF;padding:12px 16px;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#F7F5F0;border-radius:12px;padding:14px;text-align:center}.stat b{font-size:1.9rem;display:block}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.85rem;font-weight:750;color:#fff}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+small{color:#4c5a52}footer{padding:24px;text-align:center;color:#4c5a52}
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}td,th{padding:8px 6px;font-size:15px}}
+</style></head><body>
+<header>
+<div><a href="../index.html">← All systems</a></div>
+<div>GRIVET OUTDOORS — Warehouse Systems</div>
+<h1>Order Routing Simulator</h1>
+<span class="badge">SAMPLE DATA</span>
+<p>Multi-channel SAMPLE orders → routing rules engine → decision log with reasons → what-if rule toggles. Simulation only — no order is routed, held, or cancelled anywhere real.</p>
+</header>
+<main>
+<nav class="tabs" aria-label="Views">
+<button id="tab-orders" aria-selected="true" onclick="showView('orders')">Orders &amp; stock</button>
+<button id="tab-rules" aria-selected="false" onclick="showView('rules')">Routing rules</button>
+<button id="tab-log" aria-selected="false" onclick="showView('log')">Decision log</button>
+<button id="tab-whatif" aria-selected="false" onclick="showView('whatif')">What-if compare</button>
+</nav>
+<section id="view-orders" class="card"><h2>SAMPLE orders in</h2><div id="ordersbody"></div>
+<h3>Add a SAMPLE order</h3>
+<div class="grid">
+<div><label for="n-channel">Channel</label><select id="n-channel">
+<option>Shopify</option><option>Amazon MFN</option><option>Amazon FBA-eligible</option><option>eBay</option><option>Walmart</option><option>Store pickup</option></select></div>
+<div><label for="n-sku">SKU</label><select id="n-sku"></select></div>
+<div><label for="n-qty">Qty</label><input type="number" id="n-qty" value="1" min="1"></div>
+<div><label for="n-promise">Promise (hours to ship)</label><input type="number" id="n-promise" value="24" min="1"></div>
+</div>
+<button class="orange" onclick="addOrder()">Add order &amp; re-route</button>
+<button class="alt" onclick="resetAll()">Reset SAMPLE orders &amp; rules</button>
+</section>
+<section id="view-rules" class="card" hidden><h2>Routing rules (what-if toggles)</h2>
+<p>Every toggle re-routes the whole SAMPLE batch immediately. Rules are SAMPLE defaults — Grivet's real channel promises and node costs replace them at go-live.</p>
+<div id="rulesbody"></div></section>
+<section id="view-log" class="card" hidden><h2>Routing decision log</h2><div id="logbody"></div>
+<button class="alt" onclick="exportLog()">Export decision log (.csv)</button></section>
+<section id="view-whatif" class="card" hidden><h2>What-if: current rules vs all-off baseline</h2><div id="whatifbody"></div></section>
+</main>
+<footer>Prototype with SAMPLE data only. Stock, orders, promises, and node names are invented. Not connected to Shopify, Amazon, eBay, Walmart, or any Grivet system; nothing is routed for real.</footer>
+
+<script>
+"use strict";
+/*PURE-START*/
+/* ===== Pure routing engine — no DOM, no storage. Tested in Node. ===== */
+const NODES={
+  warehouse:{label:"Warehouse (Memphis)",kind:"warehouse",shipHours:12},
+  fba:{label:"Amazon FBA",kind:"fba",shipHours:6},
+  storeA:{label:"Store A (SAMPLE)",kind:"store",shipHours:24},
+  storeB:{label:"Store B (SAMPLE)",kind:"store",shipHours:24},
+  pickup:{label:"Pickup store (SAMPLE)",kind:"pickup",shipHours:4}
+};
+const DEFAULT_RULES={avoidSplits:true,preferFBA:true,protectStoreDisplay:true,
+  allowStoreShip:true,warehouseFirst:false,holdIfShort:true};
+/* Available = on hand minus protected display unit at stores. */
+function availableAt(stock,sku,nodeId,rules){
+  const qty=((stock||{})[sku]||{})[nodeId]||0;
+  const protect=rules.protectStoreDisplay&&(NODES[nodeId].kind==="store"||NODES[nodeId].kind==="pickup")?1:0;
+  return Math.max(0,qty-protect);
+}
+function eligibleNodes(order,rules){
+  if(order.channel==="Store pickup")return ["pickup","warehouse","storeA","storeB"];
+  if(order.channel==="Amazon FBA-eligible"&&rules.preferFBA)return ["fba","warehouse","storeA","storeB"];
+  if(order.channel==="Amazon FBA-eligible")return ["warehouse","fba","storeA","storeB"];
+  let nodes=rules.warehouseFirst?["warehouse","storeA","storeB"]:["storeA","storeB","warehouse"];
+  if(!rules.allowStoreShip)nodes=nodes.filter(n=>NODES[n].kind!=="store");
+  return nodes;
+}
+/* Route one order against a stock snapshot. Returns assignments (possibly a
+   split), held quantity, and human reasons for every decision. Pure: stock
+   is not mutated; routeBatch applies decrements between orders. */
+function routeOrder(order,stock,rulesIn){
+  const rules=Object.assign({},DEFAULT_RULES,rulesIn||{});
+  const lines=order.lines||[], reasons=[], assignments=[];
+  let heldUnits=0;
+  const nodes=eligibleNodes(order,rules);
+  if(order.channel==="Store pickup")reasons.push("Pickup promise: pickup store first, then nearest stock for transfer.");
+  if(order.channel==="Amazon FBA-eligible")reasons.push(rules.preferFBA
+    ?"FBA-preferred rule ON: Amazon fulfills from FBA stock first."
+    :"FBA-preferred rule OFF: merchant-fulfilled (MFN) from warehouse/stores first.");
+  if(rules.protectStoreDisplay)reasons.push("Display protection ON: last unit at a store is not routable.");
+  if(!rules.allowStoreShip&&order.channel!=="Store pickup")reasons.push("Store-ship OFF: stores cannot ship this channel.");
+  for(const line of lines){
+    let need=Math.max(0,Math.floor(line.qty)||0);
+    if(need===0)continue;
+    /* split avoidance: one node that can cover the whole line wins */
+    if(rules.avoidSplits){
+      const whole=nodes.find(n=>availableAt(stock,line.sku,n,rules)>=need);
+      if(whole){
+        assignments.push({sku:line.sku,node:whole,qty:need});
+        reasons.push(line.sku+": single-node fill at "+NODES[whole].label+" (split avoidance).");
+        need=0;
+      }
+    }
+    if(need>0){
+      const used=[];
+      for(const n of nodes){
+        if(need<=0)break;
+        const avail=availableAt(stock,line.sku,n,rules);
+        if(avail<=0)continue;
+        const take=Math.min(avail,need);
+        assignments.push({sku:line.sku,node:n,qty:take}); used.push(NODES[n].label+" ×"+take);
+        need-=take;
+      }
+      if(used.length>1)reasons.push(line.sku+": split across "+used.join(" + ")+(rules.avoidSplits?" — no single node could cover it.":" — split avoidance OFF."));
+      else if(used.length===1)reasons.push(line.sku+": filled at "+used[0]+".");
+    }
+    if(need>0){
+      heldUnits+=need;
+      reasons.push(line.sku+": SHORT "+need+" unit(s) — "+(rules.holdIfShort
+        ?"held for lead (oversell / phantom-stock check), never auto-cancelled."
+        :"flagged short; hold rule OFF so it would need manual handling anyway."));
+    }
+  }
+  const shipNodes=[...new Set(assignments.map(a=>a.node))];
+  const promiseRisk=shipNodes.some(n=>NODES[n].shipHours>(order.promiseHours||24));
+  if(promiseRisk)reasons.push("Promise risk: a chosen node ships slower than the "+(order.promiseHours||24)+"h channel promise (SAMPLE node speeds).");
+  return {orderId:order.id,channel:order.channel,assignments,heldUnits,
+    split:shipNodes.length>1,shipNodes,promiseRisk,reasons,
+    status:heldUnits>0?(assignments.length?"partial — held remainder":"held — no stock"):shipNodes.length>1?"routed (split)":"routed"};
+}
+/* Sequential batch: earlier orders consume stock first (promise order =
+   input order here; sort by promiseHours when urgentFirst). */
+function routeBatch(orders,stockIn,rulesIn,opts){
+  const rules=Object.assign({},DEFAULT_RULES,rulesIn||{});
+  const stock=JSON.parse(JSON.stringify(stockIn||{}));
+  const list=(orders||[]).slice();
+  if(opts&&opts.urgentFirst)list.sort((a,b)=>(a.promiseHours||24)-(b.promiseHours||24));
+  const decisions=list.map(order=>{
+    const d=routeOrder(order,stock,rules);
+    for(const a of d.assignments){
+      stock[a.sku]=stock[a.sku]||{};
+      stock[a.sku][a.node]=Math.max(0,(stock[a.sku][a.node]||0)-a.qty);
+    }
+    return d;
+  });
+  const summary={orders:decisions.length,
+    routed:decisions.filter(d=>d.status.startsWith("routed")).length,
+    splits:decisions.filter(d=>d.split).length,
+    heldOrders:decisions.filter(d=>d.heldUnits>0).length,
+    heldUnits:decisions.reduce((s,d)=>s+d.heldUnits,0),
+    promiseRisks:decisions.filter(d=>d.promiseRisk).length,
+    unitsByNode:{}};
+  for(const d of decisions)for(const a of d.assignments)
+    summary.unitsByNode[a.node]=(summary.unitsByNode[a.node]||0)+a.qty;
+  return {decisions,summary,remainingStock:stock};
+}
+function compareRules(orders,stock,rulesA,rulesB){
+  const a=routeBatch(orders,stock,rulesA), b=routeBatch(orders,stock,rulesB);
+  return {a:a.summary,b:b.summary,
+    delta:{splits:b.summary.splits-a.summary.splits,heldUnits:b.summary.heldUnits-a.summary.heldUnits,
+      promiseRisks:b.summary.promiseRisks-a.summary.promiseRisks}};
+}
+function csvCell(v){const s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function decisionsToCSV(decisions){
+  return "Order,Channel,Status,Split,Held units,Assignments,Reasons\n"+
+    (decisions||[]).map(d=>[d.orderId,d.channel,d.status,d.split?"yes":"no",d.heldUnits,
+      d.assignments.map(a=>a.sku+"@"+a.node+"x"+a.qty).join("; "),d.reasons.join(" ")].map(csvCell).join(",")).join("\n")+"\n";
+}
+/*PURE-END*/
+
+/* ===== SAMPLE stock + orders (size/width/color matrix SKUs) ===== */
+const SAMPLE_STOCK={
+ "HOK-CLIF10-9M":{warehouse:6,fba:4,storeA:2,storeB:0,pickup:1},
+ "HOK-CLIF10-9.5M":{warehouse:8,fba:5,storeA:1,storeB:3,pickup:0},
+ "HOK-CLIF10-10M":{warehouse:5,fba:0,storeA:3,storeB:2,pickup:2},
+ "BRO-GHOST16-9W":{warehouse:2,fba:0,storeA:1,storeB:1,pickup:0},
+ "BRO-GHOST16-10M":{warehouse:7,fba:6,storeA:2,storeB:2,pickup:1},
+ "SAU-RIDE18-10M":{warehouse:1,fba:0,storeA:2,storeB:0,pickup:0},
+ "NB-1080-9.5M":{warehouse:4,fba:3,storeA:0,storeB:2,pickup:1},
+ "ALT-TORIN8-10XW":{warehouse:0,fba:0,storeA:1,storeB:0,pickup:0},
+ "ON-CLOUD-8.5M":{warehouse:3,fba:2,storeA:1,storeB:1,pickup:0}
+};
+const SKU_LABELS={
+ "HOK-CLIF10-9M":"Hoka Clifton 10 Black/White 9 M","HOK-CLIF10-9.5M":"Hoka Clifton 10 Black/White 9.5 M",
+ "HOK-CLIF10-10M":"Hoka Clifton 10 Black/White 10 M","BRO-GHOST16-9W":"Brooks Ghost 16 Grey/Blue 9 W",
+ "BRO-GHOST16-10M":"Brooks Ghost 16 Grey/Blue 10 M","SAU-RIDE18-10M":"Saucony Ride 18 Navy 10 M",
+ "NB-1080-9.5M":"New Balance 1080v14 Black 9.5 M","ALT-TORIN8-10XW":"Altra Torin 8 Charcoal 10 XW",
+ "ON-CLOUD-8.5M":"On Cloudsurfer White/Sand 8.5 M"};
+function seedOrders(){return [
+ {id:"SAMPLE-ORD-501",channel:"Shopify",promiseHours:24,lines:[{sku:"HOK-CLIF10-9.5M",qty:1}]},
+ {id:"SAMPLE-ORD-502",channel:"Amazon FBA-eligible",promiseHours:12,lines:[{sku:"HOK-CLIF10-9M",qty:1}]},
+ {id:"SAMPLE-ORD-503",channel:"Amazon MFN",promiseHours:24,lines:[{sku:"BRO-GHOST16-10M",qty:2}]},
+ {id:"SAMPLE-ORD-504",channel:"eBay",promiseHours:48,lines:[{sku:"SAU-RIDE18-10M",qty:2}]},
+ {id:"SAMPLE-ORD-505",channel:"Walmart",promiseHours:24,lines:[{sku:"NB-1080-9.5M",qty:1},{sku:"ON-CLOUD-8.5M",qty:1}]},
+ {id:"SAMPLE-ORD-506",channel:"Store pickup",promiseHours:4,lines:[{sku:"HOK-CLIF10-10M",qty:1}]},
+ {id:"SAMPLE-ORD-507",channel:"Shopify",promiseHours:24,lines:[{sku:"ALT-TORIN8-10XW",qty:1}]},
+ {id:"SAMPLE-ORD-508",channel:"Amazon FBA-eligible",promiseHours:12,lines:[{sku:"BRO-GHOST16-10M",qty:4}]},
+ {id:"SAMPLE-ORD-509",channel:"eBay",promiseHours:48,lines:[{sku:"BRO-GHOST16-9W",qty:2}]},
+ {id:"SAMPLE-ORD-510",channel:"Shopify",promiseHours:24,lines:[{sku:"HOK-CLIF10-9M",qty:3},{sku:"HOK-CLIF10-10M",qty:1}]},
+ {id:"SAMPLE-ORD-511",channel:"Walmart",promiseHours:24,lines:[{sku:"ON-CLOUD-8.5M",qty:3}]},
+ {id:"SAMPLE-ORD-512",channel:"Store pickup",promiseHours:4,lines:[{sku:"NB-1080-9.5M",qty:1}]}
+];}
+const RULE_DEFS=[
+ ["avoidSplits","Avoid split shipments","Prefer one node that can cover the whole line, even if it is not first in node order."],
+ ["preferFBA","Prefer FBA for Amazon FBA-eligible","Amazon fulfills from FBA stock before MFN nodes."],
+ ["protectStoreDisplay","Protect store display unit","The last unit at a store/pickup node is not routable."],
+ ["allowStoreShip","Allow stores to ship","Stores can ship Shopify/eBay/Walmart/MFN orders (ship-from-store)."],
+ ["warehouseFirst","Warehouse first","Warehouse before stores; OFF = stores first (clear store stock)."],
+ ["holdIfShort","Hold if short","Short orders hold for a lead — never auto-cancel in this simulator."]];
+const LS="grivet-order-routing-simulator-";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let orders=(()=>{try{const v=JSON.parse(localStorage.getItem(LS+"orders")||"null");if(Array.isArray(v)&&v.length)return v;}catch(e){}return seedOrders();})();
+let rules=(()=>{try{return Object.assign({},DEFAULT_RULES,JSON.parse(localStorage.getItem(LS+"rules")||"{}"))}catch(e){return Object.assign({},DEFAULT_RULES)}})();
+function save(){try{localStorage.setItem(LS+"orders",JSON.stringify(orders));localStorage.setItem(LS+"rules",JSON.stringify(rules));}catch(e){}}
+function showView(name){
+  ["orders","rules","log","whatif"].forEach(n=>{
+    document.getElementById("view-"+n).hidden=n!==name;
+    document.getElementById("tab-"+n).setAttribute("aria-selected",n===name);
+  });
+}
+function renderAll(){
+  const result=routeBatch(orders,SAMPLE_STOCK,rules);
+  const s=result.summary;
+  document.getElementById("ordersbody").innerHTML=
+   `<div class="statgrid"><div class="stat"><b>${s.orders}</b>SAMPLE orders</div>
+    <div class="stat"><b>${s.routed}</b>fully routed</div><div class="stat"><b>${s.splits}</b>split shipments</div>
+    <div class="stat"><b>${s.heldUnits}</b>held units (${s.heldOrders} orders)</div>
+    <div class="stat"><b>${s.promiseRisks}</b>promise risks</div></div>
+    <table><tr><th>Order</th><th>Channel / promise</th><th>Lines</th><th>Decision</th></tr>
+    ${orders.map(o=>{const d=result.decisions.find(x=>x.orderId===o.id);
+      return `<tr><td>${esc(o.id)}</td><td>${esc(o.channel)}<br><small>ship ≤ ${o.promiseHours}h (SAMPLE)</small></td>
+      <td>${o.lines.map(l=>esc(SKU_LABELS[l.sku]||l.sku)+" ×"+l.qty).join("<br>")}</td>
+      <td><span class="pill ${d.heldUnits?"red":d.split?"amber":"green"}">${esc(d.status)}</span>
+      <br><small>${d.assignments.map(a=>esc(a.sku)+" @ "+esc(NODES[a.node].label)+" ×"+a.qty).join("; ")||"no assignment"}</small></td></tr>`}).join("")}</table>
+    <h3>SAMPLE stock by node</h3>
+    <table><tr><th>SKU</th>${Object.keys(NODES).map(n=>`<th>${esc(NODES[n].label)}</th>`).join("")}</tr>
+    ${Object.keys(SAMPLE_STOCK).map(sku=>`<tr><td>${esc(sku)}<br><small>${esc(SKU_LABELS[sku]||"")}</small></td>
+      ${Object.keys(NODES).map(n=>`<td>${SAMPLE_STOCK[sku][n]||0}</td>`).join("")}</tr>`).join("")}</table>`;
+  document.getElementById("rulesbody").innerHTML=RULE_DEFS.map(([key,label,help])=>
+    `<label><input type="checkbox" ${rules[key]?"checked":""} onchange="toggleRule('${key}',this.checked)"> ${esc(label)}</label>
+     <p><small>${esc(help)}</small></p>`).join("")
+    +`<div class="good">Current rules: ${s.routed}/${s.orders} fully routed · ${s.splits} splits · ${s.heldUnits} held units · units by node: ${
+      Object.entries(s.unitsByNode).map(([n,q])=>esc(NODES[n].label)+" "+q).join(", ")||"none"}.</div>`;
+  document.getElementById("logbody").innerHTML=
+   `<table><tr><th>Order</th><th>Status</th><th>Assignments</th><th>Reasons (every decision explained)</th></tr>
+    ${result.decisions.map(d=>`<tr><td>${esc(d.orderId)}<br><small>${esc(d.channel)}</small></td>
+     <td><span class="pill ${d.heldUnits?"red":d.split?"amber":"green"}">${esc(d.status)}</span>${d.promiseRisk?' <span class="pill amber">promise risk</span>':""}</td>
+     <td>${d.assignments.map(a=>esc(a.sku)+" @ "+esc(NODES[a.node].label)+" ×"+a.qty).join("<br>")||"—"}</td>
+     <td><ul>${d.reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></td></tr>`).join("")}</table>`;
+  const baseline={avoidSplits:false,preferFBA:false,protectStoreDisplay:false,allowStoreShip:true,warehouseFirst:false,holdIfShort:true};
+  const cmp=compareRules(orders,SAMPLE_STOCK,baseline,rules);
+  const row=(label,a,b)=>`<tr><td>${label}</td><td>${a}</td><td>${b}</td><td>${b-a>0?"+"+(b-a):b-a}</td></tr>`;
+  document.getElementById("whatifbody").innerHTML=
+   `<p>Baseline = split avoidance OFF, FBA preference OFF, display protection OFF, stores-first. Toggle rules and watch the delta — this is the conversation to have before any real routing rule ships.</p>
+    <table><tr><th>Measure</th><th>Baseline</th><th>Current rules</th><th>Delta</th></tr>
+    ${row("Fully routed orders",cmp.a.routed,cmp.b.routed)}
+    ${row("Split shipments",cmp.a.splits,cmp.b.splits)}
+    ${row("Held units",cmp.a.heldUnits,cmp.b.heldUnits)}
+    ${row("Promise risks",cmp.a.promiseRisks,cmp.b.promiseRisks)}</table>
+    <p><small>Reading it honestly: fewer splits usually means more warehouse picks; display protection raises held units when the last pair is the display pair — that is the trade, stated plainly instead of hidden.</small></p>`;
+}
+function toggleRule(key,val){rules[key]=!!val;save();renderAll();}
+function addOrder(){
+  const sku=document.getElementById("n-sku").value;
+  orders.push({id:"SAMPLE-ORD-"+(513+orders.length),channel:document.getElementById("n-channel").value,
+    promiseHours:Math.max(1,Number(document.getElementById("n-promise").value)||24),
+    lines:[{sku,qty:Math.max(1,Math.floor(Number(document.getElementById("n-qty").value)||1))}]});
+  save();renderAll();showView("log");
+}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function exportLog(){download("routing-decision-log-sample.csv",decisionsToCSV(routeBatch(orders,SAMPLE_STOCK,rules).decisions),"text/csv");}
+function resetAll(){if(confirm("Reset SAMPLE orders and routing rules?")){
+  orders=seedOrders();rules=Object.assign({},DEFAULT_RULES);
+  localStorage.removeItem(LS+"orders");localStorage.removeItem(LS+"rules");renderAll();}}
+document.getElementById("n-sku").innerHTML=Object.keys(SAMPLE_STOCK)
+  .map(sku=>`<option value="${esc(sku)}">${esc(SKU_LABELS[sku])}</option>`).join("");
+renderAll();
+</script></body></html>

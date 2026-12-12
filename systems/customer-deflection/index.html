@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Deflection — Grivet Outdoors Warehouse Systems</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:8px 0}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:90px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:16px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:16px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.tabs button[aria-selected=true]{background:#E86A2C}.stars{color:#E86A2C;letter-spacing:2px}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}
+</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Customer Deflection <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Six tools to answer customers before a ticket forms: fit notes built from return reasons, a sizing recommender using that same evidence, ready-to-send answer and proactive delay templates, a review-response queue, and a deflection-stats view with clearly labeled sample assumptions. Everything here is SAMPLE DATA and stays in this browser — nothing is published or sent. A human edits and approves every word.</p>
+<div class="tabs" id="tabs">
+<button data-tab="fit" aria-selected="true">1 · Fit notes</button>
+<button data-tab="sizing" aria-selected="false">2 · Sizing recommender</button>
+<button data-tab="templates" aria-selected="false">3 · Answer + delay templates</button>
+<button data-tab="reviews" aria-selected="false">4 · Review queue</button>
+<button data-tab="stats" aria-selected="false">5 · Deflection stats</button>
+<button data-tab="exchange" aria-selected="false">6 · Guided size swap (no exchanges)</button>
+</div>
+
+<section class="card" id="tab-fit"><h2>Fit-notes generator — from return reasons</h2>
+<p class="small">Sample return-reason records per model. A model needs at least <b>20 records</b> before a fit note can be published — small samples mislead. Add real return records below as they come in.</p>
+<div class="tblwrap"><table id="fitTable"><thead><tr><th>Model</th><th>n</th><th>Too small</th><th>Too large</th><th>Too narrow</th><th>Too wide</th><th>Other</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+<h3>Add a return record</h3>
+<div class="grid">
+<div><label>Model</label><input id="retModel" list="modelList" placeholder="e.g. Hoka Clifton 9"><datalist id="modelList"></datalist></div>
+<div><label>Return reason</label><select id="retReason"><option value="tooSmall">Too small / runs small</option><option value="tooLarge">Too large / runs large</option><option value="tooNarrow">Too narrow</option><option value="tooWide">Too wide</option><option value="other">Other (color, changed mind…)</option></select></div>
+<div><label>How many records</label><input id="retCount" type="number" value="1" min="1"></div>
+</div>
+<button id="addReturn">Add record(s)</button><span id="retMsg" class="small"></span>
+<h3>Generate + approve a customer-facing fit note</h3>
+<label>Model</label><select id="fitModelSel"></select>
+<button class="orange" id="genFit">Generate fit note</button>
+<label>Fit note (edit before publishing)</label><textarea id="fitNote"></textarea>
+<button id="publishFit">✓ Approve + publish locally</button><span id="fitMsg" class="small"></span>
+<h3>Published fit notes (local only)</h3><div id="publishedFit" class="small">None yet.</div>
+</section>
+
+<section class="card" id="tab-sizing" hidden><h2>Sizing recommender — from the same return evidence</h2>
+<p class="small">Pick a model, the customer's usual running-shoe size, and foot width. The recommendation is drawn from the fit-return data in tab 1 — runs-small models recommend a half size up, runs-narrow models recommend width before length — and it always shows the evidence <b>n</b>. Under 20 records it refuses to make a fit claim and starts from the usual size. SAMPLE DATA.</p>
+<div class="grid">
+<div><label>Model</label><select id="szModel"></select></div>
+<div><label>Usual running-shoe size (US)</label><input id="szUsual" type="number" value="10" min="4" max="18" step="0.5"></div>
+<div><label>Foot width</label><select id="szWidth"><option value="narrow">Narrow</option><option value="regular" selected>Regular</option><option value="wide">Wide</option></select></div>
+</div>
+<div id="szOut" style="margin-top:12px"></div>
+</section>
+
+<section class="card" id="tab-templates" hidden><h2>Answer templates + proactive delay messages</h2>
+<p class="small">The four <b>PROACTIVE</b> templates are sent <i>before</i> the customer asks — carrier delay, weather, warehouse backlog, backorder — each with a subject line, live variables, and short/warm variants. They promise only what the policy supports: no invented compensation, and a cancel option only while the order has not shipped.</p>
+<p class="small warn">⚠ Internal check before sending: Grivet's policy page and FAQ have disagreed on returns wording. Templates below follow the policy page (15% restocking fee, $8.95 return label, no exchanges — return &amp; re-order; wrong item / defective = free label, no restocking fee). Confirm the current promise before this goes live.</p>
+<div class="grid">
+<div><label>Template</label><select id="tplType"><option value="wismo">Order status / WISMO</option><option value="returns">Returns how-to</option><option value="sizing">Sizing help</option><option value="wrongItem">Wrong item — apology + resolution</option>
+<option value="carrierDelay">PROACTIVE · Carrier delay (shipped, running late)</option>
+<option value="weatherDelay">PROACTIVE · Weather delay</option>
+<option value="warehouseBacklog">PROACTIVE · Warehouse backlog (not shipped yet)</option>
+<option value="backorder">PROACTIVE · Backorder / restock wait</option></select></div>
+<div><label>Tone</label><select id="tplTone"><option value="warm">Warm</option><option value="short">Short</option></select></div>
+<div><label>Customer name</label><input id="vName" value="Jordan"></div>
+<div><label>Order #</label><input id="vOrder" value="SAMPLE-1042"></div>
+<div><label>Carrier</label><input id="vCarrier" value="FedEx"></div>
+<div><label>ETA</label><input id="vEta" value="Thursday"></div>
+<div><label>Model (sizing / wrong item)</label><input id="vModel" value="Hoka Clifton 9"></div>
+<div><label>Size (sizing / wrong item)</label><input id="vSize" value="10"></div>
+<div><label>Original ETA (delay templates)</label><input id="vOriginalEta" value="Tuesday"></div>
+<div><label>Restock date (backorder)</label><input id="vRestock" value="next Monday"></div>
+<div><label>Delay detail (weather / backlog)</label><input id="vDetail" value="severe storms along the delivery route"></div>
+</div>
+<h3>Live preview</h3><pre id="tplPreview"></pre>
+<button class="orange" id="copyTpl">Copy answer</button><span id="copyMsg" class="small"></span>
+</section>
+
+<section class="card" id="tab-reviews" hidden><h2>Review-response queue</h2>
+<div id="reviewStats"></div>
+<label>Show</label><select id="reviewFilter"><option value="open">Open only</option><option value="all">All</option><option value="done">Responded</option></select>
+<div id="reviewList"></div>
+</section>
+<section class="card" id="tab-stats" hidden><h2>Deflection stats — SAMPLE volumes, SAMPLE assumptions</h2>
+<p class="banner">Every number here is a <b>sample assumption for planning</b>, not a promise and not Grivet's real ticket data. Edit the weekly volumes and assumed deflection rates to model scenarios; replace them with real helpdesk counts before quoting any rate to anyone.</p>
+<div id="statsSummary"></div>
+<div class="tblwrap"><table id="statsTable"><thead><tr><th>Contact type</th><th>Tool that answers it first</th><th>Sample tickets / week</th><th>Share</th><th>Assumed deflection %</th><th>Est. deflected / wk</th><th>Still reaches staff / wk</th></tr></thead><tbody></tbody></table></div>
+<h3>Top contact drivers (sample)</h3><div id="statsDrivers"></div>
+<p class="small">How to read this: deflection = answered by the fit note / template / status message before a ticket forms. Wrong-item and refund-amount contacts deflect poorly on purpose — those need a human with the order in front of them. The win is shrinking WISMO, returns how-to, sizing, and delay contacts so the small weekday team can spend its hours on the hard ones.</p>
+</section>
+<section class="card" id="tab-exchange" hidden><h2>Guided size swap — the exchange alternative</h2>
+<p class="small">Policy is <b>no exchanges: return &amp; re-order</b>. This flow turns that from a brush-off into a guided swap: the next size comes from the same fit-return evidence as tab 1, the money math (15% restocking + $8.95 label; free and no fee when it was our error) is shown <b>before</b> the customer commits, and the message is copy-ready. Nothing is sent — a human confirms stock and approves.</p>
+<div class="grid">
+<div><label>Model</label><select id="exModel"></select></div>
+<div><label>What happened</label><select id="exReason">
+<option value="too-small">Too small</option><option value="too-large">Too large</option>
+<option value="too-narrow">Too narrow</option><option value="too-wide">Too wide</option>
+<option value="wrong-item">Wrong item shipped (our error)</option>
+<option value="defective">Defective / used-as-new (our error)</option>
+<option value="changed-mind">Changed mind</option></select></div>
+<div><label>Size they bought (US)</label><input id="exSize" type="number" value="10" min="4" max="18" step="0.5"></div>
+<div><label>Price paid ($) — sample</label><input id="exPrice" type="number" value="145" min="0" step="0.01"></div>
+<div><label>Customer name</label><input id="exName" value="Jordan"></div>
+<div><label>Order #</label><input id="exOrder" value="SAMPLE-1042"></div>
+</div>
+<div id="exOut" style="margin-top:12px"></div>
+<button class="orange" id="copyEx">Copy guided-swap message</button><span id="copyExMsg" class="small"></span>
+</section>
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample returns, sample reviews, no real customers. Nothing is sent or published from this page; a human approves every reply.</footer>
+
+<script>
+"use strict";
+/* ---------- Pure logic (tested in Node) ---------- */
+var MIN_N=20;
+var SAMPLE_RETURNS=[
+ {model:"Hoka Clifton 9",tooSmall:38,tooLarge:6,tooNarrow:14,tooWide:2,other:40},
+ {model:"Brooks Ghost 16",tooSmall:9,tooLarge:8,tooNarrow:6,tooWide:3,other:74},
+ {model:"Altra Torin 7",tooSmall:7,tooLarge:16,tooNarrow:2,tooWide:18,other:37},
+ {model:"New Balance Fresh Foam X 1080v13",tooSmall:12,tooLarge:5,tooNarrow:22,tooWide:1,other:30},
+ {model:"Saucony Ride 17",tooSmall:4,tooLarge:0,tooNarrow:1,tooWide:0,other:3}
+];
+function totalReturns(r){return r.tooSmall+r.tooLarge+r.tooNarrow+r.tooWide+r.other;}
+function pct(part,total){return total?Math.round(part/total*100):0;}
+function fitVerdict(r){
+ var n=totalReturns(r);
+ var s={n:n,tooSmall:pct(r.tooSmall,n),tooLarge:pct(r.tooLarge,n),tooNarrow:pct(r.tooNarrow,n),tooWide:pct(r.tooWide,n),other:pct(r.other,n)};
+ if(n<MIN_N){s.verdict="insufficient-data";s.publishable=false;s.label="Not enough data yet ("+n+"/"+MIN_N+" records) — do not publish a fit claim.";return s;}
+ s.publishable=true;
+ if(s.tooSmall>=30&&s.tooSmall>=s.tooLarge+15){s.verdict="runs-small";}
+ else if(s.tooLarge>=30&&s.tooLarge>=s.tooSmall+15){s.verdict="runs-large";}
+ else if(s.tooNarrow>=30){s.verdict="runs-narrow";}
+ else if(s.tooWide>=30){s.verdict="runs-wide";}
+ else{s.verdict="true-to-size";}
+ s.label={"runs-small":"Runs small","runs-large":"Runs large","runs-narrow":"Runs narrow","runs-wide":"Runs wide","true-to-size":"True to size"}[s.verdict];
+ return s;
+}
+function fitNoteText(r){
+ var v=fitVerdict(r);
+ if(!v.publishable)return "";
+ var base="Fit note — "+r.model+": ";
+ if(v.verdict==="runs-small")return base+"this model runs small. "+v.tooSmall+"% of fit-related returns said too small (n="+v.n+" sample records). If you're between sizes, consider going up a half size.";
+ if(v.verdict==="runs-large")return base+"this model runs large. "+v.tooLarge+"% of fit-related returns said too large (n="+v.n+" sample records). If you're between sizes, consider going down a half size.";
+ if(v.verdict==="runs-narrow")return base+"this model runs narrow. "+v.tooNarrow+"% of fit-related returns said too narrow (n="+v.n+" sample records). Wide feet: look for the wide width or go up a half size.";
+ if(v.verdict==="runs-wide")return base+"this model has a roomy, wide fit. "+v.tooWide+"% of fit-related returns said too wide (n="+v.n+" sample records). Narrow feet may prefer a half size down.";
+ return base+"this model fits true to size for most runners ("+v.tooSmall+"% of returns said too small, "+v.tooLarge+"% too large; n="+v.n+" sample records). Order your usual running-shoe size.";
+}
+function addReturnRecords(list,model,reason,count){
+ count=Math.max(1,Math.floor(Number(count)||1));
+ var row=null;list.forEach(function(r){if(r.model.toLowerCase()===String(model).trim().toLowerCase())row=r;});
+ if(!row){row={model:String(model).trim(),tooSmall:0,tooLarge:0,tooNarrow:0,tooWide:0,other:0};list.push(row);}
+ if(["tooSmall","tooLarge","tooNarrow","tooWide","other"].indexOf(reason)===-1)reason="other";
+ row[reason]+=count;return row;
+}
+function renderTemplate(type,tone,v){
+ v=v||{};var name=v.name||"there",order=v.order||"[order #]",carrier=v.carrier||"[carrier]",eta=v.eta||"[ETA]",model=v.model||"your shoes",size=v.size||"[size]",orig=v.originalEta||"[original ETA]",restock=v.restock||"[restock date]",detail=v.detail||"an unexpected delay";
+ var T={
+  wismo:{
+   short:"Hi "+name+" — order "+order+" is on its way with "+carrier+", estimated delivery "+eta+". Tracking updates come from "+carrier+" by email/text. If it hasn't arrived by end of day "+eta+", reply here and we'll dig in right away.",
+   warm:"Hi "+name+", thanks for checking in — and thanks for ordering from Grivet Outdoors!\n\nYour order "+order+" has shipped with "+carrier+" and is estimated to arrive "+eta+". You'll get tracking updates from "+carrier+" as it moves.\n\nIf "+eta+" comes and goes without a delivery, just reply to this message and we'll track it down for you — no need to call. Happy running!"},
+  returns:{
+   short:"Hi "+name+" — to return order "+order+": reply here and we'll email a return label ($8.95, deducted from your refund). Shoes must be unworn (trying on indoors is fine) in the original box. A 15% restocking fee applies to discretionary returns. We don't do exchanges — return the pair and place a new order for the size you want, so it ships right away instead of waiting on the return.",
+   warm:"Hi "+name+", sorry the fit wasn't right — let's make the return easy.\n\nHow it works for order "+order+":\n1. Reply to this message and we'll email you a return label. The label is $8.95, deducted from your refund.\n2. Send the shoes back unworn (trying them on indoors is fine) in the original box.\n3. Once they arrive and pass inspection, we refund to your original payment method, minus the $8.95 label and a 15% restocking fee.\n\nOne heads-up: we don't do direct exchanges. The fastest route to the right size is to return this pair and place a new order now — that way your new size ships immediately instead of waiting for the return to reach us.\n\nIf we sent the wrong item or the shoes are defective, tell us — that label is free and there's no restocking fee. That's on us."},
+  sizing:{
+   short:"Hi "+name+" — for the "+model+", most runners take their usual running-shoe size. If you're between sizes or your feet swell on long runs, go up a half size (you want a thumb's width in front of your longest toe). Wide feet: check for a wide width in size "+size+". Still unsure? Reply with your current shoe and size and we'll compare.",
+   warm:"Hi "+name+", great question — getting the size right saves everyone a return!\n\nFor the "+model+", most runners wear their usual running-shoe size. A few tips:\n• Aim for about a thumb's width between your longest toe and the end of the shoe.\n• Between sizes, or training for long runs where feet swell? Go up a half size.\n• Wide feet: look for the wide width option around size "+size+" rather than sizing up in length.\n\nTell us what you're running in now (model + size) and how it fits, and we'll happily sanity-check your pick before you order."},
+  wrongItem:{
+   short:"Hi "+name+" — we sent the wrong item on order "+order+", and we're sorry. That's our mistake: we'll email a FREE return label for the wrong pair (no restocking fee, no label charge), and ship the correct "+model+" size "+size+" right away / refund you in full — your choice. Reply and tell us which you'd prefer.",
+   warm:"Hi "+name+", I'm really sorry — we shipped the wrong item on order "+order+". That's on us, not you.\n\nHere's how we'll fix it:\n• We'll email you a prepaid return label for the wrong pair — free, and no restocking fee. You should never pay for our mistake.\n• Your choice: we ship the correct "+model+" (size "+size+") right away, or refund you in full to your original payment method.\n\nJust reply and tell us which you'd prefer, and we'll take it from there. Thanks for giving us the chance to make it right."},
+  carrierDelay:{
+   short:"Subject: Your Grivet order "+order+" is running late\n\nHi "+name+" — heads-up before you have to ask: "+carrier+" is running behind on order "+order+". It was due "+orig+"; the updated estimate is "+eta+". Tracking will keep updating from "+carrier+". If it arrives too late to be useful, reply here and we'll walk through your return options.",
+   warm:"Subject: A quick heads-up on your Grivet order "+order+"\n\nHi "+name+", we'd rather tell you first than have you wonder: "+carrier+" has your order "+order+" ("+model+", size "+size+") and it's running late. It was estimated for "+orig+"; the updated estimate is "+eta+".\n\nYou'll keep getting tracking updates from "+carrier+" as it moves, and there's nothing you need to do. If "+eta+" passes without a delivery — or it arrives too late to be useful — just reply to this message and we'll dig in or walk through your return options. Sorry for the wait, and thanks for your patience."},
+  weatherDelay:{
+   short:"Subject: Weather delay on your Grivet order "+order+"\n\nHi "+name+" — "+detail+" is slowing deliveries, including your order "+order+" with "+carrier+". New estimate: "+eta+" (was "+orig+"). We'll update you if that slips again. Stay safe out there.",
+   warm:"Subject: Weather is slowing your Grivet order "+order+"\n\nHi "+name+", a quick proactive note: "+detail+" is delaying deliveries in the area, and your order "+order+" ("+model+", size "+size+") with "+carrier+" is caught in it. The estimate has moved from "+orig+" to "+eta+".\n\nYour shoes are safe — this is transit, not a lost package. If the estimate slips again we'll tell you before you have to ask. If it arrives too late to be useful, reply here and we'll walk through your return options. Thanks for hanging in there."},
+  warehouseBacklog:{
+   short:"Subject: Your Grivet order "+order+" hasn't shipped yet — here's why\n\nHi "+name+" — honest update: order "+order+" is still with us in the warehouse ("+detail+"), so it hasn't shipped yet. We now expect delivery around "+eta+". If that timing no longer works, reply before it ships and we'll cancel and refund you. Sorry for the slow start.",
+   warm:"Subject: An honest update on your Grivet order "+order+"\n\nHi "+name+", we'd rather be straight with you: your order "+order+" ("+model+", size "+size+") has not shipped yet. We're working through "+detail+" in the warehouse, and we'd rather tell you now than let you guess.\n\nWe now expect delivery around "+eta+", and you'll get tracking the moment it leaves us. If that timing no longer works for you, reply to this message before it ships and we'll cancel and refund you — no hard feelings. Thanks for your patience while we catch up."},
+  backorder:{
+   short:"Subject: Your Grivet order "+order+" — restock update\n\nHi "+name+" — the "+model+" size "+size+" on order "+order+" is waiting on a restock, expected "+restock+". We can hold your order and ship as soon as it lands (delivery around "+eta+"), or cancel and refund you now — your choice, just reply. Sorry we didn't catch this sooner.",
+   warm:"Subject: A restock update on your Grivet order "+order+"\n\nHi "+name+", we're sorry — the "+model+" in size "+size+" on your order "+order+" is out of stock in the warehouse and waiting on a restock expected "+restock+". That's on us for selling past what we had on the shelf.\n\nTwo options, your choice:\n• Keep the order: we ship the moment the restock lands, delivery around "+eta+". We'll confirm when it leaves.\n• Cancel now: reply and we'll refund you in full to your original payment method.\n\nJust reply and tell us which you'd prefer. Thanks for giving us the chance to make it right."}
+ };
+ return (T[type]&&T[type][tone])||"";
+}
+var SAMPLE_REVIEWS=[
+ {id:"r1",stars:1,daysAgo:1,channel:"Trustpilot (sample)",text:"Ordered a women's 8 and received a size 10. Wrong size shipped, now I have to pay to return them?",responded:false,draft:""},
+ {id:"r2",stars:1,daysAgo:2,channel:"Amazon (sample)",text:"Shoes arrived dirty with worn soles and foot odor. Sold as new but clearly used.",responded:false,draft:""},
+ {id:"r3",stars:2,daysAgo:4,channel:"Google (sample)",text:"Cliftons run small, had to return. Restocking fee was a surprise and refund took forever.",responded:false,draft:""},
+ {id:"r4",stars:5,daysAgo:1,channel:"Google (sample)",text:"Found my hard-to-find size 14 wide, shipped fast. Great store!",responded:false,draft:""},
+ {id:"r5",stars:1,daysAgo:6,channel:"Trustpilot (sample)",text:"Voicemail full, nobody answers the phone. Where is my order??",responded:false,draft:""},
+ {id:"r6",stars:4,daysAgo:3,channel:"eBay (sample)",text:"Gently used pair was better than described, honest photos. Would buy again.",responded:false,draft:""},
+ {id:"r7",stars:2,daysAgo:9,channel:"Amazon (sample)",text:"Ordered shoes, received hoodies. Wrong item entirely.",responded:false,draft:""},
+ {id:"r8",stars:5,daysAgo:5,channel:"Google (sample)",text:"Staff fitted me properly, wide widths in stock. My feet thank you.",responded:false,draft:""}
+];
+function classifyReview(text){
+ var t=String(text||"").toLowerCase();
+ if(/wrong (size|item)|received a size|received hoodies|not what i ordered/.test(t))return "wrong-item";
+ if(/dirty|used|worn|odor|filthy/.test(t))return "used-as-new";
+ if(/run(s)? small|run(s)? large|too (small|large|narrow|wide)|sizing|fit/.test(t))return "sizing";
+ if(/restocking|refund|fee/.test(t))return "refund-policy";
+ if(/voicemail|nobody answers|where is my order|no reply|unreachable/.test(t))return "unreachable";
+ return "general";
+}
+function reviewPriority(r){
+ var issue=classifyReview(r.text);
+ var score=(5-r.stars)*20;
+ var weights={"wrong-item":25,"used-as-new":30,"sizing":10,"refund-policy":15,"unreachable":15,"general":0};
+ score+=weights[issue]||0;
+ score+=Math.max(0,14-(Number(r.daysAgo)||0)); /* recency: newer = more urgent */
+ if(r.responded)score-=1000;
+ return {score:score,issue:issue,level:score>=90?"HIGH":(score>=50?"MEDIUM":"LOW")};
+}
+function draftReviewResponse(r){
+ var issue=classifyReview(r.text);
+ if(r.stars>=4)return "Thank you so much for the kind words! Hard-to-find sizes and honest descriptions are exactly what we work for. Hope the shoes treat you well — see you next pair. — Grivet Outdoors";
+ var open="We're sorry — this isn't the experience we want anyone to have, and we appreciate you telling us. ";
+ var body={
+  "wrong-item":"Shipping the wrong size/item is our mistake. Please contact us with your order number and we'll send a free return label (no restocking fee) and ship the correct pair or refund you in full — your choice.",
+  "used-as-new":"A pair sold as new should arrive new — full stop. Please contact us with your order number and a photo if you can; we'll make it right with a replacement or full refund and free return label, and we'll check how that pair got past inspection.",
+  "sizing":"Fit is personal and some models run small. Our fit notes on the product page now call that out, and our team can help pick the right size before you re-order — just ask.",
+  "refund-policy":"Our returns policy (15% restocking fee, $8.95 label) should never be a surprise — it needs to be clear before you buy, and we're working on that. If your refund amount doesn't match the policy, contact us with your order number and we'll re-check it line by line.",
+  "unreachable":"You should be able to reach a human. Our phone hours are limited, so please message us here or by email with your order number and we'll reply with a real status update.",
+  "general":"Please contact us with your order number so we can look into exactly what happened and make it right."
+ }[issue];
+ return open+body+" — Grivet Outdoors";
+}
+function reviewStats(list){
+ var open=list.filter(function(r){return !r.responded;});
+ var avg=list.length?Math.round(list.reduce(function(a,r){return a+r.stars;},0)/list.length*10)/10:0;
+ var high=open.filter(function(r){return reviewPriority(r).level==="HIGH";}).length;
+ return {total:list.length,open:open.length,responded:list.length-open.length,avgStars:avg,highPriorityOpen:high};
+}
+
+function formatSize(s){var r=Math.round(Number(s)*2)/2;return (r%1===0)?String(r):r.toFixed(1);}
+function recommendSize(input,record){
+ input=input||{};
+ var usual=Number(input.usualSize),footWidth=input.footWidth||"regular";
+ if(!isFinite(usual)||usual<4||usual>18)return{ok:false,error:"Enter a usual size between 4 and 18 (half sizes fine)."};
+ usual=Math.round(usual*2)/2;
+ if(["narrow","regular","wide"].indexOf(footWidth)===-1)footWidth="regular";
+ var v=record?fitVerdict(record):null;
+ var size=usual,reasons=[];
+ var widthRec=footWidth==="wide"?"wide (2E)":(footWidth==="narrow"?"narrow (B)":"standard (D)");
+ if(!v||!v.publishable){
+  reasons.push("Not enough fit-return evidence for this model yet (n="+(v?v.n:0)+" sample records; need "+MIN_N+") — no fit claim is made, so start from your usual size "+formatSize(usual)+".");
+  if(footWidth!=="regular")reasons.push("Your "+footWidth+" foot still argues for the "+widthRec+" width if this model offers it.");
+  return{ok:true,model:record?record.model:"(no model)",usualSize:formatSize(usual),recommendedSize:formatSize(size),
+   recommendedWidth:widthRec,verdict:"insufficient-data",evidenceN:v?v.n:0,confidence:"low — insufficient data",reasons:reasons,sizeDelta:0};
+ }
+ var confidence=v.n>=80?"high":(v.n>=40?"medium":"low-medium");
+ if(v.verdict==="runs-small"){
+  size=usual+0.5;
+  reasons.push("This model runs small: "+v.tooSmall+"% of fit returns said too small vs "+v.tooLarge+"% too large (n="+v.n+" sample records) — go up a half size from your usual "+formatSize(usual)+".");
+ }else if(v.verdict==="runs-large"){
+  size=usual-0.5;
+  reasons.push("This model runs large: "+v.tooLarge+"% of fit returns said too large vs "+v.tooSmall+"% too small (n="+v.n+" sample records) — go down a half size from your usual "+formatSize(usual)+".");
+ }else if(v.verdict==="runs-narrow"){
+  reasons.push("This model runs narrow: "+v.tooNarrow+"% of fit returns said too narrow (n="+v.n+" sample records).");
+  if(footWidth==="wide"){widthRec="wide (2E)";reasons.push("With a wide foot, take the wide width at your usual length "+formatSize(usual)+" — width first, not extra length. If no wide width exists, go up a half size instead.");}
+  else if(footWidth==="regular"){reasons.push("With a regular foot, your usual length should work; if you like a roomy toe box, the wide width is the safer pick.");}
+  else{reasons.push("With a narrow foot, this model's narrow fit may actually suit you at your usual size.");}
+ }else if(v.verdict==="runs-wide"){
+  reasons.push("This model has a roomy fit: "+v.tooWide+"% of fit returns said too wide (n="+v.n+" sample records).");
+  if(footWidth==="narrow"){widthRec="narrow (B)";reasons.push("With a narrow foot, take the narrow width if offered, or consider a half size down in standard width.");}
+  else if(footWidth==="wide"){reasons.push("With a wide foot, the standard width at your usual size may already give you the room you need.");}
+  else{reasons.push("With a regular foot, expect a roomy toe box at your usual size — good for long-run swelling.");}
+ }else{
+  reasons.push("This model fits true to size in the return data ("+v.tooSmall+"% too small, "+v.tooLarge+"% too large; n="+v.n+" sample records) — order your usual "+formatSize(usual)+".");
+  if(footWidth==="wide")reasons.push("Your wide foot still argues for the wide (2E) width at that length, if offered.");
+  if(footWidth==="narrow")reasons.push("Your narrow foot may prefer the narrow (B) width at that length, if offered.");
+ }
+ /* Secondary signals: a true-to-size verdict can still hide a 20%+ minority complaint */
+ [["tooSmall","too small"],["tooLarge","too large"],["tooNarrow","too narrow"],["tooWide","too wide"]].forEach(function(pair){
+  if(v[pair[0]]>=20&&v.verdict!=="runs-"+pair[1].split(" ")[1])
+   reasons.push("Secondary signal worth knowing: "+v[pair[0]]+"% of fit returns said "+pair[1]+" (n="+v.n+") — if that describes your feet, weigh it before ordering.");
+ });
+ if(footWidth==="wide"&&v.verdict!=="runs-wide"&&v.verdict!=="runs-narrow")widthRec="wide (2E)";
+ if(size<4)size=4; if(size>18.5)size=18.5;
+ return{ok:true,model:record.model,usualSize:formatSize(usual),recommendedSize:formatSize(size),
+  recommendedWidth:widthRec,verdict:v.verdict,evidenceN:v.n,confidence:confidence+" (evidence n="+v.n+")",
+  reasons:reasons,sizeDelta:Math.round((size-usual)*2)/2};
+}
+var SAMPLE_TICKET_TYPES=[
+ {type:"Order status / WISMO",tool:"Proactive shipping + delay messages, order lookup",volume:150,rate:55},
+ {type:"Returns how-to",tool:"Returns template + clear policy page",volume:80,rate:45},
+ {type:"Sizing help",tool:"Fit notes + sizing recommender",volume:60,rate:40},
+ {type:"Delivery delay",tool:"Proactive delay templates (carrier/weather/backlog/backorder)",volume:45,rate:50},
+ {type:"Refund amount / restocking fee",tool:"Policy-true templates (human still checks the math)",volume:35,rate:20},
+ {type:"Wrong item shipped",tool:"Wrong-item template (human resolves; deflects little by design)",volume:25,rate:15},
+ {type:"Other",tool:"—",volume:25,rate:5}
+];
+function deflectionStats(rows){
+ rows=(rows||[]).map(function(r){
+  var volume=Math.max(0,Number(r.volume)||0);
+  var rate=Math.min(100,Math.max(0,Number(r.rate)||0));
+  var deflected=Math.round(volume*rate)/100;
+  return{type:r.type,tool:r.tool||"",volume:volume,rate:rate,deflected:Math.round(deflected*10)/10,
+   remaining:Math.round((volume-deflected)*10)/10};});
+ var total=rows.reduce(function(a,r){return a+r.volume;},0);
+ var deflectedTotal=Math.round(rows.reduce(function(a,r){return a+r.deflected;},0)*10)/10;
+ rows.forEach(function(r){r.share=total?Math.round(r.volume/total*1000)/10:0;});
+ var byVolume=rows.slice().sort(function(a,b){return b.volume-a.volume;});
+ var byRemaining=rows.slice().sort(function(a,b){return b.remaining-a.remaining;});
+ return{rows:rows,totalVolume:total,deflectedTotal:deflectedTotal,
+  remainingTotal:Math.round((total-deflectedTotal)*10)/10,
+  overallRate:total?Math.round(deflectedTotal/total*1000)/10:0,
+  topDrivers:byVolume.slice(0,3),topRemaining:byRemaining.slice(0,3)};
+}
+
+/* --- Wave-2 deepening: exchange-alternative flow (no-exchanges policy) ---
+   Policy says no exchanges: return + re-order. Done badly that reads as a
+   brush-off; done well it is a guided size swap — recommend the new size from
+   fit evidence, show the money math up front (15% restocking + $8.95 label on
+   discretionary returns; free + no fee when it was our error), and give the
+   customer the exact steps + a copy-ready message. Nothing is sent. */
+function exchangeAlternative(input,record){
+  input=input||{};
+  var reason=input.reason||"too-small"; /* too-small|too-large|too-narrow|too-wide|wrong-item|defective|changed-mind */
+  var ourFault=(reason==="wrong-item"||reason==="defective");
+  var price=Math.max(0,Number(input.pricePaid)||0);
+  var restocking=ourFault?0:Math.round(price*0.15*100)/100;
+  var label=ourFault?0:8.95;
+  var refund=Math.max(0,Math.round((price-restocking-label)*100)/100);
+  var steps=[],warnings=[];
+  var rec=null;
+  if(!ourFault&&reason!=="changed-mind"&&record){
+    var dir={ "too-small":0.5,"too-large":-0.5,"too-narrow":0,"too-wide":0 }[reason];
+    var usual=Number(input.currentSize);
+    if(isFinite(usual)&&usual>=4&&usual<=18){
+      rec=recommendSize({usualSize:usual+dir,footWidth:reason==="too-narrow"?"wide":reason==="too-wide"?"narrow":(input.footWidth||"regular")},record);
+    }
+  }
+  if(ourFault){
+    steps.push("We sent the wrong/defective item — that is our error, so there is no restocking fee and the return label is free.");
+    steps.push("Reply with the order number; we email a prepaid label and ship the correct pair (or refund in full — customer's choice).");
+    steps.push("No need to wait for the return to arrive before the correct pair ships, if stock allows — confirm with a human first.");
+  }else{
+    steps.push("Grivet does not do direct exchanges — the guided path is return + re-order, and here is exactly how it nets out.");
+    steps.push("Re-order the recommended size now so it does not sell out while the return travels (a human confirms stock).");
+    steps.push("Return the original pair unworn (indoor try-on fine) in the original box with the emailed label.");
+    steps.push("Refund lands at price paid minus 15% restocking minus $8.95 label — shown below before the customer commits.");
+    if(reason==="changed-mind")warnings.push("Changed-mind returns still carry the restocking fee + label under the policy page — say so plainly, before they ship.");
+  }
+  if(rec&&rec.verdict==="insufficient-data")
+    warnings.push("Fit evidence for this model is thin (n="+rec.evidenceN+") — the size suggestion is directional only; offer a human sizing chat.");
+  var name=input.name||"there",order=input.order||"[order #]",model=input.model||(record?record.model:"your shoes");
+  var sizeLine=rec?(" Based on fit returns for the "+model+", we would suggest size "+rec.recommendedSize+
+    " in "+rec.recommendedWidth+" next time (evidence n="+rec.evidenceN+" sample records)."):"";
+  var moneyLine=price>0?(" Money, up front: you paid $"+price.toFixed(2)+"; refund would be $"+refund.toFixed(2)+
+    (ourFault?" (full refund — our error, free label, no restocking fee)."
+      :" after the 15% restocking fee ($"+restocking.toFixed(2)+") and $8.95 return label.")):"";
+  var message="Hi "+name+" — let's get you into the right pair. We don't do direct exchanges, so the fastest path is return + re-order, and we'll walk it with you."+
+    sizeLine+moneyLine+
+    " Steps: 1) place the new order for the size above so it is reserved, 2) we email your return label for order "+order+
+    ", 3) send the original pair back unworn in its box. Reply here and a human will confirm stock and the label before you spend anything. — Grivet Outdoors";
+  if(ourFault)message="Hi "+name+" — we sent the wrong item on order "+order+", and we are sorry. That is our mistake: free return label, no restocking fee, and we ship the correct "+model+
+    (input.currentSize?" size "+input.currentSize:"")+" right away or refund you in full — your choice. Reply here and a human will set it up. — Grivet Outdoors";
+  return {ok:true,ourFault:ourFault,reason:reason,pricePaid:price,restockingFee:restocking,
+    labelFee:label,refund:refund,recommendation:rec,steps:steps,warnings:warnings,message:message};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={MIN_N:MIN_N,formatSize:formatSize,recommendSize:recommendSize,SAMPLE_TICKET_TYPES:SAMPLE_TICKET_TYPES,deflectionStats:deflectionStats,SAMPLE_RETURNS:SAMPLE_RETURNS,totalReturns:totalReturns,fitVerdict:fitVerdict,fitNoteText:fitNoteText,addReturnRecords:addReturnRecords,renderTemplate:renderTemplate,SAMPLE_REVIEWS:SAMPLE_REVIEWS,classifyReview:classifyReview,reviewPriority:reviewPriority,draftReviewResponse:draftReviewResponse,reviewStats:reviewStats,exchangeAlternative:exchangeAlternative};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("tabs")){
+ var KEY="grivet-customer-deflection-";
+ function fresh(){return {returns:JSON.parse(JSON.stringify(SAMPLE_RETURNS)),published:{},reviews:JSON.parse(JSON.stringify(SAMPLE_REVIEWS)),ticketStats:JSON.parse(JSON.stringify(SAMPLE_TICKET_TYPES))};}
+ var state;try{state=JSON.parse(localStorage.getItem(KEY+"state"))||null;}catch(e){state=null;}
+ if(!state||!state.returns)state=fresh();
+ if(!state.ticketStats)state.ticketStats=JSON.parse(JSON.stringify(SAMPLE_TICKET_TYPES));
+ function save(){try{localStorage.setItem(KEY+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.onclick=function(){
+   Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+   ["fit","sizing","templates","reviews","stats","exchange"].forEach(function(t){document.getElementById("tab-"+t).hidden=t!==b.dataset.tab;});};});
+ function renderFit(){
+  document.querySelector("#fitTable tbody").innerHTML=state.returns.map(function(r){var v=fitVerdict(r);
+   return "<tr><td>"+esc(r.model)+"</td><td>"+v.n+"</td><td>"+v.tooSmall+"%</td><td>"+v.tooLarge+"%</td><td>"+v.tooNarrow+"%</td><td>"+v.tooWide+"%</td><td>"+v.other+"%</td><td>"+(v.publishable?"<span class='pill'>"+esc(v.label)+"</span>":"<span class='pill warn'>"+esc(v.label)+"</span>")+"</td></tr>";}).join("");
+  document.getElementById("modelList").innerHTML=state.returns.map(function(r){return '<option value="'+esc(r.model)+'">';}).join("");
+  var sel=document.getElementById("fitModelSel"),keep=sel.value;
+  sel.innerHTML=state.returns.map(function(r){return '<option value="'+esc(r.model)+'">'+esc(r.model)+"</option>";}).join("");
+  if(keep)sel.value=keep;
+  var sz=document.getElementById("szModel"),szKeep=sz.value;
+  sz.innerHTML=state.returns.map(function(r){return '<option value="'+esc(r.model)+'">'+esc(r.model)+"</option>";}).join("");
+  if(szKeep)sz.value=szKeep;
+  var ex=document.getElementById("exModel"),exKeep=ex.value;
+  ex.innerHTML=state.returns.map(function(r){return '<option value="'+esc(r.model)+'">'+esc(r.model)+"</option>";}).join("");
+  if(exKeep)ex.value=exKeep;
+  var pub=Object.keys(state.published);
+  document.getElementById("publishedFit").innerHTML=pub.length?pub.map(function(m){return "<p><b>"+esc(m)+"</b><br>"+esc(state.published[m])+"</p>";}).join(""):"None yet.";
+  save();
+ }
+ document.getElementById("addReturn").onclick=function(){
+  var model=document.getElementById("retModel").value.trim();if(!model){document.getElementById("retMsg").textContent="Enter a model first.";return;}
+  addReturnRecords(state.returns,model,document.getElementById("retReason").value,document.getElementById("retCount").value);
+  document.getElementById("retMsg").textContent="Added. Verdicts updated.";renderFit();renderSizing();renderExchange();};
+ document.getElementById("genFit").onclick=function(){
+  var r=state.returns.filter(function(x){return x.model===document.getElementById("fitModelSel").value;})[0];
+  if(!r)return;var note=fitNoteText(r);
+  document.getElementById("fitNote").value=note;
+  document.getElementById("fitMsg").textContent=note?"Edit if needed, then approve.":"⚠ "+fitVerdict(r).label;};
+ document.getElementById("publishFit").onclick=function(){
+  var model=document.getElementById("fitModelSel").value,note=document.getElementById("fitNote").value.trim();
+  var r=state.returns.filter(function(x){return x.model===model;})[0];
+  if(!note){document.getElementById("fitMsg").textContent="Generate a note first.";return;}
+  if(r&&!fitVerdict(r).publishable){document.getElementById("fitMsg").textContent="⚠ Blocked: "+fitVerdict(r).label;return;}
+  state.published[model]=note;document.getElementById("fitMsg").textContent="Published locally (sample). In production this would update the product page after approval.";renderFit();};
+ function renderTpl(){
+  document.getElementById("tplPreview").textContent=renderTemplate(document.getElementById("tplType").value,document.getElementById("tplTone").value,
+   {name:document.getElementById("vName").value,order:document.getElementById("vOrder").value,carrier:document.getElementById("vCarrier").value,eta:document.getElementById("vEta").value,model:document.getElementById("vModel").value,size:document.getElementById("vSize").value,originalEta:document.getElementById("vOriginalEta").value,restock:document.getElementById("vRestock").value,detail:document.getElementById("vDetail").value});}
+ ["tplType","tplTone","vName","vOrder","vCarrier","vEta","vModel","vSize","vOriginalEta","vRestock","vDetail"].forEach(function(id){document.getElementById(id).addEventListener("input",renderTpl);});
+ document.getElementById("copyTpl").onclick=function(){var t=document.getElementById("tplPreview").textContent;
+  function done(){document.getElementById("copyMsg").textContent="Copied.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fb();});else fb();
+  function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){document.getElementById("copyMsg").textContent="Copy failed — select the preview text.";}ta.remove();}};
+ function renderReviews(){
+  var s=reviewStats(state.reviews);
+  document.getElementById("reviewStats").innerHTML="<p><b>"+s.total+"</b> reviews · <b>"+s.open+"</b> open · <b>"+s.responded+"</b> responded · avg <b>"+s.avgStars+"★</b> · <span class='fail'>"+s.highPriorityOpen+" high-priority open</span></p>";
+  var filter=document.getElementById("reviewFilter").value;
+  var list=state.reviews.slice().sort(function(a,b){return reviewPriority(b).score-reviewPriority(a).score;})
+    .filter(function(r){return filter==="all"||(filter==="open"?!r.responded:r.responded);});
+  document.getElementById("reviewList").innerHTML=list.length?list.map(function(r){var p=reviewPriority(r);
+   return "<div class='card' style='margin:10px 0'><div><span class='stars'>"+"★".repeat(r.stars)+"☆".repeat(5-r.stars)+"</span> <b>"+r.stars+"★</b> · "+esc(r.channel)+" · "+r.daysAgo+"d ago · issue: <b>"+esc(p.issue)+"</b> · priority <span class='pill "+(p.level==="HIGH"?"fail":p.level==="MEDIUM"?"warn":"")+"'>"+p.level+" ("+p.score+")</span>"+(r.responded?" <span class='pass'>✓ responded</span>":"")+"</div>"+
+   "<p>“"+esc(r.text)+"”</p>"+
+   "<label>Draft response (editable)</label><textarea data-draft='"+r.id+"'>"+esc(r.draft||draftReviewResponse(r))+"</textarea>"+
+   (r.responded?"":"<button data-respond='"+r.id+"'>Mark responded</button>")+"</div>";}).join(""):"<p class='small'>Nothing in this view.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-draft]"),function(ta){ta.addEventListener("input",function(){
+    state.reviews.forEach(function(r){if(r.id===ta.dataset.draft)r.draft=ta.value;});save();});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-respond]"),function(b){b.onclick=function(){
+    state.reviews.forEach(function(r){if(r.id===b.dataset.respond){r.responded=true;if(!r.draft)r.draft=draftReviewResponse(r);}});renderReviews();save();};});
+  save();
+ }
+ document.getElementById("reviewFilter").onchange=renderReviews;
+ function renderSizing(){
+  var rec=state.returns.filter(function(x){return x.model===document.getElementById("szModel").value;})[0];
+  var r=recommendSize({usualSize:document.getElementById("szUsual").value,footWidth:document.getElementById("szWidth").value},rec);
+  var out=document.getElementById("szOut");
+  if(!r.ok){out.innerHTML="<p class='fail'>"+esc(r.error)+"</p>";return;}
+  out.innerHTML="<div class='banner'>Recommended: <b>US "+esc(r.recommendedSize)+"</b> · width <b>"+esc(r.recommendedWidth)+"</b>"+
+   (r.sizeDelta?" ("+(r.sizeDelta>0?"half size up":"half size down")+" from usual "+esc(r.usualSize)+")":" (your usual size)")+
+   "<br><span class='small'>Model verdict: "+esc(r.verdict)+" · evidence n="+r.evidenceN+" sample return records · confidence: "+esc(r.confidence)+"</span></div>"+
+   "<ul>"+r.reasons.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>"+
+   "<p class='small'>Sample-data recommendation. Width availability varies by model — if the recommended width doesn't exist, the reasoning above says what to do instead. A human can override; returns data only hears from people who sent shoes back.</p>";
+ }
+ ["szModel","szUsual","szWidth"].forEach(function(id){document.getElementById(id).addEventListener("input",renderSizing);});
+ function renderStatsTable(){
+  document.querySelector("#statsTable tbody").innerHTML=state.ticketStats.map(function(r,i){
+   return "<tr><td><b>"+esc(r.type)+"</b></td><td class='small'>"+esc(r.tool)+"</td>"+
+   "<td><input type='number' min='0' data-vol='"+i+"' value='"+r.volume+"' style='max-width:110px'></td>"+
+   "<td id='share-"+i+"'></td>"+
+   "<td><input type='number' min='0' max='100' data-rate='"+i+"' value='"+r.rate+"' style='max-width:90px'></td>"+
+   "<td id='defl-"+i+"'></td><td id='rem-"+i+"'></td></tr>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-vol]"),function(inp){inp.addEventListener("input",function(){
+    state.ticketStats[+inp.dataset.vol].volume=Number(inp.value)||0;save();renderStatsSummary();});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"),function(inp){inp.addEventListener("input",function(){
+    state.ticketStats[+inp.dataset.rate].rate=Number(inp.value)||0;save();renderStatsSummary();});});
+  renderStatsSummary();
+ }
+ function renderStatsSummary(){
+  var s=deflectionStats(state.ticketStats);
+  s.rows.forEach(function(r,i){
+   document.getElementById("share-"+i).textContent=r.share+"%";
+   document.getElementById("defl-"+i).textContent=r.deflected;
+   document.getElementById("rem-"+i).textContent=r.remaining;});
+  document.getElementById("statsSummary").innerHTML=
+   "<p>Sample week: <b>"+s.totalVolume+"</b> tickets → est. <b class='pass'>"+s.deflectedTotal+" deflected ("+s.overallRate+"%)</b>, "+
+   "<b>"+s.remainingTotal+"</b> still reach staff. <span class='small'>All figures are editable sample assumptions — not a forecast or a promise.</span></p>"+
+   s.rows.map(function(r){var w=s.totalVolume?Math.round(r.volume/s.totalVolume*100):0;
+    return "<div class='small' style='margin:3px 0'>"+esc(r.type)+" — "+r.volume+"/wk ("+r.share+"%)"+
+    "<div style='background:#E9E2D2;border-radius:6px;height:14px'><div style='background:#E86A2C;height:14px;border-radius:6px;width:"+w+"%'></div></div></div>";}).join("");
+  document.getElementById("statsDrivers").innerHTML=
+   "<p><b>Biggest drivers:</b> "+s.topDrivers.map(function(r){return esc(r.type)+" ("+r.volume+"/wk, "+r.share+"%)";}).join(" · ")+"</p>"+
+   "<p><b>Still reaching staff after deflection:</b> "+s.topRemaining.map(function(r){return esc(r.type)+" ("+r.remaining+"/wk)";}).join(" · ")+"</p>";
+ }
+ function renderExchange(){
+  var model=document.getElementById("exModel").value;
+  var record=null;state.returns.forEach(function(r){if(r.model===model)record=r;});
+  var res=exchangeAlternative({reason:document.getElementById("exReason").value,
+   currentSize:document.getElementById("exSize").value,pricePaid:document.getElementById("exPrice").value,
+   name:document.getElementById("exName").value,order:document.getElementById("exOrder").value,model:model},record);
+  var rec=res.recommendation;
+  document.getElementById("exOut").innerHTML=
+   (res.ourFault?"<p class='banner'>Our error — free label, no restocking fee, full refund or correct pair. The customer pays nothing for our mistake.</p>":"")+
+   (rec?"<p>Next size to try: <b>"+esc(rec.recommendedSize)+"</b> · width <b>"+esc(rec.recommendedWidth)+"</b>"+
+     "<br><span class='small'>Model verdict: "+esc(rec.verdict)+" · evidence n="+rec.evidenceN+" sample return records · confidence: "+esc(rec.confidence)+"</span></p>"+
+     "<ul>"+rec.reasons.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>":"")+
+   "<p><b>Money, up front (sample price):</b> paid $"+res.pricePaid.toFixed(2)+" → refund <b>$"+res.refund.toFixed(2)+"</b>"+
+   (res.ourFault?" (full — our error)":" after 15% restocking ($"+res.restockingFee.toFixed(2)+") + $8.95 label")+"</p>"+
+   "<ol>"+res.steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ol>"+
+   res.warnings.map(function(w){return "<p class='small warn'>⚠ "+esc(w)+"</p>";}).join("")+
+   "<h3>Copy-ready message</h3><pre id='exMsg'>"+esc(res.message)+"</pre>";
+ }
+ ["exModel","exReason","exSize","exPrice","exName","exOrder"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",renderExchange);});
+ document.getElementById("copyEx").onclick=function(){
+  var t=document.getElementById("exMsg").textContent;
+  function done(){document.getElementById("copyExMsg").textContent="Copied.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){document.getElementById("copyExMsg").textContent="Copy failed — select the message text.";});
+  else{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+   try{document.execCommand("copy");done();}catch(e){document.getElementById("copyExMsg").textContent="Copy failed — select the message text.";}ta.remove();}};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();document.getElementById("fitNote").value="";renderFit();renderSizing();renderTpl();renderReviews();renderStatsTable();renderExchange();};
+ renderFit();renderSizing();renderTpl();renderReviews();renderStatsTable();renderExchange();
+}
+</script></body></html>

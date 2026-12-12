@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse Staff Assistant — Grivet Outdoors (Prototype)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:18px;background:#F7F5F0;color:#1C2420;line-height:1.45}
+header{background:#14342B;color:#fff;padding:18px 20px}header a{color:#FFD9C4}header h1{margin:4px 0;font-size:26px}.brand{letter-spacing:.08em;font-weight:700;font-size:14px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;font-size:14px;vertical-align:middle}
+main{max-width:920px;margin:0 auto;padding:18px}nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:2px solid #14342B;background:#fff;color:#1C2420;border-radius:12px;padding:12px 16px;min-height:52px}
+button.primary{background:#E86A2C;border-color:#E86A2C;color:#fff;font-weight:700}button.on{background:#14342B;color:#fff}
+.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:16px;margin:12px 0}
+#chat{min-height:300px}.msg{margin:10px 0;padding:12px 14px;border-radius:14px;max-width:88%}.me{background:#14342B;color:#fff;margin-left:auto}.bot{background:#EFE9DC}
+.src{font-size:15px;color:#5a4a2a;margin-top:8px;font-weight:600}.conf{font-size:14px;color:#666}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:16px;padding:10px 12px}
+form.ask{display:flex;gap:8px}input,select{font:inherit;padding:12px;border:2px solid #999;border-radius:12px;min-height:52px}form.ask input{flex:1;min-width:0}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #e3ddd0;text-align:left;vertical-align:top}
+.ok{color:#1E7A46;font-weight:700}.warn{color:#B7791F;font-weight:700}.bad{color:#B3261E;font-weight:700}
+footer{max-width:920px;margin:0 auto;padding:18px;color:#555;font-size:15px}.hidden{display:none}textarea,select{font:inherit;padding:12px;border:2px solid #999;border-radius:12px;width:100%}label{display:block;font-weight:650;margin:10px 0 4px}.followups{margin:4px 0 14px}.followups span{font-weight:700}.leadbadge{background:#1E7A46}
+
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}td,th{padding:8px 6px;font-size:15px}}
+</style></head><body>
+<header><div class="brand">GRIVET OUTDOORS — Warehouse Systems</div><h1>Warehouse Staff Assistant <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All systems</a></header>
+<main>
+<p>Ask a warehouse question in plain words. Answers come only from the embedded knowledge base below and cite their source rule. If it doesn't know, it says so — it never guesses. <strong>Prototype:</strong> this uses an embedded sample KB (100+ entries across all ten warehouse functions) built from public policies + study-derived SOP content, with inferred content marked as inferred; the live version trains on Grivet's real SOPs.</p>
+<nav class="tabs">
+<button id="tab-chat" class="on" onclick="show('chat')">💬 Ask</button>
+<button id="tab-kb" onclick="show('kb')">📚 Knowledge base</button>
+<button id="tab-log" onclick="show('log')">📊 Leadership log</button>
+</nav>
+
+<section id="view-chat">
+<div class="card"><strong>Try a sample question:</strong><div class="chips" id="samples"></div></div>
+<div class="card" id="chat" aria-live="polite"></div>
+<form class="ask" onsubmit="return ask(event)"><input id="q" placeholder="e.g. What is the restock fee on a return?" autocomplete="off"><button class="primary" type="submit">Ask</button></form>
+</section>
+
+<section id="view-kb" class="hidden">
+<div class="card"><label>Search the KB <input id="kbq" oninput="renderKB()" placeholder="keyword…"></label>
+<label> Category <select id="kbcat" onchange="renderKB()"><option value="">All categories</option></select></label>
+<p id="kbcount"></p><div id="kblist"></div></div>
+</section>
+
+<section id="view-log" class="hidden">
+<div class="card"><h2>Leadership log</h2>
+<p>Every question asked here is logged on this device. Seeded entries are labeled <span class="badge">SAMPLE</span> so this view isn't empty in the demo. Top questions show where training/process is unclear; unanswered questions are the KB to-do list.</p>
+<div id="logsummary"></div><h3>Top questions</h3><div id="topq"></div>
+<h3>Category breakdown</h3><div id="catbreak"></div>
+<h3>Unanswered — “I don't know” list</h3>
+<p>Leadership: turn any unanswered question into a live KB entry. Draft the answer, save it, and staff can get it immediately — marked <span class="badge leadbadge">LEAD-ADDED</span> and persisted on this device.</p>
+<div id="unans"></div><div id="draftbox"></div>
+<h3>Lead-added KB entries</h3><div id="leadentries"></div>
+<h3>KB coverage-gap report</h3>
+<p>Where staff ask but the KB is thin: unanswered questions weigh most, then “not helpful” feedback, then heavy use of a thin category. Categories with entries but zero questions are flagged stale — possibly undiscoverable wording, not a gap.</p>
+<div id="coverage"></div>
+<h3>Answer feedback</h3><div id="feedbacksum"></div>
+<h3>Shift-handover digest</h3>
+<p>One copyable block for the next shift, generated from the log, feedback, and lead-added entries on this device.</p>
+<textarea id="handover" rows="7" readonly></textarea>
+<button onclick="copyHandover()">Copy handover</button>
+<button onclick="downloadHandover()">Download handover (.txt)</button>
+<h3>Recent log</h3><div id="recent"></div>
+<button onclick="clearLog()">Clear my logged questions (keeps SAMPLE seed)</button></div>
+</section>
+</main>
+<footer>Prototype with SAMPLE data for demonstration only — not connected to Grivet systems, not for live warehouse decisions. Policy figures shown (15% restocking, $8.95 label) are from Grivet's public refund policy page as captured in the Dec 11, 2026 study; verify before live use.</footer>
+
+<script>
+/*PURE-BEGIN*/
+const SYNONYMS={restock:'restocking',restocking:'restocking',fee:'restocking',charge:'restocking',deduction:'restocking',
+label:'label',prepaid:'label',mispick:'wrong',mispicked:'wrong',incorrect:'wrong',mistake:'wrong',
+worn:'worn',used:'worn',dirty:'worn',run:'worn',ran:'worn',box:'box',packaging:'box',carton:'box',
+fnsku:'fnsku',barcode:'barcode',scan:'scan',scanning:'scan',width:'width',wide:'width',narrow:'width',
+refund:'refund',money:'refund',exchange:'exchange',swap:'exchange',defect:'defective',defective:'defective',broken:'defective',
+ebay:'ebay',resale:'resale',resell:'resale',grade:'grade',grading:'grade',prep:'prep',prepping:'prep',
+pick:'pick',picking:'pick',pack:'pack',packing:'pack',count:'count',counting:'count',cycle:'count',
+amazon:'amazon',walmart:'walmart',shopify:'shopify',safety:'safety',forklift:'forklift',heat:'heat',hot:'heat'};
+const STOP=new Set('the a an is are do does how what when where who why can i we you to of for on in at and or if it this that with my our me get got be should'.split(' '));
+function tokens(text){return String(text||'').toLowerCase().replace(/[^a-z0-9.%$ ]/g,' ').split(/\s+/).filter(Boolean)
+ .map(w=>SYNONYMS[w]||w.replace(/(ing|ed|es|s)$/,'')).filter(w=>w.length>1&&!STOP.has(w));}
+function scoreEntry(entry,qtoks,qraw){
+  let s=0;const kw=entry.keywords.map(k=>k.toLowerCase());
+  for(const phrase of kw){if(phrase.includes(' ')&&qraw.includes(phrase))s+=4;}
+  const kwToks=new Set(kw.flatMap(k=>tokens(k))), titleToks=new Set(tokens(entry.title)), ansToks=new Set(tokens(entry.answer));
+  for(const t of qtoks){if(kwToks.has(t))s+=2.5; if(titleToks.has(t))s+=2; if(ansToks.has(t))s+=0.4;}
+  return Math.round(s*10)/10;
+}
+const CONFIDENCE_THRESHOLD=3;
+function retrieve(kb,question){
+  const qraw=String(question||'').toLowerCase(), qtoks=[...new Set(tokens(question))];
+  const ranked=kb.map(e=>({entry:e,score:scoreEntry(e,qtoks,qraw)})).sort((a,b)=>b.score-a.score);
+  const top=ranked[0]||{score:0};
+  if(!top.entry||top.score<CONFIDENCE_THRESHOLD)return{answered:false,answer:"I don't know — ask a lead",source:null,score:top.score,ranked:ranked.slice(0,3)};
+  return{answered:true,answer:top.entry.answer,source:top.entry.source,category:top.entry.category,title:top.entry.title,entryId:top.entry.id,leadAdded:!!top.entry.leadAdded,score:top.score,
+    followUps:followUpQuestions(kb,top.entry,3),
+    also:ranked.slice(1,4).filter(r=>r.score>=CONFIDENCE_THRESHOLD).map(r=>r.entry.title)};
+}
+function summarizeLog(log){
+  const norm=q=>q.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+  const counts={},cats={},unanswered=[];
+  for(const e of log){const k=norm(e.question);counts[k]=(counts[k]||0)+1;
+    const c=e.answered?(e.category||'Other'):'Unanswered';cats[c]=(cats[c]||0)+1;
+    if(!e.answered)unanswered.push(e);}
+  return{total:log.length,answered:log.filter(e=>e.answered).length,unanswered,
+    top:Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([question,count])=>({question,count})),
+    categories:Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([category,count])=>({category,count}))};
+}
+
+/* Related entries + suggested follow-ups: shared category and keyword/title token overlap. */
+function relatedEntries(kb,entry,limit){
+  if(!entry)return[];
+  const mine=new Set([...tokens(entry.title),...entry.keywords.flatMap(k=>tokens(k))]);
+  return kb.filter(e=>e.id!==entry.id).map(e=>{
+    const theirs=new Set([...tokens(e.title),...e.keywords.flatMap(k=>tokens(k))]);
+    let overlap=0;for(const t of mine)if(theirs.has(t))overlap++;
+    return{entry:e,score:overlap+(e.category===entry.category?2:0)};
+  }).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.entry.id-b.entry.id)
+    .slice(0,limit||3).map(r=>r.entry);
+}
+function followUpQuestions(kb,entry,limit){
+  return relatedEntries(kb,entry,limit).map(e=>({id:e.id,title:e.title,category:e.category,
+    question:'Tell me about: '+e.title}));
+}
+/* Lead-drafted KB entry from an unanswered question. Pure: validates, derives keywords. */
+function makeLeadEntry(input,existingKb){
+  const question=String((input&&input.question)||'').trim();
+  const answer=String((input&&input.answer)||'').trim();
+  const category=String((input&&input.category)||'').trim()||'Lead-added';
+  const leadName=String((input&&input.leadName)||'').trim()||'unnamed lead';
+  if(!question)return{ok:false,error:'Question is required.'};
+  if(answer.length<20)return{ok:false,error:'Answer is too short — write the actual procedure (20+ characters) so staff can act on it.'};
+  const kb=Array.isArray(existingKb)?existingKb:[];
+  const norm=q=>q.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+  if(kb.some(e=>norm(e.title)===norm(question)||norm(e.leadQuestion||'')===norm(question)))
+    return{ok:false,error:'An entry for this question already exists in the KB.'};
+  const maxId=kb.reduce((m,e)=>Math.max(m,Number(e.id)||0),0);
+  const keywords=[...new Set(tokens(question))].slice(0,8);
+  return{ok:true,entry:{id:maxId+1,category,title:question,keywords:keywords.length?keywords:['lead added'],
+    answer,source:'Lead-added by '+leadName+' — verify against the written SOP before treating as policy',
+    leadAdded:true,leadQuestion:question,leadName,addedAt:(input&&input.addedAt)||null}};
+}
+function mergeKB(base,leadEntries){
+  const seen=new Set(),out=[];
+  for(const e of [...(base||[]),...(leadEntries||[])]){
+    const key=String(e.id)+'|'+String(e.title||'').toLowerCase();
+    if(seen.has(key))continue;seen.add(key);out.push(e);
+  }
+  return out;
+}
+/* Unanswered log questions that no lead entry has resolved yet (deduped, newest last). */
+function unresolvedUnanswered(log,leadEntries){
+  const norm=q=>String(q||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+  const resolved=new Set((leadEntries||[]).map(e=>norm(e.leadQuestion||e.title)));
+  const seen=new Set(),out=[];
+  for(const e of (log||[])){
+    if(e.answered)continue;const k=norm(e.question);
+    if(resolved.has(k)||seen.has(k))continue;seen.add(k);out.push(e);
+  }
+  return out;
+}
+
+/* --- Wave-2: KB coverage-gap report, answer feedback, shift handover --- */
+function feedbackSummary(feedback){
+  const byEntry={};let helpful=0,notHelpful=0;
+  for(const f of (feedback||[])){
+    const k=String(f.entryId==null?"unknown":f.entryId);
+    byEntry[k]=byEntry[k]||{entryId:f.entryId,title:f.title||"",helpful:0,notHelpful:0};
+    if(f.helpful){byEntry[k].helpful++;helpful++;}else{byEntry[k].notHelpful++;notHelpful++;}
+  }
+  const worst=Object.values(byEntry).filter(e=>e.notHelpful>0)
+    .sort((a,b)=>b.notHelpful-a.notHelpful||a.helpful-b.helpful);
+  return {total:helpful+notHelpful,helpful,notHelpful,
+    helpfulPct:(helpful+notHelpful)?Math.round(helpful/(helpful+notHelpful)*1000)/10:null,worst};
+}
+/* Coverage gaps: where staff ask but the KB is thin. Gap score per category =
+   unanswered questions x3 + not-helpful feedback x2 + answered questions in a
+   category with few entries. Categories with entries but zero questions are
+   flagged stale (maybe undiscoverable wording), never counted as gaps. */
+function coverageGapReport(kb,log,feedback){
+  const cats={};
+  const cat=c=>cats[c]=cats[c]||{category:c,entries:0,questions:0,answered:0,unanswered:0,notHelpful:0};
+  for(const e of (kb||[]))cat(e.category||"Other").entries++;
+  for(const e of (log||[])){
+    if(e.answered){const c=cat(e.category||"Other");c.questions++;c.answered++;}
+    else{const c=cat("Unanswered (no category)");c.questions++;c.unanswered++;}
+  }
+  const titleToCat={};(kb||[]).forEach(e=>titleToCat[e.title]=e.category);
+  for(const f of (feedback||[]))if(!f.helpful)cat(titleToCat[f.title]||"Other").notHelpful++;
+  const rows=Object.values(cats).map(c=>Object.assign({},c,{
+    gapScore:c.unanswered*3+c.notHelpful*2+(c.entries>0&&c.entries<5?c.answered:0),
+    stale:c.entries>0&&c.questions===0,
+    thin:c.entries>0&&c.entries<5&&c.questions>0}))
+    .sort((a,b)=>b.gapScore-a.gapScore||b.questions-a.questions);
+  return {rows,totalEntries:(kb||[]).length,
+    staleCategories:rows.filter(r=>r.stale).map(r=>r.category),
+    topGaps:rows.filter(r=>r.gapScore>0).slice(0,5)};
+}
+function shiftHandoverDigest(log,feedback,leadEntries,opts){
+  const o=Object.assign({recent:8},opts||{});
+  const s=summarizeLog(log||[]), fb=feedbackSummary(feedback||[]);
+  const unresolved=unresolvedUnanswered(log||[],leadEntries||[]);
+  const lines=["SHIFT HANDOVER — Warehouse Staff Assistant (SAMPLE/prototype data)",
+    "Questions logged: "+s.total+" ("+s.answered+" answered, "+s.unanswered.length+" unanswered).",
+    "Answer feedback: "+fb.total+" ratings"+(fb.helpfulPct===null?"":", "+fb.helpfulPct+"% helpful")+"."];
+  if(fb.worst.length)lines.push("Answers marked not helpful (fix wording first): "+
+    fb.worst.slice(0,5).map(e=>e.title+" ("+e.notHelpful+"x)").join("; ")+".");
+  if(s.top.length)lines.push("Most asked: "+s.top.slice(0,5).map(t=>'"'+t.question+'" x'+t.count).join("; ")+".");
+  if(unresolved.length)lines.push("Still unanswered — lead to draft KB entries: "+
+    unresolved.slice(0,o.recent).map(e=>'"'+e.question+'"').join("; ")+".");
+  else lines.push("No unresolved unanswered questions.");
+  if((leadEntries||[]).length)lines.push("Lead-added KB entries live: "+
+    leadEntries.map(e=>e.title).join("; ")+".");
+  lines.push("Prototype only — verify against written SOPs before treating any answer as policy.");
+  return lines.join("\n");
+}
+/*PURE-END*/
+
+const KB=[
+{id:1,category:'Returns',title:'Restocking fee — 15%',keywords:['restocking fee','restock fee','15%','deduction'],answer:'The public refund policy charges a 15% restocking fee on all returns, unless the item is defective or we mispicked it. Do not invent extra deductions — if a deduction beyond 15% seems needed, stop and get a lead; unexplained refund variance is a top customer complaint.',source:'Returns policy — restocking (public refund policy page)'},
+{id:2,category:'Returns',title:'Return label — $8.95',keywords:['return label','$8.95','label cost','prepaid label'],answer:'A return label costs the customer $8.95 on a standard (discretionary) return. If we shipped the wrong item or the item is defective, the customer should not pay for our mistake — escalate to a lead for a free label rather than charging $8.95.',source:'Returns policy — label (public refund policy page)'},
+{id:3,category:'Returns',title:'Return window — lifetime, with conditions',keywords:['return window','how long','lifetime','30 days','deadline'],answer:'Policy page: lifetime returns, but shoes must be unworn other than trying on, in original packaging with the box. After 30 days, new items get store credit only; used items past 30 days are not accepted. Note: the FAQ page has read differently ("30 days even if you\'ve run in them") — the pages disagree, so for a borderline case ask a lead instead of quoting either page to the customer.',source:'Returns policy — window (policy page vs FAQ discrepancy flagged in study)'},
+{id:4,category:'Returns',title:'Box required',keywords:['box required','no box','original packaging','missing box'],answer:'Original packaging and the shoe box are required for a standard return. No box = not Grade A. Route it to grading (likely B/C depending on condition) and ask a lead before promising any refund amount.',source:'Returns policy — packaging'},
+{id:5,category:'Returns',title:'Worn / run-in shoes returned',keywords:['worn shoes','ran in them','dirty return','used return'],answer:'Policy says unworn other than trying on. Check outsole wear, insole compression, odor, pet hair and creasing. Visible wear = Grade C at best, never restock as new. Used items past 30 days are not accepted per policy — lead decides borderline cases; photograph the condition either way.',source:'Returns SOP — grading inspection points (study-derived)'},
+{id:6,category:'Returns',title:'Grade A — like new',keywords:['grade a','like new','restock as new'],answer:'Grade A: unworn other than try-on, no outsole wear, no odor/hair, box intact with correct size label, matching pair. Route: restock as new at full price, fast, while size/season still sell. When in doubt between A and B, choose B — a B sold as A comes back angrier.',source:'Returns SOP — grading A/B/C/D (study-derived)'},
+{id:7,category:'Returns',title:'Grade B — open box / light try-on',keywords:['grade b','open box','light try-on','gently used'],answer:'Grade B: opened or light try-on marks, minor box damage, still clean and complete. Route: disclosed open-box / eBay GENTLY_USED / outlet — never back into new stock. Photograph actual condition, including any flaw close-up.',source:'Returns SOP — grading A/B/C/D (study-derived)'},
+{id:8,category:'Returns',title:'Grade C — visible wear',keywords:['grade c','visible wear','incomplete'],answer:'Grade C: visible wear, odor, heavy creasing, missing box/inserts, or mismatched accessories. Route: eBay USED with honest defect notes if sellable, otherwise liquidation/donate per lead. Never new channels (Shopify/Amazon/Walmart as new).',source:'Returns SOP — grading A/B/C/D (study-derived)'},
+{id:9,category:'Returns',title:'Grade D — unsellable',keywords:['grade d','unsellable','throw away','donate'],answer:'Grade D: unsellable — structural damage, contamination, single shoe, or hygiene issue. Route: donate/recycle/write-off per lead sign-off. Log it; do not quietly bin stock without a record.',source:'Returns SOP — grading A/B/C/D (study-derived)'},
+{id:10,category:'Returns',title:'Wrong item shipped to customer',keywords:['wrong item','wrong size shipped','mispick','customer got wrong'],answer:'Our mistake, our cost: apologize, no restocking fee, no $8.95 label charge, prepaid return of the wrong item, reship correct item or refund. Log the error (ordered vs shipped SKU/size, location, shift) — wrong-size/wrong-item is the #1 complaint theme and the log is how it gets fixed.',source:'Returns SOP — wrong-item procedure (study-derived)'},
+{id:11,category:'Returns',title:'Defective shoe / brand claim',keywords:['defective','defect','brand claim','warranty','sole separating'],answer:'Separate brand defect from wear at intake: manufacturing defect (bond failure, stitching, hardware) = brand claim with photos, no restocking fee to customer. Wear/damage from use = policy grading. Photograph defect + size label + box before routing; without photos the claim is unwinnable.',source:'Returns SOP — defect vs wear (study-derived)'},
+{id:12,category:'Returns',title:'No exchanges — return and re-order',keywords:['exchange','swap size','exchange policy'],answer:'There are no direct exchanges: the customer returns and re-orders. Help them re-order the right size (check width — too narrow is a hidden fit cause) so the second order sticks. Do not promise an exchange the system cannot do.',source:'Returns policy — no exchanges (public FAQ)'},
+{id:13,category:'Returns',title:'Fraud / swap / empty box',keywords:['fraud','empty box','swap','decoy','wrong shoe in box'],answer:'If the returned item does not match the order (different shoe, decoy, empty box, tampered label): stop, photograph everything as received, keep packaging, escalate to a lead. Do not process the refund and do not accuse the customer yourself.',source:'Returns SOP — fraud checks (study-derived)'},
+{id:14,category:'Returns',title:'Refund timing questions',keywords:['refund timing','when refund','how long refund'],answer:'Do not quote a refund date you cannot verify — policy and FAQ timelines have differed. Confirm the return is received and graded, then give the customer the lead-approved timeline or hand off to customer service with the order number.',source:'Returns policy — timelines (discrepancy flagged in study)'},
+{id:15,category:'FBA Prep',title:'FBA prep is now seller-side (Jan 2026)',keywords:['fba prep','amazon prep','prep service','january 2026'],answer:'Amazon ended US FBA prep/labeling on Jan 1, 2026 — prep is fully on us now. Unprepped units can lose reimbursement eligibility and draw inbound defect fees. Every unit leaves here prepped and labeled; verify current rules in Seller Central before quoting specifics.',source:'FBA prep — 2026 change (study; verify in Seller Central)'},
+{id:16,category:'FBA Prep',title:'FNSKU label per variant',keywords:['fnsku','amazon label','label each unit'],answer:'Every FBA unit gets its FNSKU label for that exact size/color/condition. A 9.5 label on a 9 shoe creates a wrong-size defect at Amazon. Scan-verify label against shoe size label before sealing.',source:'FBA prep SOP — FNSKU (study-derived)'},
+{id:17,category:'FBA Prep',title:'Cover manufacturer barcodes',keywords:['cover barcode','manufacturer barcode','upc showing'],answer:'Cover the manufacturer barcode so only the FNSKU scans at Amazon. Two scannable barcodes = mis-received inventory. Check every face of the box before it goes in the carton.',source:'FBA prep SOP — barcodes (study-derived)'},
+{id:18,category:'FBA Prep',title:'Footwear packaging for FBA',keywords:['fba packaging','poly bag','suffocation warning','shoebox fba'],answer:'Footwear ships boxed or poly-bagged with suffocation warning; nothing exposed, no loose pairs. Box must be sturdy enough to survive Amazon handling — a crushed box becomes a damaged-unit defect.',source:'FBA prep SOP — packaging (study-derived)'},
+{id:19,category:'FBA Prep',title:'Used/open-box never to FBA as new',keywords:['used to amazon','open box fba','grade b amazon'],answer:'Only Grade A/new units go to FBA as new. Grade B/C goes to eBay/outlet with disclosure. Used-as-new on Amazon is an account-health defect on the biggest channel.',source:'Channel rules — Amazon condition (study-derived)'},
+{id:20,category:'Pick/Pack',title:'Scan-verify at pick AND pack',keywords:['scan verify','scan at pack','pick verification'],answer:'Scan at pick and again at pack. Visual size checks fail on look-alike boxes — size 8 ordered / size 10 shipped is exactly a pack-check failure. A mispick caught at scan costs cents; one that reaches the customer costs freight, refund handling, and possibly a marketplace defect.',source:'Pick/pack SOP — scan verification (study-derived)'},
+{id:21,category:'Pick/Pack',title:'Size / width matrix traps',keywords:['size matrix','width','wide width','9.5 vs 9','half size'],answer:'Check three things every pick: size (9 vs 9.5), width (medium vs wide/2E/4E), and colorway. Same style in neighboring slots is the classic trap — read the full size label, not just the style name. Width is a hidden return cause: a wide foot in a medium shoe comes back.',source:'Pick/pack SOP — size/width matrix (study-derived)'},
+{id:22,category:'Pick/Pack',title:'Look-alike colorways',keywords:['look alike','colorway','similar boxes','wrong color'],answer:'Never trust box color or shelf position for colorway. Match the color code on the size label to the pick ticket. If two colorways sit side by side, flag it to a lead — look-alikes should be separated by a bay.',source:'Pick/pack SOP — look-alikes (study-derived)'},
+{id:23,category:'Pick/Pack',title:'Carton size / DIM weight',keywords:['carton','box size','dim weight','oversize box'],answer:'Use the smallest carton that protects the shoebox — shoeboxes are bulky and light, so oversize cartons get billed on dimensional weight and tax every order. The shoebox is part of the product; do not crush it to fit a smaller carton.',source:'Pack SOP — cartonization (study-derived)'},
+{id:24,category:'Pick/Pack',title:'Carrier cutoff',keywords:['cutoff','carrier pickup','ship today','late shipment'],answer:'Protect the carrier cutoff: marketplace late-shipment metrics damage account health. If an order cannot make cutoff honestly, flag it to a lead before the cutoff passes — never mark shipped before it ships.',source:'Outbound SOP — cutoff discipline (study-derived)'},
+{id:25,category:'Pick/Pack',title:'Pack-size / multi-pack SKUs',keywords:['multi pack','4 pack','pack size','socks pack'],answer:'Check pack quantity on the label vs the order (a 4-pack of socks shipped as 1 is a known error pattern). If the barcode and the contents disagree, quarantine and tell a lead — that is master-data, not a picker problem.',source:'Pick/pack SOP — pack SKUs (study-derived)'},
+{id:26,category:'Channels',title:'Amazon rules — defects & late ship',keywords:['amazon rules','account health','defect rate','late ship amazon'],answer:'Amazon thresholds are strict (defects, late shipment, cancellations, valid tracking — verify current numbers in Seller Central). Warehouse errors become account-health damage: scan-verify, ship on time, never send used as new, never cancel for phantom stock without telling a lead.',source:'Channel rules — Amazon (study; verify thresholds)'},
+{id:27,category:'Channels',title:'eBay rules — honest condition',keywords:['ebay rules','ebay condition','used listing'],answer:'eBay is the disclosed-resale channel: USED vs GENTLY_USED in the title, specific defect notes, photos of the actual pair. Conservative grading there earns "better than described" — keep that standard; it is the model for every channel.',source:'Channel rules — eBay (study-derived)'},
+{id:28,category:'Channels',title:'Walmart rules',keywords:['walmart rules','walmart marketplace','wfs'],answer:'Walmart Marketplace orders follow the same scan-verify and condition rules as Shopify/Amazon: new means new, ship on time, valid tracking. WFS inbound follows Walmart prep/label rules — check the current spec before a WFS shipment, do not assume FBA rules transfer.',source:'Channel rules — Walmart (study-derived)'},
+{id:29,category:'Channels',title:'Shopify / store orders',keywords:['shopify order','website order','store pickup'],answer:'Shopify is the website/store system of record for at least some stock. Pick website orders with the same scan discipline as marketplace orders, and keep store-pickup pairs labeled and separated so they are not re-picked for shipping.',source:'Channel rules — Shopify (study-derived)'},
+{id:30,category:'Channels',title:'Last pair / oversell risk',keywords:['last pair','oversell','sold out','phantom stock'],answer:'The same pair is promised to Shopify, Amazon, eBay, Walmart and stores. If you pick the last pair, or cannot find a pair the system says exists, tell a lead immediately — phantom stock becomes cancellations and account-health damage on every channel.',source:'Inventory SOP — one pool, many promises (study-derived)'},
+{id:31,category:'eBay Resale',title:'Routing returns to eBay',keywords:['route to ebay','ebay routing','resale routing'],answer:'Grade B → eBay GENTLY_USED or outlet; Grade C sellable → eBay USED with defect notes; Grade A → restock new; Grade D → donate/write-off. Item-level eBay resale recovers far more than bulk liquidation for shoes — list it, do not bulk-dump sellable pairs.',source:'Resale routing SOP (study-derived)'},
+{id:32,category:'eBay Resale',title:'eBay title formula',keywords:['ebay title','listing title','title format'],answer:'Title pattern: Brand + Gender + Model, Color, Size — plus USED or GENTLY_USED. Include width if not medium. The size in the title must match the size label photo, every time.',source:'eBay listing SOP (study-derived)'},
+{id:33,category:'eBay Resale',title:'eBay photos',keywords:['ebay photos','listing photos','lightbox'],answer:'Photograph the actual pair: both shoes, outsole, insole, size label, and a close-up of any flaw. Stock photos on used shoes guarantee a second return. Clean background/lightbox, no filters that hide wear.',source:'eBay listing SOP — photos (study-derived)'},
+{id:34,category:'Inventory',title:'Cycle counts — ABC',keywords:['cycle count','counting','abc count','inventory count'],answer:'Count continuously, not once a year: A movers most often, B quarterly, C semi-annually (cadence to confirm with lead). Blind counts — count the shelf, then compare to the system. Root-cause every variance; a wrong putaway corrupts two SKUs at once.',source:'Inventory SOP — cycle counting (study-derived)'},
+{id:35,category:'Inventory',title:'Putaway — scan into location',keywords:['putaway','put away','wrong slot','location'],answer:'Scan every putaway into its location, sizes in order, size label facing the aisle. A 9.5 in the 9 slot is a permanent mispick and a phantom stockout at the same time. If the slot is full, do not freelance a new home — ask a lead.',source:'Receiving SOP — putaway (study-derived)'},
+{id:36,category:'Inventory',title:'Receiving — spot-check size runs',keywords:['receiving','inbound','size run','carton check'],answer:'At receiving: count cases, spot-open for size/color, QC a sample. The classic footwear trap is the right style with the wrong size run in the carton. Label anything without a per-variant barcode at receiving — never later.',source:'Receiving SOP (study-derived)'},
+{id:37,category:'Inventory',title:'Broken size runs',keywords:['broken run','only sizes left','tail sizes','dead stock'],answer:'A broken run (core sizes gone, only tails like 7 and 13 left) needs a decision: consolidate, mark down, move channel, or outlet. Flag broken runs to a lead instead of letting tails strand in the slot.',source:'Inventory SOP — broken runs (study-derived)'},
+{id:38,category:'Safety',title:'Heat — no HVAC warehouse',keywords:['heat','hot warehouse','hvac','summer'],answer:'The warehouse has no HVAC (per employee reviews) and Memphis summer is serious: hydrate, take shade/rest breaks, watch buddies for heat-illness signs (dizziness, nausea, confusion = stop and get a lead/medical help). No quota is worth a heat injury.',source:'Safety SOP — heat (study-derived; confirm site plan)'},
+{id:39,category:'Safety',title:'Forklift & pedestrian safety',keywords:['forklift','pedestrian','aisle safety'],answer:'Only certified/evaluated operators drive forklifts. Pedestrians stay out of forklift paths, make eye contact before crossing, never ride forks. Report rack damage immediately and tag it out — damaged rack gets inspected, not loaded.',source:'Safety SOP — forklifts (study-derived)'},
+{id:40,category:'Safety',title:'Exits, sprinklers, stacking',keywords:['sprinkler','exit blocked','stacking','fire safety'],answer:'Keep exits clear and illuminated, keep 18 inches of clearance below sprinklers, keep cardboard out of flue spaces, respect stack limits and rack placards. If you see a blocked exit, clear it or report it the same shift.',source:'Safety SOP — fire/egress (study-derived)'},
+{id:41,category:'Safety',title:'Heavy / dirty returns handling',keywords:['heavy lifting','dirty items','lifting'],answer:'Returns include heavy and dirty items: lift with legs, team-lift awkward cartons, gloves for soiled product, wash hands after grading dirty pairs. Quarantine anything contaminated and tell a lead.',source:'Safety SOP — returns handling (study-derived)'},
+{id:42,category:'Returns',title:'Mismatched pair',keywords:['mismatched pair','two left','different sizes pair'],answer:'Check both shoes: same size, same width, left+right, matching colorway. A mismatched pair is not sellable as a pair — quarantine, log both size labels, ask a lead. Never split a good pair to fix a bad one without lead approval.',source:'Returns SOP — pair check (study-derived)'},
+{id:43,category:'Pick/Pack',title:'Cannot find the item',keywords:['cannot find','cant find','missing item','not in location'],answer:'Check the neighboring size slots first (9 vs 9.5), then report it — do not substitute a close size/color and do not silently cancel. A can\'t-find triggers a count of that location; it is inventory truth work, not failure.',source:'Pick SOP — can\'t-find (study-derived)'},
+{id:44,category:'Channels',title:'MAP / advertised price',keywords:['map price','minimum advertised','price rule','brand price'],answer:'Brands set minimum advertised prices (MAP). Never change a listed price on any channel without lead approval — a MAP violation can cost brand supply. Flag a wrong-looking price instead of fixing it yourself.',source:'Channel rules — MAP (study-derived)'},
+{"id": 45, "category": "Inbound", "title": "Expected receipts — PO / packing list first", "keywords": ["advance ship notice", "asn", "purchase order", "expected delivery", "packing list"], "answer": "Know what is coming before the truck: match cases against the PO/packing list at the dock. No ASN or list = dock surprise, overtime, and product that is physically here but invisible to every channel. If a delivery arrives with no paperwork, count and photograph it, quarantine it, and tell a lead before putting anything away.", "source": "Inbound SOP — expected receipts (study Function 1; inferred procedure, confirm with lead)"},
+{"id": 46, "category": "Inbound", "title": "Damaged carton at receiving", "keywords": ["damaged carton", "crushed case", "wet box", "dock damage"], "answer": "Photograph damaged cartons before opening, note damage on the delivery paperwork, and inspect the shoes inside — a crushed shoebox can drop a new pair to open-box. Keep the packaging until a lead decides on a vendor/carrier claim; no photos = unwinnable claim.", "source": "Inbound SOP — receiving exceptions (study Function 1; inferred)"},
+{"id": 47, "category": "Inbound", "title": "Wrong size run in the carton", "keywords": ["wrong size run", "size run carton", "carton sizes wrong"], "answer": "The classic footwear trap: right style, wrong size run in the carton. Spot-open cases and check size labels against the packing list before putaway. If the run is wrong, quarantine the case and log it — putting it away manufactures mispicks and phantom stockouts in two sizes at once.", "source": "Inbound SOP — size-run check (study Function 1)"},
+{"id": 48, "category": "Inbound", "title": "Label unlabeled variants at receiving", "keywords": ["unlabeled", "no barcode receiving", "label at receiving", "variant barcode"], "answer": "Anything without a scannable per-variant barcode gets labeled at receiving — never later. Unlabeled variants force visual picking on look-alike boxes, which is exactly how wrong sizes ship. Label must match style, size, width, and colorway on the shoe's own size label.", "source": "Inbound SOP — labeling (study Function 1)"},
+{"id": 49, "category": "Inbound", "title": "QC sample at receiving", "keywords": ["qc sample", "quality check receiving", "inspect inbound"], "answer": "Spot-check a sample from each inbound style: matching pair, correct size/width/color, no factory defects, box label matches shoe label. A defect caught at receiving is a vendor problem; the same defect shipped to a customer is our return, our refund, and possibly a marketplace defect.", "source": "Inbound SOP — QC sampling (study Function 1; inferred)"},
+{"id": 50, "category": "Inbound", "title": "Cross-dock vs putaway-first", "keywords": ["cross dock", "direct to fba", "store replenishment inbound"], "answer": "Some inbound should flow straight to FBA prep or store replenishment instead of a shelf — but only when a lead directs it and it is scanned at each handoff. Unscanned cross-dock is invisible inventory: channels sell what the system cannot see, or cannot sell what is sitting on the dock.", "source": "Inbound SOP — flow routing (study Function 1; inferred — Grivet's actual cross-dock rules unconfirmed)"},
+{"id": 51, "category": "Inbound", "title": "Vendor claim packet", "keywords": ["vendor claim", "return to vendor", "brand claim inbound", "defective shipment"], "answer": "For defective or wrong inbound stock, assemble the packet at receiving: photos of defect/carton, PO and packing list, counts by size. Brands decide claims on evidence; a packet built weeks later from memory loses. Do not mix claim stock back into sellable locations.", "source": "Inbound SOP — vendor claims (study Functions 1+4; inferred)"},
+{"id": 52, "category": "Inbound", "title": "Receiving backlog — invisible stock", "keywords": ["receiving backlog", "unprocessed cartons", "stock not in system"], "answer": "Cartons sitting unprocessed are lost sales: the pairs exist but no channel can sell them, while pickers report phantom stockouts. Work oldest receipts first, and tell a lead when backlog builds — receiving speed is a sales metric, not just a dock metric.", "source": "Inbound SOP — backlog (study Function 1; inferred)"},
+{"id": 53, "category": "Inventory", "title": "Safety buffer on scarce sizes", "keywords": ["safety stock", "buffer", "scarce size", "last pair buffer"], "answer": "Scarce sizes (the hard-to-find depth customers praise) need a buffer so the last pair is not sold three times across Shopify, Amazon, Walmart, and stores. If you pick the last pair of a size, tell a lead the same shift so channel listings can be pulled before an oversell cancellation hits account health.", "source": "Inventory SOP — channel buffers (study Function 2; inferred)"},
+{"id": 54, "category": "Inventory", "title": "Negative on-hand / system says zero", "keywords": ["negative inventory", "on hand zero", "system zero"], "answer": "Negative or zero on-hand with shoes on the shelf means the record is wrong, not that the shoes are free. Count the location, check neighboring size slots, and log the variance with a reason code. Never quietly adjust counts without a record — root cause is the point.", "source": "Inventory SOP — variance handling (study Function 2; inferred)"},
+{"id": 55, "category": "Inventory", "title": "Replenish the pick face", "keywords": ["replenishment", "pick face empty", "reserve stock"], "answer": "Pick faces should be refilled on a trigger (low-water mark), not when a picker finds air. If the pick face is empty but reserve has stock, flag it immediately — an empty face with full reserve reads as a stockout to every channel.", "source": "Inventory SOP — replenishment (study Function 2; inferred)"},
+{"id": 56, "category": "Inventory", "title": "Aging stock / weeks of cover", "keywords": ["aging inventory", "weeks of cover", "dead stock", "old stock"], "answer": "Stock that has not sold in weeks is tying up cash and slot space — carrying cost runs roughly 20–30% a year (study benchmark). Flag aging styles and broken runs to a lead for a decision: consolidate, mark down, move channel, or outlet. Do not let tails strand silently.", "source": "Inventory SOP — aging (study Function 2)"},
+{"id": 57, "category": "Inventory", "title": "Who may mark down?", "keywords": ["markdown authority", "who can discount", "price cut approval"], "answer": "Do not mark down or change a price on your own — markdown authority and brand MAP floors are lead/leadership decisions, and a MAP violation can cost brand supply. Flag the candidate (style, sizes left, weeks unsold) and let a lead decide.", "source": "Inventory/planning SOP — markdown authority (study Functions 2+8; inferred — actual authority unconfirmed)"},
+{"id": 58, "category": "Inventory", "title": "Shrinkage — missing stock", "keywords": ["shrinkage", "missing inventory", "theft", "stock loss"], "answer": "Unexplained missing stock gets logged, not shrugged at: count the location, check putaway neighbors, note date/shift. Retail shrinkage runs about 1.6% of sales industry-wide (study) — patterns in the log (same style, same location) are how it gets found.", "source": "Inventory SOP — shrinkage (study Function 2; inferred)"},
+{"id": 59, "category": "Inventory", "title": "Count triggers — can't-find and zero-pick", "keywords": ["count trigger", "recount", "variance count"], "answer": "A can't-find, a zero-pick, or a negative balance triggers a count of that location the same shift. Blind count first (count the shelf, then compare to the system), then root-cause: wrong putaway, mispick, receiving error, or shrink. A wrong putaway corrupts two SKUs at once.", "source": "Inventory SOP — count triggers (study Function 2)"},
+{"id": 60, "category": "Inventory", "title": "Inter-store transfers", "keywords": ["store transfer", "transfer stock", "move between stores"], "answer": "Transfers between stores only make sense when margin beats freight — moving one pair across town to sell at a discount usually loses money. Warehouse keeps marketplace orders; stores fulfill store orders first. Any transfer gets scanned out and scanned in, or inventory truth breaks in two places.", "source": "Inventory SOP — transfers (study Functions 2+3; inferred)"},
+{"id": 61, "category": "Outbound", "title": "Order routing — who fulfills?", "keywords": ["order routing", "who fulfills", "fba vs seller fulfilled", "mfN"], "answer": "Each order routes to one fulfiller: FBA, WFS, warehouse, or store. Duplicate Amazon offers (FBA + seller-fulfilled on the same SKU) make routing and stock counts fragile — if an order looks duplicated or unroutable, stop and ask a lead instead of shipping twice or cancelling.", "source": "Outbound SOP — routing (study Function 3; duplicate offers verified in study)"},
+{"id": 62, "category": "Outbound", "title": "Batch / cluster picking", "keywords": ["batch picking", "cluster pick", "pick multiple orders"], "answer": "Many small orders pick faster in batches/clusters than one trip per order, but every pair still gets scan-verified at pick and pack. Speed method changes; verification never does. If batch totes get mixed, stop and re-verify every pair against its order before packing.", "source": "Outbound SOP — pick methods (study Function 3; inferred)"},
+{"id": 63, "category": "Outbound", "title": "Waves timed to carrier cutoff", "keywords": ["pick wave", "wave planning", "cutoff wave"], "answer": "Pick waves should be timed backward from the carrier cutoff so packed orders actually leave today. Marketplace late-shipment metrics damage account health. If a wave cannot make cutoff honestly, flag it before cutoff — never mark shipped before it ships.", "source": "Outbound SOP — waves/cutoff (study Function 3; inferred)"},
+{"id": 64, "category": "Outbound", "title": "Rate-shop every parcel", "keywords": ["rate shopping", "carrier choice", "cheapest carrier", "shipping cost"], "answer": "Rate-shop parcels instead of defaulting to one carrier — zone and DIM weight change the cheapest option order by order, and oversize cartons tax every shipment. Use the smallest carton that protects the shoebox; the shoebox is part of the product.", "source": "Outbound SOP — carrier/carton (study Function 3; inferred)"},
+{"id": 65, "category": "Outbound", "title": "Customer paid expedited, shipped ground", "keywords": ["expedited shipping", "paid for fast shipping", "shipping refund"], "answer": "If a customer paid for expedited and it shipped ground (or missed the promised date), that is our error: escalate for a shipping refund and log it. Refusing the refund turns a freight mistake into a public review and a marketplace defect.", "source": "Outbound/CS SOP — expedited failures (study Function 3; verified complaint pattern)"},
+{"id": 66, "category": "Outbound", "title": "Store replenishment cadence", "keywords": ["store replenishment", "replenish stores", "size curve stores"], "answer": "Stores need fresh size runs in smaller, frequent waves rather than one weekly dump that spikes the DC and leaves stores broken-sized between deliveries. Replenish by size curve (core sizes first), scan every case, and flag stores whose core sizes keep running out.", "source": "Outbound SOP — store replenishment (study Function 3; inferred)"},
+{"id": 67, "category": "Outbound", "title": "Ship-from-store risk", "keywords": ["ship from store", "store fulfills online"], "answer": "Stores shipping marketplace orders without scan discipline export pick errors into Amazon/eBay account health. Safer rule: stores fulfill store orders first; the warehouse keeps marketplace orders. If a store must ship an online order, same scan-verify at pick and pack, no exceptions.", "source": "Outbound SOP — ship-from-store (study Function 3; inferred)"},
+{"id": 68, "category": "Outbound", "title": "Valid tracking on every order", "keywords": ["valid tracking", "tracking upload", "tracking number"], "answer": "Every marketplace order needs valid, scannable tracking uploaded on time — valid-tracking rate is an account-health metric (verify current threshold in Seller Central). A label printed but never scanned by the carrier reads as not shipped.", "source": "Outbound SOP — tracking (study Functions 3+5)"},
+{"id": 69, "category": "Returns", "title": "Return label issuance time", "keywords": ["label issuance", "how long label", "3 days label"], "answer": "Customers have waited up to 3 days just to get a return label (study) — that delay is a complaint driver before grading even starts. Issue labels fast, and if a label request is stuck, escalate it the same day instead of letting it age in an inbox.", "source": "Returns SOP — label speed (study Function 4; verified delay pattern)"},
+{"id": 70, "category": "Returns", "title": "Bracketing — ordering sizes to return", "keywords": ["bracketing", "ordered two sizes", "multiple sizes return"], "answer": "Many footwear shoppers order two sizes intending to return one. That is normal fit behavior, not fraud: grade each pair on its own condition, and use the kept size as fit data (runs narrow/long) for listing notes. Fraud is swap/decoy/empty box — different thing, different path.", "source": "Returns SOP — bracketing (study Function 4)"},
+{"id": 71, "category": "Returns", "title": "Refurb basics — clean, insole, deodorize", "keywords": ["refurbish", "cleaning returns", "deodorize", "insole replacement"], "answer": "Grade B/C resale prep: clean, replace insoles if needed, deodorize, re-box unbranded if the original box is gone, then photograph honestly at 4+ angles plus a flaw close-up. Refurb never upgrades the grade on paper — a cleaned worn shoe is still disclosed as used.", "source": "Returns SOP — refurb (study Function 4; inferred — Grivet's cleaning process unconfirmed)"},
+{"id": 72, "category": "Returns", "title": "FBA removal orders coming back", "keywords": ["fba removal", "removal order", "amazon returns to warehouse"], "answer": "Units removed from FBA come back in unknown condition — grade them like customer returns, never straight back to new stock. Amazon-handled units can be damaged, mislabeled, or swapped. Intake, inspect, grade, then route.", "source": "Returns SOP — FBA removals (study Function 4; inferred)"},
+{"id": 73, "category": "Returns", "title": "Second check before restock-as-new", "keywords": ["second check", "restock check", "used as new leak"], "answer": "Grade A restock gets a second pair of eyes: outsole, insole, odor, hair, creasing, box label vs shoe label. Used-as-new leaks are a verified complaint theme and an Amazon defect — when in doubt between A and B, choose B. A B sold as A comes back angrier.", "source": "Returns SOP — restock second check (study Function 4)"},
+{"id": 74, "category": "Returns", "title": "Days-to-list for eBay resale", "keywords": ["days to list", "listing backlog", "ebay throughput"], "answer": "A graded B/C pair sitting unlisted is losing value every week as season passes. List fast with honest photos; item-level eBay resale recovers multiples of bulk liquidation for shoes. If the listing backlog grows, tell a lead — grading without listing is just moving the pile.", "source": "Returns/resale SOP — listing speed (study Function 4; inferred)"},
+{"id": 75, "category": "Marketplace Ops", "title": "One master product record", "keywords": ["master record", "product data", "gtin", "variant data"], "answer": "One master record per style — size/width/color variants, GTIN per variant, size chart, fit notes, images per color — syndicated to Shopify, Amazon, eBay, and Walmart. Never hand-key the same shoe four times; hand-keying is how size charts and prices drift apart across channels.", "source": "Marketplace SOP — product data (study Function 5; inferred)"},
+{"id": 76, "category": "Marketplace Ops", "title": "Size charts and fit notes prevent returns", "keywords": ["size chart", "fit notes", "runs narrow listing"], "answer": "Fit/size drives the largest share of footwear returns, and width is the hidden cause. Every listing needs an accurate size chart and honest fit notes ('runs narrow — wide feet size up'). A wrong size chart manufactures returns before the shoe ships.", "source": "Marketplace SOP — fit content (study Functions 5+6)"},
+{"id": 77, "category": "Marketplace Ops", "title": "Suppressed / stranded listings", "keywords": ["suppressed listing", "stranded inventory", "listing inactive"], "answer": "A suppressed listing or stranded FBA unit sells nothing while costing storage. Flag suppressed/stranded items to a lead weekly — usually missing data (GTIN, image, size chart) or a condition mismatch. Do not relist used units as new to clear stranded stock.", "source": "Marketplace SOP — listing health (study Function 5; inferred)"},
+{"id": 78, "category": "Marketplace Ops", "title": "Duplicate offers on Amazon", "keywords": ["duplicate offer", "two offers same sku", "fba mfn duplicate"], "answer": "Duplicate FBA + seller-fulfilled offers on the same SKU at the same price split stock signals and invite oversells. If you see duplicates while picking or prepping, report the SKU to a lead — feed duplication is a data fix, not a warehouse workaround.", "source": "Marketplace SOP — duplicate offers (study Function 5; verified pattern)"},
+{"id": 79, "category": "Marketplace Ops", "title": "Repricing guardrails — margin + MAP", "keywords": ["repricing", "price change", "map floor", "repricer"], "answer": "Prices move only inside guardrails: margin after channel fees, and never below the brand MAP floor. Amazon does not enforce MAP for brands — we do. Never change a listed price without lead approval; flag a wrong-looking price instead of fixing it yourself.", "source": "Marketplace SOP — repricing (study Functions 5+8; inferred)"},
+{"id": 80, "category": "Marketplace Ops", "title": "Account health — weekly check", "keywords": ["account health", "defect rate", "late shipment rate", "cancellation rate"], "answer": "Watch account health weekly against published thresholds (defects, late shipment, cancellations, valid tracking — verify current numbers in Seller Central; they change). Warehouse errors become account-health damage: mispicks, late ships, phantom-stock cancels, used-as-new.", "source": "Marketplace SOP — account health (study Function 5)"},
+{"id": 81, "category": "Marketplace Ops", "title": "New-product photos", "keywords": ["product photos", "listing images", "outsole photo"], "answer": "New listings need per-colorway images that answer fit questions: side profile, outsole, size label, on-foot width view. Stock photos that hide width/last shape drive 'not as described' returns. Used pairs always get photos of the actual pair, never stock.", "source": "Marketplace SOP — photography (study Function 5; inferred)"},
+{"id": 82, "category": "Customer Service", "title": "WISMO — where is my order", "keywords": ["wismo", "where is my order", "order status"], "answer": "Order-status questions are a huge share of CS tickets industry-wide. Answer from real tracking, never guess a date. If tracking shows no carrier scan, say so and escalate — a printed label is not a shipped order. Proactive shipping notifications prevent the ticket entirely.", "source": "CS SOP — WISMO (study Function 6; inferred)"},
+{"id": 83, "category": "Customer Service", "title": "Phone hours and message discipline", "keywords": ["phone hours", "voicemail", "unreachable", "call back"], "answer": "Published phone hours are Mon–Fri 9am–4pm CT (study) and a full voicemail is a verified complaint. Every message gets a callback or a written reply the same business day; a customer who cannot reach us to contest a partial refund becomes a chargeback or a review.", "source": "CS SOP — reachability (study Function 6; hours verified in study)"},
+{"id": 84, "category": "Customer Service", "title": "Wrong-item empowerment", "keywords": ["empowerment", "make it right", "mispick recovery"], "answer": "Wrong item shipped: apologize, reship or refund, prepaid return of the wrong item, no fees — and log ordered-vs-shipped SKU. Never tell a mispicked customer to rebuy at their cost because 'the system does not do exchanges'; escalate to a lead for the make-it-right path.", "source": "CS SOP — wrong-item recovery (study Function 6; verified hard case)"},
+{"id": 85, "category": "Customer Service", "title": "Review responses", "keywords": ["review response", "negative review", "respond to review"], "answer": "Respond to defect reviews specifically and humanly: name the failure, state the fix, invite direct contact. Recurring complaint themes (wrong size, refund variance, used-as-new) get fed back to warehouse and listing owners — reviews are telemetry, not just reputation.", "source": "CS SOP — reviews (study Function 6; inferred)"},
+{"id": 86, "category": "Customer Service", "title": "Sizing advice — runs narrow/long", "keywords": ["sizing advice", "runs small", "runs large", "size up"], "answer": "Give per-model sizing guidance, not generic advice: 'this model runs narrow, wide feet size up' beats 'true to size' when it is not. Width is the hidden fit cause — ask about width before recommending a size change. Wrong advice creates the return.", "source": "CS SOP — sizing guidance (study Function 6; inferred)"},
+{"id": 87, "category": "Customer Service", "title": "Marketplace message response time", "keywords": ["marketplace messages", "ebay messages", "amazon messages", "response time"], "answer": "Marketplace messages carry response-time expectations (eBay claims responses within 24h — study). Answer inside the marketplace thread, never ask the customer to go off-platform, and hand warehouse questions (where is my return/refund) to someone with actual visibility instead of guessing.", "source": "CS SOP — marketplace messaging (study Function 6; inferred)"},
+{"id": 88, "category": "People & Training", "title": "First week — buddy and station sign-off", "keywords": ["onboarding", "first week", "training buddy", "sign off"], "answer": "Structured first week: safety orientation, a named buddy/lead, station-by-station training with sign-off (receiving, pick, pack, grading). Basics take 5–10 days, full speed 2–4 weeks (study) — ramp targets, not day-two full quota. Untrained grading is inconsistent grading.", "source": "People SOP — onboarding (study Function 7; inferred)"},
+{"id": 89, "category": "People & Training", "title": "Cross-training", "keywords": ["cross train", "cover absence", "backup station"], "answer": "Cross-train so one absence does not collapse a station — especially grading and FBA prep, where judgment lives in heads. If only one person can do a job, that is a risk to flag to a lead, not job security.", "source": "People SOP — cross-training (study Function 7; inferred)"},
+{"id": 90, "category": "People & Training", "title": "Schedules published early", "keywords": ["schedule", "shift schedule", "unpredictable scheduling"], "answer": "Publish schedules early and keep them stable — unpredictable scheduling is a top quit driver, and warehouse turnover runs 36–49% a year industry-wide (study). Flexible/part-time scheduling is praised here; protect it with predictability.", "source": "People SOP — scheduling (study Function 7; inferred)"},
+{"id": 91, "category": "People & Training", "title": "Speed AND accuracy together", "keywords": ["productivity", "quota", "accuracy incentive"], "answer": "Track speed and accuracy together — speed-only incentives manufacture mispicks and grading shortcuts. A mispick caught at scan costs cents; one reaching the customer costs freight, refund handling, and possibly a marketplace defect. Never trade scan-verification for quota.", "source": "People SOP — productivity/quality (study Function 7; inferred)"},
+{"id": 92, "category": "People & Training", "title": "No cherry-picking the easy work", "keywords": ["cherry pick", "avoid dirty work", "hoard work"], "answer": "Easy clean items getting cherry-picked while dirty/heavy returns sit is a verified complaint pattern. Work the queue in order; heavy/dirty pairs get gloves, team lifts, and the same grading standard. If workload feels rigged, raise it with a lead — do not quietly re-sort the pile.", "source": "People SOP — work allocation (study Functions 4+7; verified review pattern)"},
+{"id": 93, "category": "People & Training", "title": "Grading calibration with boundary photos", "keywords": ["calibration", "boundary photos", "grading consistency", "grader training"], "answer": "Graders calibrate against boundary photos: what A-vs-B and B-vs-C actually look like (outsole, creasing, odor, box). When two graders disagree on a pair, that pair becomes a calibration example. Consistency is the product — eBay grading proves the standard exists; apply it everywhere.", "source": "People SOP — grading calibration (study Functions 4+7; inferred)"},
+{"id": 94, "category": "Planning", "title": "Buy the size curve, not just the style", "keywords": ["size curve", "buying sizes", "forecast variant"], "answer": "Forecast and buy at size/color variant level: 1,000 pairs in the wrong size curve is the classic footwear overstock. Wide/extended sizing makes this sharper — core sizes stock out while tails strand. Flag size-curve misses (core gone, tails deep) to planning.", "source": "Planning SOP — size-curve buying (study Function 8; inferred)"},
+{"id": 95, "category": "Planning", "title": "Open-to-buy discipline", "keywords": ["open to buy", "buying budget", "otb"], "answer": "Open-to-buy gives buying a budget equation by class/brand instead of a mood. Without it, seasonal overbuy of 20–40% is claimed in independent-retail guidance (study, claim not audit). Warehouse signal that matters: aging and broken runs by brand — feed it up weekly.", "source": "Planning SOP — open-to-buy (study Function 8; inferred)"},
+{"id": 96, "category": "Planning", "title": "Markdown early by weeks of cover", "keywords": ["markdown timing", "clearance timing", "weeks of cover markdown"], "answer": "Markdown by weeks-of-cover and age, early and decisive over late and deep — model-year turnover drives the outlet/eBay flow. A pair marked down in season recovers more than the same pair liquidated in bulk later (bulk footwear: roughly 8–15% of MSRP, study).", "source": "Planning SOP — markdown timing (study Function 8; inferred)"},
+{"id": 97, "category": "Planning", "title": "Peak planning — labor, cutoff, returns", "keywords": ["peak season", "holiday planning", "black friday"], "answer": "Plan peaks together: labor, carrier cutoffs, FBA inbound deadlines, and January returns capacity. Running demand peaks late Q1 and Q3 plus holiday (study). Returns capacity planned in December prevents the January grading pile.", "source": "Planning SOP — peak planning (study Function 8; inferred)"},
+{"id": 98, "category": "Planning", "title": "Model launch and clearance timing", "keywords": ["model year", "new model launch", "discontinued"], "answer": "Clearance timing ties to model launch cycles, not just the calendar — old-model pairs lose full-price demand when the new version lands. Hard-to-find discontinued models are also a value prop here, so clearance vs keep-for-depth is a lead/planning call, not a shelf decision.", "source": "Planning SOP — model lifecycle (study Function 8; inferred)"},
+{"id": 99, "category": "Planning", "title": "Allocate scarce sizes by channel", "keywords": ["allocation", "scarce sizes channel", "channel allocation"], "answer": "Scarce sizes get allocated by channel margin and sell-through, with buffers so the last pair is not promised everywhere at once. If a scarce size is listed on every channel with one pair on the shelf, flag the oversell risk to a lead before it cancels.", "source": "Planning SOP — allocation (study Function 8; inferred)"},
+{"id": 100, "category": "Systems", "title": "One system owns inventory truth", "keywords": ["inventory truth", "system of record", "sync"], "answer": "One system must own inventory truth or every channel invents its own — oversells and cancellations follow. Until that owner is named and trusted, scan discipline and count triggers are the truth. Never keep a private spreadsheet count that disagrees with the system without telling a lead.", "source": "Systems SOP — inventory truth (study Function 9; inferred)"},
+{"id": 101, "category": "Systems", "title": "Duplicate tools / tool sprawl", "keywords": ["duplicate tools", "klaviyo mailchimp", "tool sprawl"], "answer": "Duplicate stacks (e.g. two email tools in the study) mean nobody owns the truth in either. If two systems show different numbers for the same thing, report both numbers and the discrepancy — do not pick the one you like and act on it.", "source": "Systems SOP — tool sprawl (study Function 9; verified duplicate email stack)"},
+{"id": 102, "category": "Systems", "title": "Never share credentials", "keywords": ["password sharing", "login sharing", "credentials"], "answer": "Never share logins or API credentials, and never use someone else's account to ship, refund, or list. Loosely shared credentials are a security incident waiting, and actions under your login are yours. Locked out? Ask a lead for your own access.", "source": "Systems SOP — credential hygiene (study Function 9; inferred)"},
+{"id": 103, "category": "Systems", "title": "Data-quality checks — duplicate SKUs", "keywords": ["duplicate sku", "missing gtin", "unmapped variant", "data quality"], "answer": "Missing GTINs, duplicate SKUs, and unmapped variants cause suppressed listings, pack-size errors (a 4-pack shipped as 1), and phantom stock. When barcode and contents disagree, quarantine and report it as master-data — it is not a picker problem and picking around it hides it.", "source": "Systems SOP — data quality (study Function 9; inferred)"},
+{"id": 104, "category": "Systems", "title": "Weekly digest people actually read", "keywords": ["dashboard", "weekly digest", "report", "metrics"], "answer": "Most dashboard value is a weekly digest people actually read: aging, broken runs, oversell risk, account-health drift, grader consistency, top staff questions. If a number in the digest looks wrong, say so — a digest nobody trusts is shelfware.", "source": "Systems SOP — digests (study Function 9; inferred)"},
+{"id": 105, "category": "Systems", "title": "Scanner down — fallback procedure", "keywords": ["scanner broken", "scanner down", "manual pick"], "answer": "If a scanner dies, do not switch to pure visual picking on look-alike boxes — that is how 8s ship as 10s. Get a spare, borrow with lead approval, or slow down and double-verify size/width/color labels by eye with a second checker. Report dead equipment the same shift.", "source": "Systems SOP — equipment fallback (study Function 9; inferred)"},
+{"id": 106, "category": "Facilities & Safety", "title": "Separate the flows — new vs returns vs resale", "keywords": ["flow separation", "quarantine area", "returns area"], "answer": "Keep flows separated: receiving → QC/label → putaway → pick → pack → ship, with returns in their own loop rejoining at grading, plus a quarantine area for damaged/fraud-suspect/brand-claim units. Graded stock must never re-mix with new stock — that mix is the used-as-new leak.", "source": "Facilities SOP — flow separation (study Function 10; inferred)"},
+{"id": 107, "category": "Facilities & Safety", "title": "Golden zone slotting", "keywords": ["golden zone", "slotting", "waist height", "fast movers"], "answer": "Fastest sizes live waist-to-chest height, early in the pick path; look-alike colorways separated by a bay; sizes ascending with size labels facing the aisle. Slotting by pick lines, not dollars. If a fast size lives on the floor or top shelf, flag it for a slotting move.", "source": "Facilities SOP — slotting (study Functions 1+10; inferred)"},
+{"id": 108, "category": "Facilities & Safety", "title": "Rack damage — tag it out", "keywords": ["rack damage", "bent rack", "damaged shelving"], "answer": "Report rack damage immediately and tag the bay out — damaged rack gets inspected, not loaded. Respect load placards and stack limits. A bent upright under a full bay is a collapse risk, not a cosmetic issue.", "source": "Facilities SOP — rack safety (study Function 10; inferred)"},
+{"id": 109, "category": "Facilities & Safety", "title": "Sprinkler clearance and flue spaces", "keywords": ["sprinkler clearance", "18 inches", "flue space", "cardboard fire"], "answer": "Keep 18 inches of clearance below sprinklers, keep cardboard out of flue spaces, keep exits clear and illuminated. Blocked exit or stacked-to-the-sprinklers bay: fix it or report it the same shift — fire code and insurance both care.", "source": "Facilities SOP — fire safety (study Function 10)"},
+{"id": 110, "category": "Facilities & Safety", "title": "Returns grading bench and photo station", "keywords": ["grading bench", "photo station", "lightbox returns"], "answer": "Grading needs a dedicated bench with good light and a photo setup (the eBay lightbox standard): outsole, insole, upper, box, size label, flaw close-up. Grading in a dark corner manufactures inconsistency. Keep the bench stocked with gloves, cleaning supplies, and quarantine bins.", "source": "Facilities SOP — grading station (study Function 10; inferred)"},
+{"id": 111, "category": "Facilities & Safety", "title": "Mailer vs overbox decision", "keywords": ["mailer", "overbox", "packaging choice"], "answer": "Packaging choice per channel: mailer where it protects, overbox where the shoebox must arrive pristine (gift/new channels). Crushed shoeboxes create open-box returns. Right-size either way — DIM weight punishes oversize cartons on every order.", "source": "Facilities/pack SOP — packaging (study Function 10; inferred)"}
+];
+const SAMPLE_QUESTIONS=['What is the restock fee on a return?','Customer got the wrong size — what do we do?','How do I prep shoes for Amazon FBA?','Is a worn shoe with no box Grade B or C?','What goes in an eBay title for used shoes?','How often do we cycle count?','What if I cannot find the item in its location?','Is it safe to work in this heat?'];
+const SEED_LOG=[
+ ['What is the restock fee?',true,'Returns'],['What is the restock fee?',true,'Returns'],['How much is the return label?',true,'Returns'],
+ ['Grade B or C for light try-on?',true,'Returns'],['How do I label FBA units?',true,'FBA Prep'],['Wrong size shipped, now what?',true,'Returns'],
+ ['Where do wide widths live?',false,null],['Who approves overtime?',false,null],['What is the restock fee?',true,'Returns'],
+ ['Can used shoes go to Amazon?',true,'FBA Prep']].map((r,i)=>({question:r[0],answered:r[1],category:r[2],sample:true,ts:'SAMPLE seed #'+(i+1)}));
+const LS='grivet-warehouse-staff-assistant-log';
+const LS_LEAD='grivet-warehouse-staff-assistant-lead-kb';
+const LS_FB='grivet-warehouse-staff-assistant-feedback';
+function myFeedback(){try{const v=JSON.parse(localStorage.getItem(LS_FB)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function giveFeedback(entryId,title,helpful,btn){const fb=myFeedback();fb.push({entryId,title,helpful:!!helpful,ts:new Date().toISOString()});try{localStorage.setItem(LS_FB,JSON.stringify(fb))}catch(e){}if(btn){btn.textContent=helpful?'✓ Helpful — logged':'✓ Not helpful — logged for leadership';btn.disabled=true;}}
+function leadEntries(){try{const v=JSON.parse(localStorage.getItem(LS_LEAD)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function saveLeadEntries(v){localStorage.setItem(LS_LEAD,JSON.stringify(v))}
+function kbAll(){return mergeKB(KB,leadEntries())}
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const $=id=>document.getElementById(id);
+function myLog(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
+function fullLog(){return SEED_LOG.concat(myLog())}
+function show(v){for(const t of['chat','kb','log']){$('view-'+t).classList.toggle('hidden',t!==v);$('tab-'+t).classList.toggle('on',t===v)}if(v==='log')renderLog();if(v==='kb')renderKB();}
+function addMsg(text,cls,extra){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;
+ if(extra){const s=document.createElement('div');s.className='src';s.textContent=extra;d.appendChild(s);}
+ $('chat').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});}
+function askText(q){addMsg(q,'me');const r=retrieve(kbAll(),q);
+ if(r.answered){addMsg(r.answer,'bot',(r.leadAdded?'LEAD-ADDED entry · ':'')+'Source: '+r.source+'  ·  match score '+r.score);
+  if(r.followUps&&r.followUps.length){const d=document.createElement('div');d.className='followups';
+   d.innerHTML='<span>Suggested follow-ups:</span> <span class="chips"></span>';
+   const chips=d.querySelector('.chips');
+   r.followUps.forEach(f=>{const b=document.createElement('button');b.textContent=f.title;
+     b.title=f.question;b.onclick=()=>askText(f.question);chips.appendChild(b);});
+   $('chat').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});}}
+ else addMsg("I don't know — ask a lead",'bot','Logged as unanswered so leadership can draft a KB entry for it in the Leadership log.');
+ if(r.answered){const d=document.createElement('div');d.className='followups';
+   d.innerHTML='<span>Was that answer helpful?</span> <span class="chips"></span>';
+   const chips=d.querySelector('.chips');
+   [['👍 Helpful',true],['👎 Not helpful',false]].forEach(([label,val])=>{
+     const b=document.createElement('button');b.textContent=label;
+     b.onclick=()=>giveFeedback(r.entryId,r.title,val,b);chips.appendChild(b);});
+   $('chat').appendChild(d);}
+ const log=myLog();log.push({question:q,answered:r.answered,category:r.category||null,entryId:r.entryId||null,title:r.title||null,ts:new Date().toISOString()});
+ localStorage.setItem(LS,JSON.stringify(log));}
+function ask(e){e.preventDefault();const q=$('q').value.trim();if(!q)return false;$('q').value='';askText(q);return false;}
+function renderKB(){const q=$('kbq').value.toLowerCase(),cat=$('kbcat').value,all=kbAll();
+ const rows=all.filter(e=>(!cat||e.category===cat)&&(!q||(e.title+' '+e.answer+' '+e.keywords.join(' ')).toLowerCase().includes(q)));
+ $('kbcount').textContent=rows.length+' of '+all.length+' entries ('+KB.length+' built-in + '+leadEntries().length+' lead-added)';
+ $('kblist').innerHTML=rows.map(e=>'<div class="card"><strong>'+esc(e.title)+'</strong> <span class="badge">'+esc(e.category)+'</span>'+(e.leadAdded?' <span class="badge leadbadge">LEAD-ADDED</span>':'')+'<p>'+esc(e.answer)+'</p><div class="src">Source: '+esc(e.source)+'</div></div>').join('')||'<p>No entries match.</p>';}
+function tbl(rows,cols){return rows.length?'<table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+rows.join('')+'</table>':'<p>None yet.</p>'}
+function renderLog(){const log=fullLog(),s=summarizeLog(log);
+ $('logsummary').innerHTML='<p><strong>'+s.total+'</strong> questions logged ('+SEED_LOG.length+' SAMPLE seed + '+myLog().length+' yours) · <span class="ok">'+s.answered+' answered</span> · <span class="bad">'+s.unanswered.length+' unanswered</span></p>';
+ $('topq').innerHTML=tbl(s.top.map(r=>'<tr><td>'+esc(r.question)+'</td><td><strong>'+r.count+'×</strong></td></tr>'),['Question','Count']);
+ $('catbreak').innerHTML=tbl(s.categories.map(r=>'<tr><td>'+esc(r.category)+'</td><td>'+r.count+'</td></tr>'),['Category','Questions']);
+ const unresolved=unresolvedUnanswered(log,leadEntries());
+ $('unans').innerHTML=tbl(unresolved.map(e=>'<tr><td>'+esc(e.question)+(e.sample?' <span class="badge">SAMPLE</span>':'')+'</td><td>'+esc(e.ts)+'</td><td><button onclick="draftFor(this.dataset.q)" data-q="'+esc(e.question)+'">Draft KB answer</button></td></tr>'),['Unanswered question','When','Leadership'])
+   +(s.unanswered.length>unresolved.length?'<p>'+(s.unanswered.length-unresolved.length)+' unanswered log entr'+(s.unanswered.length-unresolved.length===1?'y':'ies')+' already resolved by lead-added KB entries (or duplicates).</p>':'');
+ renderLeadEntries();renderCoverage();
+ $('recent').innerHTML=tbl(log.slice(-12).reverse().map(e=>'<tr><td>'+esc(e.question)+(e.sample?' <span class="badge">SAMPLE</span>':'')+'</td><td>'+(e.answered?'<span class="ok">answered</span>':'<span class="bad">I don\'t know</span>')+'</td><td>'+esc(e.category||'—')+'</td></tr>'),['Question','Result','Category']);}
+function renderCoverage(){
+ const rep=coverageGapReport(kbAll(),fullLog(),myFeedback()),fb=feedbackSummary(myFeedback());
+ $('coverage').innerHTML=tbl(rep.rows.map(r=>'<tr><td>'+esc(r.category)+(r.stale?' <span class="badge">STALE — no questions</span>':'')+(r.thin?' <span class="badge">THIN</span>':'')+'</td><td>'+r.entries+'</td><td>'+r.questions+'</td><td>'+r.unanswered+'</td><td>'+r.notHelpful+'</td><td><strong>'+r.gapScore+'</strong></td></tr>'),
+   ['Category','KB entries','Questions','Unanswered','Not helpful','Gap score'])
+   +'<p><small>'+rep.totalEntries+' KB entries total. Gap score = unanswered x3 + not-helpful x2 + answered questions in thin categories (&lt;5 entries). SAMPLE seed questions are included and labeled in the log below.</small></p>';
+ $('feedbacksum').innerHTML=fb.total?'<p><strong>'+fb.total+'</strong> ratings · '+fb.helpfulPct+'% helpful ('+fb.helpful+' helpful / '+fb.notHelpful+' not).</p>'
+   +(fb.worst.length?tbl(fb.worst.map(e=>'<tr><td>'+esc(e.title)+'</td><td>'+e.notHelpful+'x not helpful</td><td>'+e.helpful+'x helpful</td></tr>'),['Answer','Not helpful','Helpful']):'')
+   :'<p>No feedback yet — staff rate answers with the 👍/👎 buttons under each answer in the Ask tab. “Not helpful” ratings feed this leadership view.</p>';
+ $('handover').value=shiftHandoverDigest(fullLog(),myFeedback(),leadEntries());
+}
+function copyHandover(){const t=$('handover');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}}
+function downloadHandover(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('handover').value],{type:'text/plain'}));a.download='shift-handover-sample.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function clearLog(){localStorage.removeItem(LS);renderLog();}
+function draftFor(question){
+ const cats=[...new Set(kbAll().map(e=>e.category))];
+ $('draftbox').innerHTML='<div class="card"><h3>Draft KB entry</h3>'
+  +'<label>Question staff asked<input id="d-q" value="'+esc(question)+'"></label>'
+  +'<label>Category<select id="d-cat">'+cats.map(c=>'<option>'+esc(c)+'</option>').join('')+'<option>Lead-added</option></select></label>'
+  +'<label>Answer (the actual procedure, in plain words)<textarea id="d-a" rows="4" placeholder="Write what staff should do, step by step…"></textarea></label>'
+  +'<label>Lead name<input id="d-lead" placeholder="e.g. Warehouse lead"></label>'
+  +'<p id="d-err" class="bad"></p>'
+  +'<button class="primary" onclick="saveDraft()">Save — make it a live KB entry</button> '
+  +'<button onclick="document.getElementById(\'draftbox\').innerHTML=\'\'">Cancel</button>'
+  +'<p><small>Saved entries are marked LEAD-ADDED, cite the lead as source, persist in localStorage on this device, and answer immediately in the Ask tab.</small></p></div>';
+ $('draftbox').scrollIntoView({behavior:'smooth'});}
+function saveDraft(){
+ const made=makeLeadEntry({question:$('d-q').value,answer:$('d-a').value,category:$('d-cat').value,
+   leadName:$('d-lead').value,addedAt:new Date().toISOString()},kbAll());
+ if(!made.ok){$('d-err').textContent=made.error;return;}
+ const all=leadEntries();all.push(made.entry);saveLeadEntries(all);
+ $('draftbox').innerHTML='<div class="card"><span class="ok">Saved.</span> “'+esc(made.entry.title)+'” is now a live <span class="badge leadbadge">LEAD-ADDED</span> KB entry — try asking it in the Ask tab.</div>';
+ refreshCategories();renderLog();}
+function renderLeadEntries(){
+ const all=leadEntries();
+ $('leadentries').innerHTML=all.length?all.map(e=>'<div class="card"><strong>'+esc(e.title)+'</strong> <span class="badge">'+esc(e.category)+'</span> <span class="badge leadbadge">LEAD-ADDED</span><p>'+esc(e.answer)+'</p><div class="src">Source: '+esc(e.source)+(e.addedAt?' · '+esc(e.addedAt):'')+'</div><button onclick="removeLeadEntry('+e.id+')">Remove this lead entry</button></div>').join('')
+  :'<p>None yet — draft one from an unanswered question above.</p>';}
+function removeLeadEntry(id){if(!confirm('Remove this lead-added KB entry? Staff will get “I don\'t know” for it again.'))return;
+ saveLeadEntries(leadEntries().filter(e=>e.id!==id));refreshCategories();renderLog();}
+function refreshCategories(){const sel=$('kbcat'),cur=sel.value;
+ sel.innerHTML='<option value="">All categories</option>';
+ [...new Set(kbAll().map(e=>e.category))].forEach(c=>{const o=document.createElement('option');o.textContent=c;sel.appendChild(o)});
+ sel.value=cur;}
+$('samples').innerHTML=SAMPLE_QUESTIONS.map(q=>'<button onclick="askText(this.textContent)">'+q+'</button>').join('');
+refreshCategories();
+addMsg('Hi — ask me about any warehouse function — inbound, inventory, outbound, returns, marketplace ops, customer service, people/training, planning, systems, or facilities/safety. I answer only from the knowledge base and cite the source rule.','bot','Embedded KB: '+kbAll().length+' entries ('+KB.length+' built-in + '+leadEntries().length+' lead-added) · below the confidence threshold I say "I don\'t know — ask a lead"');
+</script></body></html>

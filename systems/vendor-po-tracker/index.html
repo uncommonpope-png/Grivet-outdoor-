@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor Purchase-Order Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+</head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 36 · Vendor Purchase-Order Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: every vendor PO tracked through its lifecycle, expected vs received by size and width, late and partial shipments flagged before they become stockouts, and each vendor scored on its own delivery history. Follow-up drafts are built for a human to approve — nothing sends from this page.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Open POs at a glance (SAMPLE)</h2>
+<p class="sub">Sample purchase orders feeding 8 stores plus Shopify, Amazon, eBay and Walmart. Status is derived from received-vs-ordered, not typed in by hand — a PO cannot claim "received" while sizes are missing.</p>
+<div class="cards" id="cards"></div>
+<div id="lateNote"></div>
+</section>
+<section>
+<h2>Purchase orders</h2>
+<div class="controls">
+<label>Filter vendor<select id="filterVendor"><option value="">All vendors</option></select></label>
+<label>Show<select id="filterState"><option value="">All POs</option><option value="late">Late</option><option value="partial">Partial</option><option value="open">Open</option><option value="complete">Complete</option></select></label>
+<button id="exportCsv" class="ghost">Export PO status (.csv)</button>
+<button id="exportMd" class="ghost">Export follow-ups (.md)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg">Recorded receipts save in this browser. Tap a PO row's “Size matrix” button for expected vs received.</p>
+<div id="pos"></div>
+</section>
+<section>
+<h2>Size matrix — expected vs received</h2>
+<div id="matrix"></div>
+<h3>Record a receipt (sample entry)</h3>
+<div class="controls">
+<label>Size / width<select id="recvLine"></select></label>
+<label>Units received<input type="number" id="recvQty" value="1" min="1" max="500"></label>
+<button id="recordReceipt" class="secondary">Record receipt</button>
+</div>
+<p class="small">Over-receipts are accepted but flagged — extra units of the wrong size are a returns/credit conversation, not free stock.</p>
+</section>
+<section>
+<h2>Vendor reliability (SAMPLE history)</h2>
+<p class="sub">Scored from sample completed-PO history: on-time rate, fill rate, average days late. Small samples are labeled — three POs is a hint, not a verdict.</p>
+<div id="vendors"></div>
+</section>
+<section>
+<h2>Follow-up queue</h2>
+<p class="sub">Worst first: days late weighted by units still outstanding. Drafts only — a human sends.</p>
+<div id="followups"></div>
+<textarea id="drafts" readonly aria-label="Vendor follow-up drafts"></textarea>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every vendor, PO, model and count is invented and labeled SAMPLE; no revenue figure appears anywhere. Nothing is connected, nothing sends, nobody has been contacted. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var VENDORS=["Summit Footwear Co (SAMPLE)","Riverbend Athletics (SAMPLE)","Delta Trail Supply (SAMPLE)","NorthStar Sport Group (SAMPLE)"];
+var MODELS=["Velocity Road 2 (SAMPLE)","Trail Ridge GTX (SAMPLE)","Marathon Elite Racer (SAMPLE)","Court Flex Knit (SAMPLE)","Everyday Walker (SAMPLE)"];
+var LIFECYCLE=["draft","sent","acknowledged","partially-received","received","closed"];
+/* lines: [size,width,ordered,received]. expectedInDays negative = already due.
+   stage is what a human set (draft/sent/acknowledged/closed); receiving
+   states are derived from the lines so they can never disagree. */
+var POS=[
+ {id:"PO-V2401",vendor:0,model:0,stage:"acknowledged",placedDaysAgo:38,expectedInDays:-6,
+  lines:[["9","D",24,24],["9.5","D",36,36],["10","D",48,40],["10.5","D",36,20],["11","2E",30,0],["12","2E",18,0]]},
+ {id:"PO-V2402",vendor:0,model:2,stage:"acknowledged",placedDaysAgo:30,expectedInDays:9,
+  lines:[["9","D",20,0],["10","D",40,0],["11","D",30,0]]},
+ {id:"PO-V2403",vendor:1,model:1,stage:"acknowledged",placedDaysAgo:44,expectedInDays:-12,
+  lines:[["9.5","D",30,30],["10","2E",36,12],["10.5","D",30,30],["11.5","D",20,0],["13","4E",10,0]]},
+ {id:"PO-V2404",vendor:1,model:4,stage:"sent",placedDaysAgo:5,expectedInDays:21,
+  lines:[["8","D",40,0],["9","D",60,0],["10","D",60,0],["11","D",40,0]]},
+ {id:"PO-V2405",vendor:2,model:3,stage:"acknowledged",placedDaysAgo:26,expectedInDays:-2,
+  lines:[["8.5","B",24,24],["9.5","D",48,48],["10","D",36,36],["11","2E",20,20]]},
+ {id:"PO-V2406",vendor:2,model:1,stage:"acknowledged",placedDaysAgo:19,expectedInDays:14,
+  lines:[["10","D",36,0],["11","D",30,0],["12","4E",12,0]]},
+ {id:"PO-V2407",vendor:3,model:0,stage:"draft",placedDaysAgo:2,expectedInDays:35,
+  lines:[["10","D",48,0],["11","2E",36,0],["13","2E",12,0]]},
+ {id:"PO-V2408",vendor:3,model:4,stage:"acknowledged",placedDaysAgo:33,expectedInDays:-9,
+  lines:[["9","2E",30,18],["10","2E",42,42],["11","4E",24,6],["12","D",30,30]]},
+ {id:"PO-V2409",vendor:0,model:3,stage:"closed",placedDaysAgo:71,expectedInDays:-40,
+  lines:[["9.5","D",36,36],["10","D",36,34]]}
+];
+/* Completed-PO history for reliability scoring (SAMPLE). */
+var HISTORY=[
+ {vendor:0,daysLate:0,fillPct:100},{vendor:0,daysLate:3,fillPct:96},{vendor:0,daysLate:0,fillPct:100},
+ {vendor:0,daysLate:7,fillPct:88},{vendor:0,daysLate:1,fillPct:99},{vendor:0,daysLate:0,fillPct:100},
+ {vendor:1,daysLate:9,fillPct:82},{vendor:1,daysLate:12,fillPct:78},{vendor:1,daysLate:4,fillPct:93},
+ {vendor:1,daysLate:15,fillPct:71},{vendor:1,daysLate:6,fillPct:90},
+ {vendor:2,daysLate:0,fillPct:100},{vendor:2,daysLate:0,fillPct:99},{vendor:2,daysLate:2,fillPct:100},
+ {vendor:2,daysLate:0,fillPct:100},{vendor:2,daysLate:1,fillPct:98},{vendor:2,daysLate:0,fillPct:100},
+ {vendor:2,daysLate:3,fillPct:97},
+ {vendor:3,daysLate:5,fillPct:91},{vendor:3,daysLate:0,fillPct:100},{vendor:3,daysLate:8,fillPct:85}
+];
+function poTotals(po){
+  var ordered=0,received=0,over=0;
+  po.lines.forEach(function(l){ordered+=l[2];received+=l[3];if(l[3]>l[2])over+=l[3]-l[2];});
+  return {ordered:ordered,received:received,outstanding:Math.max(0,ordered-received),
+    overReceived:over,fillPct:ordered?+(received/ordered*100).toFixed(1):0};
+}
+/* Derived status: human stage governs draft/sent/closed; once acknowledged,
+   the lines decide acknowledged vs partially-received vs received. */
+function poStatus(po){
+  var t=poTotals(po);
+  var status;
+  if(po.stage==="draft"||po.stage==="sent"||po.stage==="closed")status=po.stage;
+  else if(t.received===0)status="acknowledged";
+  else if(t.outstanding>0)status="partially-received";
+  else status="received";
+  var complete=status==="received"||status==="closed";
+  var late=!complete&&po.stage!=="draft"&&po.expectedInDays<0;
+  var partial=status==="partially-received";
+  return {status:status,late:late,partial:partial,complete:complete,
+    daysLate:late?-po.expectedInDays:0,totals:t};
+}
+function sizeMatrix(po){
+  return po.lines.map(function(l){
+    return {size:l[0],width:l[1],ordered:l[2],received:l[3],
+      outstanding:Math.max(0,l[2]-l[3]),over:Math.max(0,l[3]-l[2]),
+      state:l[3]>l[2]?"over":l[3]===l[2]?"full":l[3]>0?"partial":"missing"};
+  });
+}
+function vendorReliability(history){
+  return VENDORS.map(function(name,v){
+    var rows=(history||[]).filter(function(h){return h.vendor===v;});
+    if(!rows.length)return {vendor:v,name:name,pos:0,onTimePct:null,fillPct:null,avgDaysLate:null,grade:"no history"};
+    var onTime=rows.filter(function(h){return h.daysLate<=0;}).length;
+    var onTimePct=+(onTime/rows.length*100).toFixed(0);
+    var fillPct=+(rows.reduce(function(s,h){return s+h.fillPct;},0)/rows.length).toFixed(1);
+    var avgDaysLate=+(rows.reduce(function(s,h){return s+h.daysLate;},0)/rows.length).toFixed(1);
+    /* Composite: on-time and fill equally weighted; grade bands are planning defaults. */
+    var score=+(onTimePct*0.5+fillPct*0.5).toFixed(1);
+    var grade=score>=95?"A":score>=88?"B":score>=78?"C":"D";
+    return {vendor:v,name:name,pos:rows.length,onTimePct:onTimePct,fillPct:fillPct,
+      avgDaysLate:avgDaysLate,score:score,grade:grade,smallSample:rows.length<5};
+  }).sort(function(a,b){return (b.score==null?-1:b.score)-(a.score==null?-1:a.score);});
+}
+/* Follow-up queue: open POs needing a nudge, worst first.
+   Urgency = days late × units outstanding (a 2-day slip on 200 pairs
+   outranks a 10-day slip on 5). Sent-but-unacknowledged >7d also queues. */
+function followUpQueue(pos){
+  return (pos||[]).map(function(po){
+    var s=poStatus(po);
+    var unacked=po.stage==="sent"&&po.placedDaysAgo>7;
+    var needs=s.late||unacked;
+    return {po:po,status:s,unacked:unacked,needsFollowUp:needs,
+      urgency:s.late?s.daysLate*s.totals.outstanding:(unacked?po.placedDaysAgo:0)};
+  }).filter(function(r){return r.needsFollowUp;})
+    .sort(function(a,b){return b.urgency-a.urgency;});
+}
+function followUpDraft(row){
+  var po=row.po,s=row.status;
+  var missing=sizeMatrix(po).filter(function(l){return l.outstanding>0;})
+    .map(function(l){return l.size+" "+l.width+" × "+l.outstanding;}).join(", ");
+  if(row.unacked&&!s.late)
+    return "Hi "+VENDORS[po.vendor].replace(" (SAMPLE)","")+" team — following up on purchase order "+po.id+
+      " ("+MODELS[po.model].replace(" (SAMPLE)","")+"), sent "+po.placedDaysAgo+
+      " days ago. Could you confirm receipt and the expected ship date? Thanks! [DRAFT — SAMPLE DATA, do not send]";
+  return "Hi "+VENDORS[po.vendor].replace(" (SAMPLE)","")+" team — purchase order "+po.id+" ("+
+    MODELS[po.model].replace(" (SAMPLE)","")+") was expected "+s.daysLate+" day(s) ago. We've received "+
+    s.totals.received+" of "+s.totals.ordered+" pairs ("+s.totals.fillPct+"%). Still outstanding: "+missing+
+    ". Could you confirm the ship date for the remainder? These sizes are spoken for across our stores and online channels. "+
+    "Thanks! [DRAFT — SAMPLE DATA, do not send]";
+}
+function validateReceipt(po,lineIdx,qty){
+  qty=Number(qty);
+  if(!po||!po.lines[lineIdx])return {ok:false,reason:"Pick a size/width line on the selected PO."};
+  if(!isFinite(qty)||qty<1||qty>500||Math.floor(qty)!==qty)return {ok:false,reason:"Units received must be a whole number from 1 to 500."};
+  var line=po.lines[lineIdx];
+  var over=line[3]+qty>line[2];
+  return {ok:true,qty:qty,over:over,
+    reason:over?"Recorded — note this over-receives size "+line[0]+" "+line[1]+" by "+(line[3]+qty-line[2])+" pair(s); flagged for a credit/return conversation."
+               :"Recorded "+qty+" pair(s) of size "+line[0]+" "+line[1]+"."};
+}
+function poCsv(pos){
+  var rows=[["po_id","vendor","model","status","late","days_late","ordered","received","outstanding","fill_pct","expected_in_days"]];
+  (pos||[]).forEach(function(po){var s=poStatus(po);
+    rows.push([po.id,VENDORS[po.vendor],MODELS[po.model],s.status,s.late?"yes":"no",s.daysLate,
+      s.totals.ordered,s.totals.received,s.totals.outstanding,s.totals.fillPct,po.expectedInDays]);});
+  return rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={VENDORS:VENDORS,MODELS:MODELS,LIFECYCLE:LIFECYCLE,
+ POS:POS,HISTORY:HISTORY,poTotals:poTotals,poStatus:poStatus,sizeMatrix:sizeMatrix,
+ vendorReliability:vendorReliability,followUpQueue:followUpQueue,followUpDraft:followUpDraft,
+ validateReceipt:validateReceipt,poCsv:poCsv};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-vendor-po-";
+ var state={receipts:{},selected:"PO-V2401"};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ /* Apply recorded receipts on top of sample lines without mutating POS. */
+ function pos(){
+   return POS.map(function(po){
+     var extra=state.receipts[po.id]||{};
+     return {id:po.id,vendor:po.vendor,model:po.model,stage:po.stage,
+       placedDaysAgo:po.placedDaysAgo,expectedInDays:po.expectedInDays,
+       lines:po.lines.map(function(l,i){return [l[0],l[1],l[2],l[3]+(extra[i]||0)];})};
+   });
+ }
+ function download(name,text,type){var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();
+   setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+ function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+ function statusPill(s){
+   var cls=s.complete?"green":s.late?"red":s.partial?"amber":"grey";
+   return pill(s.status.replace(/-/g," ").toUpperCase(),cls)+(s.late?" "+pill(s.daysLate+"D LATE","red"):"");
+ }
+ function render(){
+   save();
+   var all=pos();
+   var open=all.filter(function(po){return !poStatus(po).complete;});
+   var late=all.filter(function(po){return poStatus(po).late;});
+   var partial=all.filter(function(po){return poStatus(po).partial;});
+   var outstanding=open.reduce(function(s,po){return s+poStatus(po).totals.outstanding;},0);
+   var queue=followUpQueue(all);
+   document.getElementById("cards").innerHTML=
+     "<div class='card'><div class='l'>Open POs (SAMPLE)</div><div class='v'>"+open.length+"</div><div class='l'>of "+all.length+" tracked</div></div>"+
+     "<div class='card "+(late.length?"bad":"good")+"'><div class='l'>Late</div><div class='v'>"+late.length+"</div><div class='l'>past expected date, incomplete</div></div>"+
+     "<div class='card warn'><div class='l'>Partially received</div><div class='v'>"+partial.length+"</div><div class='l'>some sizes in, some missing</div></div>"+
+     "<div class='card'><div class='l'>Pairs outstanding</div><div class='v'>"+outstanding+"</div><div class='l'>across open POs</div></div>"+
+     "<div class='card'><div class='l'>Follow-ups queued</div><div class='v'>"+queue.length+"</div><div class='l'>drafts ready below</div></div>";
+   document.getElementById("lateNote").innerHTML=late.length?
+     "<div class='note'><strong>Late right now:</strong> "+late.map(function(po){var s=poStatus(po);
+       return esc(po.id)+" ("+esc(VENDORS[po.vendor])+") "+s.daysLate+"d late, "+s.totals.outstanding+" pairs out";}).join(" · ")+
+     ". The missing sizes are usually the wide widths — see each size matrix.</div>":"";
+   renderPos(all);renderMatrix(all);renderVendors();renderFollowUps(queue);
+ }
+ function renderPos(all){
+   var fv=document.getElementById("filterVendor").value,fs=document.getElementById("filterState").value;
+   var rows=all.filter(function(po){return fv===""||String(po.vendor)===fv;})
+     .filter(function(po){var s=poStatus(po);
+       if(fs==="late")return s.late;if(fs==="partial")return s.partial;
+       if(fs==="open")return !s.complete;if(fs==="complete")return s.complete;return true;});
+   document.getElementById("pos").innerHTML=rows.length?
+     "<div class='tblwrap'><table><tr><th>PO</th><th>Vendor / model</th><th>Status</th><th class='n'>Received</th><th class='n'>Fill</th><th>Expected</th><th></th></tr>"+
+     rows.map(function(po){var s=poStatus(po);
+       return "<tr><td><strong>"+esc(po.id)+"</strong><br><span class='small'>placed "+po.placedDaysAgo+"d ago</span></td>"+
+        "<td>"+esc(VENDORS[po.vendor])+"<br>"+esc(MODELS[po.model])+"</td><td>"+statusPill(s)+"</td>"+
+        "<td class='n'>"+s.totals.received+" / "+s.totals.ordered+"</td><td class='n'>"+s.totals.fillPct+"%</td>"+
+        "<td>"+(po.expectedInDays<0?Math.abs(po.expectedInDays)+"d ago":po.expectedInDays===0?"today":"in "+po.expectedInDays+"d")+"</td>"+
+        "<td><button class='ghost' data-po='"+esc(po.id)+"'>Size matrix</button></td></tr>";}).join("")+"</table></div>"
+     :"<p class='sub'>No POs match that filter.</p>";
+   Array.prototype.forEach.call(document.querySelectorAll("[data-po]"),function(b){
+     b.onclick=function(){state.selected=b.getAttribute("data-po");render();
+       document.getElementById("matrix").scrollIntoView({behavior:"smooth"});};});
+ }
+ function renderMatrix(all){
+   var po=null;all.forEach(function(p){if(p.id===state.selected)po=p;});
+   if(!po)po=all[0];
+   var s=poStatus(po);
+   document.getElementById("matrix").innerHTML=
+     "<h3>"+esc(po.id)+" — "+esc(VENDORS[po.vendor])+" · "+esc(MODELS[po.model])+" "+statusPill(s)+"</h3>"+
+     "<div class='tblwrap'><table><tr><th>Size</th><th>Width</th><th class='n'>Ordered</th><th class='n'>Received</th><th class='n'>Outstanding</th><th>State</th></tr>"+
+     sizeMatrix(po).map(function(l){
+       var cls=l.state==="full"?"green":l.state==="partial"?"amber":l.state==="over"?"orange":"red";
+       return "<tr><td>"+esc(l.size)+"</td><td>"+esc(l.width)+"</td><td class='n'>"+l.ordered+"</td><td class='n'>"+l.received+
+        "</td><td class='n'>"+l.outstanding+(l.over?" <span class='small'>(+"+l.over+" over)</span>":"")+"</td><td>"+pill(l.state.toUpperCase(),cls)+"</td></tr>";}).join("")+
+     "</table></div>";
+   document.getElementById("recvLine").innerHTML=po.lines.map(function(l,i){
+     return "<option value='"+i+"'>Size "+esc(l[0])+" "+esc(l[1])+" ("+l[3]+"/"+l[2]+" in)</option>";}).join("");
+ }
+ function renderVendors(){
+   document.getElementById("vendors").innerHTML=
+     "<div class='tblwrap'><table><tr><th>Vendor</th><th class='n'>Sample POs</th><th class='n'>On-time</th><th class='n'>Fill rate</th><th class='n'>Avg days late</th><th>Grade</th></tr>"+
+     vendorReliability(HISTORY).map(function(v){
+       var cls=v.grade==="A"?"green":v.grade==="B"?"amber":v.grade==="C"?"orange":"red";
+       return "<tr><td><strong>"+esc(v.name)+"</strong>"+(v.smallSample?"<br><span class='small'>small sample — hint, not verdict</span>":"")+
+        "</td><td class='n'>"+v.pos+"</td><td class='n'>"+(v.onTimePct==null?"—":v.onTimePct+"%")+"</td><td class='n'>"+
+        (v.fillPct==null?"—":v.fillPct+"%")+"</td><td class='n'>"+(v.avgDaysLate==null?"—":v.avgDaysLate)+"</td><td>"+
+        pill(v.grade+" ("+v.score+")",cls)+"</td></tr>";}).join("")+"</table></div>"+
+     "<p class='small'>Grade = average of on-time % and fill % (planning default). Use it when splitting a buy between vendors or setting safety stock on wide widths.</p>";
+ }
+ function renderFollowUps(queue){
+   document.getElementById("followups").innerHTML=queue.length?
+     "<div class='tblwrap'><table><tr><th>#</th><th>PO</th><th>Why</th><th class='n'>Urgency</th></tr>"+
+     queue.map(function(r,i){return "<tr><td>"+(i+1)+"</td><td><strong>"+esc(r.po.id)+"</strong><br><span class='small'>"+
+       esc(VENDORS[r.po.vendor])+"</span></td><td>"+(r.status.late?r.status.daysLate+"d late · "+r.status.totals.outstanding+" pairs out"
+       :"sent "+r.po.placedDaysAgo+"d ago, unacknowledged")+"</td><td class='n'>"+r.urgency+"</td></tr>";}).join("")+"</table></div>"
+     :"<p class='sub'>Nothing needs a follow-up.</p>";
+   document.getElementById("drafts").value=queue.map(function(r){
+     return "["+r.po.id+" · DRAFT]\n"+followUpDraft(r);}).join("\n\n");
+ }
+ document.getElementById("filterVendor").innerHTML="<option value=''>All vendors</option>"+VENDORS.map(function(v,i){
+   return "<option value='"+i+"'>"+esc(v)+"</option>";}).join("");
+ document.getElementById("filterVendor").onchange=render;
+ document.getElementById("filterState").onchange=render;
+ document.getElementById("recordReceipt").onclick=function(){
+   var all=pos(),po=null;all.forEach(function(p){if(p.id===state.selected)po=p;});
+   var idx=Number(document.getElementById("recvLine").value);
+   var r=validateReceipt(po,idx,document.getElementById("recvQty").value);
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   if(!state.receipts[po.id])state.receipts[po.id]={};
+   state.receipts[po.id][idx]=(state.receipts[po.id][idx]||0)+r.qty;
+   document.getElementById("msg").textContent=po.id+": "+r.reason+" (saved locally)";render();};
+ document.getElementById("exportCsv").onclick=function(){
+   download("vendor-po-status-SAMPLE.csv",poCsv(pos()),"text/csv");};
+ document.getElementById("exportMd").onclick=function(){
+   download("vendor-follow-ups-SAMPLE.md","# Vendor follow-up drafts (SAMPLE — do not send)\n\n"+
+     followUpQueue(pos()).map(function(r){return "## "+r.po.id+"\n\n"+followUpDraft(r);}).join("\n\n"),"text/markdown");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={receipts:{},selected:"PO-V2401"};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+</script></body></html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returns Abuse Detector — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel td{background:#FFF3E6}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.guard{background:#EDF5EF;border-left:5px solid #1E7A46;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 39 · Returns Abuse Detector<span class="badge">SAMPLE DATA</span></h1>
+<p>Pattern scoring over return history — frequency, worn-condition rate, missing-box rate, returned value — that puts accounts in front of a <strong>human reviewer</strong> with an evidence summary. It never denies a return, never messages a customer, and never accuses anyone. An AI layer over the returns records Grivet already keeps.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Review queue — sample accounts, last 12 months</h2>
+<p class="sub">Score 0–100 from five weighted signals, minus legitimate-pattern suppressors (below). Bands: <strong>priority review ≥65</strong>, <strong>review 40–64</strong>, <strong>monitor &lt;40</strong>. Accounts with too little history are never flagged, whatever the rate looks like. Tap a row for its evidence summary.</p>
+<div class="cards" id="summaryCards"></div>
+<div class="tblwrap"><table id="queueTable"></table></div>
+<div class="guard"><strong>False-positive guardrails, built in:</strong> (1) minimum-history rule — fewer than 3 returns or 4 orders is “insufficient history,” never a flag; (2) size-exchange pattern (same style, different size/width) suppresses the score — that is fitting, not abuse; (3) a high keep-rate suppresses the score — a loyal customer who keeps most of what they buy is not the target; (4) every flag is a request for human review with the evidence shown, and the reviewer can clear it in one tap; (5) no automated denial, fee, or customer message exists anywhere in this system.</div>
+<div class="note"><strong>Policy conflict to resolve before go-live:</strong> the returns page describes lifetime, unworn-only, box required, 15% restocking + $8.95 label, while the FAQ wording disagrees. Scoring “worn” and “box missing” only means something once one policy is the policy — and reviewers must apply the published policy as written, not this score.</div>
+</section>
+<section>
+<h2>Evidence summary</h2>
+<div id="evidence"><p class="sub">Select an account above.</p></div>
+<h3>Record a disposition (human decision)</h3>
+<div class="controls">
+<label>Disposition
+<select id="dispSel">
+<option value="cleared">Cleared — legitimate pattern</option>
+<option value="monitor">Monitor — no action now</option>
+<option value="policy">Apply published policy as written</option>
+<option value="contact">Polite customer contact (human-written)</option>
+<option value="escalate">Escalate to manager</option>
+</select></label>
+<label>Reviewer note<input type="text" id="dispNote" placeholder="What did you see?" style="width:260px"></label>
+<button id="dispSave" class="secondary">Log disposition</button>
+<button id="exportCsv" class="ghost">Export queue + log (CSV)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg">Dispositions save in this browser. Clearing an account removes it from the active queue and keeps the audit trail below.</p>
+<div id="dispLog"></div>
+</section>
+<section>
+<h2>How the score works</h2>
+<div class="tblwrap"><table>
+<tr><th>Signal</th><th class="n">Max points</th><th>Why it is in there</th></tr>
+<tr><td>Return frequency (returns per 90 days, capped)</td><td class="n">30</td><td>Wardrobing and serial returning show up as cadence, not one bad return.</td></tr>
+<tr><td>Worn-condition rate at grading</td><td class="n">30</td><td>The policy is unworn-only; repeated worn arrivals are the strongest single signal.</td></tr>
+<tr><td>Missing-box rate</td><td class="n">15</td><td>Box is required by policy; repeated absence correlates with use-then-return.</td></tr>
+<tr><td>Returned value share (returned $ ÷ ordered $)</td><td class="n">15</td><td>High-value cycling matters more than a returned pair of socks.</td></tr>
+<tr><td>Recent burst (returns in last 30 days)</td><td class="n">10</td><td>A sudden cluster deserves a look sooner than the same count spread over a year.</td></tr>
+<tr><td>Suppressors: size-exchange share, keep-rate</td><td class="n">−25</td><td>Legitimate fitting behavior actively pulls the score down.</td></tr>
+</table></div>
+<p class="small">Weights are transparent planning defaults for Grivet to tune with real grading data — every point in an evidence summary names the signal that produced it. A model trained on Grivet's own labeled outcomes would only be possible after hiring and with their data and consent; this prototype is rules + arithmetic, labeled as such.</p>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every account, order and dollar figure is invented and labeled SAMPLE. Nothing is connected, no customer is contacted, and no return is denied by this system — flags go to a human reviewer only. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* Sample accounts: 12 months of invented return history.
+   worn/boxMissing/sizeExchange are counts within `returns`. */
+var ACCOUNTS=[
+ {id:"ACCT-1042",orders:14,returns:11,worn:8,boxMissing:7,sizeExchange:0,orderedValue:2100,returnedValue:1680,last30:3,spanDays:340},
+ {id:"ACCT-2217",orders:22,returns:9,worn:1,boxMissing:0,sizeExchange:7,orderedValue:3300,returnedValue:1150,last30:1,spanDays:360},
+ {id:"ACCT-3091",orders:8,returns:7,worn:5,boxMissing:4,sizeExchange:0,orderedValue:1240,returnedValue:1090,last30:2,spanDays:210},
+ {id:"ACCT-1180",orders:31,returns:6,worn:0,boxMissing:1,sizeExchange:4,orderedValue:4650,returnedValue:820,last30:0,spanDays:365},
+ {id:"ACCT-4473",orders:5,returns:4,worn:3,boxMissing:3,sizeExchange:0,orderedValue:760,returnedValue:640,last30:2,spanDays:120},
+ {id:"ACCT-5520",orders:3,returns:3,worn:3,boxMissing:3,sizeExchange:0,orderedValue:450,returnedValue:450,last30:3,spanDays:40},
+ {id:"ACCT-6638",orders:18,returns:10,worn:4,boxMissing:2,sizeExchange:2,orderedValue:2700,returnedValue:1490,last30:1,spanDays:365},
+ {id:"ACCT-7741",orders:12,returns:5,worn:2,boxMissing:1,sizeExchange:1,orderedValue:1800,returnedValue:730,last30:0,spanDays:300},
+ {id:"ACCT-8802",orders:26,returns:4,worn:0,boxMissing:0,sizeExchange:3,orderedValue:3900,returnedValue:560,last30:0,spanDays:365},
+ {id:"ACCT-9915",orders:9,returns:8,worn:6,boxMissing:6,sizeExchange:0,orderedValue:1420,returnedValue:1260,last30:3,spanDays:180},
+ {id:"ACCT-1356",orders:15,returns:3,worn:1,boxMissing:0,sizeExchange:2,orderedValue:2250,returnedValue:410,last30:0,spanDays:365},
+ {id:"ACCT-2468",orders:40,returns:12,worn:2,boxMissing:1,sizeExchange:8,orderedValue:6000,returnedValue:1740,last30:1,spanDays:365},
+ {id:"ACCT-3579",orders:6,returns:2,worn:2,boxMissing:2,sizeExchange:0,orderedValue:890,returnedValue:610,last30:1,spanDays:90},
+ {id:"ACCT-4680",orders:11,returns:6,worn:3,boxMissing:3,sizeExchange:0,orderedValue:1650,returnedValue:940,last30:2,spanDays:260}
+];
+var WEIGHTS={frequency:30,worn:30,box:15,value:15,burst:10};
+var MIN_RETURNS=3,MIN_ORDERS=4;
+function clamp(x,lo,hi){return Math.max(lo,Math.min(hi,x));}
+function scoreAccount(a){
+  var insufficient=a.returns<MIN_RETURNS||a.orders<MIN_ORDERS;
+  var per90=a.spanDays>0?a.returns/(a.spanDays/90):0;
+  var wornRate=a.returns?a.worn/a.returns:0;
+  var boxRate=a.returns?a.boxMissing/a.returns:0;
+  var valueShare=a.orderedValue>0?a.returnedValue/a.orderedValue:0;
+  var exchangeShare=a.returns?a.sizeExchange/a.returns:0;
+  var keepRate=a.orders?1-a.returns/a.orders:0;
+  var parts={
+    frequency:WEIGHTS.frequency*clamp(per90/3,0,1),          /* 3+/90d = full */
+    worn:WEIGHTS.worn*wornRate,
+    box:WEIGHTS.box*boxRate,
+    value:WEIGHTS.value*clamp(valueShare,0,1),
+    burst:WEIGHTS.burst*clamp(a.last30/3,0,1)
+  };
+  var raw=parts.frequency+parts.worn+parts.box+parts.value+parts.burst;
+  /* Suppressors: legitimate fitting + loyal keeper pull score down, max -25. */
+  var suppressor=Math.min(25,15*exchangeShare+10*clamp(keepRate,0,1));
+  var score=Math.round(clamp(raw-suppressor,0,100));
+  var band=insufficient?"insufficient":score>=65?"priority":score>=40?"review":"monitor";
+  return {id:a.id,score:score,band:band,insufficient:insufficient,
+    per90:+per90.toFixed(2),wornRate:+wornRate.toFixed(3),boxRate:+boxRate.toFixed(3),
+    valueShare:+valueShare.toFixed(3),exchangeShare:+exchangeShare.toFixed(3),
+    keepRate:+keepRate.toFixed(3),suppressor:+suppressor.toFixed(1),
+    parts:{frequency:+parts.frequency.toFixed(1),worn:+parts.worn.toFixed(1),
+      box:+parts.box.toFixed(1),value:+parts.value.toFixed(1),burst:+parts.burst.toFixed(1)}};
+}
+function evidenceLines(a,s){
+  var lines=[];
+  lines.push(a.returns+" returns on "+a.orders+" orders over "+a.spanDays+" days ("+s.per90+" per 90 days).");
+  lines.push(a.worn+" of "+a.returns+" returns graded worn ("+Math.round(s.wornRate*100)+"%); policy is unworn-only.");
+  lines.push(a.boxMissing+" of "+a.returns+" arrived without the box ("+Math.round(s.boxRate*100)+"%); box is required by policy.");
+  lines.push("Returned value $"+a.returnedValue+" of $"+a.orderedValue+" ordered ("+Math.round(s.valueShare*100)+"% returned, SAMPLE $).");
+  lines.push(a.last30+" return(s) in the last 30 days.");
+  if(a.sizeExchange>0)lines.push(a.sizeExchange+" return(s) were size/width exchanges — legitimate fitting, suppresses score by design.");
+  if(s.suppressor>0)lines.push("Legitimate-pattern suppressors applied: −"+s.suppressor+" points.");
+  if(s.insufficient)lines.push("Insufficient history (under "+MIN_RETURNS+" returns or "+MIN_ORDERS+" orders) — never flagged, shown for completeness only.");
+  lines.push("This is a pattern summary for a human reviewer. It is not a finding about this customer and must not be quoted to them as one.");
+  return lines;
+}
+function buildQueue(accounts,dispositions){
+  dispositions=dispositions||{};
+  var rows=accounts.map(function(a){var s=scoreAccount(a);
+    return {account:a,score:s,disposition:dispositions[a.id]||null};});
+  var active=rows.filter(function(r){return !r.disposition||r.disposition.kind==="monitor";});
+  var rank={priority:0,review:1,monitor:2,insufficient:3};
+  active.sort(function(x,y){return rank[x.score.band]-rank[y.score.band]||y.score.score-x.score.score;});
+  var counts={priority:0,review:0,monitor:0,insufficient:0,dispositioned:rows.length-active.length};
+  active.forEach(function(r){counts[r.score.band]++;});
+  return {rows:rows,active:active,counts:counts};
+}
+var DISPOSITIONS=["cleared","monitor","policy","contact","escalate"];
+function validateDisposition(kind,note){
+  if(DISPOSITIONS.indexOf(kind)<0)return {ok:false,reason:"Pick a disposition."};
+  if(kind!=="cleared"&&kind!=="monitor"&&!(note||"").trim())
+    return {ok:false,reason:"A reviewer note is required for policy/contact/escalate — the audit trail needs the reason."};
+  return {ok:true};
+}
+function queueCsv(queue){
+  var head="account,score,band,orders,returns,worn,box_missing,size_exchanges,returned_value_sample,ordered_value_sample,disposition,note";
+  var lines=queue.rows.map(function(r){var a=r.account;
+    function q(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+    return [a.id,r.score.score,r.score.band,a.orders,a.returns,a.worn,a.boxMissing,a.sizeExchange,
+      a.returnedValue,a.orderedValue,r.disposition?r.disposition.kind:"",
+      q(r.disposition?r.disposition.note:"")].join(",");});
+  return head+"\n"+lines.join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={ACCOUNTS:ACCOUNTS,WEIGHTS:WEIGHTS,
+ scoreAccount:scoreAccount,evidenceLines:evidenceLines,buildQueue:buildQueue,
+ validateDisposition:validateDisposition,queueCsv:queueCsv};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("queueTable")){
+ var LS="grivet-returns-abuse-";
+ var state={selected:null,dispositions:{},log:[]};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function bandPill(b){var m={priority:["red","PRIORITY REVIEW"],review:["amber","REVIEW"],
+   monitor:["green","MONITOR"],insufficient:["grey","INSUFFICIENT HISTORY"]};
+   return "<span class='pill "+m[b][0]+"'>"+m[b][1]+"</span>";}
+ function render(){
+   save();
+   var q=buildQueue(ACCOUNTS,state.dispositions);
+   document.getElementById("summaryCards").innerHTML=
+    "<div class='card bad'><div class='v'>"+q.counts.priority+"</div><div class='l'>priority review (score ≥65)</div></div>"+
+    "<div class='card warn'><div class='v'>"+q.counts.review+"</div><div class='l'>review (40–64)</div></div>"+
+    "<div class='card good'><div class='v'>"+q.counts.monitor+"</div><div class='l'>monitor (&lt;40)</div></div>"+
+    "<div class='card'><div class='v'>"+q.counts.insufficient+"</div><div class='l'>insufficient history — never flagged</div></div>"+
+    "<div class='card'><div class='v'>"+q.counts.dispositioned+"</div><div class='l'>dispositioned by a human</div></div>";
+   document.getElementById("queueTable").innerHTML=
+    "<tr><th>Account (SAMPLE)</th><th class='n'>Score</th><th>Band</th><th class='n'>Returns / orders</th>"+
+    "<th class='n'>Worn rate</th><th class='n'>Box-missing</th><th class='n'>Value returned</th><th>Signal bar</th></tr>"+
+    q.active.map(function(r){var a=r.account,s=r.score;
+     return "<tr data-acct='"+a.id+"' tabindex='0' style='cursor:pointer' class='"+(state.selected===a.id?"sel":"")+"'>"+
+      "<td><strong>"+esc(a.id)+"</strong></td><td class='n'><strong>"+s.score+"</strong></td><td>"+bandPill(s.band)+"</td>"+
+      "<td class='n'>"+a.returns+" / "+a.orders+"</td><td class='n'>"+Math.round(s.wornRate*100)+"%</td>"+
+      "<td class='n'>"+Math.round(s.boxRate*100)+"%</td><td class='n'>"+Math.round(s.valueShare*100)+"%</td>"+
+      "<td><div class='bar' style='width:"+Math.max(2,s.score)+"%'></div></td></tr>";}).join("");
+   Array.prototype.forEach.call(document.querySelectorAll("[data-acct]"),function(el){
+     function pick(){state.selected=el.getAttribute("data-acct");render();}
+     el.onclick=pick;el.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick();}};});
+   renderEvidence(q);renderLog();
+ }
+ function renderEvidence(q){
+   var row=null;q.rows.forEach(function(r){if(r.account.id===state.selected)row=r;});
+   if(!row){document.getElementById("evidence").innerHTML="<p class='sub'>Select an account above.</p>";return;}
+   var a=row.account,s=row.score;
+   var partRows=[["Frequency",s.parts.frequency,30],["Worn-condition rate",s.parts.worn,30],
+     ["Missing-box rate",s.parts.box,15],["Returned value share",s.parts.value,15],
+     ["Recent burst",s.parts.burst,10]].map(function(p){
+     return "<tr><td>"+p[0]+"</td><td class='n'>"+p[1]+" / "+p[2]+"</td>"+
+      "<td><div class='bar' style='width:"+Math.max(2,p[1]/p[2]*100)+"%'></div></td></tr>";}).join("");
+   document.getElementById("evidence").innerHTML=
+    "<h3>"+esc(a.id)+" — score "+s.score+" "+bandPill(s.band)+
+    (row.disposition?" <span class='pill orange'>"+esc(row.disposition.kind.toUpperCase())+"</span>":"")+"</h3>"+
+    "<ul>"+evidenceLines(a,s).map(function(l){return "<li>"+esc(l)+"</li>";}).join("")+"</ul>"+
+    "<div class='tblwrap'><table><tr><th>Signal</th><th class='n'>Points</th><th></th></tr>"+partRows+
+    "<tr><td>Suppressors (exchanges / keep-rate)</td><td class='n'>−"+s.suppressor+"</td><td></td></tr></table></div>";
+ }
+ function renderLog(){
+   document.getElementById("dispLog").innerHTML=state.log.length?
+    "<h3>Disposition log</h3><div class='tblwrap'><table><tr><th>When</th><th>Account</th><th>Disposition</th><th>Note</th></tr>"+
+    state.log.slice().reverse().map(function(e){
+     return "<tr><td>"+esc(e.when)+"</td><td>"+esc(e.account)+"</td><td>"+esc(e.kind)+"</td><td>"+esc(e.note)+"</td></tr>";}).join("")+
+    "</table></div>":"<p class='small'>No dispositions logged yet.</p>";
+ }
+ document.getElementById("dispSave").onclick=function(){
+   var msg=document.getElementById("msg");
+   if(!state.selected){msg.textContent="Select an account first.";return;}
+   var kind=document.getElementById("dispSel").value,note=document.getElementById("dispNote").value;
+   var v=validateDisposition(kind,note);
+   if(!v.ok){msg.textContent=v.reason;return;}
+   var entry={account:state.selected,kind:kind,note:note.trim(),when:new Date().toLocaleString()};
+   state.dispositions[state.selected]=entry;state.log.push(entry);
+   document.getElementById("dispNote").value="";
+   msg.textContent="Logged: "+entry.account+" → "+kind+". Human decision recorded; nothing was sent to the customer.";
+   render();};
+ document.getElementById("exportCsv").onclick=function(){
+   var csv=queueCsv(buildQueue(ACCOUNTS,state.dispositions));
+   var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+   a.download="returns-review-queue-sample.csv";a.click();URL.revokeObjectURL(a.href);};
+ document.getElementById("resetBtn").onclick=function(){
+   state={selected:null,dispositions:{},log:[]};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+</script></body></html>

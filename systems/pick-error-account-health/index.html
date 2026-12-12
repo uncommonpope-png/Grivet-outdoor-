@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick-Error + Account-Health Digest — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}
+header p{margin:0;max-width:70ch;color:#DCE8E1}
+header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}
+h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card.accent{border-top-color:#E86A2C}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}
+.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}}
+table{border-collapse:collapse;width:100%;font-size:16px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px;letter-spacing:.02em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:#FBF3EA}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button,.btn{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;display:inline-block;text-decoration:none}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button:active{transform:translateY(1px)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input[type=number],.controls input[type=date]{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:130px;background:#fff}
+input[type=file]{font:inherit;max-width:100%}
+.errors{background:#FDECEA;border:1px solid #B3261E;border-radius:10px;padding:12px 16px;margin:12px 0}
+.errors:empty{display:none}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+.small{font-size:15px;color:#4C5850}
+table.heat{min-width:560px}table.heat td.cell{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;border:2px solid #fff;border-radius:6px}
+table.heat td.tot,table.heat th.tot{background:#EFE9DC;color:#1C2420;text-align:center;font-weight:800}
+.coach{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.coach .card{border-top-color:#E86A2C}.coach h3{margin-top:0;text-transform:capitalize}
+.coach p{margin:8px 0;font-size:16px}.coach .talk{background:#FFF6E8;border-left:4px solid #E86A2C;padding:8px 10px;border-radius:0 8px 8px 0;font-style:italic}
+.money{font-variant-numeric:tabular-nums}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;color:#14342B}
+@media print{header,button,.controls,input[type=file]{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 7 · Pick-Error + Account-Health Early Warning<span class="badge">SAMPLE DATA</span></h1>
+<p>Error Pareto, weekly trend, channel/station/style-size patterns, and marketplace metrics vs thresholds with an early-warning list — so drift gets caught before it becomes a suspension conversation.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section>
+<h2>Load error log + marketplace metrics</h2>
+<p class="sub">Upload your own CSVs or use the built-in samples. Parsing is real: quoted fields, CRLF, any column order/case; bad rows are listed, never silently dropped. See README.md for exact column specs.</p>
+<div class="controls">
+<button id="loadSample">Use built-in samples</button>
+<button id="downloadErr" class="ghost">Download sample error log</button>
+<button id="downloadMet" class="ghost">Download sample metrics</button>
+</div>
+<div class="controls">
+<label>Upload error-log CSV<input type="file" id="errFile" accept=".csv,text/csv"></label>
+<label>Upload metrics CSV<input type="file" id="metFile" accept=".csv,text/csv"></label>
+</div>
+<p class="small" id="dataLabel"></p>
+<div class="errors" id="errors"></div>
+<div class="controls">
+<button id="exportDigest" class="secondary">Download digest (.md)</button>
+<button id="printBtn" class="ghost">Print digest</button>
+</div>
+<div class="note"><strong>Why this exists:</strong> the study found eBay at 99.3% positive while Amazon sits around 93% — account-health risk concentrated on a major channel. Wrong size/item shipped is the top complaint theme. This digest catches errors while they cost cents at the shelf, not dollars and defects at the customer.</div>
+</section>
+<section><h2>Digest summary</h2><div class="cards" id="cards"></div></section>
+<section><h2>Error Pareto — fix in this order</h2><p class="sub">Counts, share, and cumulative share by error type.</p><div id="pareto"></div></section>
+<section><h2>Error trend by week</h2><div id="trend"></div></section>
+<section><h2>Where errors concentrate</h2><div id="breakdowns"></div></section>
+<section><h2>Station × channel heatmap</h2><p class="sub">Where the errors actually happen: each cell is errors at that station on that channel. Darker = more errors. Cell shows count, share of all errors, and share of that station's errors — so a hot cell can be read two ways.</p><div id="heatmap"></div></section>
+<section><h2>Cost-of-error calculator <span class="badge">SAMPLE ASSUMPTIONS</span></h2>
+<p class="sub">Price the error log with <strong>your own</strong> freight and labor numbers — the study's advice is to price Grivet's errors from Grivet's own freight and labor, benchmarks only as a sanity check. Defaults below are invented sample assumptions, not Grivet figures. Wrong size/item/width, missing and damaged are modeled as one return leg + one reship leg; <em>late</em> is labor/CS time only (no reship). Change any input and every output recomputes.</p>
+<div class="controls">
+<label>Outbound (reship) freight $/error<input type="number" id="costOut" min="0" step="0.5" value="12"></label>
+<label>Return freight $/error<input type="number" id="costRet" min="0" step="0.5" value="9"></label>
+<label>Labor minutes / error<input type="number" id="costMin" min="0" step="1" value="25"></label>
+<label>Labor rate $/hour<input type="number" id="costRate" min="0" step="0.5" value="17"></label>
+</div>
+<div id="costOut2"></div></section>
+<section><h2>Coaching cards — one per error type</h2><p class="sub">For the lead at the station: what it is, the likely cause, the station fix, and a talk track that fixes the process instead of blaming the person. Counts are live from the loaded log. Study grounding: look-alike boxes, width invisible on box ends, pack-size master-data traps, grading leaks (used-as-new), cutoff discipline, and speed-only pressure manufacturing mispicks.</p><div id="coaching"></div></section>
+<section><h2>Phantom-inventory hunt list</h2><p class="sub">Phantom stock — the system promises a size the shelf doesn't have — surfaces here as missing-item picks and repeats on the same style · size · width, spread across channels because one pool feeds them all. Ranked hunt candidates for a blind count (System 8), not proof: this log carries no on-hand quantities.</p><div id="phantom"></div></section>
+<section><h2>Marketplace account health</h2><p class="sub">Each metric vs its threshold, with drift direction from its trend points.</p><div id="health"></div></section>
+<section><h2>Early-warning list — closest to threshold first</h2><p class="sub">Ranked by signed headroom: negative = already past threshold. Act from the top.</p><div id="early"></div></section>
+</main>
+<footer>
+<p><strong>Prototype with sample data.</strong> Every number on this page comes from the built-in sample export or a file you upload in your browser — nothing is sent anywhere, and no Grivet system is connected. Sample shoe prices/costs are invented and labeled SAMPLE. Marketplace thresholds must be verified in the seller dashboard before acting. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p>
+</footer>
+<script>
+// ---------- Real CSV parser: quoted fields, embedded commas/newlines, "" escapes, CRLF ----------
+function parseCSV(text){
+  const rows=[]; let row=[], field='', inQ=false, line=1, rowStartLine=1;
+  const src=String(text==null?'':text).replace(/^\uFEFF/,'');
+  for(let i=0;i<src.length;i++){
+    const c=src[i];
+    if(inQ){
+      if(c==='"'){ if(src[i+1]==='"'){field+='"';i++;} else inQ=false; }
+      else { if(c==='\n') line++; field+=c; }
+    } else if(c==='"' && field===''){ inQ=true; }
+    else if(c===','){ row.push(field); field=''; }
+    else if(c==='\r'){ /* handled with \n or alone below */ if(src[i+1]!=='\n'){ row.push(field); field=''; rows.push({line:rowStartLine,cells:row}); row=[]; line++; rowStartLine=line; } }
+    else if(c==='\n'){ row.push(field); field=''; rows.push({line:rowStartLine,cells:row}); row=[]; line++; rowStartLine=line; }
+    else field+=c;
+  }
+  if(inQ) rows.push({line:rowStartLine,cells:null,error:'Unterminated quoted field'});
+  else if(field!==''||row.length){ row.push(field); rows.push({line:rowStartLine,cells:row}); }
+  const nonEmpty=rows.filter(r=>r.error||r.cells.some(c=>String(c).trim()!==''));
+  if(!nonEmpty.length) return {headers:[],rows:[],errors:[{line:1,message:'File is empty'}]};
+  const headers=nonEmpty[0].cells.map(h=>String(h).trim());
+  const errors=[], out=[];
+  for(let i=1;i<nonEmpty.length;i++){
+    const r=nonEmpty[i];
+    if(r.error){ errors.push({line:r.line,message:r.error}); continue; }
+    if(r.cells.length!==headers.length){ errors.push({line:r.line,message:'Expected '+headers.length+' columns, found '+r.cells.length+' — row skipped'}); continue; }
+    out.push({line:r.line,cells:r.cells});
+  }
+  return {headers,rows:out,errors};
+}
+function normHeader(h){ return String(h).toLowerCase().replace(/[^a-z0-9]/g,''); }
+// aliases: {canonical:[alias,...]} -> {canonical: columnIndex or -1}
+function mapHeaders(headers,aliases){
+  const norm=headers.map(normHeader), map={};
+  for(const key in aliases){
+    map[key]=-1;
+    for(const a of aliases[key]){ const idx=norm.indexOf(normHeader(a)); if(idx>=0){map[key]=idx;break;} }
+  }
+  return map;
+}
+function num(v){ if(v==null) return null; const s=String(v).trim().replace(/[$,]/g,''); if(s===''||s==='-'||/^n\/?a$/i.test(s)) return null; const n=Number(s); return Number.isFinite(n)?n:NaN; }
+function parseDate(v){
+  if(v==null) return null; const s=String(v).trim(); if(!s) return null;
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+  m=s.match(/^(\d{1,2})[\/](\d{1,2})[\/](\d{4})/);
+  if(m) return new Date(Date.UTC(+m[3],+m[1]-1,+m[2]));
+  const d=new Date(s); return isNaN(d)?NaN:new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));
+}
+function isoDay(d){ return d?d.toISOString().slice(0,10):''; }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function csvCell(v){const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+
+// ================= SYSTEM 7 CORE: pick errors + account health =================
+const ERR_ALIASES={
+  date:['date','error date','order date','reported date'],
+  channel:['channel','marketplace','source'],
+  errorType:['error type','type','error','issue','problem'],
+  sku:['sku','variant sku'],
+  style:['style','model','product','brand model'],
+  size:['size','shoe size','ordered size'],
+  width:['width','shoe width'],
+  station:['picker station','station','picker','packer','shift station']
+};
+const ERROR_TYPES=['wrong size','wrong item','wrong width','missing item','damaged','late'];
+function normErrorType(v){
+  const s=String(v||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
+  if(ERROR_TYPES.includes(s)) return s;
+  if(/size/.test(s)) return 'wrong size';
+  if(/width|wide|narrow/.test(s)) return 'wrong width';
+  if(/missing|short|not in box|empty/.test(s)) return 'missing item';
+  if(/damag|dirty|used|worn|defect/.test(s)) return 'damaged';
+  if(/late|delay|slow|missed cutoff/.test(s)) return 'late';
+  if(/item|wrong|hoodie|model|color/.test(s)) return 'wrong item';
+  return s||'unknown';
+}
+function parseErrorLog(text){
+  const parsed=parseCSV(text), errors=parsed.errors.slice();
+  if(!parsed.headers.length) return {records:[],errors,missing:['date','errorType']};
+  const map=mapHeaders(parsed.headers,ERR_ALIASES);
+  const missing=['date','errorType'].filter(k=>map[k]<0);
+  if(missing.length){ errors.push({line:1,message:'Missing required column(s): '+missing.join(', ')}); return {records:[],errors,missing}; }
+  const get=(cells,k)=>map[k]>=0?String(cells[map[k]]).trim():'';
+  const records=[];
+  for(const r of parsed.rows){
+    const d=parseDate(get(r.cells,'date'));
+    if(!d||Number.isNaN(d)){ errors.push({line:r.line,message:'Bad/missing date "'+get(r.cells,'date')+'" — row skipped'}); continue; }
+    const type=normErrorType(get(r.cells,'errorType'));
+    records.push({line:r.line,date:d,channel:get(r.cells,'channel')||'(unknown)',
+      errorType:type,sku:get(r.cells,'sku'),style:get(r.cells,'style')||'(unknown style)',
+      size:num(get(r.cells,'size')),width:(get(r.cells,'width')||'M').toUpperCase(),
+      station:get(r.cells,'station')||'(unknown station)'});
+  }
+  return {records,errors,missing:[]};
+}
+function countBy(records,keyFn){
+  const m={};
+  for(const r of records){ const k=keyFn(r); m[k]=(m[k]||0)+1; }
+  return Object.keys(m).map(k=>({key:k,count:m[k]})).sort((a,b)=>b.count-a.count);
+}
+function pareto(records){
+  const total=records.length; let cum=0;
+  return countBy(records,r=>r.errorType).map(x=>{
+    const pct=total?x.count/total*100:0; cum+=pct;
+    return {type:x.key,count:x.count,pct,cumulative:cum};
+  });
+}
+function weekStart(d){ const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())); const dow=(x.getUTCDay()+6)%7; x.setUTCDate(x.getUTCDate()-dow); return x; }
+function weeklyTrend(records){
+  if(!records.length) return [];
+  const m={};
+  for(const r of records){ const k=isoDay(weekStart(r.date)); m[k]=(m[k]||0)+1; }
+  const keys=Object.keys(m).sort();
+  // fill empty weeks between first and last so gaps are visible, not hidden
+  const out=[]; let cur=parseDate(keys[0]); const end=parseDate(keys[keys.length-1]);
+  while(cur<=end){ const k=isoDay(cur); out.push({week:k,count:m[k]||0}); cur=new Date(cur.getTime()+7*86400000); }
+  return out;
+}
+function computeErrors(records){
+  const total=records.length;
+  const wide=records.filter(r=>['2E','4E','W','WIDE','EE','EEE'].includes(r.width));
+  const wideMispick=wide.filter(r=>r.errorType==='wrong width'||r.errorType==='wrong size');
+  const byStyleSize=countBy(records,r=>r.style+' · size '+(r.size==null?'?':r.size)+' '+r.width).slice(0,12);
+  const trend=weeklyTrend(records);
+  const recent4=trend.slice(-4).reduce((s,w)=>s+w.count,0);
+  const prior4=trend.slice(-8,-4).reduce((s,w)=>s+w.count,0);
+  return {total,pareto:pareto(records),trend,
+    byChannel:countBy(records,r=>r.channel),
+    byStation:countBy(records,r=>r.station),
+    byStyle:countBy(records,r=>r.style).slice(0,12),
+    byStyleSize,
+    wideCount:wide.length, wideShare:total?wide.length/total*100:0,
+    wideMispickCount:wideMispick.length,
+    recent4,prior4,trendDeltaPct:prior4?(recent4-prior4)/prior4*100:null,
+    dateRange:total?{from:isoDay(new Date(Math.min.apply(null,records.map(r=>r.date)))),to:isoDay(new Date(Math.max.apply(null,records.map(r=>r.date))))}:null};
+}
+// ---- marketplace account health ----
+const METRIC_ALIASES={
+  channel:['channel','marketplace'], metric:['metric','name','measure'],
+  value:['current value','value','current'], threshold:['threshold','limit','target'],
+  direction:['direction','better when','type'], unit:['unit','units'],
+  trend:['trend','trend points','history'], note:['note','notes','source']
+};
+function parseMetrics(text){
+  const parsed=parseCSV(text), errors=parsed.errors.slice();
+  if(!parsed.headers.length) return {metrics:[],errors};
+  const map=mapHeaders(parsed.headers,METRIC_ALIASES);
+  if(['channel','metric','value','threshold'].some(k=>map[k]<0)){ errors.push({line:1,message:'Metrics CSV needs channel, metric, current value, threshold columns'}); return {metrics:[],errors}; }
+  const get=(cells,k)=>map[k]>=0?String(cells[map[k]]).trim():'';
+  const metrics=[];
+  for(const r of parsed.rows){
+    const value=num(get(r.cells,'value')), threshold=num(get(r.cells,'threshold'));
+    if(value==null||Number.isNaN(value)||threshold==null||Number.isNaN(threshold)){ errors.push({line:r.line,message:'Non-numeric value/threshold — row skipped'}); continue; }
+    const dirRaw=get(r.cells,'direction').toLowerCase();
+    const direction=/min|above|at least|higher|>=|floor/.test(dirRaw)?'min':'max';
+    const trend=get(r.cells,'trend').split(/[;| ]+/).map(num).filter(v=>v!=null&&!Number.isNaN(v));
+    metrics.push({channel:get(r.cells,'channel'),metric:get(r.cells,'metric'),value,threshold,direction,
+      unit:get(r.cells,'unit'),trend,note:get(r.cells,'note')});
+  }
+  return {metrics,errors};
+}
+// status: red = past threshold; amber = within 20% of the way to it (relative); green otherwise.
+// headroomPct: signed % distance to threshold; negative = breached. Lower = more urgent.
+function metricHealth(m){
+  let headroomPct, breached;
+  if(m.direction==='max'){ breached=m.value>m.threshold; headroomPct=m.threshold!==0?(m.threshold-m.value)/Math.abs(m.threshold)*100:(m.value===0?100:-100); }
+  else { breached=m.value<m.threshold; headroomPct=m.threshold!==0?(m.value-m.threshold)/Math.abs(m.threshold)*100:(m.value>=0?100:-100); }
+  const status=breached?'red':(headroomPct<=20?'amber':'green');
+  let drift='flat';
+  if(m.trend&&m.trend.length>=2){
+    const delta=m.trend[m.trend.length-1]-m.trend[0];
+    const worsening=m.direction==='max'?delta>0:delta<0;
+    const scale=Math.max(Math.abs(m.trend[0]),Math.abs(m.threshold),0.0001);
+    if(Math.abs(delta)/scale>=0.02) drift=worsening?'worsening':'improving';
+  }
+  return Object.assign({},m,{status,headroomPct,drift,breached});
+}
+function computeHealth(metrics){
+  const assessed=metrics.map(metricHealth);
+  const earlyWarning=assessed.slice().sort((a,b)=>a.headroomPct-b.headroomPct);
+  return {assessed,earlyWarning,
+    reds:assessed.filter(m=>m.status==='red'),ambers:assessed.filter(m=>m.status==='amber'),
+    greens:assessed.filter(m=>m.status==='green')};
+}
+const ACTION_BY_METRIC=[
+  [/cancel/i,'Cancellations are usually phantom inventory: hunt the SKUs behind cancels, buffer scarce sizes (last pair never promised to 3 channels), cycle-count zero-pick locations.'],
+  [/late|on.?time|ship/i,'Protect the carrier cutoff: wave picks to cutoff, flag orders aging past promise time before the truck leaves, separate FBA-prep work from same-day MFN picks.'],
+  [/tracking/i,'Valid tracking fails at label/scan upload: require scan-at-pack, audit carrier scan acceptance daily, fix stale tracking numbers before the marketplace does.'],
+  [/defect|odr|negative|rating|positive/i,'Defects trace to wrong size/item and used-as-new: scan-verify at pick AND pack, separate look-alike colorways by a bay, second-check restock-as-new grading.'],
+  [/return/i,'Fit returns: add per-model fit notes (runs narrow/wide) and size charts to listings; width is the hidden cause — show width options plainly.']
+];
+function actionForMetric(m){
+  for(const [re,text] of ACTION_BY_METRIC) if(re.test(m.metric)) return text;
+  return 'Review in the channel seller dashboard, find the orders behind the metric, and log the root cause in the error log.';
+}
+const ACTION_BY_ERROR={
+  'wrong size':'Scan-verify size at pick and pack; sizes ascending in the bay, size label facing the aisle; never two colorways of one style in neighboring locations.',
+  'wrong item':'Look-alike boxes are the trap: separate colorways by a bay or more, barcode per variant at receiving, pack-station scan against the order.',
+  'wrong width':'Width is invisible on most box ends: mark wide widths (2E/4E) with a colored dot at receiving and slot wides apart from mediums of the same style.',
+  'missing item':'Pack checklist with item count scan; multi-item and pack-size SKUs (the 4-pack-socks trap) need master-data fixes, not picker blame.',
+  'damaged':'Grading leak: boundary-photo checklist at returns intake and a second check before anything restocks as new; dirty/worn goes to eBay/outlet, never new stock.',
+  'late':'Cutoff discipline: orders aging past promise flagged hourly, FBA prep never starves same-day marketplace picks.'
+};
+
+// ---- station x channel heatmap ----
+function stationChannelHeatmap(records){
+  const stations=countBy(records,r=>r.station).map(x=>x.key);
+  const channels=countBy(records,r=>r.channel).map(x=>x.key);
+  const total=records.length;
+  const cellMap={},rowTotals={},colTotals={};
+  for(const r of records){
+    const k=r.station+'\u0000'+r.channel;
+    cellMap[k]=(cellMap[k]||0)+1;
+    rowTotals[r.station]=(rowTotals[r.station]||0)+1;
+    colTotals[r.channel]=(colTotals[r.channel]||0)+1;
+  }
+  let maxCell=0,hottest=null;
+  const cells={};
+  for(const st of stations){ cells[st]={};
+    for(const ch of channels){
+      const count=cellMap[st+'\u0000'+ch]||0;
+      if(count>maxCell){maxCell=count;hottest={station:st,channel:ch,count};}
+      cells[st][ch]={count,
+        shareOfAllPct:total?count/total*100:0,
+        shareOfStationPct:rowTotals[st]?count/rowTotals[st]*100:0,
+        shareOfChannelPct:colTotals[ch]?count/colTotals[ch]*100:0,
+        intensity:0}; // filled below once maxCell known
+    }
+  }
+  for(const st of stations) for(const ch of channels)
+    cells[st][ch].intensity=maxCell?cells[st][ch].count/maxCell:0;
+  return {stations,channels,cells,rowTotals,colTotals,total,maxCell,hottest};
+}
+// ---- cost-of-error calculator ----
+// Freight legs per error type (sample assumption, shown in UI): reship+return for
+// wrong/missing/damaged; late = labor only. Labor applies to every error.
+const FREIGHT_LEGS={'wrong size':{out:1,ret:1},'wrong item':{out:1,ret:1},'wrong width':{out:1,ret:1},
+  'missing item':{out:1,ret:1},'damaged':{out:1,ret:1},'late':{out:0,ret:0}};
+function sanitizeCostInputs(inp){
+  const clean={},invalid=[];
+  for(const k of ['outboundFreight','returnFreight','laborMinutes','laborRate']){
+    const v=Number(inp?inp[k]:NaN);
+    if(!Number.isFinite(v)||v<0){clean[k]=0;invalid.push(k);} else clean[k]=v;
+  }
+  return {inputs:clean,invalid};
+}
+function costPerErrorType(type,inputs){
+  const legs=FREIGHT_LEGS[type]||{out:1,ret:1};
+  const labor=inputs.laborMinutes/60*inputs.laborRate;
+  const freight=legs.out*inputs.outboundFreight+legs.ret*inputs.returnFreight;
+  return {type,freightLegs:legs,freight,labor,unitCost:freight+labor};
+}
+function costOfErrors(records,rawInputs){
+  const {inputs,invalid}=sanitizeCostInputs(rawInputs);
+  const counts=countBy(records,r=>r.errorType);
+  const byType=counts.map(x=>{
+    const u=costPerErrorType(x.key,inputs);
+    return {type:x.key,count:x.count,unitCost:u.unitCost,freight:u.freight,labor:u.labor,
+      freightLegs:u.freightLegs,total:u.unitCost*x.count};
+  });
+  const totalCost=byType.reduce((s,x)=>s+x.total,0);
+  const total=records.length;
+  let periodDays=null;
+  if(total){
+    const times=records.map(r=>r.date.getTime());
+    periodDays=Math.round((Math.max.apply(null,times)-Math.min.apply(null,times))/86400000)+1;
+  }
+  const perDay=periodDays?totalCost/periodDays:0;
+  return {inputs,invalid,byType,totalErrors:total,totalCost,
+    avgCostPerError:total?totalCost/total:0,periodDays,
+    monthlyCost:perDay*30,quarterlyCost:perDay*90, // 30/90-day months, labeled in UI
+    errorsPerMonth:periodDays?total/periodDays*30:0};
+}
+// ---- coaching cards (study-grounded) ----
+const COACHING_CARDS={
+ 'wrong size':{what:'Right shoe, wrong size in the box — the #1 complaint theme in the study (size 8 ordered, size 10 sent).',
+  cause:'Look-alike boxes side by side; visual size checks fail, especially half-sizes and a perpetually new floor with thin training.',
+  fix:'Scan-verify size at pick AND pack; sizes ascending in the bay, size label facing the aisle; never two colorways of one style in neighboring locations.',
+  talk:'"The boxes all look the same — that is the trap, not you. Scan the size label every time, pick and pack. If the scanner and the box disagree, stop and flag me; that stop is the job done right."'},
+ 'wrong item':{what:'A different product entirely ships (study example: shoes ordered, hoodies received) — a pack-check failure, not just a pick failure.',
+  cause:'Look-alike colorways/models slotted together; no scan at pack, so a pick error sails straight to the customer and becomes a marketplace defect.',
+  fix:'Separate colorways by a bay or more; barcode per variant checked at receiving; pack-station scan of every item against the order before the label prints.',
+  talk:'"Fast is good — fast and scanned is the standard. Nothing gets a label until the pack scan matches the order. Catching it here costs cents; the customer catching it costs a defect."'},
+ 'wrong width':{what:'Right style and size, wrong width (medium sent instead of 2E/4E, or the reverse). Wide widths are over-represented in this log — see the pattern callout.',
+  cause:'Width is invisible on most box ends; wides slotted inside the medium run of the same style, so the hand grabs the familiar box.',
+  fix:'Colored dot on wide-width box ends at receiving; slot wides apart from mediums of the same style; width read aloud / scan-checked at pack.',
+  talk:'"Width hides on the box end — check for the dot before you check the size. If a wide and a medium are sitting together in one slot, pull it and tell me; that slot is set up to fail."'},
+ 'missing item':{what:'Box arrives short an item, or a multi-pack ships as a single (the study\u2019s 4-pack-of-socks-sent-as-1 case).',
+  cause:'Pack-size / master-data errors upstream (SKU says 1, shelf holds a 4-pack) plus no item-count check at pack. Often not picker error at all.',
+  fix:'Pack checklist with item-count scan; fix pack-size master data at the SKU, not by coaching pickers; multi-item orders get a second count before seal.',
+  talk:'"Count the items against the order out loud before you seal. And if the shelf pack and the system quantity disagree, flag the SKU — that is a data fix I owe you, not a mistake you made."'},
+ 'damaged':{what:'Dirty, worn or damaged shoes shipped as new — the used-as-new complaints dragging the Amazon rating (~93% vs eBay 99.3% in the study).',
+  cause:'Grading leak: untrained, person-by-person judgment at returns intake restocks Grade B/C as new. The skill exists in the building (eBay grading is conservative and praised) — it is not applied evenly.',
+  fix:'Boundary-photo grading checklist at returns intake (outsole, insole, odor, box); second check before anything restocks as new; worn/dirty routes to eBay/outlet, never new stock.',
+  talk:'"When in doubt, grade it down and ask. A B sold honestly on eBay is a happy customer; a B sold as new is a defect and a refund fight. Nobody gets in trouble for asking for a second look."'},
+ 'late':{what:'Order ships after its promise / misses the carrier cutoff — late-shipment rate is a hard marketplace threshold, not just a freight cost.',
+  cause:'FBA-prep or bulk work starving same-day marketplace picks; orders aging invisibly until the truck leaves; cutoff discipline, not effort.',
+  fix:'Wave picks to the carrier cutoff; hourly flag on orders aging past promise time; separate FBA-prep work from same-day MFN picks in the last hours before cutoff.',
+  talk:'"The cutoff is the deadline that matters, not the end of shift. If an order is aging and you are stuck on prep work, call it out early — I would rather reassign than explain a late-ship defect."'}
+};
+function coachingFor(records){
+  const counts={}; for(const r of records) counts[r.errorType]=(counts[r.errorType]||0)+1;
+  const total=records.length;
+  return ERROR_TYPES.map(t=>Object.assign({type:t,count:counts[t]||0,
+    sharePct:total?(counts[t]||0)/total*100:0},COACHING_CARDS[t]))
+    .sort((a,b)=>b.count-a.count);
+}
+
+/* --- Wave-2 deepening: phantom-inventory hunt list ---
+   Phantom stock (system says >0, shelf says 0) shows up in the error log as
+   missing-item picks and repeats on the same style-size-width, spread across
+   channels because one pool feeds them all. The log has no on-hand, so this
+   ranks HUNT CANDIDATES for a blind count — it does not prove phantom stock. */
+function phantomHunt(records,opts){
+  opts=opts||{};
+  var minScore=opts.minScore==null?4:opts.minScore;
+  var groups={};
+  var latest=null;
+  for(const r of records){ if(!latest||r.date>latest)latest=r.date; }
+  for(const r of records){
+    var key=(r.sku||'')+'|'+r.style+'|'+(r.size==null?'?':r.size)+'|'+(r.width||'M');
+    if(!groups[key])groups[key]={key:key,sku:r.sku||'',style:r.style,size:r.size,width:r.width||'M',
+      missing:0,wrong:0,total:0,channels:{},stations:{},lastSeen:r.date,firstSeen:r.date};
+    var g=groups[key];g.total++;
+    if(r.errorType==='missing item')g.missing++;
+    if(r.errorType==='wrong size'||r.errorType==='wrong width'||r.errorType==='wrong item')g.wrong++;
+    g.channels[r.channel]=1;g.stations[r.station]=1;
+    if(r.date>g.lastSeen)g.lastSeen=r.date;
+    if(r.date<g.firstSeen)g.firstSeen=r.date;
+  }
+  var out=Object.keys(groups).map(function(k){
+    var g=groups[k];
+    var channelCount=Object.keys(g.channels).length;
+    var daysSinceLast=latest?daysBetween(g.lastSeen,latest):0;
+    var recencyPts=daysSinceLast<=14?3:daysSinceLast<=30?2:daysSinceLast<=60?1:0;
+    /* Missing-item is the phantom signature (x3); repeats and cross-channel
+       spread corroborate; recency keeps stale ghosts off the top. */
+    var score=g.missing*3+Math.max(0,g.total-1)+Math.max(0,channelCount-1)*2+recencyPts;
+    var signals=[];
+    if(g.missing)signals.push(g.missing+' missing-item pick(s)');
+    if(g.total>1)signals.push(g.total+' total errors on this size');
+    if(channelCount>1)signals.push('spread across '+channelCount+' channels (one pool)');
+    if(recencyPts)signals.push('seen '+daysSinceLast+'d ago');
+    return {sku:g.sku,style:g.style,size:g.size,width:g.width,missing:g.missing,wrong:g.wrong,
+      total:g.total,channels:Object.keys(g.channels).sort(),stations:Object.keys(g.stations).sort(),
+      firstSeen:isoDay(g.firstSeen),lastSeen:isoDay(g.lastSeen),daysSinceLast:daysSinceLast,
+      score:score,signals:signals,
+      action:g.missing>=2?'Blind-count this location today; if shelf is empty, zero the pool and check channel sync before relisting'
+        :g.missing===1?'Blind-count this location; check neighboring bays for misplaced stock'
+        :'Watch — repeat errors without a missing-item signal; check slotting/look-alikes first'};
+  }).filter(function(x){return x.score>=minScore&&(x.missing>0||x.total>=3);})
+    .sort(function(a,b){return b.score-a.score||b.missing-a.missing||a.daysSinceLast-b.daysSinceLast;});
+  return {candidates:out,totalGroups:Object.keys(groups).length,
+    missingTotal:records.filter(function(r){return r.errorType==='missing item';}).length};
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={phantomHunt,parseCSV,parseErrorLog,computeErrors,pareto,weeklyTrend,parseMetrics,metricHealth,computeHealth,actionForMetric,ACTION_BY_ERROR,normErrorType,stationChannelHeatmap,costOfErrors,costPerErrorType,sanitizeCostInputs,coachingFor,COACHING_CARDS,FREIGHT_LEGS};}
+
+const SAMPLE_ERR_CSV="Date,Channel,Error Type,SKU,Style,Size,Width,Picker Station\r\n2026-09-14,Walmart,missing item,SAMPLE-1026,Altra Torin 7,10.5,M,Pack 1\r\n2026-09-14,Amazon,wrong item,SAMPLE-1039,Saucony Ride 17,11,M,Pack 2\r\n2026-09-14,eBay,missing item,SAMPLE-1092,Brooks Adrenaline GTS 23,13,M,Pick A\r\n2026-09-14,eBay,wrong width,SAMPLE-1108,Hoka Clifton 9,12,4E,Pack 2\r\n2026-09-14,eBay,late,SAMPLE-1148,Brooks Ghost 15,13,M,FBA Prep\r\n2026-09-15,Walmart,late,SAMPLE-1003,Brooks Ghost 15,8.5,2E,Pack 1\r\n2026-09-15,eBay,wrong size,SAMPLE-1081,New Balance Fresh Foam X 1080v13,10,2E,Pick A\r\n2026-09-15,Amazon,wrong width,SAMPLE-1088,Altra Torin 7,7,4E,Pick A\r\n2026-09-16,Amazon,wrong width,SAMPLE-1005,Hoka Bondi 8,11,2E,Pick A\r\n2026-09-16,eBay,late,SAMPLE-1048,Brooks Ghost 15,9.5,M,FBA Prep\r\n2026-09-17,Shopify,wrong item,SAMPLE-1056,Brooks Ghost 15,12,2E,Pack 1\r\n2026-09-17,Amazon,damaged,SAMPLE-1106,Saucony Ride 17,7,M,FBA Prep\r\n2026-09-17,Amazon,wrong size,SAMPLE-1147,Hoka Clifton 9,12,M,Pack 2\r\n2026-09-18,eBay,wrong width,SAMPLE-1061,Hoka Bondi 8,11,M,Pick A\r\n2026-09-18,Amazon,wrong size,SAMPLE-1080,Brooks Ghost 15,8,B,Pick A\r\n2026-09-18,Amazon,wrong item,SAMPLE-1124,Saucony Ride 17,8,M,Pick B\r\n2026-09-19,Walmart,wrong item,SAMPLE-1099,Brooks Adrenaline GTS 23,10,B,FBA Prep\r\n2026-09-19,Amazon,wrong item,SAMPLE-1135,Saucony Ride 17,8,M,Pick B\r\n2026-09-20,Amazon,wrong size,SAMPLE-1043,Saucony Ride 17,10,2E,Pack 2\r\n2026-09-20,Amazon,wrong size,SAMPLE-1120,New Balance Fresh Foam X 1080v13,13,B,Pack 1\r\n2026-09-21,Walmart,missing item,SAMPLE-1072,Saucony Ride 17,9,M,Pack 2\r\n2026-09-22,Amazon,wrong item,SAMPLE-1006,Saucony Ride 17,9.5,M,Pick B\r\n2026-09-22,eBay,late,SAMPLE-1146,Saucony Ride 17,13,M,Pick A\r\n2026-09-23,Walmart,wrong size,SAMPLE-1015,Altra Torin 7,8.5,4E,Pack 1\r\n2026-09-23,Shopify,wrong width,SAMPLE-1036,On Cloudsurfer,13,M,Pick A\r\n2026-09-23,Shopify,wrong width,SAMPLE-1126,Brooks Adrenaline GTS 23,9,B,Pick B\r\n2026-09-24,Shopify,wrong item,SAMPLE-1149,On Cloudsurfer,13,M,Pack 1\r\n2026-09-25,eBay,wrong size,SAMPLE-1151,Brooks Adrenaline GTS 23,11,2E,Pick A\r\n2026-09-26,Amazon,wrong item,SAMPLE-1065,New Balance Fresh Foam X 1080v13,9,M,Pack 2\r\n2026-09-26,Store,wrong item,SAMPLE-1078,Altra Torin 7,11.5,M,Pick B\r\n2026-09-27,Shopify,damaged,SAMPLE-1022,New Balance Fresh Foam X 1080v13,8.5,M,Pack 2\r\n2026-09-27,Shopify,missing item,SAMPLE-1054,Brooks Adrenaline GTS 23,10.5,M,Pack 2\r\n2026-09-28,Amazon,late,SAMPLE-1010,Brooks Adrenaline GTS 23,7,M,Pick A\r\n2026-09-28,Amazon,wrong size,SAMPLE-1057,Altra Torin 7,9,M,Pick A\r\n2026-09-28,Amazon,wrong size,SAMPLE-1085,Hoka Clifton 9,10.5,M,Pick B\r\n2026-09-28,Shopify,wrong size,SAMPLE-1086,Altra Torin 7,8.5,2E,Pack 1\r\n2026-09-28,Store,late,SAMPLE-1139,Brooks Ghost 15,11,M,Pick A\r\n2026-09-29,Amazon,wrong item,SAMPLE-1093,Altra Torin 7,12,M,FBA Prep\r\n2026-09-30,Shopify,wrong width,SAMPLE-1041,Brooks Adrenaline GTS 23,12,4E,Pack 2\r\n2026-09-30,Amazon,wrong item,SAMPLE-1087,On Cloudsurfer,8,M,Pack 2\r\n2026-10-01,Amazon,wrong size,SAMPLE-1002,On Cloudsurfer,9.5,2E,FBA Prep\r\n2026-10-01,Shopify,damaged,SAMPLE-1068,Brooks Adrenaline GTS 23,11.5,M,Pick A\r\n2026-10-01,Walmart,wrong size,SAMPLE-1076,New Balance Fresh Foam X 1080v13,8,M,Pick B\r\n2026-10-02,Walmart,wrong size,SAMPLE-1035,Altra Torin 7,10.5,B,Pack 2\r\n2026-10-03,Shopify,late,SAMPLE-1011,Saucony Ride 17,10,M,Pick B\r\n2026-10-03,Amazon,damaged,SAMPLE-1044,Hoka Clifton 9,8,2E,Pick A\r\n2026-10-03,Walmart,late,SAMPLE-1132,Saucony Ride 17,7,M,Pick A\r\n2026-10-04,Amazon,wrong size,SAMPLE-1064,Brooks Ghost 15,8,2E,Pack 1\r\n2026-10-05,Shopify,wrong size,SAMPLE-1023,Saucony Ride 17,8,2E,Pick B\r\n2026-10-05,Amazon,wrong item,SAMPLE-1133,Hoka Bondi 8,11.5,B,Pick B\r\n2026-10-06,Shopify,wrong width,SAMPLE-1059,On Cloudsurfer,11,2E,Pack 2\r\n2026-10-06,Walmart,wrong size,SAMPLE-1060,Saucony Ride 17,12,2E,Pick A\r\n2026-10-06,Store,wrong size,SAMPLE-1090,Hoka Bondi 8,7,2E,Pack 2\r\n2026-10-07,Store,wrong item,SAMPLE-1024,Hoka Clifton 9,11,2E,Pack 2\r\n2026-10-08,Walmart,wrong width,SAMPLE-1095,Hoka Bondi 8,7,2E,Pack 2\r\n2026-10-10,Shopify,wrong size,SAMPLE-1046,Hoka Clifton 9,12,M,Pick B\r\n2026-10-10,Amazon,wrong item,SAMPLE-1066,Hoka Bondi 8,9.5,M,Pick A\r\n2026-10-10,Walmart,wrong size,SAMPLE-1113,Brooks Ghost 15,8.5,M,Pack 1\r\n2026-10-11,Walmart,wrong size,SAMPLE-1028,New Balance Fresh Foam X 1080v13,12,M,Pack 2\r\n2026-10-12,Amazon,damaged,SAMPLE-1001,Hoka Clifton 9,7.5,M,Pack 1\r\n2026-10-12,Walmart,wrong size,SAMPLE-1029,Hoka Clifton 9,7.5,4E,Pick B\r\n2026-10-12,Amazon,missing item,SAMPLE-1109,Brooks Ghost 15,9.5,2E,Pack 1\r\n2026-10-13,Store,wrong size,SAMPLE-1016,Altra Torin 7,8,M,Pick B\r\n2026-10-14,Shopify,wrong item,SAMPLE-1150,Saucony Ride 17,10,2E,Pack 2\r\n2026-10-15,Amazon,wrong width,SAMPLE-1033,Brooks Ghost 15,11,4E,Pick B\r\n2026-10-15,Walmart,missing item,SAMPLE-1117,Hoka Clifton 9,9,M,Pack 1\r\n2026-10-16,Amazon,late,SAMPLE-1019,Hoka Clifton 9,11.5,2E,Pick B\r\n2026-10-17,Amazon,damaged,SAMPLE-1102,On Cloudsurfer,10,M,Pack 2\r\n2026-10-18,Store,wrong item,SAMPLE-1034,New Balance Fresh Foam X 1080v13,13,M,FBA Prep\r\n2026-10-18,eBay,wrong width,SAMPLE-1075,New Balance Fresh Foam X 1080v13,8.5,4E,Pack 1\r\n2026-10-18,Shopify,wrong item,SAMPLE-1121,Altra Torin 7,7,M,Pack 1\r\n2026-10-19,Shopify,wrong width,SAMPLE-1014,Brooks Adrenaline GTS 23,11,4E,Pick A\r\n2026-10-19,eBay,wrong item,SAMPLE-1030,Brooks Adrenaline GTS 23,9,B,Pack 1\r\n2026-10-19,eBay,wrong width,SAMPLE-1074,Saucony Ride 17,11,M,Pick B\r\n2026-10-20,Shopify,wrong size,SAMPLE-1047,On Cloudsurfer,8,M,Pick B\r\n2026-10-20,Amazon,wrong size,SAMPLE-1052,Brooks Adrenaline GTS 23,12,2E,FBA Prep\r\n2026-10-21,Shopify,wrong item,SAMPLE-1119,Altra Torin 7,10.5,M,Pick B\r\n2026-10-22,Shopify,wrong size,SAMPLE-1000,Brooks Ghost 15,10.5,M,Pack 1\r\n2026-10-22,Amazon,late,SAMPLE-1062,Brooks Adrenaline GTS 23,8.5,M,FBA Prep\r\n2026-10-22,Amazon,wrong size,SAMPLE-1129,Altra Torin 7,10,M,Pack 2\r\n2026-10-23,Shopify,damaged,SAMPLE-1123,Brooks Adrenaline GTS 23,8,M,FBA Prep\r\n2026-10-24,eBay,wrong size,SAMPLE-1098,Saucony Ride 17,9.5,4E,FBA Prep\r\n2026-10-26,Shopify,wrong width,SAMPLE-1101,Hoka Bondi 8,8,2E,Pack 2\r\n2026-10-27,Shopify,wrong width,SAMPLE-1004,On Cloudsurfer,10,M,Pack 2\r\n2026-10-27,Shopify,wrong width,SAMPLE-1082,On Cloudsurfer,11.5,2E,FBA Prep\r\n2026-10-27,Walmart,wrong size,SAMPLE-1118,New Balance Fresh Foam X 1080v13,8.5,M,Pack 2\r\n2026-10-28,Shopify,wrong size,SAMPLE-1114,Altra Torin 7,12,M,Pack 2\r\n2026-10-28,Amazon,wrong size,SAMPLE-1143,Hoka Bondi 8,11.5,M,Pick A\r\n2026-10-29,Amazon,wrong item,SAMPLE-1058,Hoka Clifton 9,9,2E,Pick A\r\n2026-10-29,Amazon,late,SAMPLE-1083,Altra Torin 7,10.5,M,Pick A\r\n2026-10-30,Store,wrong item,SAMPLE-1070,Brooks Ghost 15,10,M,Pack 2\r\n2026-10-30,Shopify,damaged,SAMPLE-1071,Hoka Clifton 9,9.5,M,Pick A\r\n2026-10-31,Walmart,wrong size,SAMPLE-1067,Hoka Bondi 8,9,M,Pack 1\r\n2026-10-31,Amazon,wrong width,SAMPLE-1084,Brooks Ghost 15,9,M,Pick B\r\n2026-10-31,Amazon,damaged,SAMPLE-1096,On Cloudsurfer,10.5,M,Pack 2\r\n2026-10-31,Walmart,wrong width,SAMPLE-1110,On Cloudsurfer,11,4E,Pick A\r\n2026-10-31,Amazon,wrong item,SAMPLE-1142,Hoka Bondi 8,7.5,M,Pick B\r\n2026-11-02,Amazon,wrong size,SAMPLE-1073,Altra Torin 7,8.5,2E,Pick A\r\n2026-11-02,Amazon,damaged,SAMPLE-1136,Saucony Ride 17,11.5,2E,Pick B\r\n2026-11-03,Amazon,damaged,SAMPLE-1045,Hoka Clifton 9,11,M,FBA Prep\r\n2026-11-06,Shopify,missing item,SAMPLE-1055,Hoka Bondi 8,13,M,Pick A\r\n2026-11-07,Amazon,wrong width,SAMPLE-1008,Hoka Clifton 9,13,2E,FBA Prep\r\n2026-11-07,Amazon,wrong item,SAMPLE-1050,On Cloudsurfer,8.5,M,Pick A\r\n2026-11-07,Amazon,wrong width,SAMPLE-1089,New Balance Fresh Foam X 1080v13,8.5,M,Pick B\r\n2026-11-10,Amazon,wrong size,SAMPLE-1038,Brooks Ghost 15,8.5,2E,Pack 1\r\n2026-11-10,Amazon,wrong item,SAMPLE-1077,Saucony Ride 17,8.5,M,FBA Prep\r\n2026-11-10,Amazon,wrong item,SAMPLE-1130,Hoka Bondi 8,11.5,M,Pick A\r\n2026-11-10,eBay,missing item,SAMPLE-1141,Saucony Ride 17,7,M,Pick B\r\n2026-11-12,Walmart,missing item,SAMPLE-1069,Saucony Ride 17,13,M,Pick A\r\n2026-11-13,Store,wrong size,SAMPLE-1021,New Balance Fresh Foam X 1080v13,8,M,Pick A\r\n2026-11-14,Walmart,damaged,SAMPLE-1103,Brooks Ghost 15,7,2E,Pick B\r\n2026-11-14,Walmart,wrong item,SAMPLE-1116,On Cloudsurfer,9.5,M,Pick A\r\n2026-11-14,Shopify,wrong width,SAMPLE-1134,New Balance Fresh Foam X 1080v13,7,M,FBA Prep\r\n2026-11-15,Amazon,wrong size,SAMPLE-1091,Hoka Bondi 8,9,2E,Pick A\r\n2026-11-16,Amazon,damaged,SAMPLE-1105,Hoka Bondi 8,13,2E,Pick B\r\n2026-11-16,Walmart,damaged,SAMPLE-1137,Brooks Adrenaline GTS 23,9.5,M,Pick A\r\n2026-11-17,Amazon,wrong size,SAMPLE-1037,Hoka Bondi 8,10.5,M,Pack 2\r\n2026-11-17,Shopify,missing item,SAMPLE-1128,Hoka Clifton 9,7,M,Pick A\r\n2026-11-18,Store,wrong size,SAMPLE-1007,On Cloudsurfer,13,2E,Pick B\r\n2026-11-18,Shopify,wrong item,SAMPLE-1063,New Balance Fresh Foam X 1080v13,10,M,Pick B\r\n2026-11-18,Store,wrong size,SAMPLE-1097,New Balance Fresh Foam X 1080v13,8.5,M,Pack 2\r\n2026-11-19,Amazon,wrong width,SAMPLE-1051,Hoka Clifton 9,10,M,Pick B\r\n2026-11-20,Walmart,wrong item,SAMPLE-1013,Brooks Adrenaline GTS 23,7,M,Pick A\r\n2026-11-20,Shopify,wrong size,SAMPLE-1031,Saucony Ride 17,11,M,Pick A\r\n2026-11-23,Shopify,missing item,SAMPLE-1104,Saucony Ride 17,7.5,M,Pick A\r\n2026-11-24,Shopify,late,SAMPLE-1009,On Cloudsurfer,9.5,M,Pack 2\r\n2026-11-24,Shopify,late,SAMPLE-1053,On Cloudsurfer,7.5,M,Pick A\r\n2026-11-25,Amazon,wrong size,SAMPLE-1094,Hoka Clifton 9,13,M,Pick A\r\n2026-11-25,Shopify,missing item,SAMPLE-1122,Hoka Clifton 9,10.5,2E,Pick B\r\n2026-11-25,Amazon,wrong item,SAMPLE-1145,Hoka Clifton 9,10,M,Pack 2\r\n2026-11-28,Shopify,wrong item,SAMPLE-1012,New Balance Fresh Foam X 1080v13,10,M,FBA Prep\r\n2026-11-28,Shopify,wrong item,SAMPLE-1020,Hoka Clifton 9,9,M,Pick A\r\n2026-11-28,Amazon,wrong item,SAMPLE-1144,On Cloudsurfer,13,2E,Pick B\r\n2026-11-29,Amazon,wrong size,SAMPLE-1112,Brooks Adrenaline GTS 23,8.5,B,FBA Prep\r\n2026-11-29,Store,wrong size,SAMPLE-1138,New Balance Fresh Foam X 1080v13,12,M,Pick A\r\n2026-11-30,Walmart,wrong width,SAMPLE-1027,Hoka Clifton 9,13,4E,Pick A\r\n2026-12-02,Amazon,wrong size,SAMPLE-1127,Altra Torin 7,7,2E,Pick A\r\n2026-12-03,Amazon,wrong size,SAMPLE-1018,Saucony Ride 17,13,B,Pack 1\r\n2026-12-03,Store,late,SAMPLE-1032,Brooks Ghost 15,7,2E,Pick B\r\n2026-12-04,Shopify,wrong item,SAMPLE-1025,Hoka Bondi 8,10,M,Pack 2\r\n2026-12-05,Walmart,wrong item,SAMPLE-1107,Brooks Ghost 15,7.5,2E,Pack 1\r\n2026-12-06,Amazon,wrong item,SAMPLE-1079,Hoka Bondi 8,10.5,M,Pick A\r\n2026-12-06,eBay,wrong size,SAMPLE-1111,Hoka Bondi 8,9.5,4E,Pick A\r\n2026-12-07,Shopify,wrong item,SAMPLE-1017,Altra Torin 7,12,B,Pick B\r\n2026-12-07,Shopify,late,SAMPLE-1049,New Balance Fresh Foam X 1080v13,11.5,2E,Pick B\r\n2026-12-07,Shopify,wrong width,SAMPLE-1115,Brooks Adrenaline GTS 23,7,2E,Pack 1\r\n2026-12-07,Amazon,wrong size,SAMPLE-1140,Saucony Ride 17,8.5,B,Pack 2\r\n2026-12-08,Walmart,wrong item,SAMPLE-1040,Hoka Bondi 8,9.5,M,Pick A\r\n2026-12-09,Amazon,damaged,SAMPLE-1131,New Balance Fresh Foam X 1080v13,13,M,Pick A\r\n2026-12-10,Amazon,late,SAMPLE-1100,New Balance Fresh Foam X 1080v13,9.5,M,Pick B\r\n2026-12-11,eBay,late,SAMPLE-1042,Hoka Bondi 8,9,M,Pick A\r\n2026-12-11,Amazon,wrong item,SAMPLE-1125,New Balance Fresh Foam X 1080v13,8,M,Pick A\r\n";
+const SAMPLE_MET_CSV="Channel,Metric,Current Value,Threshold,Direction,Unit,Trend,Note\r\nAmazon,Order defect rate,0.72,1,max,%,0.41;0.48;0.52;0.55;0.61;0.64;0.69;0.72,Study threshold: defect rate <1% — verify in Seller Central\r\nAmazon,Late shipment rate,2.8,4,max,%,1.9;2.1;2.0;2.4;2.5;2.6;2.7;2.8,Study threshold: late ship <4% — verify in Seller Central\r\nAmazon,Pre-fulfillment cancel rate,1.9,2.5,max,%,1.1;1.2;1.4;1.5;1.6;1.7;1.8;1.9,Study threshold: cancel <2.5% — verify in Seller Central\r\nAmazon,Valid tracking rate,96.4,95,min,%,98.1;97.8;97.5;97.2;96.9;96.7;96.5;96.4,Study threshold: valid tracking >95% — verify in Seller Central\r\nAmazon,\"Seller rating (signal, ~93% in study)\",93,95,min,%,94;94;93.5;93.5;93;93;93;93,Internal watch level only — not an Amazon threshold. Study signal: ~93% vs eBay 99.3%\r\neBay,Positive feedback (99.3% in study),99.3,98.5,min,%,99.4;99.4;99.3;99.3;99.3;99.3;99.3;99.3,\"Internal watch level. Study signal: 99.3% positive, ~74K items sold\"\r\neBay,Transaction defect rate,0.31,0.5,max,%,0.28;0.30;0.29;0.31;0.30;0.32;0.31;0.31,Approximate Top Rated threshold — verify in Seller Hub\r\neBay,Late shipment rate,1.8,3,max,%,1.6;1.7;1.7;1.8;1.8;1.9;1.8;1.8,Approximate threshold — verify in Seller Hub\r\nWalmart,Seller rating (4.6/5 in study),4.6,4.5,min,/5,4.7;4.7;4.6;4.6;4.6;4.6;4.6;4.6,Internal watch level. Study signal: 4.6/5\r\nWalmart,On-time shipping rate,94.2,95,min,%,96.8;96.4;96.1;95.7;95.3;94.9;94.5;94.2,Approximate threshold — verify in Walmart Seller Center\r\nWalmart,Cancellation rate,1.4,2,max,%,1.0;1.1;1.1;1.2;1.3;1.3;1.4;1.4,Approximate threshold — verify in Walmart Seller Center\r\nWalmart,Valid tracking rate,97.1,95,min,%,97.6;97.5;97.4;97.4;97.3;97.2;97.1;97.1,Approximate threshold — verify in Walmart Seller Center\r\nShopify,Wrong-item rate (internal),0.9,1,max,%,0.6;0.65;0.7;0.75;0.8;0.85;0.88;0.9,Internal target only — no marketplace threshold\r\n";
+const SAMPLE_ERR_ROWS=152;
+// ---------- UI ----------
+const LS='grivet-pick-error-account-health-';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let errCSV=null,metCSV=null,errLabel='',metLabel='',lastErr=null,lastHealth=null,lastRecords=[],lastCost=null,lastHeat=null,lastPhantom=null;
+
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function errTable(title,rows,keyLabel){
+  const total=lastErr.total||1;
+  return '<h3>'+esc(title)+'</h3><div class="tblwrap"><table><tr><th>'+esc(keyLabel)+'</th><th class="n">Errors</th><th class="n">Share</th><th></th></tr>'+
+   rows.map(r=>'<tr><td>'+esc(r.key)+'</td><td class="n">'+r.count+'</td><td class="n">'+(r.count/total*100).toFixed(1)+'%</td><td><div class="bar" style="width:'+Math.max(1,r.count/total*100)+'%"></div></td></tr>').join('')+'</table></div>';
+}
+function paretoSVG(p){
+  if(!p.length) return '<p>No errors.</p>';
+  const W=720,H=300,padL=44,padB=64,padT=16,iw=W-padL-16,ih=H-padT-padB;
+  const max=Math.max.apply(null,p.map(x=>x.count));
+  const bw=iw/p.length;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Error Pareto chart" style="max-width:760px">';
+  for(let g=0;g<=4;g++){const y=padT+ih-ih*g/4;s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-16)+'" y2="'+y+'" stroke="#E3DED2"/><text x="'+(padL-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#4C5850">'+Math.round(max*g/4)+'</text>';}
+  p.forEach((x,i)=>{
+    const bh=ih*x.count/max, bx=padL+i*bw+6, by=padT+ih-bh;
+    s+='<rect x="'+bx+'" y="'+by+'" width="'+(bw-12)+'" height="'+bh+'" fill="#E86A2C" rx="4"/>';
+    s+='<text x="'+(bx+(bw-12)/2)+'" y="'+(by-6)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#1C2420">'+x.count+' ('+x.pct.toFixed(0)+'%)</text>';
+    s+='<text x="'+(bx+(bw-12)/2)+'" y="'+(H-padB+20)+'" text-anchor="middle" font-size="13" fill="#1C2420">'+esc(x.type)+'</text>';
+  });
+  const pts=p.map((x,i)=>(padL+i*bw+bw/2)+','+(padT+ih-ih*x.cumulative/100)).join(' ');
+  s+='<polyline points="'+pts+'" fill="none" stroke="#14342B" stroke-width="3"/>';
+  p.forEach((x,i)=>{s+='<circle cx="'+(padL+i*bw+bw/2)+'" cy="'+(padT+ih-ih*x.cumulative/100)+'" r="4" fill="#14342B"/><text x="'+(padL+i*bw+bw/2)+'" y="'+(padT+ih-ih*x.cumulative/100-10)+'" text-anchor="middle" font-size="12" fill="#14342B">'+x.cumulative.toFixed(0)+'%</text>';});
+  s+='<text x="'+(W-16)+'" y="'+(padT+4)+'" text-anchor="end" font-size="12" fill="#14342B">line = cumulative %</text></svg>';
+  return s;
+}
+function trendSVG(t){
+  if(!t.length) return '<p>No dated errors.</p>';
+  const W=720,H=240,padL=40,padB=44,padT=18,iw=W-padL-16,ih=H-padT-padB;
+  const max=Math.max(1,Math.max.apply(null,t.map(w=>w.count)));
+  const bw=iw/t.length;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Weekly error trend" style="max-width:760px">';
+  t.forEach((w,i)=>{
+    const bh=ih*w.count/max,bx=padL+i*bw+2,by=padT+ih-bh;
+    s+='<rect x="'+bx+'" y="'+by+'" width="'+Math.max(2,bw-4)+'" height="'+bh+'" fill="#14342B" rx="3"/>';
+    s+='<text x="'+(bx+(bw-4)/2)+'" y="'+(by-5)+'" text-anchor="middle" font-size="12" font-weight="700">'+w.count+'</text>';
+    if(i%2===0||t.length<=8) s+='<text x="'+(bx+(bw-4)/2)+'" y="'+(H-padB+18)+'" text-anchor="middle" font-size="11" fill="#4C5850">'+w.week.slice(5)+'</text>';
+  });
+  s+='<text x="'+padL+'" y="'+(H-6)+'" font-size="12" fill="#4C5850">Week starting (Mon). Empty weeks shown as zero — gaps are not hidden.</text></svg>';
+  return s;
+}
+function sparkline(trend,direction){
+  if(!trend||trend.length<2) return '—';
+  const w=110,h=30,mn=Math.min.apply(null,trend),mx=Math.max.apply(null,trend),rg=(mx-mn)||1;
+  const pts=trend.map((v,i)=>(i/(trend.length-1)*w).toFixed(1)+','+(h-3-(v-mn)/rg*(h-6)).toFixed(1)).join(' ');
+  const worsening=direction==='max'?trend[trend.length-1]>trend[0]:trend[trend.length-1]<trend[0];
+  return '<svg width="'+w+'" height="'+h+'" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+(worsening?'#B3261E':'#1E7A46')+'" stroke-width="2.5"/></svg>';
+}
+function render(){
+  const ep=parseErrorLog(errCSV), mp=parseMetrics(metCSV);
+  const allErr=ep.errors.map(e=>Object.assign({src:'Error log'},e)).concat(mp.errors.map(e=>Object.assign({src:'Metrics'},e)));
+  $('errors').innerHTML=allErr.length?'<strong>'+allErr.length+' row issue(s) — nothing silently dropped:</strong><ul>'+allErr.slice(0,30).map(e=>'<li>'+esc(e.src)+' line '+e.line+': '+esc(e.message)+'</li>').join('')+'</ul>':'';
+  const e=computeErrors(ep.records); lastErr=e; lastRecords=ep.records;
+  const h=computeHealth(mp.metrics); lastHealth=h;
+  $('dataLabel').textContent=errLabel+' · '+metLabel;
+  const top=e.pareto[0];
+  $('cards').innerHTML=[
+    ['Errors logged',e.total,e.dateRange?e.dateRange.from+' → '+e.dateRange.to:'',''],
+    ['Top error',top?top.type:'—',top?top.count+' errors · '+top.pct.toFixed(1)+'% of all':'','accent'],
+    ['Last 4 wks vs prior 4',e.recent4+' vs '+e.prior4,e.trendDeltaPct==null?'not enough weeks':(e.trendDeltaPct>=0?'+':'')+e.trendDeltaPct.toFixed(0)+'% change',e.trendDeltaPct>10?'bad':e.trendDeltaPct<-10?'good':'warn'],
+    ['Wide-width share',e.wideShare.toFixed(0)+'%','of errors involve 2E/4E/W ('+e.wideCount+' errors)','warn'],
+    ['Account health',h.reds.length+' red · '+h.ambers.length+' amber',h.greens.length+' green of '+h.assessed.length+' metrics',h.reds.length?'bad':h.ambers.length?'warn':'good'],
+    ['Closest to threshold',h.earlyWarning[0]?h.earlyWarning[0].channel+' '+h.earlyWarning[0].metric:'—',h.earlyWarning[0]?h.earlyWarning[0].headroomPct.toFixed(1)+'% headroom':'','bad']
+  ].map(c=>'<div class="card '+c[3]+'"><div class="v" style="font-size:24px">'+esc(c[1])+'</div><div class="l"><strong>'+esc(c[0])+'</strong><br>'+esc(c[2])+'</div></div>').join('');
+
+  $('pareto').innerHTML=paretoSVG(e.pareto)+
+    '<div class="tblwrap"><table><tr><th>Error type</th><th class="n">Count</th><th class="n">Share</th><th class="n">Cumulative</th><th>Fix first (from study)</th></tr>'+
+    e.pareto.map(x=>'<tr><td><strong>'+esc(x.type)+'</strong></td><td class="n">'+x.count+'</td><td class="n">'+x.pct.toFixed(1)+'%</td><td class="n">'+x.cumulative.toFixed(1)+'%</td><td class="small">'+esc(ACTION_BY_ERROR[x.type]||'Log root cause per error; review weekly.')+'</td></tr>').join('')+'</table></div>'+
+    '<p class="small">A mispick caught at shelf scan costs roughly $0.53 (modeled); one that reaches the customer runs $30–75 typical (study estimates). Pareto order = fix order.</p>';
+
+  $('trend').innerHTML=trendSVG(e.trend)+'<p class="small">Counts only — without orders-shipped per week this is volume, not error <em>rate</em>. Add weekly order counts to turn this into a true rate (see README).</p>';
+
+  $('breakdowns').innerHTML=
+    '<div class="note"><strong>Wide-width pattern:</strong> '+e.wideCount+' of '+e.total+' errors ('+e.wideShare.toFixed(1)+'%) are on wide widths (2E/4E/W); '+e.wideMispickCount+' of those are wrong-size/wrong-width mispicks. If wides are a small share of orders, they are over-represented here — mark wide box ends and slot wides apart from mediums.</div>'+
+    errTable('Errors by channel',e.byChannel,'Channel')+
+    errTable('Errors by picker station (sample labels)',e.byStation,'Station')+
+    errTable('Errors by style',e.byStyle,'Style')+
+    errTable('Errors by style · size · width (top 12)',e.byStyleSize,'Style · size · width');
+
+  const heat=stationChannelHeatmap(ep.records); lastHeat=heat;
+  $('heatmap').innerHTML=heat.total?heatHTML(heat):'<p>No errors loaded.</p>';
+  $('coaching').innerHTML='<div class="coach">'+coachingFor(ep.records).map(c=>
+    '<div class="card"><h3>'+esc(c.type)+' <span class="pill orange">'+c.count+' · '+c.sharePct.toFixed(1)+'%</span></h3>'+
+    '<p><strong>What it is:</strong> '+esc(c.what)+'</p><p><strong>Likely cause:</strong> '+esc(c.cause)+'</p>'+
+    '<p><strong>Station fix:</strong> '+esc(c.fix)+'</p><p class="talk"><strong>Talk track:</strong> '+esc(c.talk)+'</p></div>').join('')+'</div>';
+  renderCost();
+  const ph=phantomHunt(ep.records); lastPhantom=ph;
+  $('phantom').innerHTML=ph.candidates.length?
+   '<p class="small">'+ph.missingTotal+' missing-item errors in the log · '+ph.candidates.length+' hunt candidates scored ≥4 of '+ph.totalGroups+' style-size-width groups. Score = missing×3 + repeats + cross-channel spread×2 + recency. Count from the top; a confirmed empty shelf means zero the pool everywhere before the next cancel defect.</p>'+
+   '<div class="tblwrap"><table><tr><th class="n">#</th><th>Style · size · width</th><th class="n">Score</th><th>Signals</th><th>Channels</th><th>Last seen</th><th>Hunt action</th></tr>'+
+   ph.candidates.slice(0,15).map((c,i)=>'<tr><td class="n">'+(i+1)+'</td><td><strong>'+esc(c.style)+'</strong> · '+(c.size==null?'?':c.size)+' · '+esc(c.width)+(c.sku?'<br><span class="small">'+esc(c.sku)+'</span>':'')+'</td><td class="n"><strong>'+c.score+'</strong></td><td class="small">'+esc(c.signals.join('; '))+'</td><td class="small">'+esc(c.channels.join(', '))+'</td><td class="small">'+esc(c.lastSeen)+'<br>('+c.daysSinceLast+'d ago)</td><td class="small">'+esc(c.action)+'</td></tr>').join('')+'</table></div>'
+   :'<p>No hunt candidates at score ≥4 — no missing-item pattern in this log. That is the healthy answer; keep logging so it stays provable.</p>';
+
+  $('health').innerHTML='<div class="tblwrap"><table><tr><th>Status</th><th>Channel / metric</th><th class="n">Current</th><th class="n">Threshold</th><th class="n">Headroom</th><th>Trend (8 pts)</th><th>Drift</th><th>Note</th></tr>'+
+    h.assessed.map(m=>'<tr><td><span class="pill '+m.status+'">'+m.status.toUpperCase()+'</span></td><td><strong>'+esc(m.channel)+'</strong><br>'+esc(m.metric)+'</td><td class="n">'+m.value+esc(m.unit)+'</td><td class="n">'+(m.direction==='max'?'≤ ':'≥ ')+m.threshold+esc(m.unit)+'</td><td class="n">'+m.headroomPct.toFixed(1)+'%</td><td>'+sparkline(m.trend,m.direction)+'</td><td>'+(m.drift==='worsening'?'<span class="pill red">worsening</span>':m.drift==='improving'?'<span class="pill green">improving</span>':'<span class="pill grey">flat</span>')+'</td><td class="small">'+esc(m.note)+'</td></tr>').join('')+'</table></div>'+
+    '<p class="small">Amber = within 20% (relative) of the threshold. Red = past it. Amazon thresholds are from the study — <strong>verify in Seller Central</strong>, they change. eBay/Walmart thresholds marked approximate in the notes — verify in Seller Hub / Seller Center. Seller-rating rows are internal watch levels, not marketplace thresholds.</p>';
+
+  $('early').innerHTML='<div class="tblwrap"><table><tr><th class="n">#</th><th>Metric</th><th class="n">Headroom</th><th>Status / drift</th><th>Recommended action</th></tr>'+
+    h.earlyWarning.map((m,i)=>'<tr><td class="n">'+(i+1)+'</td><td><strong>'+esc(m.channel)+' — '+esc(m.metric)+'</strong><br><span class="small">'+m.value+esc(m.unit)+' vs '+(m.direction==='max'?'≤ ':'≥ ')+m.threshold+esc(m.unit)+'</span></td><td class="n">'+m.headroomPct.toFixed(1)+'%</td><td><span class="pill '+m.status+'">'+m.status+'</span> '+esc(m.drift)+'</td><td class="small">'+esc(actionForMetric(m))+'</td></tr>').join('')+'</table></div>';
+  try{localStorage.setItem(LS+'lastLabel',errLabel+' · '+metLabel);}catch(err){}
+}
+function heatHTML(h){
+  const shade=i=>'background:rgba(232,106,44,'+(0.06+0.9*i).toFixed(2)+');color:'+(i>0.55?'#fff':'#1C2420');
+  let s='<div class="tblwrap"><table class="heat"><tr><th>Station \\ Channel</th>'+
+    h.channels.map(c=>'<th style="text-align:center">'+esc(c)+'</th>').join('')+'<th class="tot">Station total</th></tr>';
+  for(const st of h.stations){
+    s+='<tr><th style="background:#14342B">'+esc(st)+'</th>'+h.channels.map(ch=>{const c=h.cells[st][ch];
+      return '<td class="cell" style="'+shade(c.intensity)+'" title="'+esc(st)+' × '+esc(ch)+': '+c.count+' errors, '+c.shareOfAllPct.toFixed(1)+'% of all, '+c.shareOfStationPct.toFixed(1)+'% of this station, '+c.shareOfChannelPct.toFixed(1)+'% of this channel">'+
+      c.count+'<br><span style="font-weight:400;font-size:13px">'+c.shareOfAllPct.toFixed(1)+'% all · '+c.shareOfStationPct.toFixed(0)+'% of station</span></td>';}).join('')+
+      '<td class="tot">'+h.rowTotals[st]+'<br><span style="font-weight:400;font-size:13px">'+(h.total?h.rowTotals[st]/h.total*100:0).toFixed(1)+'%</span></td></tr>';
+  }
+  s+='<tr><th class="tot">Channel total</th>'+h.channels.map(ch=>'<td class="tot">'+h.colTotals[ch]+'<br><span style="font-weight:400;font-size:13px">'+(h.total?h.colTotals[ch]/h.total*100:0).toFixed(1)+'%</span></td>').join('')+
+     '<td class="tot">'+h.total+'</td></tr></table></div>';
+  if(h.hottest) s+='<p class="note" style="margin-top:12px"><strong>Hottest cell: '+esc(h.hottest.station)+' × '+esc(h.hottest.channel)+'</strong> — '+h.hottest.count+' of '+h.total+' errors ('+(h.total?h.hottest.count/h.total*100:0).toFixed(1)+'%). Start the process fix there, not with a person: check slotting, scan discipline and cutoff pressure at that station for that channel first. Counts, not rates — without orders shipped per station/channel, a busy station can look like a bad one.</p>';
+  return s;
+}
+const fmt$=v=>'$'+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function readCostInputs(){
+  return {outboundFreight:$('costOut').value,returnFreight:$('costRet').value,
+    laborMinutes:$('costMin').value,laborRate:$('costRate').value};
+}
+function renderCost(){
+  const c=costOfErrors(lastRecords,readCostInputs()); lastCost=c;
+  try{localStorage.setItem(LS+'costInputs',JSON.stringify(c.inputs));}catch(err){}
+  $('costOut2').innerHTML=
+   (c.invalid.length?'<p class="note">Ignored invalid/negative input(s): '+esc(c.invalid.join(', '))+' — treated as $0.</p>':'')+
+   '<div class="cards">'+
+   [['Avg cost / error',fmt$(c.avgCostPerError),c.totalErrors+' errors in log'],
+    ['Log period cost',fmt$(c.totalCost),c.periodDays?c.periodDays+' days of errors':''],
+    ['Monthly cost (30d)',fmt$(c.monthlyCost),c.errorsPerMonth.toFixed(1)+' errors/month at this pace'],
+    ['Quarterly cost (90d)',fmt$(c.quarterlyCost),'at the logged error pace']]
+   .map(x=>'<div class="card accent"><div class="v money" style="font-size:26px">'+esc(x[1])+'</div><div class="l"><strong>'+esc(x[0])+'</strong><br>'+esc(x[2])+'</div></div>').join('')+'</div>'+
+   '<div class="tblwrap" style="margin-top:12px"><table><tr><th>Error type</th><th class="n">Errors</th><th class="n">Freight / error</th><th class="n">Labor / error</th><th class="n">Cost / error</th><th class="n">Period cost</th><th class="n">Share</th></tr>'+
+   c.byType.map(x=>'<tr><td><strong>'+esc(x.type)+'</strong><br><span class="small">'+(x.freightLegs.out+x.freightLegs.ret?x.freightLegs.ret+' return + '+x.freightLegs.out+' reship leg':'labor only, no reship')+'</span></td><td class="n">'+x.count+'</td><td class="n money">'+fmt$(x.freight)+'</td><td class="n money">'+fmt$(x.labor)+'</td><td class="n money">'+fmt$(x.unitCost)+'</td><td class="n money">'+fmt$(x.total)+'</td><td class="n">'+(c.totalCost?x.total/c.totalCost*100:0).toFixed(1)+'%</td></tr>').join('')+'</table></div>'+
+   '<p class="small">Sample assumptions only — replace with actual freight invoices and loaded labor rate. Excludes marketplace defect/account-health risk, refunds/restocking-fee friction, and markdown on returned units, so treat this as a floor, not the full cost. Study context: a mispick reaching the customer runs $30–75 typical vs ~$0.53 caught at shelf scan (modeled estimates).</p>';
+}
+function digestMD(){
+  const e=lastErr,h=lastHealth; if(!e)return;
+  const md='# Pick-Error + Account-Health Digest\n\nData: '+errLabel+' · '+metLabel+'\n\n'+
+   '## Error Pareto ('+e.total+' errors, '+(e.dateRange?e.dateRange.from+' to '+e.dateRange.to:'')+')\n'+
+   e.pareto.map(x=>'- '+x.type+': '+x.count+' ('+x.pct.toFixed(1)+'%, cumulative '+x.cumulative.toFixed(1)+'%)').join('\n')+
+   '\n\nWide-width share: '+e.wideShare.toFixed(1)+'% of errors. Last 4 weeks '+e.recent4+' vs prior 4 '+e.prior4+'.\n'+
+   '\n## Early-warning list (closest to threshold first)\n'+
+   h.earlyWarning.map((m,i)=>(i+1)+'. ['+m.status.toUpperCase()+'] '+m.channel+' '+m.metric+': '+m.value+m.unit+' vs '+(m.direction==='max'?'≤ ':'≥ ')+m.threshold+m.unit+' ('+m.headroomPct.toFixed(1)+'% headroom, '+m.drift+') — '+actionForMetric(m)).join('\n')+
+   (lastHeat&&lastHeat.hottest?'\n\n## Station x channel heatmap\nHottest cell: '+lastHeat.hottest.station+' x '+lastHeat.hottest.channel+' — '+lastHeat.hottest.count+' of '+lastHeat.total+' errors.\n':'')+
+   (lastPhantom&&lastPhantom.candidates.length?'\n## Phantom-inventory hunt list (top 10)\n'+lastPhantom.candidates.slice(0,10).map((c,i)=>(i+1)+'. '+c.style+' '+(c.size==null?'?':c.size)+' '+c.width+' — score '+c.score+' ('+c.signals.join('; ')+') — '+c.action).join('\n')+'\n':'')+
+   (lastCost?'\n## Cost of errors (SAMPLE assumptions: outbound $'+lastCost.inputs.outboundFreight+', return $'+lastCost.inputs.returnFreight+', '+lastCost.inputs.laborMinutes+' labor min @ $'+lastCost.inputs.laborRate+'/hr)\nAvg '+fmt$(lastCost.avgCostPerError)+'/error; period '+fmt$(lastCost.totalCost)+'; monthly (30d) '+fmt$(lastCost.monthlyCost)+'; quarterly (90d) '+fmt$(lastCost.quarterlyCost)+'.\n'+lastCost.byType.map(x=>'- '+x.type+': '+x.count+' x '+fmt$(x.unitCost)+' = '+fmt$(x.total)).join('\n')+'\n':'')+
+   '\n\nThresholds: verify in Seller Central / Seller Hub / Seller Center before acting. Sample/demo digest.\n';
+  download('pick-error-account-health-digest.md',md,'text/markdown');
+}
+function loadSample(){errCSV=SAMPLE_ERR_CSV;metCSV=SAMPLE_MET_CSV;errLabel='Built-in SAMPLE error log ('+SAMPLE_ERR_ROWS+' rows, invented)';metLabel='SAMPLE marketplace metrics (study thresholds, invented current values)';render();}
+$('loadSample').addEventListener('click',loadSample);
+$('downloadErr').addEventListener('click',()=>download('sample-error-log.csv',SAMPLE_ERR_CSV,'text/csv'));
+$('downloadMet').addEventListener('click',()=>download('sample-marketplace-metrics.csv',SAMPLE_MET_CSV,'text/csv'));
+$('errFile').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{errCSV=t;errLabel='Uploaded error log: '+f.name;render();});});
+$('metFile').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{metCSV=t;metLabel='Uploaded metrics: '+f.name;render();});});
+$('exportDigest').addEventListener('click',digestMD);
+$('printBtn').addEventListener('click',()=>window.print());
+['costOut','costRet','costMin','costRate'].forEach(id=>$(id).addEventListener('input',renderCost));
+try{const saved=JSON.parse(localStorage.getItem(LS+'costInputs')||'null');
+ if(saved){$('costOut').value=saved.outboundFreight;$('costRet').value=saved.returnFreight;$('costMin').value=saved.laborMinutes;$('costRate').value=saved.laborRate;}}catch(err){}
+loadSample();
+
+</script>
+</body></html>

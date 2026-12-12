@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales-Tax Nexus Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:680px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 52 · Sales-Tax Nexus Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>An educational tracker — <strong>not tax advice</strong>. Selling on Shopify, Amazon, eBay and Walmart into many states creates two different obligations: marketplace-facilitator sales (the marketplace generally collects) vs. direct sales (Grivet may have to). This maps sample sales-by-state against economic-nexus thresholds so the right questions reach Grivet's accountant <em>before</em> a threshold is crossed, not after.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<div class="note"><strong>Verify with their accountant — everything on this page.</strong> Thresholds, measurement periods, what counts toward them, and filing frequencies change and vary by state. Sample thresholds below are commonly published figures shown for education only, labeled VERIFY. This tracker organizes the watch; it does not decide nexus.</div>
+<h2>Obligation map by state (SAMPLE sales)</h2>
+<p class="sub">Direct = Shopify + store shipments where Grivet is the seller of record. Marketplace = Amazon/eBay/Walmart facilitator sales, shown separately because they generally don't create the same collection duty for the seller (verify per state — they may still count toward some thresholds). Physical presence (stores/warehouse) is its own nexus, thresholds aside.</p>
+<div class="cards" id="cards"></div>
+<div id="states"></div>
+<div class="controls">
+<label>Adjust a state's SAMPLE direct sales<select id="stateSel"></select></label>
+<label>Direct sales, trailing 12 mo (SAMPLE $)<input type="number" id="directSales" min="0" step="1000"></label>
+<button id="applyBtn" class="secondary">Apply &amp; re-check</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+<button id="csvBtn" class="ghost">Download watchlist (.csv)</button>
+</div>
+<p class="small" id="msg">Adjustments save in this browser. Crossing a sample threshold here is a prompt to call the accountant — not a determination.</p>
+</section>
+<section>
+<h2>Watchlist — closest to threshold first</h2>
+<p class="sub">Approaching = within 20% of the sample threshold. The point of the watch is lead time: registration, collection setup in Shopify/POS, and certificate handling take weeks, not minutes.</p>
+<div id="watch"></div>
+</section>
+<section>
+<h2>Registration checklist (scaffolding)</h2>
+<p class="sub">Generic steps for a state the accountant confirms needs registration. Tick as done — saved in this browser. Exact forms, fees and timelines: verify with their accountant.</p>
+<div id="checklist"></div>
+</section>
+<section>
+<h2>Filing calendar scaffolding</h2>
+<p class="sub">Illustrative cadence only — actual frequency (monthly/quarterly/annual) is assigned by each state and confirmed by the accountant. Due dates shown are the common 20th-of-month pattern, labeled verify.</p>
+<div class="controls">
+<label>Frequency<select id="freq"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></label>
+<label>Start year<input type="number" id="startYear" min="2026" max="2035" step="1" value="2027"></label>
+<button id="calBtn" class="secondary">Build calendar</button>
+</div>
+<div id="calendar"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data — educational tracker only, not tax advice.</strong> All sales figures are invented SAMPLE dollars; thresholds are commonly published figures labeled VERIFY. Verify every obligation, threshold and deadline with Grivet's accountant. No Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. Built Dec 2026 as a working prototype for discussion — an AI layer extending the owner's own systems; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* EDUCATIONAL ONLY: thresholds are commonly published figures, VERIFY with
+   accountant. direct = seller-of-record sales; marketplace = facilitator. */
+var SAMPLE_STATES=[
+ {code:"TN",name:"Tennessee",physical:true,registered:true,direct:412000,marketplace:286000,txns:5200,threshold:100000,txnThreshold:null},
+ {code:"MS",name:"Mississippi",physical:true,registered:true,direct:168000,marketplace:94000,txns:2100,threshold:250000,txnThreshold:null},
+ {code:"AR",name:"Arkansas",physical:false,registered:false,direct:88000,marketplace:61000,txns:240,threshold:100000,txnThreshold:200},
+ {code:"KY",name:"Kentucky",physical:false,registered:false,direct:74000,marketplace:52000,txns:215,threshold:100000,txnThreshold:200},
+ {code:"AL",name:"Alabama",physical:false,registered:false,direct:61000,marketplace:48000,txns:150,threshold:250000,txnThreshold:null},
+ {code:"MO",name:"Missouri",physical:false,registered:false,direct:92000,marketplace:70000,txns:260,threshold:100000,txnThreshold:null},
+ {code:"GA",name:"Georgia",physical:false,registered:false,direct:118000,marketplace:133000,txns:310,threshold:100000,txnThreshold:200},
+ {code:"TX",name:"Texas",physical:false,registered:false,direct:210000,marketplace:340000,txns:480,threshold:500000,txnThreshold:null},
+ {code:"CA",name:"California",physical:false,registered:false,direct:196000,marketplace:410000,txns:390,threshold:500000,txnThreshold:null},
+ {code:"NY",name:"New York",physical:false,registered:false,direct:84000,marketplace:121000,txns:130,threshold:500000,txnThreshold:100},
+ {code:"FL",name:"Florida",physical:false,registered:false,direct:57000,marketplace:88000,txns:140,threshold:100000,txnThreshold:null},
+ {code:"NC",name:"North Carolina",physical:false,registered:false,direct:44000,marketplace:59000,txns:110,threshold:100000,txnThreshold:200},
+ {code:"IL",name:"Illinois",physical:false,registered:false,direct:38000,marketplace:64000,txns:95,threshold:100000,txnThreshold:200},
+ {code:"SC",name:"South Carolina",physical:false,registered:false,direct:21000,marketplace:33000,txns:60,threshold:100000,txnThreshold:null}
+];
+function pctOfThreshold(s){return s.threshold>0?s.direct/s.threshold:0;}
+/* Status is a WATCH flag for the accountant, never a nexus determination.
+   Transaction-count thresholds: some states use AND, some OR — verify. */
+function statusOf(s){
+ if(s.physical)return {id:"physical",label:"Physical presence",detail:"Stores/warehouse presence — registered: "+(s.registered?"yes (sample)":"NO — ask accountant now")};
+ var pct=pctOfThreshold(s);
+ var txnCrossed=s.txnThreshold!=null&&s.txns>=s.txnThreshold;
+ if(pct>=1)return {id:"crossed",label:"Sample $ threshold crossed",detail:"Direct sample sales exceed the sample threshold — accountant review before further direct sales."};
+ if(pct>=0.8)return {id:"approaching",label:"Approaching",detail:"Within 20% of sample threshold — start the registration conversation now."};
+ if(txnCrossed)return {id:"txn-watch",label:"Txn count over sample line",detail:"Transaction count exceeds the sample txn threshold while $ is below — some states use AND, some OR. Verify."};
+ if(s.direct===0&&s.marketplace>0)return {id:"facilitator-only",label:"Facilitator-only",detail:"Marketplace sales only; facilitator generally collects. Verify counting rules."};
+ return {id:"below",label:"Below sample threshold",detail:"Keep watching quarterly."};
+}
+function watchlist(states){
+ return states.filter(function(s){return !s.physical;})
+  .map(function(s){return {state:s,pct:pctOfThreshold(s),status:statusOf(s),
+    headroom:Math.max(0,s.threshold-s.direct)};})
+  .sort(function(a,b){return b.pct-a.pct;});
+}
+function summary(states){
+ var counts={physical:0,crossed:0,approaching:0,"txn-watch":0,below:0,"facilitator-only":0};
+ states.forEach(function(s){counts[statusOf(s).id]++;});
+ return {counts:counts,
+  directTotal:states.reduce(function(a,s){return a+s.direct;},0),
+  marketplaceTotal:states.reduce(function(a,s){return a+s.marketplace;},0),
+  needsAccountant:counts.crossed+counts.approaching+counts["txn-watch"]};
+}
+var REGISTRATION_STEPS=[
+ "Accountant confirms nexus + effective date (and any voluntary-disclosure question for past sales)",
+ "Register for sales-tax permit with the state (verify form, fee, timeline)",
+ "Turn on collection in Shopify + POS for that state; test a checkout",
+ "Collect/validate exemption & resale certificates for B2B/team sales",
+ "Confirm marketplace-facilitator treatment stays separate in reports",
+ "Set filing frequency + calendar reminders; assign an owner",
+ "Brief store leads: what changes at the till, what to say to customers",
+ "Quarterly re-check: trailing-12-month direct sales vs threshold, every state"
+];
+function filingCalendar(freq,year){
+ if(["monthly","quarterly","annual"].indexOf(freq)<0)throw new Error("frequency must be monthly, quarterly or annual");
+ if(!(year>=2026&&year<=2035))throw new Error("year out of sample range");
+ var months={monthly:[1,2,3,4,5,6,7,8,9,10,11,12],quarterly:[1,4,7,10],annual:[1]}[freq];
+ var names=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ return months.map(function(m){
+  /* illustrative: period ending month before, due ~20th — VERIFY per state */
+  var periodEnd=m===1?12:m-1, periodYear=m===1?year-1:year;
+  return {due:names[m-1]+" 20, "+year+" (VERIFY)",period:"period ending "+names[periodEnd-1]+" "+periodYear};
+ });
+}
+function watchlistCsv(states){
+ var lines=["state,direct_sample_usd,marketplace_sample_usd,txns,sample_threshold_usd_verify,pct_of_threshold,status,note"];
+ watchlist(states).forEach(function(w){
+  lines.push([w.state.code,w.state.direct,w.state.marketplace,w.state.txns,w.state.threshold,
+   w.pct.toFixed(3),w.status.id,"SAMPLE sales; threshold VERIFY with accountant"].join(","));
+ });
+ return lines.join("\n");
+}
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-nexus-v1";
+var states=JSON.parse(JSON.stringify(SAMPLE_STATES));
+var checked={};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){if(saved.states)states=saved.states;if(saved.checked)checked=saved.checked;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({states:states,checked:checked}));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+Math.round(n).toLocaleString("en-US");}
+var PILL={physical:"green",crossed:"red",approaching:"amber","txn-watch":"amber",below:"grey","facilitator-only":"grey"};
+function render(){
+ var sum=summary(states);
+ $("cards").innerHTML=
+  "<div class='card'><div class='v'>"+money(sum.directTotal)+"</div><div class='l'>SAMPLE direct sales (seller of record)</div></div>"+
+  "<div class='card'><div class='v'>"+money(sum.marketplaceTotal)+"</div><div class='l'>SAMPLE marketplace-facilitator sales</div></div>"+
+  "<div class='card "+(sum.needsAccountant?"warn":"good")+"'><div class='v'>"+sum.needsAccountant+"</div><div class='l'>states to raise with accountant</div></div>"+
+  "<div class='card'><div class='v'>"+sum.counts.physical+"</div><div class='l'>physical-presence states (sample)</div></div>";
+ $("states").innerHTML="<div class='tblwrap'><table><tr><th>State</th><th class='n'>Direct (SAMPLE)</th><th class='n'>Marketplace (SAMPLE)</th><th class='n'>Sample threshold (VERIFY)</th><th class='n'>% of threshold</th><th>Status (watch flag)</th></tr>"+
+  states.map(function(s){
+   var st=statusOf(s),pct=Math.round(100*pctOfThreshold(s));
+   return "<tr><td><strong>"+s.code+"</strong> "+esc(s.name)+(s.physical?"<br><span class='small'>physical presence</span>":"")+"</td>"+
+    "<td class='n'>"+money(s.direct)+"<br><span class='small'>"+s.txns+" txns</span></td>"+
+    "<td class='n'>"+money(s.marketplace)+"</td>"+
+    "<td class='n'>"+money(s.threshold)+(s.txnThreshold?"<br><span class='small'>or/and "+s.txnThreshold+" txns — verify</span>":"")+"</td>"+
+    "<td class='n'>"+(s.physical?"—":pct+"%")+"</td>"+
+    "<td><span class='pill "+PILL[st.id]+"'>"+esc(st.label)+"</span><br><span class='small'>"+esc(st.detail)+"</span></td></tr>";
+  }).join("")+"</table></div>";
+ $("stateSel").innerHTML=states.map(function(s){return "<option value='"+s.code+"'>"+s.code+" — "+esc(s.name)+"</option>";}).join("");
+ var sel=states.filter(function(s){return s.code===$("stateSel").value;})[0]||states[0];
+ if(document.activeElement!==$("directSales"))$("directSales").value=sel.direct;
+ $("watch").innerHTML="<div class='tblwrap'><table><tr><th>State</th><th class='n'>% of sample threshold</th><th>Progress</th><th class='n'>Headroom (SAMPLE $)</th><th>Flag</th></tr>"+
+  watchlist(states).slice(0,8).map(function(w){
+   return "<tr><td><strong>"+w.state.code+"</strong></td><td class='n'>"+Math.round(100*w.pct)+"%</td>"+
+    "<td><div class='bar' style='width:"+Math.min(100,Math.round(100*w.pct))+"%;background:"+(w.pct>=1?"#B3261E":w.pct>=0.8?"#B7791F":"#14342B")+"'></div></td>"+
+    "<td class='n'>"+money(w.headroom)+"</td><td><span class='pill "+PILL[w.status.id]+"'>"+esc(w.status.label)+"</span></td></tr>";
+  }).join("")+"</table></div>";
+ $("checklist").innerHTML=REGISTRATION_STEPS.map(function(t,i){
+  return "<label class='check'><input type='checkbox' data-check='"+i+"'"+(checked[i]?" checked":"")+"><span>"+esc(t)+"</span></label>";
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-check]"),function(cb){
+  cb.addEventListener("change",function(){checked[cb.getAttribute("data-check")]=cb.checked;save();});
+ });
+ renderCalendar();
+}
+function renderCalendar(){
+ try{
+  var rows=filingCalendar($("freq").value,Number($("startYear").value)||2027);
+  $("calendar").innerHTML="<div class='tblwrap'><table><tr><th>Illustrative due date (VERIFY)</th><th>Covers</th><th>Owner</th></tr>"+
+   rows.map(function(r){return "<tr><td>"+esc(r.due)+"</td><td>"+esc(r.period)+"</td><td class='small'>assign + confirm with accountant</td></tr>";}).join("")+"</table></div>";
+ }catch(err){$("calendar").innerHTML="<div class='note'>"+esc(err.message)+"</div>";}
+}
+$("stateSel").addEventListener("change",render);
+$("applyBtn").addEventListener("click",function(){
+ var code=$("stateSel").value,v=Number($("directSales").value);
+ if(!isFinite(v)||v<0){$("msg").textContent="Enter a sample direct-sales figure of $0 or more.";return;}
+ states=states.map(function(s){if(s.code!==code)return s;var c=Object.assign({},s);c.direct=v;return c;});
+ save();render();
+ var s=states.filter(function(x){return x.code===code;})[0];
+ $("msg").textContent=code+" updated (SAMPLE). Watch flag: "+statusOf(s).label+". Verify with their accountant before acting.";
+});
+$("resetBtn").addEventListener("click",function(){states=JSON.parse(JSON.stringify(SAMPLE_STATES));checked={};save();render();$("msg").textContent="Sample data reset.";});
+$("csvBtn").addEventListener("click",function(){
+ var blob=new Blob([watchlistCsv(states)],{type:"text/csv"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nexus-watchlist-sample.csv";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+});
+$("calBtn").addEventListener("click",renderCalendar);
+render();
+</script></body></html>

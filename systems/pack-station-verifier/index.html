@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pack Station Verifier — Grivet Outdoors Warehouse Systems (SAMPLE)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:.2em 0;font-size:1.7rem}h2{font-size:1.3rem;color:#14342B}h3{font-size:1.1rem}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.05em;font-size:14px}
+main{max-width:1080px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea{width:100%;min-height:52px;font:inherit;padding:10px;border:2px solid #9aa79f;border-radius:10px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+button{min-height:54px;font:inherit;font-weight:750;padding:12px 20px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#14342B}button.orange{background:#E86A2C;border-color:#E86A2C}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.tabs button[aria-selected=true]{background:#E86A2C;border-color:#E86A2C}
+.warn{border-left:8px solid #B7791F;background:#FFF6E0;padding:12px 16px;border-radius:8px}
+.bad{border-left:8px solid #B3261E;background:#FDECEA;padding:12px 16px;border-radius:8px}
+.good{border-left:8px solid #1E7A46;background:#EAF6EF;padding:12px 16px;border-radius:8px}
+.stop{background:#B3261E;color:#fff;border-radius:14px;padding:18px;margin:14px 0}
+.stop button{background:#fff;color:#B3261E;border-color:#fff}
+.line{border:2px solid #ddd6c9;border-radius:14px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+.line.done{border-color:#1E7A46;background:#EAF6EF}.line.part{border-color:#B7791F;background:#FFF6E0}
+.bar{height:18px;background:#e8e2d4;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:#1E7A46}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+small{color:#4c5a52}footer{padding:24px;text-align:center;color:#4c5a52}
+.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px;min-width:560px}td,th{padding:8px 6px}}
+@media print{header .noprint,.tabs,.noprint,footer{display:none!important}body{background:#fff}.card{border:none}}
+</style></head><body>
+<header>
+<div class="noprint"><a href="../index.html">← All systems</a></div>
+<div>GRIVET OUTDOORS — Warehouse Systems</div>
+<h1>Pack Station Verifier</h1>
+<span class="badge">SAMPLE DATA</span>
+<p>The last gate before the customer. Scan (or type) every pair against the order line — size, width, and colorway must match exactly or the station hard-stops. Then it suggests the smallest carton that protects the shoeboxes and picks the cheapest SAMPLE carrier service that still meets the promise date.</p>
+</header>
+<main>
+<div class="card warn"><strong>Prototype only.</strong> Orders, SKUs, carton sizes, and the carrier rate table are SAMPLE. Nothing prints a real label, nothing ships, and no order system is connected. A wrong-size pair caught here costs a re-pick; the same pair reaching the customer costs freight both ways and can become a marketplace defect.</div>
+
+<nav class="tabs noprint" aria-label="Views">
+<button id="tab-pack" aria-selected="true" onclick="showView('pack')">Pack station</button>
+<button id="tab-log" aria-selected="false" onclick="showView('log')">Pack log &amp; error catches</button>
+</nav>
+
+<section id="view-pack" class="card">
+<h2>1 · Pick an order (SAMPLE)</h2>
+<label for="orderSel">Order</label>
+<select id="orderSel" onchange="loadOrder(this.value)"></select>
+<div id="orderInfo"></div>
+<div id="lines"></div>
+
+<h2>2 · Scan / type the SKU on the shoebox</h2>
+<p><small>A real station reads a scanner as fast typing + Enter. Here: type or paste a SKU and press Enter, or tap a quick-scan chip — including the trap chips (wrong size, wrong width, wrong colorway) to see the hard stop work.</small></p>
+<label for="scanIn">Scanned SKU</label>
+<input id="scanIn" class="mono" autocomplete="off" placeholder="e.g. GRV-BRKS-GHOST16-W-090-B-BLK" onkeydown="if(event.key==='Enter'){event.preventDefault();doScan();}">
+<button class="orange" onclick="doScan()">Verify scan</button>
+<div id="chips"></div>
+<div id="scanResult" aria-live="polite"></div>
+
+<h2>3 · Cartonization + carrier/service decision (SAMPLE)</h2>
+<div class="grid">
+<div><label for="zone">Destination zone (SAMPLE)</label>
+<select id="zone" onchange="renderDecision()"><option value="2">Zone 2 — near Memphis (SAMPLE)</option><option value="3">Zone 3 (SAMPLE)</option><option value="4" selected>Zone 4 (SAMPLE)</option><option value="5">Zone 5 (SAMPLE)</option><option value="6">Zone 6 (SAMPLE)</option><option value="7">Zone 7 (SAMPLE)</option><option value="8">Zone 8 — far coast (SAMPLE)</option></select></div>
+<div><label for="promise">Promise: deliver within (business days)</label>
+<select id="promise" onchange="renderDecision()"><option value="1">1 day — overnight promise</option><option value="2">2 days</option><option value="3" selected>3 days</option><option value="5">5 days — economy OK</option></select></div>
+<div><label for="packer">Packer name</label><input id="packer" placeholder="e.g. Jordan (SAMPLE)"></div>
+</div>
+<div id="decision"></div>
+<button id="completeBtn" class="orange" onclick="completePack()" disabled>Complete pack &amp; write to log</button>
+<p><small>The button stays disabled until every line is verified exactly. A mismatch hard-stop must be cleared by removing the wrong pair — there is no “ship anyway” override in this prototype, deliberately.</small></p>
+</section>
+
+<section id="view-log" class="card" hidden>
+<h2>Pack log &amp; error-catch stats (SAMPLE)</h2>
+<div id="stats"></div>
+<div class="tblwrap"><table id="logTable"><thead><tr><th>When</th><th>Order</th><th>Packer</th><th>Units</th><th>Scans</th><th>Mismatches caught</th><th>Carton (SAMPLE)</th><th>Service (SAMPLE)</th></tr></thead><tbody></tbody></table></div>
+<button class="alt noprint" onclick="exportLog()">⬇ Export pack log (JSON)</button>
+<button class="alt noprint" onclick="window.print()">🖨 Print summary</button>
+<button class="alt noprint" onclick="resetSamples()">Reset to seeded SAMPLE log</button>
+</section>
+</main>
+<footer>Prototype with SAMPLE data only. Not connected to any order, carrier, or label system. Nothing ships from this page.</footer>
+
+<script>
+"use strict";
+/*PURE-START*/
+/* ===== Pure pack-verification logic — no DOM, no storage. Tested in Node. =====
+   SKU shape (SAMPLE): GRV-<BRAND>-<MODEL>-<G>-<SIZE3>-<WIDTH>-<COLOR>
+   e.g. GRV-BRKS-GHOST16-W-090-B-BLK = Brooks Ghost 16, Women's 9.0, B width, Black.
+   SIZE3 is size x10 zero-padded (085 = 8.5, 105 = 10.5). */
+function parseSku(sku){
+  var raw=String(sku||"").trim().toUpperCase();
+  var parts=raw.split("-").filter(Boolean);
+  if(parts.length!==7||parts[0]!=="GRV")return{ok:false,raw:raw,error:"SKU does not match the GRV-BRAND-MODEL-G-SIZE-WIDTH-COLOR pattern."};
+  var sizeNum=Number(parts[4]);
+  if(!/^\d{3}$/.test(parts[4])||!(sizeNum>=30&&sizeNum<=180))
+    return{ok:false,raw:raw,error:"Size segment '"+parts[4]+"' is not a valid size x10 (e.g. 090 = 9.0)."};
+  if(["M","W","K","U"].indexOf(parts[3])<0)
+    return{ok:false,raw:raw,error:"Gender segment '"+parts[3]+"' must be M, W, K, or U."};
+  return{ok:true,raw:raw,brand:parts[1],model:parts[2],gender:parts[3],
+    size:sizeNum/10,width:parts[5],color:parts[6]};
+}
+var GENDER_LABEL={M:"Men's",W:"Women's",K:"Kids'",U:"Unisex"};
+var WIDTH_LABEL={B:"B (women's medium)",D:"D (men's medium)",W2E:"2E (wide)",W4E:"4E (x-wide)",N2A:"2A (narrow)"};
+function widthLabel(w){return WIDTH_LABEL[w]||w;}
+function describeParsed(p){
+  if(!p||!p.ok)return"unreadable SKU";
+  return p.brand+" "+p.model+" — "+(GENDER_LABEL[p.gender]||p.gender)+" "+p.size+" "+widthLabel(p.width)+" — "+p.color;
+}
+/* Compare a scanned SKU against one order line. Exact match only. */
+function verifyScan(line,scannedSku){
+  var want=parseSku(line&&line.sku), got=parseSku(scannedSku);
+  if(!want.ok)return{status:"bad-line",hardStop:true,mismatches:[],message:"Order line SKU is unreadable: "+want.error};
+  if(!got.ok)return{status:"unreadable",hardStop:true,mismatches:[{field:"sku",want:line.sku,got:String(scannedSku||"")}],
+    message:"⛔ HARD STOP — scanned code is not a valid shoe SKU. "+got.error+" Set the pair aside and re-scan the box label."};
+  var fields=[["brand","Brand"],["model","Model"],["gender","Gender"],["size","Size"],["width","Width"],["color","Colorway"]];
+  var mismatches=[];
+  fields.forEach(function(f){
+    if(String(want[f[0]])!==String(got[f[0]]))
+      mismatches.push({field:f[0],label:f[1],want:want[f[0]],got:got[f[0]]});
+  });
+  if(mismatches.length){
+    var detail=mismatches.map(function(m){
+      var w=m.field==="width"?widthLabel(m.want):m.field==="gender"?(GENDER_LABEL[m.want]||m.want):m.want;
+      var g=m.field==="width"?widthLabel(m.got):m.field==="gender"?(GENDER_LABEL[m.got]||m.got):m.got;
+      return m.label+": order wants "+w+", scanned pair is "+g;
+    }).join("; ");
+    return{status:"mismatch",hardStop:true,mismatches:mismatches,
+      message:"⛔ HARD STOP — wrong pair. "+detail+". Remove it from the pack bench, re-pick, and scan again. Do not pack this pair."};
+  }
+  return{status:"match",hardStop:false,mismatches:[],
+    message:"✓ Match — "+describeParsed(got)+" verified against the order line."};
+}
+/* Whole-order verification from a list of accepted scans (SKUs).
+   Scans that match no open line are reported, never silently accepted. */
+function verifyOrder(order,scans){
+  var lines=(order.lines||[]).map(function(l){return{sku:l.sku,qty:Number(l.qty)||0,verified:0};});
+  var rejected=[];
+  (scans||[]).forEach(function(sku){
+    var open=lines.filter(function(l){return l.verified<l.qty;});
+    var hit=open.filter(function(l){return verifyScan(l,sku).status==="match";})[0];
+    if(hit)hit.verified++;
+    else{
+      var full=lines.filter(function(l){return verifyScan(l,sku).status==="match";})[0];
+      rejected.push({sku:sku,reason:full?"over-scan: that line is already fully verified":"does not match any open order line"});
+    }
+  });
+  var totalQty=lines.reduce(function(a,l){return a+l.qty;},0);
+  var totalVerified=lines.reduce(function(a,l){return a+l.verified;},0);
+  return{lines:lines,rejected:rejected,totalQty:totalQty,totalVerified:totalVerified,
+    complete:totalQty>0&&totalVerified===totalQty&&rejected.length===0,
+    missing:lines.filter(function(l){return l.verified<l.qty;})
+      .map(function(l){return{sku:l.sku,stillNeeded:l.qty-l.verified};})};
+}
+/* ---- Cartonization (SAMPLE carton catalog) ---- */
+var CARTONS=[
+ {id:"SAMPLE-C1",label:"C1 — single pair (SAMPLE)",dims:[13,9.5,5.5],maxWeightLb:6,tareLb:0.4},
+ {id:"SAMPLE-C2",label:"C2 — single pair, large shoebox (SAMPLE)",dims:[14.5,10.5,6],maxWeightLb:8,tareLb:0.5},
+ {id:"SAMPLE-C3",label:"C3 — two pairs (SAMPLE)",dims:[14.5,10.5,11],maxWeightLb:14,tareLb:0.8},
+ {id:"SAMPLE-C4",label:"C4 — three–four pairs (SAMPLE)",dims:[18,13,12],maxWeightLb:24,tareLb:1.1},
+ {id:"SAMPLE-C5",label:"C5 — bulk / multi-pair (SAMPLE)",dims:[24,16,14],maxWeightLb:40,tareLb:1.6}
+];
+var DIM_DIVISOR=139; /* SAMPLE dimensional-weight divisor — verify with carrier */
+var PAD_IN=0.5;      /* SAMPLE protective padding allowance per dimension */
+function permutations3(a){return[[a[0],a[1],a[2]],[a[0],a[2],a[1]],[a[1],a[0],a[2]],[a[1],a[2],a[0]],[a[2],a[0],a[1]],[a[2],a[1],a[0]]];}
+function itemFitsCarton(itemDims,cartonDims){
+  return permutations3(itemDims).some(function(p){
+    return p[0]+PAD_IN<=cartonDims[0]&&p[1]+PAD_IN<=cartonDims[1]&&p[2]+PAD_IN<=cartonDims[2];});
+}
+function volume(d){return d[0]*d[1]*d[2];}
+function round2(x){return Math.round(Number(x)*100)/100;}
+/* items: [{dims:[l,w,h],weightLb,qty}] — smallest carton that fits every
+   shoebox individually, holds total volume at <=85% fill, and carries weight. */
+function cartonize(items,cartons){
+  cartons=cartons||CARTONS;
+  var units=[];
+  (items||[]).forEach(function(it){var q=Math.max(0,Math.floor(Number(it.qty)||0));
+    for(var i=0;i<q;i++)units.push(it);});
+  if(!units.length)return{ok:false,reason:"No units to pack."};
+  var totalWeight=units.reduce(function(a,u){return a+(Number(u.weightLb)||0);},0);
+  var totalVol=units.reduce(function(a,u){return a+volume(u.dims);},0);
+  var sorted=cartons.slice().sort(function(a,b){return volume(a.dims)-volume(b.dims);});
+  for(var c=0;c<sorted.length;c++){
+    var carton=sorted[c];
+    var allFit=units.every(function(u){return itemFitsCarton(u.dims,carton.dims);});
+    var fill=totalVol/volume(carton.dims);
+    var gross=totalWeight+carton.tareLb;
+    if(allFit&&fill<=0.85&&gross<=carton.maxWeightLb){
+      var dimWeight=volume(carton.dims)/DIM_DIVISOR;
+      return{ok:true,carton:carton,units:units.length,fillPct:Math.round(fill*100),
+        contentsWeightLb:round2(totalWeight),grossWeightLb:round2(gross),
+        dimWeightLb:round2(dimWeight),billableWeightLb:round2(Math.max(gross,dimWeight)),
+        note:fill<0.4?"Carton is under 40% full — add void fill so shoeboxes cannot shift or crush.":
+             "Fill looks healthy; add light void fill and H-tape the seams."};
+    }
+  }
+  return{ok:false,units:units.length,contentsWeightLb:round2(totalWeight),
+    reason:"No single SAMPLE carton fits this order (oversize shoebox, volume, or weight). Split into multiple cartons — see split plan."};
+}
+/* Greedy first-fit-decreasing split when one carton is not enough. */
+function splitPlan(items,cartons){
+  var units=[];
+  (items||[]).forEach(function(it){var q=Math.max(0,Math.floor(Number(it.qty)||0));
+    for(var i=0;i<q;i++)units.push({dims:it.dims,weightLb:Number(it.weightLb)||0,qty:1,sku:it.sku||""});});
+  units.sort(function(a,b){return volume(b.dims)-volume(a.dims);});
+  var bins=[];
+  units.forEach(function(u){
+    var placed=false;
+    for(var i=0;i<bins.length;i++){
+      var trial=bins[i].concat([u]);
+      if(cartonize(trial,cartons).ok){bins[i]=trial;placed=true;break;}
+    }
+    if(!placed)bins.push([u]);
+  });
+  return bins.map(function(b,i){var r=cartonize(b,cartons);
+    return{cartonNumber:i+1,skus:b.map(function(u){return u.sku;}),result:r};});
+}
+/* ---- Carrier / service decision (SAMPLE rate table) ---- */
+var SERVICES=[
+ {id:"economy",label:"Economy Ground (SAMPLE)",base:5.40,perLb:0.42,zoneStep:0.55,
+  transit:{2:2,3:3,4:4,5:5,6:6,7:7,8:8}},
+ {id:"ground",label:"Ground (SAMPLE)",base:7.20,perLb:0.55,zoneStep:0.80,
+  transit:{2:1,3:2,4:3,5:4,6:5,7:6,8:7}},
+ {id:"two-day",label:"2-Day Air (SAMPLE)",base:14.50,perLb:1.35,zoneStep:1.10,
+  transit:{2:2,3:2,4:2,5:2,6:2,7:2,8:2}},
+ {id:"overnight",label:"Overnight (SAMPLE)",base:26.00,perLb:2.40,zoneStep:1.60,
+  transit:{2:1,3:1,4:1,5:1,6:1,7:1,8:1}}
+];
+function serviceRate(service,billableLb,zone){
+  var z=Math.min(8,Math.max(2,Math.round(Number(zone)||2)));
+  var lb=Math.max(1,Math.ceil(Number(billableLb)||0));
+  return round2(service.base+(lb-1)*service.perLb+(z-2)*service.zoneStep);
+}
+/* Cheapest SAMPLE service that meets the promise; if none can, the fastest
+   service with an explicit promise-at-risk warning — never a silent miss. */
+function carrierDecision(opts){
+  opts=opts||{};
+  var zone=Math.min(8,Math.max(2,Math.round(Number(opts.zone)||2)));
+  var promise=Math.max(1,Math.round(Number(opts.promiseDays)||3));
+  var billable=Number(opts.billableWeightLb)||0;
+  if(!(billable>0))return{ok:false,reason:"Enter a billable weight (cartonize first)."};
+  var options=SERVICES.map(function(s){
+    return{id:s.id,label:s.label,transitDays:s.transit[zone],
+      rate:serviceRate(s,billable,zone),meetsPromise:s.transit[zone]<=promise};});
+  var meeting=options.filter(function(o){return o.meetsPromise;})
+    .sort(function(a,b){return a.rate-b.rate;});
+  var fastest=options.slice().sort(function(a,b){return a.transitDays-b.transitDays||a.rate-b.rate;})[0];
+  if(meeting.length){
+    var pick=meeting[0];
+    var pricier=options.filter(function(o){return o.meetsPromise&&o.id!==pick.id;})
+      .sort(function(a,b){return a.rate-b.rate;})[0];
+    return{ok:true,zone:zone,promiseDays:promise,billableWeightLb:round2(billable),
+      pick:pick,options:options,promiseAtRisk:false,
+      reason:pick.label+" is the cheapest SAMPLE service that reaches Zone "+zone+" in "+
+        pick.transitDays+" day(s), inside the "+promise+"-day promise"+
+        (pricier?"; the next qualifying service costs $"+(round2(pricier.rate-pick.rate))+" more (SAMPLE rates).":".")};
+  }
+  return{ok:true,zone:zone,promiseDays:promise,billableWeightLb:round2(billable),
+    pick:fastest,options:options,promiseAtRisk:true,
+    reason:"⚠ No SAMPLE service reaches Zone "+zone+" within "+promise+" day(s). Fastest is "+
+      fastest.label+" at "+fastest.transitDays+" day(s) — flag the order for a lead / customer message instead of silently missing the promise."};
+}
+/* ---- Pack-log stats: what the station caught ---- */
+function packStats(log){
+  log=log||[];
+  var scans=0,caught=0,units=0,byField={};
+  log.forEach(function(e){
+    scans+=Number(e.scans)||0; caught+=Number(e.mismatchesCaught)||0;
+    units+=Number(e.units)||0;
+    (e.mismatchFields||[]).forEach(function(f){byField[f]=(byField[f]||0)+1;});
+  });
+  var pareto=Object.keys(byField).map(function(f){return{field:f,count:byField[f]};})
+    .sort(function(a,b){return b.count-a.count;});
+  return{orders:log.length,units:units,scans:scans,mismatchesCaught:caught,
+    catchRatePer100Scans:scans?round2(caught/scans*100):0,
+    firstPassPct:scans?round2((scans-caught)/scans*100):100,pareto:pareto};
+}
+/*PURE-END*/
+
+/* ===== SAMPLE orders ===== */
+var SAMPLE_ORDERS=[
+ {id:"SAMPLE-ORD-1001",channel:"Shopify (SAMPLE)",promiseNote:"3-day promise (SAMPLE)",zone:4,promiseDays:3,
+  lines:[{sku:"GRV-BRKS-GHOST16-W-090-B-BLK",label:"Brooks Ghost 16 — Women's 9.0 B — Black/White (SAMPLE)",qty:1,dims:[12.5,8.5,4.8],weightLb:2.1}]},
+ {id:"SAMPLE-ORD-1002",channel:"Amazon (SAMPLE)",promiseNote:"2-day promise (SAMPLE)",zone:6,promiseDays:2,
+  lines:[
+   {sku:"GRV-HOKA-CLIF10-M-105-D-BLK",label:"Hoka Clifton 10 — Men's 10.5 D — Black/White (SAMPLE)",qty:1,dims:[13.2,9.2,5.2],weightLb:2.4},
+   {sku:"GRV-HOKA-CLIF10-M-105-W2E-BLK",label:"Hoka Clifton 10 — Men's 10.5 2E wide — Black/White (SAMPLE)",qty:1,dims:[13.2,9.2,5.2],weightLb:2.5}]},
+ {id:"SAMPLE-ORD-1003",channel:"eBay (SAMPLE)",promiseNote:"5-day promise (SAMPLE)",zone:3,promiseDays:5,
+  lines:[
+   {sku:"GRV-ON-CLOUDSURF-W-085-B-WHT",label:"On Cloudsurfer — Women's 8.5 B — White/Sand (SAMPLE)",qty:2,dims:[12.8,8.8,5.0],weightLb:2.0},
+   {sku:"GRV-ALTR-TORIN7-W-100-B-NVY",label:"Altra Torin 7 — Women's 10.0 B — Navy/Coral (SAMPLE)",qty:1,dims:[12.9,9.0,5.1],weightLb:2.2},
+   {sku:"GRV-NB-1080V13-M-110-W4E-GRY",label:"New Balance 1080v13 — Men's 11.0 4E x-wide — Grey (SAMPLE)",qty:1,dims:[13.6,9.6,5.6],weightLb:2.8}]}
+];
+function seedLog(){
+  return[
+   {at:"2026-12-11T09:12:00",orderId:"SAMPLE-ORD-0996",packer:"SAMPLE — Maya",units:1,scans:2,mismatchesCaught:1,mismatchFields:["size"],carton:"C1 — single pair (SAMPLE)",service:"Ground (SAMPLE)",sample:true},
+   {at:"2026-12-11T09:31:00",orderId:"SAMPLE-ORD-0997",packer:"SAMPLE — Maya",units:2,scans:3,mismatchesCaught:1,mismatchFields:["width"],carton:"C3 — two pairs (SAMPLE)",service:"2-Day Air (SAMPLE)",sample:true},
+   {at:"2026-12-11T10:04:00",orderId:"SAMPLE-ORD-0998",packer:"SAMPLE — Devon",units:1,scans:1,mismatchesCaught:0,mismatchFields:[],carton:"C2 — single pair, large shoebox (SAMPLE)",service:"Ground (SAMPLE)",sample:true},
+   {at:"2026-12-11T10:22:00",orderId:"SAMPLE-ORD-0999",packer:"SAMPLE — Devon",units:3,scans:5,mismatchesCaught:2,mismatchFields:["color","size"],carton:"C4 — three–four pairs (SAMPLE)",service:"Economy Ground (SAMPLE)",sample:true}
+  ];
+}
+
+/* ===== Browser UI ===== */
+var LS="grivet-pack-station-verifier-log";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+Number(n).toFixed(2);}
+var log; try{log=JSON.parse(localStorage.getItem(LS))||null;}catch(e){log=null;}
+if(!Array.isArray(log)){log=seedLog();saveLog();}
+function saveLog(){try{localStorage.setItem(LS,JSON.stringify(log));}catch(e){}}
+var current=null, accepted=[], scanCount=0, caughtFields=[], hardStop=false;
+
+function showView(name){
+  ["pack","log"].forEach(function(n){
+    document.getElementById("view-"+n).hidden=n!==name;
+    document.getElementById("tab-"+n).setAttribute("aria-selected",n===name);
+  });
+  if(name==="log")renderLog();
+}
+function loadOrder(id){
+  current=SAMPLE_ORDERS.filter(function(o){return o.id===id;})[0]||SAMPLE_ORDERS[0];
+  accepted=[];scanCount=0;caughtFields=[];hardStop=false;
+  document.getElementById("zone").value=String(current.zone);
+  document.getElementById("promise").value=String(current.promiseDays);
+  document.getElementById("scanResult").innerHTML="";
+  document.getElementById("scanIn").value="";
+  renderOrder();
+}
+function trapSkus(){
+  /* Deliberate near-miss chips built from the first open line. */
+  var v=verifyOrder(current,accepted);
+  var open=current.lines.filter(function(l,i){return v.lines[i].verified<l.qty;})[0]||current.lines[0];
+  var p=parseSku(open.sku); if(!p.ok)return[];
+  function rebuild(size,width,color){
+    return "GRV-"+p.brand+"-"+p.model+"-"+p.gender+"-"+
+      String(Math.round(size*10)).padStart(3,"0")+"-"+width+"-"+color;
+  }
+  var altWidth=p.width==="D"?"W2E":p.width==="B"?"D":"D";
+  return[
+    {label:"✓ correct pair",sku:open.sku},
+    {label:"✗ trap: half size off",sku:rebuild(p.size+0.5,p.width,p.color)},
+    {label:"✗ trap: wrong width",sku:rebuild(p.size,altWidth,p.color)},
+    {label:"✗ trap: wrong colorway",sku:rebuild(p.size,p.width,p.color==="BLK"?"WHT":"BLK")}
+  ];
+}
+function renderOrder(){
+  var v=verifyOrder(current,accepted);
+  document.getElementById("orderInfo").innerHTML=
+    "<p><strong>"+esc(current.id)+"</strong> · "+esc(current.channel)+" · "+esc(current.promiseNote)+
+    "<br>Verified <strong>"+v.totalVerified+" / "+v.totalQty+"</strong> units · scans this order: "+scanCount+
+    " · mismatches caught: "+caughtFields.length+"</p>"+
+    '<div class="bar"><i style="width:'+(v.totalQty?Math.round(100*v.totalVerified/v.totalQty):0)+'%"></i></div>';
+  document.getElementById("lines").innerHTML=current.lines.map(function(l,i){
+    var got=v.lines[i].verified, cls=got>=l.qty?"done":got>0?"part":"";
+    return '<div class="line '+cls+'"><strong>'+(got>=l.qty?"✓ ":"")+esc(l.label)+"</strong><br>"+
+      '<span class="mono">'+esc(l.sku)+"</span><br>Qty "+l.qty+" · verified "+got+
+      " · shoebox "+l.dims.join(" × ")+" in · "+l.weightLb+" lb (SAMPLE)</div>";
+  }).join("");
+  document.getElementById("chips").innerHTML="<p><small>Quick-scan chips (SAMPLE):</small><br>"+
+    trapSkus().map(function(t){
+      return '<button class="alt mono" onclick="quickScan(\''+t.sku+'\')">'+esc(t.label)+"<br>"+esc(t.sku)+"</button>";
+    }).join("")+"</p>";
+  document.getElementById("completeBtn").disabled=!v.complete||hardStop;
+  renderDecision();
+}
+function quickScan(sku){document.getElementById("scanIn").value=sku;doScan();}
+function doScan(){
+  if(hardStop){alert("Hard stop is active. Remove the wrong pair and tap “Wrong pair removed — resume” first.");return;}
+  var sku=document.getElementById("scanIn").value.trim().toUpperCase();
+  if(!sku){alert("Scan or type a SKU first.");return;}
+  scanCount++;
+  var v=verifyOrder(current,accepted);
+  var open=current.lines.filter(function(l,i){return v.lines[i].verified<l.qty;});
+  var hit=open.filter(function(l){return verifyScan(l,sku).status==="match";})[0];
+  var box=document.getElementById("scanResult");
+  if(hit){
+    accepted.push(sku);
+    box.innerHTML='<div class="good">'+esc(verifyScan(hit,sku).message)+"</div>";
+  }else{
+    /* Judge against the closest open line so the message names the field. */
+    var judged=open.map(function(l){return verifyScan(l,sku);})
+      .sort(function(a,b){return a.mismatches.length-b.mismatches.length;})[0]
+      ||{message:"⛔ HARD STOP — every line is already verified; this is an over-scan. Remove the extra pair.",mismatches:[{field:"over-scan"}]};
+    hardStop=true;
+    judged.mismatches.forEach(function(m){caughtFields.push(m.field);});
+    box.innerHTML='<div class="stop" role="alert"><strong>'+esc(judged.message)+"</strong>"+
+      '<p>This catch is logged in the error stats — catching it here is the station working, not a packer failure.</p>'+
+      '<button onclick="clearStop()">Wrong pair removed — resume scanning</button></div>';
+  }
+  document.getElementById("scanIn").value="";
+  renderOrder();
+  document.getElementById("scanIn").focus();
+}
+function clearStop(){
+  hardStop=false;
+  document.getElementById("scanResult").innerHTML='<div class="warn">Hard stop cleared by packer attestation. Re-scan the correct pair.</div>';
+  renderOrder();
+}
+function currentDecision(){
+  var items=current.lines.map(function(l){return{sku:l.sku,dims:l.dims,weightLb:l.weightLb,qty:l.qty};});
+  var cart=cartonize(items);
+  var zone=document.getElementById("zone").value;
+  var promise=document.getElementById("promise").value;
+  var carrier=cart.ok?carrierDecision({billableWeightLb:cart.billableWeightLb,zone:zone,promiseDays:promise}):null;
+  return{cart:cart,carrier:carrier,split:cart.ok?null:splitPlan(items)};
+}
+function renderDecision(){
+  if(!current)return;
+  var d=currentDecision(), el=document.getElementById("decision");
+  if(!d.cart.ok){
+    el.innerHTML='<div class="bad"><strong>No single SAMPLE carton fits.</strong> '+esc(d.cart.reason)+"</div>"+
+      "<h3>Split plan (SAMPLE)</h3>"+d.split.map(function(b){
+        return "<p>Carton "+b.cartonNumber+": "+esc(b.skus.join(", "))+" → "+
+          (b.result.ok?esc(b.result.carton.label)+" · billable "+b.result.billableWeightLb+" lb":"still oversize — lead review")+"</p>";
+      }).join("");
+    return;
+  }
+  var c=d.cart, k=d.carrier;
+  el.innerHTML='<div class="good"><strong>Carton:</strong> '+esc(c.carton.label)+" — "+c.carton.dims.join(" × ")+
+    " in · fill "+c.fillPct+"% · contents "+c.contentsWeightLb+" lb · gross "+c.grossWeightLb+
+    " lb · dim weight "+c.dimWeightLb+" lb · <strong>billable "+c.billableWeightLb+" lb</strong> (SAMPLE divisor "+DIM_DIVISOR+").<br>"+esc(c.note)+"</div>"+
+    (k&&k.ok?'<div class="'+(k.promiseAtRisk?"bad":"warn")+'"><strong>Label decision:</strong> '+esc(k.pick.label)+
+      " — "+money(k.pick.rate)+" (SAMPLE rate) · transit "+k.pick.transitDays+" day(s) to Zone "+k.zone+
+      ".<br>"+esc(k.reason)+"</div>"+
+      '<div class="tblwrap"><table><thead><tr><th>SAMPLE service</th><th>Transit</th><th>SAMPLE rate</th><th>Meets promise?</th></tr></thead><tbody>'+
+      k.options.map(function(o){return "<tr"+(o.id===k.pick.id?' style="background:#EAF6EF"':"")+"><td>"+esc(o.label)+
+        "</td><td>"+o.transitDays+"d</td><td>"+money(o.rate)+"</td><td>"+(o.meetsPromise?"✓ yes":"✗ no")+"</td></tr>";}).join("")+
+      "</tbody></table></div><small>Rate table is SAMPLE arithmetic only — replace with Grivet's negotiated carrier rates and real zone chart before go-live.</small>"
+      :'<div class="bad">'+esc(k?k.reason:"Carrier decision unavailable.")+"</div>");
+}
+function completePack(){
+  var v=verifyOrder(current,accepted);
+  if(!v.complete||hardStop){alert("Every line must be verified exactly, with no active hard stop, before completing.");return;}
+  var packer=document.getElementById("packer").value.trim();
+  if(!packer){alert("Enter the packer name — the log needs an owner.");return;}
+  var d=currentDecision();
+  log.unshift({at:new Date().toISOString(),orderId:current.id,packer:packer,
+    units:v.totalQty,scans:scanCount,mismatchesCaught:caughtFields.length,
+    mismatchFields:caughtFields.slice(),
+    carton:d.cart.ok?d.cart.carton.label:"Split shipment (SAMPLE)",
+    service:d.carrier&&d.carrier.ok?d.carrier.pick.label:"—",sample:true});
+  saveLog();
+  alert("Pack complete and written to the SAMPLE log. No label was printed and nothing shipped.");
+  accepted=[];scanCount=0;caughtFields=[];
+  document.getElementById("scanResult").innerHTML="";
+  renderOrder();
+}
+function renderLog(){
+  var s=packStats(log);
+  document.getElementById("stats").innerHTML=
+    "<p><strong>"+s.orders+"</strong> orders packed · <strong>"+s.units+"</strong> units · <strong>"+s.scans+
+    "</strong> scans · <strong>"+s.mismatchesCaught+"</strong> mismatches caught at pack ("+s.catchRatePer100Scans+
+    " per 100 scans) · first-pass scan rate <strong>"+s.firstPassPct+"%</strong> (SAMPLE log).</p>"+
+    (s.pareto.length?"<h3>What gets caught — mismatch Pareto</h3>"+s.pareto.map(function(p){
+      var pct=s.mismatchesCaught?Math.round(100*p.count/s.mismatchesCaught):0;
+      return "<p>"+esc(p.field)+": "+p.count+" ("+pct+'%)</p><div class="bar"><i style="width:'+pct+'%"></i></div>';
+    }).join("")+"<p><small>Size/width catches point at look-alike slots and half-size neighbors — fix slotting, not just packers.</small></p>"
+    :"<p>No mismatches caught yet in this log.</p>");
+  document.querySelector("#logTable tbody").innerHTML=log.map(function(e){
+    return "<tr><td>"+esc(String(e.at).replace("T"," ").slice(0,16))+"</td><td>"+esc(e.orderId)+
+      (e.sample?' <span class="badge">SAMPLE</span>':"")+"</td><td>"+esc(e.packer)+"</td><td>"+e.units+
+      "</td><td>"+e.scans+"</td><td>"+e.mismatchesCaught+
+      ((e.mismatchFields||[]).length?" ("+esc(e.mismatchFields.join(", "))+")":"")+
+      "</td><td>"+esc(e.carton)+"</td><td>"+esc(e.service)+"</td></tr>";
+  }).join("")||'<tr><td colspan="8">No packs logged.</td></tr>';
+}
+function exportLog(){
+  var blob=new Blob([JSON.stringify({sample:true,stats:packStats(log),log:log},null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="grivet-pack-log-SAMPLE.json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function resetSamples(){
+  if(confirm("Reset the pack log to the seeded SAMPLE entries?")){
+    log=seedLog();saveLog();renderLog();
+  }
+}
+document.getElementById("orderSel").innerHTML=SAMPLE_ORDERS.map(function(o){
+  return '<option value="'+o.id+'">'+o.id+" — "+esc(o.channel)+" — "+
+    o.lines.reduce(function(a,l){return a+l.qty;},0)+" unit(s)</option>";
+}).join("");
+loadOrder(SAMPLE_ORDERS[0].id);
+</script></body></html>

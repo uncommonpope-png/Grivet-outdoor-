@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify Content Gap Finder — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:720px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E9E4D8;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:#E86A2C}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 33 · Shopify Content Gap Finder<span class="badge">SAMPLE DATA</span></h1>
+<p>Fit content only prevents returns when it's present and correct on every product: size charts, fit notes, width options that match the variants actually stocked, enough images, and alt text. This scans a sample catalog for those gaps — including width-taxonomy errors like a women's page recommending a men's 2E — scores severity, and queues fixes by impact per effort. An AI layer over the product catalog the owner's own systems already maintain.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Catalog coverage (sample)</h2>
+<p class="sub">Eighteen invented products across the store's observed brand/category mix. Coverage = share of products with no gap of that type. “Width error” means the page's stated widths contradict the gender's width taxonomy or the stocked variants (sample flags).</p>
+<div class="cards" id="cards"></div>
+<h3>Coverage by brand and category</h3>
+<div id="coverage"></div>
+</section>
+<section>
+<h2>Fix queue — severity × traffic, effort-tagged</h2>
+<p class="sub">Impact = gap severity × sample monthly product views. Effort: S = minutes (alt text, toggle), M = under an hour (fit notes from fitter knowledge), L = half-day+ (photo shoot, size-chart build). Quick wins (high impact, S effort) are starred. Marking done saves in this browser.</p>
+<div class="controls">
+<label>Show gap type<select id="filterGap">
+<option value="">All gap types</option>
+<option value="width_error">Width errors</option>
+<option value="size_chart">Missing size chart</option>
+<option value="fit_notes">Missing fit notes</option>
+<option value="width_options">Width options not shown</option>
+<option value="images">Too few images</option>
+<option value="alt_text">Alt text gaps</option>
+</select></label>
+<label>Max effort<select id="filterEffort">
+<option value="">Any effort</option><option value="S">S only</option><option value="M">S + M</option>
+</select></label>
+<button id="dlCsv">Download fix queue (.csv)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg"></p>
+<div id="queue"></div>
+</section>
+<section>
+<h2>Add a product to the scan</h2>
+<p class="sub">How a real catalog export row would land here until the Shopify feed is connected.</p>
+<div class="controls">
+<label>Product name<input type="text" id="aName" placeholder="e.g. Brand Model, Women's"></label>
+<label>Brand<input type="text" id="aBrand" placeholder="Brand"></label>
+<label>Category<select id="aCat"><option>Road shoes</option><option>Trail shoes</option><option>Apparel</option><option>Workwear</option><option>Accessories</option></select></label>
+<label>Images<input type="number" id="aImages" min="0" max="30" step="1" value="4"></label>
+<label>Alt-text coverage %<input type="number" id="aAlt" min="0" max="100" step="1" value="50"></label>
+<label>Monthly views (sample)<input type="number" id="aViews" min="0" step="1" value="500"></label>
+<label>Size chart?<select id="aChart"><option value="1">Yes</option><option value="0">No</option></select></label>
+<label>Fit notes?<select id="aFit"><option value="1">Yes</option><option value="0">No</option></select></label>
+<label>Widths shown?<select id="aWidths"><option value="1">Yes</option><option value="0">No</option></select></label>
+<button id="addBtn" class="secondary">Add + rescan</button>
+</div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every product, view count, and gap flag is invented and labeled SAMPLE; no revenue figure appears anywhere. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors or Shopify.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var GAP_TYPES={
+ width_error:{label:"Width taxonomy error",sev:5,effort:"S",fix:"Correct stated widths to the gender's taxonomy + stocked variants"},
+ size_chart:{label:"Missing size chart",sev:4,effort:"L",fix:"Add brand size chart (length + width conversions)"},
+ fit_notes:{label:"Missing fit notes",sev:4,effort:"M",fix:"Add fit notes (toe box, midfoot, heel hold, runs true/small/large) from fitter knowledge"},
+ width_options:{label:"Width options not shown",sev:3,effort:"S",fix:"Show stocked width variants on the page (selector + spec line)"},
+ images:{label:"Too few images (<4)",sev:3,effort:"L",fix:"Shoot/add angles: pair, outsole, heel, on-foot"},
+ alt_text:{label:"Alt text under 80%",sev:2,effort:"S",fix:"Write descriptive alt text for every image"}
+};
+var EFFORT_RANK={S:1,M:2,L:3};
+/* SAMPLE catalog (invented): chart/fit/widths 0-1, widthError flag, images,
+   altPct, views/mo. */
+var SAMPLE_PRODUCTS=[
+ {id:"SH-801",name:"Road racer, men's",brand:"Hoka",cat:"Road shoes",chart:1,fit:1,widths:1,widthError:0,images:7,altPct:100,views:4200},
+ {id:"SH-802",name:"Daily trainer, women's",brand:"Hoka",cat:"Road shoes",chart:1,fit:1,widths:1,widthError:1,images:6,altPct:85,views:5100},
+ {id:"SH-803",name:"Stability trainer, men's",brand:"Brooks",cat:"Road shoes",chart:1,fit:1,widths:1,widthError:0,images:6,altPct:90,views:3800},
+ {id:"SH-804",name:"Neutral trainer, women's",brand:"Brooks",cat:"Road shoes",chart:0,fit:1,widths:0,widthError:0,images:5,altPct:60,views:3400},
+ {id:"SH-805",name:"Trail shoe, men's",brand:"Altra",cat:"Trail shoes",chart:1,fit:0,widths:1,widthError:0,images:4,altPct:75,views:2600},
+ {id:"SH-806",name:"Trail shoe, women's",brand:"Altra",cat:"Trail shoes",chart:0,fit:0,widths:0,widthError:1,images:3,altPct:40,views:2300},
+ {id:"SH-807",name:"Cushioned trainer, men's",brand:"On",cat:"Road shoes",chart:1,fit:1,widths:1,widthError:1,images:6,altPct:95,views:3600},
+ {id:"SH-808",name:"Light trainer, women's",brand:"On",cat:"Road shoes",chart:1,fit:1,widths:0,widthError:1,images:5,altPct:80,views:3100},
+ {id:"SH-809",name:"Tempo shoe, men's",brand:"Saucony",cat:"Road shoes",chart:0,fit:1,widths:1,widthError:0,images:6,altPct:100,views:2900},
+ {id:"SH-810",name:"Stability shoe, women's",brand:"Saucony",cat:"Road shoes",chart:1,fit:0,widths:1,widthError:0,images:2,altPct:50,views:2700},
+ {id:"SH-811",name:"Hiking boot, men's",brand:"Merrell",cat:"Trail shoes",chart:1,fit:1,widths:1,widthError:0,images:8,altPct:100,views:1900},
+ {id:"SH-812",name:"Hiking shoe, women's",brand:"Merrell",cat:"Trail shoes",chart:0,fit:1,widths:0,widthError:0,images:4,altPct:70,views:1700},
+ {id:"SH-813",name:"Running shorts, men's",brand:"Rabbit",cat:"Apparel",chart:0,fit:0,widths:1,widthError:0,images:3,altPct:30,views:1200},
+ {id:"SH-814",name:"Sports bra, women's",brand:"Rabbit",cat:"Apparel",chart:0,fit:0,widths:1,widthError:0,images:4,altPct:45,views:1400},
+ {id:"SH-815",name:"Work pants, men's",brand:"Dickies",cat:"Workwear",chart:1,fit:0,widths:1,widthError:0,images:5,altPct:65,views:2100},
+ {id:"SH-816",name:"Work pants, women's",brand:"Dickies",cat:"Workwear",chart:0,fit:0,widths:1,widthError:0,images:3,altPct:35,views:1800},
+ {id:"SH-817",name:"Merino socks, unisex",brand:"Smartwool",cat:"Accessories",chart:1,fit:1,widths:1,widthError:0,images:4,altPct:100,views:900},
+ {id:"SH-818",name:"Hydration vest, unisex",brand:"Nathan",cat:"Accessories",chart:0,fit:0,widths:1,widthError:0,images:6,altPct:55,views:1100}
+];
+function gapsFor(p){
+ var g=[];
+ if(p.widthError)g.push("width_error");
+ if(!p.chart)g.push("size_chart");
+ if(!p.fit)g.push("fit_notes");
+ if(!p.widths)g.push("width_options");
+ if(p.images<4)g.push("images");
+ if(p.altPct<80)g.push("alt_text");
+ return g;
+}
+function completeness(p){
+ var total=Object.keys(GAP_TYPES).length;
+ return Math.round(100*(total-gapsFor(p).length)/total);
+}
+function coverage(products){
+ var out={};
+ Object.keys(GAP_TYPES).forEach(function(k){
+  var bad=products.filter(function(p){return gapsFor(p).indexOf(k)>=0;}).length;
+  out[k]={bad:bad,n:products.length,
+   pct:products.length?Math.round(100*(products.length-bad)/products.length):100};
+ });
+ out._complete=products.filter(function(p){return gapsFor(p).length===0;}).length;
+ out._avgCompleteness=products.length
+  ?Math.round(products.reduce(function(a,p){return a+completeness(p);},0)/products.length):100;
+ return out;
+}
+function groupCoverage(products,key){
+ var groups={};
+ products.forEach(function(p){
+  var g=p[key];if(!groups[g])groups[g]=[];groups[g].push(p);});
+ return Object.keys(groups).sort().map(function(g){
+  var ps=groups[g];
+  return {group:g,n:ps.length,
+   avgCompleteness:Math.round(ps.reduce(function(a,p){return a+completeness(p);},0)/ps.length),
+   complete:ps.filter(function(p){return gapsFor(p).length===0;}).length,
+   gaps:ps.reduce(function(a,p){return a+gapsFor(p).length;},0)};
+ }).sort(function(a,b){return a.avgCompleteness-b.avgCompleteness;});
+}
+function fixQueue(products,done){
+ var rows=[];
+ products.forEach(function(p){
+  gapsFor(p).forEach(function(k){
+   var key=p.id+":"+k;
+   if(done&&done[key])return;
+   var t=GAP_TYPES[k];
+   rows.push({id:p.id,name:p.name,brand:p.brand,cat:p.cat,gap:k,label:t.label,
+    sev:t.sev,effort:t.effort,fix:t.fix,views:p.views,impact:t.sev*p.views,
+    quickWin:t.effort==="S"&&t.sev*p.views>=6000,key:key});
+  });
+ });
+ return rows.sort(function(a,b){return b.impact-a.impact;});
+}
+function validateProduct(p,existing){
+ if(!p.name||p.name.trim().length<4)return "Product name needs at least 4 characters.";
+ if(!p.brand||!p.brand.trim())return "Brand is required — coverage is reported by brand.";
+ if(!isFinite(p.images)||p.images<0||p.images>30||Math.floor(p.images)!==p.images)return "Images must be a whole number 0–30.";
+ if(!isFinite(p.altPct)||p.altPct<0||p.altPct>100)return "Alt-text coverage must be 0–100%.";
+ if(!isFinite(p.views)||p.views<0)return "Monthly views can't be negative.";
+ var dup=existing.some(function(x){return x.name.toLowerCase()===p.name.trim().toLowerCase()
+  &&x.brand.toLowerCase()===p.brand.trim().toLowerCase();});
+ if(dup)return "That brand + product is already in the scan.";
+ return null;
+}
+function queueCSV(rows){
+ function q(v){return '"'+String(v).replace(/"/g,'""')+'"';}
+ return [["rank","product","brand","category","gap","severity","effort","sample_views_mo","impact","fix"].join(",")]
+  .concat(rows.map(function(r,i){return [i+1,q(r.id+" "+r.name),q(r.brand),q(r.cat),r.gap,r.sev,r.effort,r.views,r.impact,q(r.fix)].join(",");}))
+  .join("\n");
+}
+/*LOGIC_END*/
+var KEY="grivet-s33-v1",state=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+function load(){try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){state=null;}
+ if(!state||!state.products)state={products:JSON.parse(JSON.stringify(SAMPLE_PRODUCTS)),done:{},seq:819};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function render(){
+ var cov=coverage(state.products);
+ function card(label,val,sub,cls){return '<div class="card '+cls+'"><div class="l">'+label+'</div><div class="v">'+val+'</div><div class="l">'+sub+"</div></div>";}
+ $("cards").innerHTML=
+  card("Products scanned (sample)",state.products.length,cov._complete+" fully complete · avg completeness "+cov._avgCompleteness+"%","")
+  +card("Width errors",cov.width_error.bad+" products",cov.width_error.pct+"% of pages state widths correctly","bad")
+  +card("Size-chart coverage",cov.size_chart.pct+"%",cov.size_chart.bad+" missing a size chart","warn")
+  +card("Fit-notes coverage",cov.fit_notes.pct+"%",cov.fit_notes.bad+" missing fit notes","warn")
+  +card("Alt-text coverage",cov.alt_text.pct+"%",cov.alt_text.bad+" under 80% alt text","");
+ function covTable(title,rows){
+  return "<h3>"+title+'</h3><div class="tblwrap"><table><tr><th>'+title.replace("By ","")+'</th><th class="n">Products</th><th class="n">Avg completeness</th><th class="n">Fully complete</th><th class="n">Open gaps</th></tr>'
+   +rows.map(function(r){return "<tr><td>"+esc(r.group)+'</td><td class="n">'+r.n+'</td><td class="n">'+r.avgCompleteness
+    +'%</td><td class="n">'+r.complete+'</td><td class="n">'+r.gaps+"</td></tr>";}).join("")+"</table></div>";}
+ $("coverage").innerHTML=covTable("By brand (weakest first)",groupCoverage(state.products,"brand"))
+  +covTable("By category (weakest first)",groupCoverage(state.products,"cat"));
+ var gapF=$("filterGap").value,effF=$("filterEffort").value;
+ var q=fixQueue(state.products,state.done).filter(function(r){
+  return (!gapF||r.gap===gapF)&&(!effF||EFFORT_RANK[r.effort]<=EFFORT_RANK[effF]);});
+ $("queue").innerHTML=q.length
+  ?'<div class="tblwrap"><table><tr><th>#</th><th>Product</th><th>Gap</th><th class="n">Sev</th><th>Effort</th><th class="n">Views/mo (sample)</th><th class="n">Impact</th><th>Fix</th><th></th></tr>'
+   +q.map(function(r,i){return "<tr><td>"+(i+1)+(r.quickWin?" ★":"")+"</td><td><strong>"+esc(r.id)+"</strong> "
+     +esc(r.brand)+" "+esc(r.name)+"<br><span class='small'>"+esc(r.cat)+"</span></td><td>"
+     +'<span class="pill '+(r.sev>=5?"red":r.sev>=3?"amber":"grey")+'">'+esc(r.label)+"</span></td>"
+     +'<td class="n">'+r.sev+"</td><td>"+r.effort+'</td><td class="n">'+r.views.toLocaleString()
+     +'</td><td class="n">'+r.impact.toLocaleString()+"</td><td>"+esc(r.fix)
+     +'</td><td><button class="ghost" data-done="'+esc(r.key)+'">Done</button></td></tr>';}).join("")
+   +"</table></div>"
+  :'<p class="sub">No open fixes match those filters.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-done]"),function(b){
+  b.addEventListener("click",function(){state.done[b.getAttribute("data-done")]=1;save();
+   $("msg").textContent="Marked done — saved in this browser. (Fix the real page in Shopify; this only tracks the queue.)";render();});});
+}
+function download(name,text){var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+$("filterGap").addEventListener("change",render);
+$("filterEffort").addEventListener("change",render);
+$("addBtn").addEventListener("click",function(){
+ var p={name:$("aName").value,brand:$("aBrand").value,cat:$("aCat").value,
+  images:+$("aImages").value,altPct:+$("aAlt").value,views:+$("aViews").value,
+  chart:+$("aChart").value,fit:+$("aFit").value,widths:+$("aWidths").value,widthError:0};
+ var err=validateProduct(p,state.products);
+ if(err){$("msg").textContent="Refused: "+err;return;}
+ p.id="SH-"+(state.seq++);p.name=p.name.trim();p.brand=p.brand.trim();
+ state.products.push(p);save();
+ $("msg").textContent="Added "+p.id+" and rescanned — "+gapsFor(p).length+" gap(s) found. Saved in this browser.";render();});
+$("resetBtn").addEventListener("click",function(){
+ state={products:JSON.parse(JSON.stringify(SAMPLE_PRODUCTS)),done:{},seq:819};save();
+ $("msg").textContent="Sample data reset.";render();});
+$("dlCsv").addEventListener("click",function(){
+ download("shopify-content-fix-queue-sample.csv",queueCSV(fixQueue(state.products,state.done)));});
+load();render();
+</script></body></html>

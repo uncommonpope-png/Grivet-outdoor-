@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Productivity Board — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:660px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.guard{background:#EDF5EF;border-left:5px solid #1E7A46;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 42 · Staff Productivity Board<span class="badge">SAMPLE DATA</span></h1>
+<p>Units per hour by station and shift across a ~200-person operation — with accuracy paired to speed so speed never wins alone, and team views by default instead of a public leaderboard. Built to find training gaps and broken processes, not to shame people.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Station board — sample week, both shifts</h2>
+<p class="sub">Headcount is the sample roster aggregated by station and shift (208 people). “Effective units/hr” discounts raw pace by accuracy: effective = units/hr × accuracy², so a fast-but-sloppy station cannot outrank a steady accurate one. Tap a station for its shift split.</p>
+<div class="cards" id="summaryCards"></div>
+<div class="tblwrap"><table id="stationTable"></table></div>
+<div id="stationDetail"></div>
+<div class="guard"><strong>Fairness design, on purpose:</strong> default view is station/shift aggregates — no named leaderboard, no bottom-ten list. Individual data appears only in the coaching queue below, anonymized, sorted by <em>kind of help needed</em> rather than rank, and adjusted for tenure so a week-two hire is never compared raw against a five-year picker. Any real deployment needs the team told what is measured and why, before it measures anything.</div>
+</section>
+<section>
+<h2>Coaching queue — training gaps vs pace</h2>
+<p class="sub">Sample anonymized records flagged by pattern, not by rank. Accuracy below the floor flags training regardless of speed; accurate-but-slow flags pace support (check equipment, slotting, and task mix before coaching the person); new hires are judged against a ramp expectation.</p>
+<div class="controls">
+<label>Show<select id="flagFilter">
+<option value="all">All flags</option><option value="training">Training gap</option>
+<option value="pace">Pace support</option><option value="both">Both</option>
+<option value="ramp">New-hire ramp</option><option value="ok">On track</option>
+</select></label>
+<button id="exportCsv" class="ghost">Export coaching queue (CSV)</button>
+</div>
+<div class="tblwrap"><table id="coachTable"></table></div>
+<p class="small">Flags are conversation starters for a lead who knows the context — task difficulty, equipment, heat (see System 43), and life all move these numbers. Nothing here feeds discipline automatically.</p>
+</section>
+<section>
+<h2>What “good” looks like</h2>
+<div id="targets"></div>
+<p class="small">Targets are planning defaults to agree with Grivet's leads per station — a returns-grading hour and a pack-station hour are different work and must never share one number. The accuracy floor (98.5% sample) is the hard rule: below it, speed does not count.</p>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every roster count, pace and accuracy figure is invented and labeled SAMPLE; no real person is measured here. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var ACCURACY_FLOOR=98.5; /* % — below this, speed does not count (SAMPLE default) */
+/* Sample roster aggregated by station x shift; headcounts sum to ~200. */
+var STATIONS=[
+ {id:"receiving",label:"Receiving & QC",targetUph:42,shifts:[
+   {shift:"Day",headcount:16,uph:44,accuracy:99.1,p25:38,p75:49},
+   {shift:"Evening",headcount:10,uph:39,accuracy:98.8,p25:33,p75:44}]},
+ {id:"putaway",label:"Putaway & slotting",targetUph:55,shifts:[
+   {shift:"Day",headcount:14,uph:57,accuracy:98.9,p25:50,p75:63},
+   {shift:"Evening",headcount:8,uph:52,accuracy:98.6,p25:45,p75:58}]},
+ {id:"pick",label:"Picking",targetUph:68,shifts:[
+   {shift:"Day",headcount:34,uph:71,accuracy:99.3,p25:62,p75:79},
+   {shift:"Evening",headcount:22,uph:66,accuracy:99.0,p25:57,p75:74}]},
+ {id:"pack",label:"Packing",targetUph:48,shifts:[
+   {shift:"Day",headcount:26,uph:52,accuracy:98.2,p25:45,p75:58},
+   {shift:"Evening",headcount:16,uph:47,accuracy:98.4,p25:40,p75:53}]},
+ {id:"fba",label:"FBA prep",targetUph:36,shifts:[
+   {shift:"Day",headcount:12,uph:34,accuracy:99.4,p25:29,p75:38},
+   {shift:"Evening",headcount:6,uph:31,accuracy:99.2,p25:26,p75:35}]},
+ {id:"returns",label:"Returns grading",targetUph:24,shifts:[
+   {shift:"Day",headcount:10,uph:23,accuracy:98.7,p25:19,p75:27},
+   {shift:"Evening",headcount:5,uph:21,accuracy:98.5,p25:17,p75:25}]},
+ {id:"ship",label:"Shipping & manifest",targetUph:60,shifts:[
+   {shift:"Day",headcount:12,uph:63,accuracy:99.5,p25:56,p75:69},
+   {shift:"Evening",headcount:7,uph:58,accuracy:99.3,p25:51,p75:64}]},
+ {id:"transfers",label:"Store transfers (8 locations)",targetUph:40,shifts:[
+   {shift:"Day",headcount:6,uph:38,accuracy:98.9,p25:33,p75:43},
+   {shift:"Evening",headcount:4,uph:35,accuracy:98.7,p25:30,p75:39}]}
+];
+/* Effective pace: accuracy squared, so errors cost more than linearly.
+   Below the accuracy floor the station/person is flagged regardless. */
+function effectiveUph(uph,accuracy){
+  var a=accuracy/100;
+  return +(uph*a*a).toFixed(1);
+}
+function stationRollup(st){
+  var head=0,uphW=0,accW=0;
+  st.shifts.forEach(function(s){head+=s.headcount;uphW+=s.uph*s.headcount;accW+=s.accuracy*s.headcount;});
+  var uph=+(uphW/head).toFixed(1),acc=+(accW/head).toFixed(2);
+  var eff=effectiveUph(uph,acc);
+  var vsTarget=+(eff/st.targetUph*100).toFixed(0);
+  var status=acc<ACCURACY_FLOOR?"accuracy":vsTarget>=100?"on-target":vsTarget>=90?"close":"behind";
+  return {id:st.id,label:st.label,headcount:head,uph:uph,accuracy:acc,
+    effective:eff,targetUph:st.targetUph,vsTargetPct:vsTarget,status:status};
+}
+function boardSummary(stations){
+  var rows=stations.map(stationRollup);
+  var head=rows.reduce(function(s,r){return s+r.headcount;},0);
+  var accW=rows.reduce(function(s,r){return s+r.accuracy*r.headcount;},0)/head;
+  return {rows:rows,totalHeadcount:head,weightedAccuracy:+accW.toFixed(2),
+    accuracyFlags:rows.filter(function(r){return r.status==="accuracy";}).length,
+    onTarget:rows.filter(function(r){return r.status==="on-target";}).length};
+}
+/* Sample anonymized individuals for the coaching queue (not a leaderboard).
+   tenureWeeks drives the ramp expectation: <4wk 60% of target, <12wk 80%. */
+var PEOPLE=[
+ {id:"EMP-011",station:"pack",shift:"Day",tenureWeeks:80,uph:61,accuracy:97.4},
+ {id:"EMP-023",station:"pick",shift:"Day",tenureWeeks:2,uph:44,accuracy:99.2},
+ {id:"EMP-037",station:"pick",shift:"Evening",tenureWeeks:60,uph:52,accuracy:99.6},
+ {id:"EMP-041",station:"returns",shift:"Day",tenureWeeks:30,uph:17,accuracy:97.9},
+ {id:"EMP-052",station:"pack",shift:"Evening",tenureWeeks:8,uph:39,accuracy:98.9},
+ {id:"EMP-066",station:"receiving",shift:"Day",tenureWeeks:120,uph:47,accuracy:99.4},
+ {id:"EMP-074",station:"fba",shift:"Day",tenureWeeks:45,uph:27,accuracy:99.7},
+ {id:"EMP-089",station:"pick",shift:"Day",tenureWeeks:26,uph:78,accuracy:98.1},
+ {id:"EMP-093",station:"putaway",shift:"Evening",tenureWeeks:3,uph:36,accuracy:98.8},
+ {id:"EMP-104",station:"ship",shift:"Day",tenureWeeks:90,uph:66,accuracy:99.6},
+ {id:"EMP-118",station:"pack",shift:"Day",tenureWeeks:18,uph:44,accuracy:99.0},
+ {id:"EMP-127",station:"returns",shift:"Evening",tenureWeeks:52,uph:25,accuracy:99.1}
+];
+function rampFactor(tenureWeeks){
+  if(tenureWeeks<4)return 0.6;
+  if(tenureWeeks<12)return 0.8;
+  return 1;
+}
+function classifyPerson(p,stations){
+  var st=null;(stations||STATIONS).forEach(function(s){if(s.id===p.station)st=s;});
+  var target=st?st.targetUph:50;
+  var expected=+(target*rampFactor(p.tenureWeeks)).toFixed(1);
+  var eff=effectiveUph(p.uph,p.accuracy);
+  var accOk=p.accuracy>=ACCURACY_FLOOR;
+  var paceOk=eff>=expected*0.9;
+  var flag,action;
+  if(!accOk&&!paceOk){flag="both";action="Training plan + shadow a calibrated peer; check task mix first.";}
+  else if(!accOk){flag="training";action="Accuracy coaching — speed is not the problem; slow down and scan-verify.";}
+  else if(!paceOk&&p.tenureWeeks<12){flag="ramp";action="On ramp expectation for tenure — buddy shifts, recheck in 2 weeks.";}
+  else if(!paceOk){flag="pace";action="Pace support — check equipment, slotting and task mix before coaching the person.";}
+  else{flag="ok";action="On track — no action.";}
+  return {id:p.id,station:p.station,stationLabel:st?st.label:p.station,shift:p.shift,
+    tenureWeeks:p.tenureWeeks,uph:p.uph,accuracy:p.accuracy,effective:eff,
+    expected:expected,flag:flag,action:action};
+}
+var FLAG_ORDER={both:0,training:1,pace:2,ramp:3,ok:4};
+function coachingQueue(people,filter){
+  var rows=people.map(function(p){return classifyPerson(p);});
+  if(filter&&filter!=="all")rows=rows.filter(function(r){return r.flag===filter;});
+  /* Sorted by kind of help needed, then station — never a speed ranking. */
+  rows.sort(function(a,b){return FLAG_ORDER[a.flag]-FLAG_ORDER[b.flag]||
+    a.stationLabel.localeCompare(b.stationLabel)||a.id.localeCompare(b.id);});
+  return rows;
+}
+function coachingCsv(rows){
+  var head="id,station,shift,tenure_weeks,units_per_hour,accuracy_pct,effective_uph,expected_uph,flag,action";
+  function q(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+  return head+"\n"+rows.map(function(r){
+    return [r.id,q(r.stationLabel),r.shift,r.tenureWeeks,r.uph,r.accuracy,r.effective,
+      r.expected,r.flag,q(r.action)].join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={ACCURACY_FLOOR:ACCURACY_FLOOR,
+ STATIONS:STATIONS,PEOPLE:PEOPLE,effectiveUph:effectiveUph,stationRollup:stationRollup,
+ boardSummary:boardSummary,rampFactor:rampFactor,classifyPerson:classifyPerson,
+ coachingQueue:coachingQueue,coachingCsv:coachingCsv};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("stationTable")){
+ var state={selected:"pack",filter:"all"};
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function statusPill(s){var m={"on-target":["green","ON TARGET"],"close":["amber","CLOSE"],
+   "behind":["orange","BEHIND"],"accuracy":["red","ACCURACY BELOW FLOOR"]};
+   return "<span class='pill "+m[s][0]+"'>"+m[s][1]+"</span>";}
+ function flagPill(f){var m={both:["red","TRAINING + PACE"],training:["amber","TRAINING GAP"],
+   pace:["orange","PACE SUPPORT"],ramp:["grey","NEW-HIRE RAMP"],ok:["green","ON TRACK"]};
+   return "<span class='pill "+m[f][0]+"'>"+m[f][1]+"</span>";}
+ function render(){
+   var b=boardSummary(STATIONS);
+   document.getElementById("summaryCards").innerHTML=
+    "<div class='card'><div class='v'>"+b.totalHeadcount+"</div><div class='l'>people on sample roster (8 stations, 2 shifts)</div></div>"+
+    "<div class='card "+(b.weightedAccuracy>=ACCURACY_FLOOR?"good":"bad")+"'><div class='v'>"+b.weightedAccuracy+"%</div><div class='l'>headcount-weighted accuracy (floor "+ACCURACY_FLOOR+"%)</div></div>"+
+    "<div class='card good'><div class='v'>"+b.onTarget+" / "+b.rows.length+"</div><div class='l'>stations at/above effective target</div></div>"+
+    "<div class='card "+(b.accuracyFlags?"bad":"good")+"'><div class='v'>"+b.accuracyFlags+"</div><div class='l'>stations below accuracy floor — speed discounted</div></div>";
+   document.getElementById("stationTable").innerHTML=
+    "<tr><th>Station</th><th class='n'>People</th><th class='n'>Units/hr</th><th class='n'>Accuracy</th>"+
+    "<th class='n'>Effective/hr</th><th class='n'>Target</th><th class='n'>% of target</th><th>Status</th></tr>"+
+    b.rows.map(function(r){
+     return "<tr data-station='"+r.id+"' tabindex='0' style='cursor:pointer'"+(state.selected===r.id?" class='sel'":"")+">"+
+      "<td><strong>"+esc(r.label)+"</strong></td><td class='n'>"+r.headcount+"</td>"+
+      "<td class='n'>"+r.uph+"</td><td class='n'>"+r.accuracy+"%</td>"+
+      "<td class='n'><strong>"+r.effective+"</strong></td><td class='n'>"+r.targetUph+"</td>"+
+      "<td class='n'>"+r.vsTargetPct+"%</td><td>"+statusPill(r.status)+"</td></tr>";}).join("");
+   Array.prototype.forEach.call(document.querySelectorAll("[data-station]"),function(el){
+     function pick(){state.selected=el.getAttribute("data-station");render();}
+     el.onclick=pick;el.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick();}};});
+   renderDetail();renderCoach();renderTargets(b);
+ }
+ function renderDetail(){
+   var st=null;STATIONS.forEach(function(s){if(s.id===state.selected)st=s;});
+   if(!st)return;
+   document.getElementById("stationDetail").innerHTML=
+    "<h3>"+esc(st.label)+" — shift split (SAMPLE)</h3>"+
+    "<div class='tblwrap'><table><tr><th>Shift</th><th class='n'>People</th><th class='n'>Median units/hr</th>"+
+    "<th class='n'>p25–p75 spread</th><th class='n'>Accuracy</th><th class='n'>Effective/hr</th><th>Read</th></tr>"+
+    st.shifts.map(function(s){
+      var eff=effectiveUph(s.uph,s.accuracy);
+      var read=s.accuracy<ACCURACY_FLOOR?"Fast but error-prone — training/process, not pace.":
+        eff>=st.targetUph?"Meeting effective target.":
+        eff>=st.targetUph*0.9?"Close — watch task mix and heat.":
+        "Behind — check staffing, slotting, equipment before people.";
+      return "<tr><td><strong>"+esc(s.shift)+"</strong></td><td class='n'>"+s.headcount+"</td>"+
+       "<td class='n'>"+s.uph+"</td><td class='n'>"+s.p25+"–"+s.p75+"</td>"+
+       "<td class='n'>"+s.accuracy+"%</td><td class='n'><strong>"+eff+"</strong></td>"+
+       "<td>"+esc(read)+"</td></tr>";}).join("")+"</table></div>"+
+    "<p class='small'>Spread (p25–p75) is shown instead of individual ranks: a wide spread usually means task-mix or training variance, not effort variance.</p>";
+ }
+ function renderCoach(){
+   var rows=coachingQueue(PEOPLE,state.filter);
+   document.getElementById("coachTable").innerHTML=
+    "<tr><th>ID (SAMPLE)</th><th>Station / shift</th><th class='n'>Tenure</th><th class='n'>Units/hr</th>"+
+    "<th class='n'>Accuracy</th><th class='n'>Effective</th><th class='n'>Expected*</th><th>Flag</th><th>Suggested action</th></tr>"+
+    (rows.length?rows.map(function(r){
+      return "<tr><td><strong>"+r.id+"</strong></td><td>"+esc(r.stationLabel)+" · "+esc(r.shift)+"</td>"+
+       "<td class='n'>"+r.tenureWeeks+" wk</td><td class='n'>"+r.uph+"</td>"+
+       "<td class='n'>"+r.accuracy+"%</td><td class='n'><strong>"+r.effective+"</strong></td>"+
+       "<td class='n'>"+r.expected+"</td><td>"+flagPill(r.flag)+"</td><td>"+esc(r.action)+"</td></tr>";}).join("")
+     :"<tr><td colspan='9'>No sample records with this flag.</td></tr>")+
+    "";
+ }
+ function renderTargets(b){
+   document.getElementById("targets").innerHTML=
+    "<div class='tblwrap'><table><tr><th>Station</th><th class='n'>Effective target/hr</th><th class='n'>Accuracy floor</th><th>Why this shape</th></tr>"+
+    b.rows.map(function(r){
+      return "<tr><td><strong>"+esc(r.label)+"</strong></td><td class='n'>"+r.targetUph+"</td>"+
+       "<td class='n'>"+ACCURACY_FLOOR+"%</td><td>"+
+       (r.id==="returns"?"Grading judgment is the work — rushing it poisons open-box quality (System 40).":
+        r.id==="pack"?"Pack errors become returns and marketplace defects; accuracy first.":
+        r.id==="pick"?"Wrong size/width is a wrong pick, however fast.":
+        "Station-specific pace; accuracy floor shared.")+"</td></tr>";}).join("")+"</table></div>"+
+    "<p class='small'>*Expected pace in the coaching queue is tenure-adjusted: under 4 weeks = 60% of station target, under 12 weeks = 80%.</p>";
+ }
+ document.getElementById("flagFilter").onchange=function(){state.filter=this.value;renderCoach();};
+ document.getElementById("exportCsv").onclick=function(){
+   var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([coachingCsv(coachingQueue(PEOPLE,state.filter))],{type:"text/csv"}));
+   a.download="coaching-queue-sample.csv";a.click();URL.revokeObjectURL(a.href);};
+ render();
+}
+</script></body></html>

@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cycle Count &amp; Variance — Grivet Outdoors Warehouse Systems</title>
+<style>
+:root{--bg:#F7F5F0;--ink:#1C2420;--pine:#14342B;--orange:#E86A2C;--ok:#1E7A46;--warn:#B7791F;--bad:#B3261E;--card:#fff;--line:#DDD8CC}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--pine);color:#fff;padding:18px 16px}header h1{font-size:15px;letter-spacing:.12em;margin:0;opacity:.85}
+header h2{font-size:28px;margin:4px 0}header a{color:#FFC9A8}
+.badge{display:inline-block;background:var(--orange);color:#fff;font-weight:700;font-size:13px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;vertical-align:middle}
+main{max-width:960px;margin:0 auto;padding:16px 14px 40px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav.tabs button{flex:1 1 140px;min-height:56px;font-size:17px;font-weight:700;border:2px solid var(--pine);background:#fff;color:var(--pine);border-radius:12px;cursor:pointer}
+nav.tabs button.on{background:var(--pine);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-top:6px solid var(--pine);border-radius:12px;padding:12px}
+.stat b{font-size:30px;display:block}.stat span{color:#555;font-size:14px}
+button.act{min-height:56px;padding:10px 18px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--orange);color:#fff;cursor:pointer}
+button.ghost{min-height:52px;padding:8px 14px;font-size:16px;font-weight:700;border:2px solid var(--pine);background:#fff;color:var(--pine);border-radius:12px;cursor:pointer}
+input,select,textarea{width:100%;min-height:52px;font-size:18px;padding:10px;border:2px solid #B9B2A2;border-radius:10px;background:#fff;color:var(--ink)}
+label{font-weight:700;font-size:15px;display:block;margin:10px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#fff}
+.A{background:var(--bad)}.B{background:var(--warn)}.C{background:var(--ok)}
+.exact{background:var(--ok)}.within{background:var(--warn)}.investigate{background:var(--bad)}
+.overdue{color:var(--bad);font-weight:800}.duesoon{color:var(--warn);font-weight:800}
+.loc{font-size:24px;font-weight:800;letter-spacing:.04em}.sku{font-family:ui-monospace,monospace;font-size:15px;color:#444}
+.bar{height:22px;background:#EAE5D8;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--orange)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 140px}
+small{color:#5a5a52}.hide{display:none}
+.zone{border-left:8px solid var(--pine);padding-left:12px;margin:14px 0}
+select.assign{width:auto;min-height:48px;font-size:16px;display:inline-block}
+.person{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.legend{font-size:14px;color:#5a5a52}
+footer{max-width:960px;margin:0 auto;padding:16px;color:#5a5a52;font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:560px){table{font-size:13px}header h2{font-size:23px}}
+
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}td,th{padding:8px 6px;font-size:15px}}
+</style></head><body>
+<header><h1>GRIVET OUTDOORS — WAREHOUSE SYSTEMS</h1>
+<h2>Cycle Count &amp; Variance <span class="badge">SAMPLE DATA</span></h2>
+<div><a href="../index.html">← All warehouse systems</a></div></header>
+<main>
+<p>ABC cycle counting for one stock pool promised to Shopify, Amazon, eBay, Walmart and the stores.
+Counters count <b>blind</b> — the expected quantity is never shown before submit — so the record gets
+checked, not copied. All SKUs, quantities and dollar figures below are <b>sample data</b>.</p>
+
+<nav class="tabs" id="tabs">
+<button data-t="dash" class="on">Dashboard</button>
+<button data-t="count">Count tasks</button>
+<button data-t="inv">Inventory ABC</button>
+<button data-t="hist">History &amp; recounts</button>
+</nav>
+
+<section id="tab-dash">
+ <div class="grid" id="stats"></div>
+ <div class="card"><h3>Variance by ABC class (completed counts)</h3><div id="byClass"></div></div>
+ <div class="card"><h3>Root-cause Pareto (out-of-tolerance counts)</h3><div id="pareto"></div>
+ <p><small>Fix the tallest bar first — that is where the record is actually breaking.</small></p></div>
+ <div class="card"><h3>Recount priority queue — value at risk</h3><div id="riskQueue"></div>
+ <p><small>Ranked by sample dollars exposed (on-hand value × overdue pressure × class weight × this aisle/SKU's investigate history), not by overdue days alone. Expected quantities stay hidden — this queue orders the work, blind counts still do the checking.</small></p></div>
+ <div class="card"><h3>Accuracy trend over time</h3><div id="trend"></div>
+ <p><small>Weekly exact-count %. Early points are a labeled SAMPLE history series; weeks from completed counts (seeded sample counts, then every count you submit) are computed live and append automatically. Bar = counts that week.</small></p></div>
+ <div class="card"><h3>Settings</h3>
+  <div class="row">
+   <div><label>A class = top % of annual value</label><input id="setA" type="number" min="1" max="99"></div>
+   <div><label>A+B = top % of annual value</label><input id="setB" type="number" min="2" max="100"></div>
+   <div><label>Tolerance (units)</label><input id="setTolU" type="number" min="0"></div>
+   <div><label>Tolerance (%)</label><input id="setTolP" type="number" min="0" step="0.5"></div>
+  </div>
+  <div class="row">
+   <div><label>Count A every (days)</label><input id="setFA" type="number" min="1"></div>
+   <div><label>Count B every (days)</label><input id="setFB" type="number" min="1"></div>
+   <div><label>Count C every (days)</label><input id="setFC" type="number" min="1"></div>
+  </div>
+  <p><button class="act" id="applySet">Apply &amp; reclassify</button>
+     <button class="ghost" id="exportCsv">Export variance report (.csv)</button>
+     <button class="ghost" id="resetBtn">Reset sample data</button></p>
+  <p id="setMsg"><small>Defaults: A = top 80% of annual value, A+B = top 95%; A monthly, B quarterly, C semiannual.</small></p>
+ </div>
+</section>
+
+<section id="tab-count" class="hide">
+ <div class="card"><label>Your name (counter)</label><input id="counter" placeholder="e.g. J. Sample" autocomplete="name">
+ <p><small>Due list is generated from each SKU's ABC class, count frequency and last-counted date.
+ Pick a task, go to the location, count what's physically there, enter it. Expected quantity stays hidden until you submit.</small></p></div>
+ <div class="card"><h3>Assignments by person</h3><div id="people"></div>
+ <p><button class="act" id="autoAssign">Auto-assign due counts (whole aisles, balanced)</button>
+ <button class="ghost" id="clearAssign">Clear assignments</button></p>
+ <p><small>Auto-assign gives each aisle to one counter so nobody criss-crosses the building, balancing task counts across the roster. Override any single task with its dropdown. Sample roster — replace with real names to go live.</small></p>
+ <div class="row">
+  <div><label>Show queue</label><select id="queueFilter"><option value="all">Everyone</option><option value="mine">Mine (name above)</option><option value="unassigned">Unassigned</option></select></div>
+  <div><label>Task list layout</label><select id="groupMode"><option value="zone">Grouped by aisle / zone (walk one area)</option><option value="due">Flat, most overdue first</option></select></div>
+ </div></div>
+ <div class="card"><h3>Sample location map</h3><div id="locMap"></div>
+ <p><small>Invented sample zones over the A01–A06 aisle scheme. Real go-live needs Grivet's actual aisle/bay map.</small></p></div>
+ <div id="dueList"></div>
+ <div id="countPanel"></div>
+</section>
+
+<section id="tab-inv" class="hide">
+ <div class="card"><label>Search SKU / description / location</label><input id="invSearch" placeholder="e.g. Clifton, 9.5, A03">
+ <div id="invSummary"></div><div style="overflow-x:auto"><table id="invTable"></table></div></div>
+</section>
+
+<section id="tab-hist" class="hide">
+ <div id="recountBox"></div>
+ <div class="card"><h3>Completed counts</h3><div style="overflow-x:auto"><table id="histTable"></table></div></div>
+</section>
+</main>
+<footer>Prototype with sample data only — not connected to Shopify, Amazon, eBay, Walmart or any Grivet system.
+Counts recorded here stay in this browser (localStorage) and do not change real inventory. Dollar impacts use sample unit costs.</footer>
+
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+function annualValue(it){return it.annualUnits*it.unitCost;}
+function classifyABC(items,aPct,bPct){
+  var sorted=items.slice().sort(function(x,y){return annualValue(y)-annualValue(x);});
+  var total=sorted.reduce(function(s,it){return s+annualValue(it);},0)||1, cum=0;
+  return sorted.map(function(it){
+    var before=cum/total*100; cum+=annualValue(it);
+    var cls=before<aPct?"A":(before<bPct?"B":"C");
+    return Object.assign({},it,{annualValue:annualValue(it),cumPct:+(cum/total*100).toFixed(2),cls:cls});
+  });
+}
+function variance(expected,counted,unitCost,tolUnits,tolPct){
+  var units=counted-expected;
+  var pct=expected===0?(counted===0?0:100):units/expected*100;
+  var allowance=Math.max(tolUnits,Math.abs(expected)*tolPct/100);
+  var band=units===0?"exact":(Math.abs(units)<=allowance?"within":"investigate");
+  return {units:units,pct:+pct.toFixed(2),impact:+(units*unitCost).toFixed(2),band:band,allowance:+allowance.toFixed(2)};
+}
+function addDays(iso,days){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
+function daysBetween(a,b){return Math.round((new Date(b+"T12:00:00Z")-new Date(a+"T12:00:00Z"))/86400000);}
+function schedule(classified,freq,today){
+  return classified.map(function(it){
+    var nextDue=addDays(it.lastCounted,freq[it.cls]);
+    var d=daysBetween(today,nextDue);
+    return Object.assign({},it,{nextDue:nextDue,daysUntilDue:d,
+      status:d<0?"overdue":(d<=7?"due-soon":"ok")});
+  }).sort(function(x,y){return x.daysUntilDue-y.daysUntilDue;});
+}
+function resolveRecount(expected,first,second,unitCost,tolUnits,tolPct){
+  var v2=variance(expected,second,unitCost,tolUnits,tolPct);
+  if(v2.band!=="investigate")return{outcome:"resolved-accept-recount",acceptedQty:second,variance:v2};
+  if(second===first)return{outcome:"confirmed-variance",acceptedQty:second,variance:v2};
+  return{outcome:"escalate-supervisor",acceptedQty:null,variance:v2};
+}
+function accuracyStats(counts){
+  var done=counts.filter(function(c){return c.band;});
+  var exact=done.filter(function(c){return c.band==="exact";}).length;
+  var byClass={};["A","B","C"].forEach(function(k){byClass[k]={n:0,exact:0,absImpact:0,netImpact:0};});
+  var causes={};
+  done.forEach(function(c){
+    var b=byClass[c.cls];if(b){b.n++;if(c.band==="exact")b.exact++;b.absImpact+=Math.abs(c.impact);b.netImpact+=c.impact;}
+    if(c.band==="investigate"&&c.rootCause)causes[c.rootCause]=(causes[c.rootCause]||0)+1;
+  });
+  var pareto=Object.keys(causes).map(function(k){return{cause:k,n:causes[k]};})
+    .sort(function(x,y){return y.n-x.n;});
+  var causeTotal=pareto.reduce(function(s,p){return s+p.n;},0)||1,cum=0;
+  pareto.forEach(function(p){cum+=p.n;p.pct=+(p.n/causeTotal*100).toFixed(1);p.cumPct=+(cum/causeTotal*100).toFixed(1);});
+  return{total:done.length,exact:exact,
+    exactPct:done.length?+(exact/done.length*100).toFixed(1):0,
+    within:done.filter(function(c){return c.band==="within";}).length,
+    investigate:done.filter(function(c){return c.band==="investigate";}).length,
+    netImpact:+done.reduce(function(s,c){return s+c.impact;},0).toFixed(2),
+    absImpact:+done.reduce(function(s,c){return s+Math.abs(c.impact);},0).toFixed(2),
+    byClass:byClass,pareto:pareto};
+}
+function csvEscape(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function countsToCsv(counts){
+  var head=["date","sku","description","location","class","expected","counted","variance_units","variance_pct","sample_impact_usd","band","root_cause","counter","recount_outcome"];
+  var lines=[head.join(",")];
+  counts.forEach(function(c){lines.push([c.date,c.sku,c.desc,c.location,c.cls,c.expected,c.counted,c.units,c.pct,c.impact,c.band,c.rootCause||"",c.counter||"",c.recountOutcome||""].map(csvEscape).join(","));});
+  return lines.join("\n")+"\n";
+}
+
+/* --- Expansion: location grouping, assignments, accuracy trend --- */
+var SAMPLE_ZONES=[
+ {aisles:["A01","A02"],zone:"Zone 1",label:"Fast movers / A-class pick face (SAMPLE)"},
+ {aisles:["A03","A04"],zone:"Zone 2",label:"Core footwear (SAMPLE)"},
+ {aisles:["A05"],zone:"Zone 3",label:"Wide widths + extended sizes (SAMPLE)"},
+ {aisles:["A06"],zone:"Zone 4",label:"Accessories + long tail (SAMPLE)"}];
+function parseLocation(loc){
+  var m=String(loc||"").match(/^([A-Za-z]+\d+)-B(\d+)-L(\d+)$/);
+  if(!m)return{aisle:"(unmapped)",bay:0,level:0,zone:"Unmapped",zoneLabel:"Location does not match aisle-bay-level (SAMPLE map)"};
+  var aisle=m[1].toUpperCase(),z=null;
+  SAMPLE_ZONES.forEach(function(x){if(x.aisles.indexOf(aisle)>-1)z=x;});
+  return{aisle:aisle,bay:+m[2],level:+m[3],
+    zone:z?z.zone:"Unmapped",zoneLabel:z?z.label:"Aisle not in sample zone map"};
+}
+function groupTasksByLocation(tasks){
+  var groups={},order=[];
+  tasks.slice().sort(function(a,b){
+    var pa=parseLocation(a.location),pb=parseLocation(b.location);
+    return pa.aisle<pb.aisle?-1:pa.aisle>pb.aisle?1:(pa.bay-pb.bay)||(pa.level-pb.level)||
+      (a.daysUntilDue==null?0:a.daysUntilDue)-(b.daysUntilDue==null?0:b.daysUntilDue);
+  }).forEach(function(t){
+    var pl=parseLocation(t.location),key=pl.zone+"|"+pl.aisle;
+    if(!groups[key]){groups[key]={zone:pl.zone,zoneLabel:pl.zoneLabel,aisle:pl.aisle,tasks:[],
+      overdue:0,classes:{A:0,B:0,C:0}};order.push(key);}
+    var g=groups[key];g.tasks.push(t);
+    if(t.status==="overdue")g.overdue++;
+    if(g.classes[t.cls]!=null)g.classes[t.cls]++;
+  });
+  return order.map(function(k){return groups[k];});
+}
+/* Whole-aisle balanced assignment: biggest aisle first to the least-loaded counter. */
+function autoAssignByAisle(tasks,counters,existing){
+  var assignments=Object.assign({},existing||{});
+  var load={};counters.forEach(function(c){load[c]=0;});
+  tasks.forEach(function(t){if(assignments[t.sku]&&load[assignments[t.sku]]!=null)load[assignments[t.sku]]++;});
+  var unassigned=tasks.filter(function(t){return !assignments[t.sku];});
+  groupTasksByLocation(unassigned)
+    .sort(function(a,b){return b.tasks.length-a.tasks.length;})
+    .forEach(function(g){
+      var pick=counters.slice().sort(function(a,b){return load[a]-load[b];})[0];
+      if(!pick)return;
+      g.tasks.forEach(function(t){assignments[t.sku]=pick;});
+      load[pick]+=g.tasks.length;
+    });
+  return assignments;
+}
+function personQueues(tasks,assignments,counts,counters,todayIso){
+  return counters.map(function(name){
+    var mine=tasks.filter(function(t){return assignments[t.sku]===name;});
+    var done=counts.filter(function(c){return c.counter===name&&c.band;});
+    var doneToday=done.filter(function(c){return c.date===todayIso;});
+    var exact=done.filter(function(c){return c.band==="exact";}).length;
+    return{name:name,assigned:mine.length,queue:mine,
+      aisles:groupTasksByLocation(mine).map(function(g){return g.aisle;}),
+      completedTotal:done.length,completedToday:doneToday.length,
+      exactPct:done.length?+(exact/done.length*100).toFixed(1):null,
+      investigate:done.filter(function(c){return c.band==="investigate";}).length};
+  });
+}
+function weekStartIso(iso){
+  var d=new Date(iso+"T12:00:00Z"),dow=(d.getUTCDay()+6)%7;
+  d.setUTCDate(d.getUTCDate()-dow);return d.toISOString().slice(0,10);
+}
+/* Weekly accuracy from completed counts; sampleSeries points are {week,n,exactPct,sample:true}
+   and live buckets replace/extend them by week key, so new counts append in real time. */
+function accuracyTrend(counts,sampleSeries){
+  var byWeek={};
+  (sampleSeries||[]).forEach(function(p){byWeek[p.week]={week:p.week,n:p.n,
+    exact:Math.round(p.n*p.exactPct/100),exactPct:p.exactPct,investigate:p.investigate||0,sample:true,live:false};});
+  counts.filter(function(c){return c.band&&c.date;}).forEach(function(c){
+    var w=weekStartIso(c.date);
+    if(!byWeek[w]||!byWeek[w].live)byWeek[w]={week:w,n:0,exact:0,exactPct:0,investigate:0,sample:false,live:true};
+    var b=byWeek[w];b.n++;if(c.band==="exact")b.exact++;if(c.band==="investigate")b.investigate++;
+  });
+  var points=Object.keys(byWeek).sort().map(function(w){var b=byWeek[w];
+    if(b.live)b.exactPct=b.n?+(b.exact/b.n*100).toFixed(1):0;return b;});
+  var last=points[points.length-1],prev=points[points.length-2];
+  var recent=points.slice(-4),prior=points.slice(-8,-4);
+  function wAvg(ps){var n=ps.reduce(function(s,x){return s+x.n;},0);
+    return n?+(ps.reduce(function(s,x){return s+x.exact;},0)/n*100).toFixed(1):null;}
+  return{points:points,
+    latestPct:last?last.exactPct:null,
+    deltaVsPrev:(last&&prev)?+(last.exactPct-prev.exactPct).toFixed(1):null,
+    recent4Pct:wAvg(recent),prior4Pct:wAvg(prior),
+    delta4:(wAvg(recent)!=null&&wAvg(prior)!=null)?+(wAvg(recent)-wAvg(prior)).toFixed(1):null};
+}
+
+/* --- Wave-2 deepening: recount priority queue by value-at-risk ---
+   The due list is sorted by overdue-ness alone; a $14 sock 90 days overdue
+   outranks a $128 shoe 20 days overdue. This queue ranks by dollars actually
+   exposed: on-hand sample value x overdue pressure x class weight x the
+   location/aisle's own history of investigate-band counts. */
+function recountPriority(scheduled,counts,opts){
+  opts=opts||{};
+  var limit=opts.limit||15;
+  var aisleHist={},skuHist={};
+  (counts||[]).forEach(function(c){
+    var aisle=parseLocation(c.location).aisle;
+    if(!aisleHist[aisle])aisleHist[aisle]={n:0,investigate:0};
+    aisleHist[aisle].n++;if(c.band==="investigate")aisleHist[aisle].investigate++;
+    if(!skuHist[c.sku])skuHist[c.sku]={n:0,investigate:0};
+    skuHist[c.sku].n++;if(c.band==="investigate")skuHist[c.sku].investigate++;
+  });
+  var classWeight={A:1.5,B:1.15,C:1};
+  var rows=(scheduled||[]).filter(function(it){return it.status!=="ok"||opts.includeOk;})
+    .map(function(it){
+      var onHandValue=Math.max(0,it.expected||0)*(it.unitCost||0);
+      var overdueDays=Math.max(0,-(it.daysUntilDue||0));
+      var overdueFactor=1+Math.min(overdueDays,180)/60; /* 1x fresh -> 4x at 180d */
+      var aisle=parseLocation(it.location).aisle;
+      var ah=aisleHist[aisle],sh=skuHist[it.sku];
+      var aisleRate=ah&&ah.n?ah.investigate/ah.n:0;
+      var skuRate=sh&&sh.n?sh.investigate/sh.n:0;
+      var historyFactor=1+aisleRate*1.5+skuRate*2;
+      var risk=onHandValue*overdueFactor*(classWeight[it.cls]||1)*historyFactor;
+      var reasons=[];
+      reasons.push("$"+onHandValue.toFixed(0)+" sample on-hand value");
+      if(overdueDays)reasons.push(overdueDays+"d overdue");
+      if(it.cls==="A")reasons.push("A-class");
+      if(aisleRate>0)reasons.push(aisle+" aisle "+Math.round(aisleRate*100)+"% investigate history ("+ah.investigate+"/"+ah.n+")");
+      if(skuRate>0)reasons.push("this SKU investigated before ("+sh.investigate+"/"+sh.n+")");
+      if((it.expected||0)===0)reasons.push("zero on hand — verify the zero, phantom risk runs both ways");
+      return {sku:it.sku,desc:it.desc,location:it.location,cls:it.cls,expected:it.expected,
+        unitCost:it.unitCost,onHandValue:+onHandValue.toFixed(2),overdueDays:overdueDays,
+        nextDue:it.nextDue,status:it.status,aisle:aisle,
+        aisleInvestigateRate:+aisleRate.toFixed(3),skuInvestigateRate:+skuRate.toFixed(3),
+        riskScore:+risk.toFixed(2),reasons:reasons,
+        estMinutes:it.cls==="A"?6:it.cls==="B"?4:3};
+    }).sort(function(a,b){return b.riskScore-a.riskScore;});
+  var top=rows.slice(0,limit);
+  return {queue:top,totalCandidates:rows.length,
+    totalRisk:+rows.reduce(function(s,r){return s+r.riskScore;},0).toFixed(2),
+    topRisk:+top.reduce(function(s,r){return s+r.riskScore;},0).toFixed(2),
+    estMinutesTop:top.reduce(function(s,r){return s+r.estMinutes;},0)};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={annualValue,classifyABC,variance,addDays,daysBetween,schedule,resolveRecount,accuracyStats,countsToCsv,csvEscape,parseLocation,groupTasksByLocation,autoAssignByAisle,personQueues,weekStartIso,accuracyTrend,SAMPLE_ZONES,recountPriority:recountPriority};}
+/*LOGIC_END*/
+
+/* ---------- Sample data (deterministic, labeled SAMPLE) ---------- */
+var LS="grivet-cycle-count-variance-state-v1";
+var ROOT_CAUSES=["Pick error","Receiving error","Damage","Theft / shrinkage","Misplaced stock","Channel sync error","Unknown"];
+function seedInventory(){
+  var models=[["HOKA","Clifton 10",112],["HOKA","Bondi 9",128],["Brooks","Ghost 16",98],["Brooks","Adrenaline GTS 24",104],
+  ["On","Cloudsurfer",118],["On","Cloud 5",108],["ASICS","Gel-Kayano 31",122],["ASICS","Gel-Nimbus 27",126],
+  ["New Balance","Fresh Foam 1080",124],["New Balance","FuelCell Rebel",108],["Saucony","Ride 18",102],["Saucony","Triumph 22",124],
+  ["Altra","Torin 8",104],["Merrell","Agility Peak 5",108],["Salomon","XT-6",132],["Keen","Newport H2",88],
+  ["Smartwool","Run Targeted Cushion Sock",14],["Balega","Hidden Comfort Sock",12],["Goodr","OG Sunglasses",18],["Nathan","QuickStart Hydration Vest",54]];
+  var sizes=["8","8.5","9","9.5","10","10.5","11","12"],items=[],n=0;
+  models.forEach(function(m,mi){
+    var per=(mi<8?5:3);
+    for(var i=0;i<per;i++){n++;
+      var size=sizes[(mi*3+i*2)%sizes.length];
+      var decay=Math.pow(0.74,mi)*(1-i*0.22);
+      items.push({sku:"GRV-"+(1000+n)+"-"+size.replace(".",""),
+        desc:m[0]+" "+m[1]+" — US "+size+(i%2?" Wide":" Medium")+" (SAMPLE)",
+        location:"A"+String(1+(n%6)).padStart(2,"0")+"-B"+String(1+(n*7)%18).padStart(2,"0")+"-L"+(1+n%4),
+        unitCost:m[2],annualUnits:Math.max(6,Math.round(900*decay)),
+        expected:Math.max(0,Math.round(46*decay)+((n*13)%9)-3),
+        lastCounted:addDays("2026-12-11",-((n*11)%200))});
+    }});
+  return items; /* 8*5 + 12*3 = 76 SKUs */
+}
+function seedState(){
+  var inv=seedInventory();
+  var settings={aPct:80,bPct:95,tolUnits:1,tolPct:2,freq:{A:30,B:90,C:180}};
+  var classified=classifyABC(inv,settings.aPct,settings.bPct);
+  /* Seeded completed counts: deterministic pattern incl. investigates w/ root causes */
+  var counts=[],causeIdx=0,counters=["J. Sample","R. Sample","T. Sample"];
+  for(var i=0;i<24;i++){
+    var it=classified[(i*3)%classified.length];
+    var delta=[0,0,0,1,0,-4,0,0,-1,0,2,0,-7,0,0,1,0,-2,0,0,-5,0,1,0][i];
+    var counted=Math.max(0,it.expected+delta);
+    var v=variance(it.expected,counted,it.unitCost,settings.tolUnits,settings.tolPct);
+    counts.push({id:"seed-"+i,date:addDays("2026-12-11",-(i+1)),sku:it.sku,desc:it.desc,location:it.location,
+      cls:it.cls,expected:it.expected,counted:counted,units:v.units,pct:v.pct,impact:v.impact,band:v.band,
+      rootCause:v.band==="investigate"?ROOT_CAUSES[(causeIdx++)%ROOT_CAUSES.length]:"",
+      counter:counters[i%3],recountOutcome:v.band==="investigate"?"confirmed-variance":"",sample:true});
+  }
+  var trendSeries=[["2026-09-07",18,72.2,3],["2026-09-14",21,76.2,2],["2026-09-21",19,73.7,3],
+   ["2026-09-28",24,79.2,2],["2026-10-05",22,81.8,2],["2026-10-12",26,80.8,2],
+   ["2026-10-19",23,82.6,1],["2026-10-26",25,84.0,2],["2026-11-02",27,85.2,1],["2026-11-09",24,83.3,2]]
+   .map(function(x){return{week:x[0],n:x[1],exactPct:x[2],investigate:x[3],sample:true};});
+  return{inventory:inv,settings:settings,counts:counts,pendingRecounts:[],
+   counters:["J. Sample","R. Sample","T. Sample"],assignments:{},trendSeries:trendSeries};
+}
+var state;
+try{state=JSON.parse(localStorage.getItem(LS))||seedState();}catch(e){state=seedState();}
+(function(){var seed=seedState();
+ if(!state.counters)state.counters=seed.counters;
+ if(!state.assignments)state.assignments={};
+ if(!state.trendSeries)state.trendSeries=seed.trendSeries;})();
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function today(){return new Date().toISOString().slice(0,10);}
+function classified(){return classifyABC(state.inventory,state.settings.aPct,state.settings.bPct);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(v){return (v<0?"-$":"$")+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+/* ---------- Rendering ---------- */
+function renderDash(){
+  var s=accuracyStats(state.counts),sched=schedule(classified(),state.settings.freq,today());
+  var overdue=sched.filter(function(x){return x.status==="overdue";}).length;
+  document.getElementById("stats").innerHTML=
+   stat(s.exactPct+"%","locations counted exact ("+s.exact+"/"+s.total+")")+
+   stat(s.investigate,"investigate-band counts")+
+   stat(money(s.absImpact),"gross sample $ variance")+
+   stat(money(s.netImpact),"net sample $ variance")+
+   stat(overdue,"SKUs overdue for count")+
+   stat(state.pendingRecounts.length,"recounts waiting");
+  document.getElementById("byClass").innerHTML="<table><tr><th>Class</th><th>Counts</th><th>Exact %</th><th>Gross $ var</th><th>Net $ var</th></tr>"+
+   ["A","B","C"].map(function(k){var b=s.byClass[k];return "<tr><td><span class='pill "+k+"'>"+k+"</span></td><td>"+b.n+"</td><td>"+
+    (b.n?(b.exact/b.n*100).toFixed(0):"—")+"%</td><td>"+money(b.absImpact)+"</td><td>"+money(b.netImpact)+"</td></tr>";}).join("")+"</table>";
+  document.getElementById("pareto").innerHTML=s.pareto.length?s.pareto.map(function(p){
+    return "<p style='margin:8px 0'><b>"+esc(p.cause)+"</b> — "+p.n+" ("+p.pct+"%, cumulative "+p.cumPct+"%)</p><div class='bar'><i style='width:"+p.pct+"%'></i></div>";}).join("")
+    :"<p>No out-of-tolerance counts yet.</p>";
+  renderTrend();
+  var rq=recountPriority(sched,state.counts,{limit:12});
+  document.getElementById("riskQueue").innerHTML=rq.queue.length?
+   "<p><b>Top "+rq.queue.length+" of "+rq.totalCandidates+" due/overdue SKUs</b> carry $"+
+   rq.topRisk.toLocaleString()+" of $"+rq.totalRisk.toLocaleString()+
+   " total risk score (sample dollars, weighted) — about "+rq.estMinutesTop+" counter-minutes to clear.</p>"+
+   "<div style='overflow-x:auto'><table><tr><th>#</th><th>SKU / location</th><th>Class</th><th>Risk score</th><th>Why it ranks here</th></tr>"+
+   rq.queue.map(function(r,i){return "<tr><td>"+(i+1)+"</td><td><span class='sku'>"+esc(r.sku)+"</span><br>"+esc(r.location)+
+    "<br><small>"+esc(r.desc)+"</small></td><td><span class='pill "+r.cls+"'>"+r.cls+"</span></td><td><b>"+
+    r.riskScore.toLocaleString()+"</b></td><td><small>"+esc(r.reasons.join(" · "))+"</small></td></tr>";}).join("")+"</table></div>"
+   :"<p>Nothing due or overdue — the queue is empty, which is the healthy answer.</p>";
+  var st=state.settings;
+  setVal("setA",st.aPct);setVal("setB",st.bPct);setVal("setTolU",st.tolUnits);setVal("setTolP",st.tolPct);
+  setVal("setFA",st.freq.A);setVal("setFB",st.freq.B);setVal("setFC",st.freq.C);
+}
+function renderTrend(){
+  var t=accuracyTrend(state.counts,state.trendSeries),pts=t.points;
+  if(!pts.length){document.getElementById("trend").innerHTML="<p>No counts yet.</p>";return;}
+  var W=720,H=230,padL=44,padB=42,padT=18,iw=W-padL-16,ih=H-padT-padB;
+  var maxN=Math.max.apply(null,pts.map(function(x){return x.n;}))||1,bw=iw/pts.length;
+  var s="<svg viewBox='0 0 "+W+" "+H+"' width='100%' role='img' aria-label='Weekly accuracy trend' style='max-width:760px'>";
+  [0,50,80,100].forEach(function(g){var y=padT+ih-ih*g/100;
+    s+="<line x1='"+padL+"' y1='"+y+"' x2='"+(W-16)+"' y2='"+y+"' stroke='"+(g===80?"#B7791F":"#E3DED2")+"' stroke-dasharray='"+(g===80?"5 4":"0")+"'/><text x='"+(padL-6)+"' y='"+(y+4)+"' text-anchor='end' font-size='12' fill='#555'>"+g+"%</text>";});
+  pts.forEach(function(x,i){var bh=ih*0.45*x.n/maxN,bx=padL+i*bw+3;
+    s+="<rect x='"+bx+"' y='"+(padT+ih-bh)+"' width='"+Math.max(3,bw-6)+"' height='"+bh+"' fill='"+(x.live?"#E86A2C":"#C9C2B2")+"' rx='3'><title>Week "+x.week+": "+x.n+" counts, "+x.exactPct+"% exact"+(x.sample?" (SAMPLE history)":"")+"</title></rect>";
+    if(i%2===0||pts.length<=8)s+="<text x='"+(bx+(bw-6)/2)+"' y='"+(H-padB+18)+"' text-anchor='middle' font-size='11' fill='#555'>"+x.week.slice(5)+"</text>";});
+  var line=pts.map(function(x,i){return (padL+i*bw+bw/2)+","+(padT+ih-ih*x.exactPct/100);}).join(" ");
+  s+="<polyline points='"+line+"' fill='none' stroke='#14342B' stroke-width='3'/>";
+  pts.forEach(function(x,i){s+="<circle cx='"+(padL+i*bw+bw/2)+"' cy='"+(padT+ih-ih*x.exactPct/100)+"' r='4' fill='"+(x.live?"#14342B":"#fff")+"' stroke='#14342B' stroke-width='2'/>";});
+  s+="<text x='"+padL+"' y='"+(H-6)+"' font-size='12' fill='#555'>Line = % exact · dashed = 80% reference · grey bars/hollow dots = SAMPLE history, orange = computed from counts</text></svg>";
+  s+="<p><b>Latest week "+t.latestPct+"% exact</b>"+
+    (t.deltaVsPrev!=null?" ("+(t.deltaVsPrev>=0?"+":"")+t.deltaVsPrev+" pts vs prior week)":"")+
+    (t.delta4!=null?" · last 4 weeks "+t.recent4Pct+"% vs prior 4 "+t.prior4Pct+"% ("+(t.delta4>=0?"+":"")+t.delta4+" pts)":"")+"</p>";
+  s+="<div style='overflow-x:auto'><table><tr><th>Week of</th><th>Counts</th><th>Exact %</th><th>Investigate</th><th>Source</th></tr>"+
+    pts.slice(-8).map(function(x){return "<tr><td>"+x.week+"</td><td>"+x.n+"</td><td>"+x.exactPct+"%</td><td>"+x.investigate+"</td><td>"+(x.live?"computed from counts":"SAMPLE history")+"</td></tr>";}).join("")+"</table></div>";
+  document.getElementById("trend").innerHTML=s;
+}
+function stat(v,l){return "<div class='stat'><b>"+v+"</b><span>"+l+"</span></div>";}
+function setVal(id,v){var el=document.getElementById(id);if(document.activeElement!==el)el.value=v;}
+
+var activeTask=null; /* {item, mode:'count'|'recount', recountId} — expected qty kept out of the DOM */
+function dueTasks(){
+  var sched=schedule(classified(),state.settings.freq,today());
+  var due=sched.filter(function(x){return x.status!=="ok";});
+  return{due:due,show:due.length?due:sched.slice(0,12),isDue:!!due.length};
+}
+function renderPeople(tasks){
+  var people=personQueues(tasks,state.assignments,state.counts,state.counters,today());
+  var unassigned=tasks.filter(function(t){return !state.assignments[t.sku];}).length;
+  document.getElementById("people").innerHTML="<div class='person'>"+people.map(function(p){
+    return "<div class='stat'><b style='font-size:20px'>"+esc(p.name)+"</b><span>"+
+     p.assigned+" assigned"+(p.aisles.length?" ("+p.aisles.join(", ")+")":"")+"<br>"+
+     p.completedToday+" completed today · "+p.completedTotal+" total<br>"+
+     (p.exactPct!=null?p.exactPct+"% exact · ":"")+p.investigate+" investigate</span></div>";}).join("")+"</div>"+
+   "<p><small>"+unassigned+" of "+tasks.length+" shown tasks unassigned.</small></p>";
+  document.getElementById("locMap").innerHTML="<table><tr><th>Zone</th><th>Aisles</th><th>Sample contents</th><th>Due now</th></tr>"+
+   SAMPLE_ZONES.map(function(z){
+     var n=tasks.filter(function(t){return z.aisles.indexOf(parseLocation(t.location).aisle)>-1;}).length;
+     return "<tr><td><b>"+z.zone+"</b></td><td>"+z.aisles.join(", ")+"</td><td>"+esc(z.label)+"</td><td>"+n+"</td></tr>";}).join("")+"</table>";
+}
+function taskHTML(it){
+  var who=state.assignments[it.sku]||"";
+  return "<p style='border-bottom:1px solid var(--line);padding:10px 0'><span class='pill "+it.cls+"'>"+it.cls+"</span> "+
+   "<span class='loc'>"+esc(it.location)+"</span><br>"+esc(it.desc)+"<br><span class='sku'>"+esc(it.sku)+"</span> · last counted "+it.lastCounted+
+   " · next due <span class='"+(it.status==="overdue"?"overdue":it.status==="due-soon"?"duesoon":"")+"'>"+it.nextDue+
+   (it.daysUntilDue<0?" ("+(-it.daysUntilDue)+"d overdue)":"")+"</span><br>"+
+   "<label style='display:inline-block;margin:8px 8px 0 0'>Assigned to</label>"+
+   "<select class='assign' data-assign='"+esc(it.sku)+"'><option value=''>— unassigned —</option>"+
+   state.counters.map(function(c){return "<option"+(c===who?" selected":"")+">"+esc(c)+"</option>";}).join("")+"</select> "+
+   "<button class='act' style='margin-top:8px' data-count='"+esc(it.sku)+"'>Blind-count this location</button></p>";
+}
+function renderDue(){
+  var d=dueTasks(),show=d.show;
+  renderPeople(show);
+  var filter=(document.getElementById("queueFilter")||{}).value||"all";
+  var me=(document.getElementById("counter").value||"").trim();
+  var visible=show.filter(function(t){
+    if(filter==="unassigned")return !state.assignments[t.sku];
+    if(filter==="mine")return me&&state.assignments[t.sku]===me;
+    return true;});
+  var mode=(document.getElementById("groupMode")||{}).value||"zone";
+  var head="<div class='card'><h3>"+(d.isDue?"Due / overdue ("+d.due.length+")":"Nothing due — next up")+
+    (filter!=="all"?" · showing "+visible.length+" in this queue":"")+"</h3>";
+  if(filter==="mine"&&!me)head+="<p class='overdue'>Type your name above (exactly as on the roster, e.g. J. Sample) to see your queue.</p>";
+  var body;
+  if(!visible.length)body="<p>Nothing in this queue.</p>";
+  else if(mode==="zone"){
+    body=groupTasksByLocation(visible).map(function(g){
+      return "<div class='zone'><h4 style='margin:10px 0 2px'>"+esc(g.zone)+" · Aisle "+esc(g.aisle)+" — "+g.tasks.length+" task(s)"+
+       (g.overdue?", <span class='overdue'>"+g.overdue+" overdue</span>":"")+"</h4>"+
+       "<small>"+esc(g.zoneLabel)+" · walk bay order, level order · A:"+g.classes.A+" B:"+g.classes.B+" C:"+g.classes.C+"</small>"+
+       g.tasks.map(taskHTML).join("")+"</div>";}).join("");
+  } else body=visible.map(taskHTML).join("");
+  document.getElementById("dueList").innerHTML=head+body+"</div>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-count]"),function(b){
+    b.onclick=function(){startCount(b.getAttribute("data-count"),"count",null);};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-assign]"),function(sel){
+    sel.onchange=function(){var sku=sel.getAttribute("data-assign");
+      if(sel.value)state.assignments[sku]=sel.value;else delete state.assignments[sku];
+      save();renderDue();};});
+}
+function startCount(sku,mode,recountId){
+  var it=classified().filter(function(x){return x.sku===sku;})[0];if(!it)return;
+  activeTask={item:it,mode:mode,recountId:recountId};
+  document.getElementById("countPanel").innerHTML="<div class='card' style='border:3px solid var(--orange)'>"+
+   "<h3>"+(mode==="recount"?"Blind RECOUNT":"Blind count")+" — expected quantity hidden</h3>"+
+   "<p><span class='pill "+it.cls+"'>"+it.cls+"</span> <span class='loc'>"+esc(it.location)+"</span><br>"+esc(it.desc)+
+   "<br><span class='sku'>"+esc(it.sku)+"</span></p>"+
+   "<label>How many are physically at this location?</label>"+
+   "<input id='countedQty' type='number' min='0' inputmode='numeric' placeholder='Count first, then type'>"+
+   "<p><button class='act' id='submitCount'>Submit count</button> <button class='ghost' id='cancelCount'>Cancel</button></p>"+
+   "<div id='countResult'></div></div>";
+  document.getElementById("countPanel").scrollIntoView({behavior:"smooth"});
+  document.getElementById("cancelCount").onclick=function(){activeTask=null;document.getElementById("countPanel").innerHTML="";};
+  document.getElementById("submitCount").onclick=submitCount;
+}
+function submitCount(){
+  var counter=(document.getElementById("counter").value||"").trim();
+  var raw=document.getElementById("countedQty").value;
+  var res=document.getElementById("countResult");
+  if(!counter){res.innerHTML="<p class='overdue'>Enter your name above first — counts need a counter.</p>";return;}
+  if(raw===""||+raw<0||Math.floor(+raw)!==+raw){res.innerHTML="<p class='overdue'>Enter a whole-number counted quantity.</p>";return;}
+  var counted=+raw,it=activeTask.item,st=state.settings;
+  var v=variance(it.expected,counted,it.unitCost,st.tolUnits,st.tolPct);
+  var head="<p>Expected <b>"+it.expected+"</b> · counted <b>"+counted+"</b> · variance <b>"+(v.units>0?"+":"")+v.units+
+    " units ("+v.pct+"%)</b> · sample impact <b>"+money(v.impact)+"</b> "+
+    "<span class='pill "+v.band+"'>"+v.band.toUpperCase()+"</span></p>";
+  if(activeTask.mode==="recount"){
+    var rc=state.pendingRecounts.filter(function(r){return r.id===activeTask.recountId;})[0];
+    var out=resolveRecount(it.expected,rc.firstCounted,counted,it.unitCost,st.tolUnits,st.tolPct);
+    state.pendingRecounts=state.pendingRecounts.filter(function(r){return r.id!==rc.id;});delete state.assignments[it.sku];
+    state.counts.unshift({id:"c"+Date.now(),date:today(),sku:it.sku,desc:it.desc,location:it.location,cls:it.cls,
+      expected:it.expected,counted:counted,units:v.units,pct:v.pct,impact:v.impact,band:v.band,
+      rootCause:rc.rootCause,counter:counter,recountOutcome:out.outcome});
+    touchInventory(it.sku,out.acceptedQty);
+    save();res.innerHTML=head+"<p><b>Recount outcome: "+esc(out.outcome)+"</b>"+
+      (out.acceptedQty!=null?" — accepted qty "+out.acceptedQty+".":" — supervisor must resolve before the record changes.")+"</p>";
+    activeTask=null;renderAll();return;
+  }
+  if(v.band==="investigate"){
+    res.innerHTML=head+"<p class='overdue'>Out of tolerance. A root cause is required, and a second blind recount will be queued.</p>"+
+     "<label>Root cause (required)</label><select id='rootCause'><option value=''>— pick one —</option>"+
+     ROOT_CAUSES.map(function(c){return "<option>"+c+"</option>";}).join("")+"</select>"+
+     "<label>Note (optional)</label><input id='countNote' placeholder='e.g. two pairs in next bay'>"+
+     "<p><button class='act' id='finalizeBad'>Save &amp; queue recount</button></p>";
+    document.getElementById("finalizeBad").onclick=function(){
+      var cause=document.getElementById("rootCause").value;
+      if(!cause){alert("Pick a root cause — out-of-tolerance counts cannot close without one.");return;}
+      recordCount(it,counted,v,counter,cause,"awaiting-recount");
+      state.pendingRecounts.unshift({id:"r"+Date.now(),sku:it.sku,firstCounted:counted,firstCounter:counter,rootCause:cause,date:today()});
+      save();activeTask=null;
+      document.getElementById("countPanel").innerHTML="<div class='card'><p><b>Saved.</b> Recount queued in History &amp; recounts — a second person should recount blind.</p></div>";
+      renderAll();};
+    return;
+  }
+  recordCount(it,counted,v,counter,"","");
+  touchInventory(it.sku,counted);save();activeTask=null;
+  res.innerHTML=head+"<p><b>Saved.</b> Record updated to the counted quantity (sample data only).</p>";
+  renderAll();
+}
+function recordCount(it,counted,v,counter,cause,outcome){delete state.assignments[it.sku];
+  state.counts.unshift({id:"c"+Date.now()+Math.random(),date:today(),sku:it.sku,desc:it.desc,location:it.location,cls:it.cls,
+    expected:it.expected,counted:counted,units:v.units,pct:v.pct,impact:v.impact,band:v.band,rootCause:cause,counter:counter,recountOutcome:outcome});
+}
+function touchInventory(sku,acceptedQty){
+  state.inventory.forEach(function(it){if(it.sku===sku){it.lastCounted=today();if(acceptedQty!=null)it.expected=acceptedQty;}});
+}
+function renderInv(){
+  var q=(document.getElementById("invSearch").value||"").toLowerCase();
+  var rows=classified().filter(function(it){return !q||(it.sku+" "+it.desc+" "+it.location).toLowerCase().indexOf(q)>-1;});
+  var counts={A:0,B:0,C:0};classified().forEach(function(it){counts[it.cls]++;});
+  document.getElementById("invSummary").innerHTML="<p><span class='pill A'>A</span> "+counts.A+" SKUs · <span class='pill B'>B</span> "+counts.B+
+   " · <span class='pill C'>C</span> "+counts.C+" · "+state.inventory.length+" sample SKUs total, ranked by annual value (units × sample unit cost).</p>";
+  document.getElementById("invTable").innerHTML="<tr><th>Class</th><th>SKU / description</th><th>Location</th><th>Annual units</th><th>Annual value (sample)</th><th>Cum. %</th><th>Last counted</th></tr>"+
+   rows.map(function(it){return "<tr><td><span class='pill "+it.cls+"'>"+it.cls+"</span></td><td><span class='sku'>"+esc(it.sku)+"</span><br>"+esc(it.desc)+
+    "</td><td>"+esc(it.location)+"</td><td>"+it.annualUnits+"</td><td>"+money(it.annualValue)+"</td><td>"+it.cumPct+"%</td><td>"+it.lastCounted+"</td></tr>";}).join("");
+}
+function renderHist(){
+  var box=document.getElementById("recountBox");
+  box.innerHTML=state.pendingRecounts.length?"<div class='card' style='border:3px solid var(--bad)'><h3>Recounts waiting ("+state.pendingRecounts.length+")</h3>"+
+   state.pendingRecounts.map(function(r){var it=classified().filter(function(x){return x.sku===r.sku;})[0]||{};
+    return "<p><span class='loc'>"+esc(it.location||"")+"</span> "+esc(it.desc||r.sku)+"<br><small>First count by "+esc(r.firstCounter)+" on "+r.date+
+    " · root cause: "+esc(r.rootCause)+" · first counted qty stays hidden from the recount</small><br>"+
+    "<button class='act' style='margin-top:6px' data-recount='"+esc(r.id)+"' data-sku='"+esc(r.sku)+"'>Start blind recount</button></p>";}).join("")+"</div>"
+   :"<div class='card'><h3>Recounts waiting</h3><p>None. Out-of-tolerance counts queue one here automatically.</p></div>";
+  Array.prototype.forEach.call(box.querySelectorAll("[data-recount]"),function(b){
+    b.onclick=function(){showTab("count");startCount(b.getAttribute("data-sku"),"recount",b.getAttribute("data-recount"));};});
+  document.getElementById("histTable").innerHTML="<tr><th>Date</th><th>SKU / location</th><th>Class</th><th>Exp → counted</th><th>Variance</th><th>Sample $</th><th>Band</th><th>Root cause / counter</th></tr>"+
+   state.counts.map(function(c){return "<tr><td>"+c.date+(c.sample?"<br><small>SAMPLE</small>":"")+"</td><td><span class='sku'>"+esc(c.sku)+"</span><br>"+esc(c.location)+
+    "</td><td><span class='pill "+c.cls+"'>"+c.cls+"</span></td><td>"+c.expected+" → "+c.counted+"</td><td>"+(c.units>0?"+":"")+c.units+" ("+c.pct+"%)</td><td>"+money(c.impact)+
+    "</td><td><span class='pill "+c.band+"'>"+c.band+"</span>"+(c.recountOutcome?"<br><small>"+esc(c.recountOutcome)+"</small>":"")+"</td><td>"+esc(c.rootCause||"—")+"<br><small>"+esc(c.counter||"")+"</small></td></tr>";}).join("");
+}
+function renderAll(){renderDash();renderDue();renderInv();renderHist();}
+function showTab(t){
+  ["dash","count","inv","hist"].forEach(function(k){document.getElementById("tab-"+k).classList.toggle("hide",k!==t);});
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.classList.toggle("on",b.getAttribute("data-t")===t);});
+}
+Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.onclick=function(){showTab(b.getAttribute("data-t"));};});
+document.getElementById("invSearch").oninput=renderInv;
+document.getElementById("queueFilter").onchange=renderDue;
+document.getElementById("groupMode").onchange=renderDue;
+document.getElementById("counter").oninput=function(){if(document.getElementById("queueFilter").value==="mine")renderDue();};
+document.getElementById("autoAssign").onclick=function(){
+  state.assignments=autoAssignByAisle(dueTasks().show,state.counters,state.assignments);
+  save();renderDue();};
+document.getElementById("clearAssign").onclick=function(){state.assignments={};save();renderDue();};
+document.getElementById("applySet").onclick=function(){
+  var a=+document.getElementById("setA").value,b=+document.getElementById("setB").value;
+  if(!(a>0&&b>a&&b<=100)){alert("Need 0 < A% < A+B% ≤ 100.");return;}
+  state.settings={aPct:a,bPct:b,tolUnits:Math.max(0,+document.getElementById("setTolU").value||0),
+    tolPct:Math.max(0,+document.getElementById("setTolP").value||0),
+    freq:{A:Math.max(1,+document.getElementById("setFA").value||30),B:Math.max(1,+document.getElementById("setFB").value||90),C:Math.max(1,+document.getElementById("setFC").value||180)}};
+  save();renderAll();document.getElementById("setMsg").innerHTML="<small>Applied — inventory reclassified, due list regenerated.</small>";
+};
+document.getElementById("exportCsv").onclick=function(){
+  var blob=new Blob([countsToCsv(state.counts)],{type:"text/csv"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="grivet-cycle-count-variance-sample.csv";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+};
+document.getElementById("resetBtn").onclick=function(){
+  if(confirm("Reset to the original sample data? Counts entered in this browser will be cleared.")){
+    state=seedState();save();renderAll();}};
+renderAll();
+</script></body></html>

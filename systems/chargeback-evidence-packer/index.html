@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chargeback Evidence Packer — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card.sel{outline:3px solid #E86A2C}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #E3DED2;border-radius:10px;margin:8px 0;background:#F7F5F0;min-height:44px;cursor:pointer}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+.bar{height:16px;background:#E9E4D8;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#E86A2C}
+pre{background:#14342B;color:#EAF2ED;padding:14px;border-radius:10px;overflow-x:auto;font-size:13px;white-space:pre-wrap;word-break:break-word}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 29 · Chargeback &amp; Dispute Evidence Packer<span class="badge">SAMPLE DATA</span></h1>
+<p>Every dispute gets the evidence packet its reason code actually demands: a reason-specific checklist, a timeline built from order events, a completeness score, and a deadline countdown — assembled before the response window closes, not after. An AI layer over the order, carrier, and returns records the owner's own systems already keep.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Open disputes — work queue</h2>
+<p class="sub">Six sample disputes across Shopify, Amazon, eBay, and Walmart. Sorted by urgency: overdue and soonest-deadline first, weakest packet breaking ties. Tap a card to build its packet. Amounts are sample order values, not Grivet figures. Response windows vary by processor/marketplace — <strong>verify the deadline in the processor / Seller Central account</strong> for each real case.</p>
+<div class="controls"><label>“Today” for countdowns (sample)<input type="date" id="asOf" value="2026-12-11"></label>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<div class="cards" id="cards"></div>
+<p class="small" id="queueMsg"></p>
+</section>
+<section>
+<h2>Evidence packet</h2>
+<div id="detail"></div>
+<h3>Checklist for this reason code</h3>
+<p class="sub">Required items gate the packet: a packet missing a required item is scored “not submittable” no matter how high the percentage. Ticks save in this browser.</p>
+<div id="checklist"></div>
+<h3>Timeline from order events</h3>
+<div id="timeline"></div>
+<div class="controls">
+<label>Event date<input type="date" id="evDate"></label>
+<label>Event (what happened, with source)<input type="text" id="evText" placeholder="e.g. Carrier delivered — porch scan, tracking …"></label>
+<button id="addEv" class="secondary">Add event</button>
+</div>
+<p class="small" id="msg"></p>
+<h3>Export packet</h3>
+<p class="sub">The packet is a plain-text brief a human reviews and attaches the actual documents to. It never submits anything.</p>
+<div class="controls"><button id="dlMd">Download packet (.md)</button><button id="dlTxt" class="secondary">Download packet (.txt)</button></div>
+<pre id="preview"></pre>
+</section>
+<section>
+<h2>Why packets lose</h2>
+<p class="sub">Chargeback and A-to-Z style disputes are usually lost on missing proof, not on the facts: no delivery scan for “not received,” no condition photos for “not as described,” no refund record for “credit not processed.” The checklist per reason code exists so the warehouse evidence (pick scan, pack photo, grading notes, carrier scans) is pulled while it still exists. Which evidence each processor accepts — <strong>verify in the processor / Seller Central account</strong>; reason-code names differ by network.</p>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every dispute, amount, date, and event is invented and labeled SAMPLE; no revenue figure appears anywhere. Nothing is connected, submitted, or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var REASONS={
+ not_received:{label:"Product not received",items:[
+  {id:"order",label:"Order confirmation + invoice (item, size/width, address)",w:2,req:true},
+  {id:"tracking",label:"Carrier tracking history showing delivery scan",w:3,req:true},
+  {id:"pod",label:"Proof of delivery detail (porch/photo/GPS if carrier provides)",w:2,req:false},
+  {id:"addr",label:"Address match: ship-to vs order address, AVS result",w:2,req:true},
+  {id:"comms",label:"Customer contact log (any pre-dispute messages + replies)",w:1,req:false},
+  {id:"policy",label:"Shipping policy as shown at checkout (screenshot/record)",w:1,req:false}]},
+ not_as_described:{label:"Not as described / defective",items:[
+  {id:"listing",label:"Listing as sold (title, condition grade, photos, specifics)",w:3,req:true},
+  {id:"packphoto",label:"Pack-station / grading photos of the exact pair shipped",w:3,req:true},
+  {id:"grade",label:"Returns-grading notes + defect disclosure shown to buyer",w:2,req:true},
+  {id:"comms",label:"Buyer messages describing the issue + our replies",w:1,req:false},
+  {id:"returnoffer",label:"Return/refund offer made, and buyer's response",w:2,req:false},
+  {id:"policy",label:"Returns policy as shown at checkout",w:1,req:false}]},
+ credit_not_processed:{label:"Credit / refund not processed",items:[
+  {id:"refund",label:"Refund transaction record (amount, date, ARN/reference)",w:3,req:true},
+  {id:"returnscan",label:"Return parcel receipt scan + grading outcome",w:2,req:true},
+  {id:"comms",label:"Refund confirmation sent to customer",w:1,req:false},
+  {id:"policy",label:"Refund timing policy as shown at checkout",w:1,req:false},
+  {id:"ledger",label:"Order ledger showing no duplicate charge",w:2,req:false}]},
+ duplicate:{label:"Duplicate / incorrect amount",items:[
+  {id:"ledger",label:"Order ledger: each charge mapped to an order",w:3,req:true},
+  {id:"invoices",label:"Invoices for both charges (or proof only one exists)",w:3,req:true},
+  {id:"ship",label:"Shipment records for each order charged",w:2,req:false},
+  {id:"comms",label:"Customer contact log",w:1,req:false}]},
+ fraud:{label:"Fraudulent / not authorized",items:[
+  {id:"avs",label:"AVS + CVV results and IP/device data from checkout",w:3,req:true},
+  {id:"addr",label:"Ship-to vs billing address comparison",w:2,req:true},
+  {id:"tracking",label:"Delivery scan to the cardholder address",w:3,req:true},
+  {id:"history",label:"Prior undisputed orders from same account/address",w:1,req:false},
+  {id:"comms",label:"Any customer contact before/after delivery",w:1,req:false}]}
+};
+var SAMPLE_CASES=[
+ {id:"DSP-1041",channel:"Shopify",reason:"not_received",amount:148.50,due:"2026-12-14",item:"Trail shoe, men's 11 wide (sample)",have:["order","tracking","addr"],
+  events:[["2026-11-28","Order placed (sample order record)"],["2026-11-29","Picked + pack scan, warehouse"],["2026-11-29","Carrier pickup scan, Memphis"],["2026-12-02","Carrier: out for delivery"],["2026-12-02","Carrier: delivered — porch scan"],["2026-12-08","Chargeback opened: product not received"]]},
+ {id:"DSP-1042",channel:"eBay",reason:"not_as_described",amount:70.00,due:"2026-12-12",item:"Pre-owned running shoe, women's 8 (sample)",have:["listing","grade","comms"],
+  events:[["2026-11-20","Listed as Pre-owned – Good, defect photos in listing"],["2026-11-24","Sold; pack photo taken at bench"],["2026-11-27","Delivered (carrier scan)"],["2026-12-01","Buyer message: sole wear worse than expected"],["2026-12-02","Reply: return label offered"],["2026-12-05","Dispute opened: not as described"]]},
+ {id:"DSP-1043",channel:"Amazon (seller-fulfilled)",reason:"credit_not_processed",amount:119.95,due:"2026-12-18",item:"Road shoe, men's 10 (sample)",have:["returnscan","comms"],
+  events:[["2026-11-15","Order delivered"],["2026-11-25","Return parcel received at warehouse"],["2026-11-27","Graded B (open-box); refund approved"],["2026-12-06","A-to-Z style claim: credit not processed"]]},
+ {id:"DSP-1044",channel:"Walmart Marketplace",reason:"duplicate",amount:64.98,due:"2026-12-11",item:"Work pants 34×32 ×2 (sample)",have:["ledger"],
+  events:[["2026-11-30","Two orders placed 4 minutes apart, same basket"],["2026-12-01","Both picked and shipped separately"],["2026-12-04","Both delivered"],["2026-12-09","Dispute opened: duplicate charge"]]},
+ {id:"DSP-1045",channel:"Shopify",reason:"fraud",amount:210.00,due:"2026-12-21",item:"Carbon-plated racer, men's 9.5 (sample)",have:["avs","addr","tracking","history"],
+  events:[["2026-12-01","Order placed; AVS + CVV pass"],["2026-12-02","Shipped to billing address"],["2026-12-05","Delivered — signature scan"],["2026-12-10","Chargeback opened: not authorized"]]},
+ {id:"DSP-1046",channel:"Amazon (FBA)",reason:"not_as_described",amount:89.99,due:"2026-12-09",item:"Trail shoe, women's 7.5 (sample)",have:["listing"],
+  events:[["2026-11-10","Inbound to FBA (sample shipment record)"],["2026-11-22","FBA order delivered"],["2026-12-03","Claim: used/dirty pair received"],["2026-12-04","Dispute opened; response window closing"]]}
+];
+function daysLeft(dueISO,asOfISO){
+ var d=Date.parse(dueISO+"T00:00:00Z"),a=Date.parse(asOfISO+"T00:00:00Z");
+ if(isNaN(d)||isNaN(a))return null;
+ return Math.round((d-a)/86400000);
+}
+function completeness(reasonKey,have){
+ var items=REASONS[reasonKey].items,total=0,got=0,missingReq=[],missing=[];
+ items.forEach(function(it){total+=it.w;
+  if(have.indexOf(it.id)>=0)got+=it.w;
+  else{missing.push(it);if(it.req)missingReq.push(it);}});
+ return {pct:total?Math.round(1000*got/total)/10:0,got:got,total:total,
+  missingReq:missingReq,missing:missing,submittable:missingReq.length===0};
+}
+function urgency(c,asOfISO){
+ var d=daysLeft(c.due,asOfISO),comp=completeness(c.reason,c.have);
+ var band=d===null?"grey":d<0?"red":d<=2?"red":d<=5?"amber":"green";
+ return {days:d,band:band,pct:comp.pct,submittable:comp.submittable,
+  sortKey:(d===null?999:d)*1000+comp.pct};
+}
+function queueOrder(cases,asOfISO){
+ return cases.slice().sort(function(a,b){return urgency(a,asOfISO).sortKey-urgency(b,asOfISO).sortKey;});
+}
+function sortedEvents(events){
+ return events.slice().sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;});
+}
+function validateEvent(dateISO,text,existing){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(dateISO||"")||isNaN(Date.parse(dateISO)))return "Pick a valid event date.";
+ if(!text||text.trim().length<8)return "Describe the event in at least 8 characters — name the source (carrier scan, order record, message).";
+ var dup=existing.some(function(e){return e[0]===dateISO&&e[1].trim().toLowerCase()===text.trim().toLowerCase();});
+ if(dup)return "That exact event is already on the timeline.";
+ return null;
+}
+function packetText(c,asOfISO){
+ var comp=completeness(c.reason,c.have),u=urgency(c,asOfISO);
+ var L=[];
+ L.push("# Dispute evidence packet — "+c.id+" (SAMPLE DATA)");
+ L.push("");
+ L.push("- Channel: "+c.channel);
+ L.push("- Reason: "+REASONS[c.reason].label);
+ L.push("- Item: "+c.item);
+ L.push("- Amount in dispute (sample): $"+c.amount.toFixed(2));
+ L.push("- Response due: "+c.due+" ("+(u.days===null?"?":u.days<0?Math.abs(u.days)+" day(s) OVERDUE":u.days+" day(s) left")+" as of "+asOfISO+") — verify deadline in the processor / Seller Central account");
+ L.push("- Packet completeness: "+comp.pct+"% ("+comp.got+"/"+comp.total+" weighted) — "+(comp.submittable?"all required items present":"NOT SUBMITTABLE: required item(s) missing"));
+ L.push("");
+ L.push("## Evidence included");
+ REASONS[c.reason].items.forEach(function(it){
+  L.push("- ["+(c.have.indexOf(it.id)>=0?"x":" ")+"] "+it.label+(it.req?" (required)":""));});
+ if(comp.missing.length){L.push("");L.push("## Still missing");
+  comp.missing.forEach(function(it){L.push("- "+it.label+(it.req?" (REQUIRED)":""));});}
+ L.push("");L.push("## Timeline (from order events)");
+ sortedEvents(c.events).forEach(function(e){L.push("- "+e[0]+" — "+e[1]);});
+ L.push("");L.push("## Summary for the reviewer (human to finish)");
+ L.push("[One paragraph: what was sold, what the evidence shows, what resolution is requested. Attach the actual documents listed above — this packet is the index, not the evidence.]");
+ L.push("");L.push("Generated by System 29 prototype from SAMPLE data. Nothing submitted.");
+ return L.join("\n");
+}
+/*LOGIC_END*/
+var KEY="grivet-s29-v1",state=null,selId=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function load(){try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){state=null;}
+ if(!state||!state.cases)state={cases:JSON.parse(JSON.stringify(SAMPLE_CASES))};
+ selId=state.cases[0].id;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function sel(){return state.cases.filter(function(c){return c.id===selId;})[0];}
+function render(){
+ var asOf=$("asOf").value||"2026-12-11";
+ var q=queueOrder(state.cases,asOf);
+ $("cards").innerHTML=q.map(function(c){var u=urgency(c,asOf);
+  var when=u.days<0?Math.abs(u.days)+"d overdue":u.days===0?"due today":u.days+"d left";
+  return '<div class="card '+u.band+(c.id===selId?" sel":"")+'" data-id="'+c.id+'" role="button" tabindex="0">'
+   +'<div class="l">'+esc(c.id)+" · "+esc(c.channel)+'</div>'
+   +'<div class="v">'+u.pct+'%</div>'
+   +'<div class="l">'+esc(REASONS[c.reason].label)+"<br>$"+c.amount.toFixed(2)+" sample · due "+c.due
+   +' <span class="pill '+u.band+'">'+when+'</span>'
+   +(u.submittable?' <span class="pill green">submittable</span>':' <span class="pill red">required missing</span>')
+   +"</div></div>";}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll(".card"),function(el){
+  el.addEventListener("click",function(){selId=el.getAttribute("data-id");render();});});
+ var overdue=q.filter(function(c){return urgency(c,asOf).days<0;}).length;
+ var ready=q.filter(function(c){return completeness(c.reason,c.have).submittable;}).length;
+ $("queueMsg").textContent=q.length+" sample disputes · "+ready+" submittable · "+overdue+" past the sample deadline. Work top-left first.";
+ var c=sel(),comp=completeness(c.reason,c.have),u=urgency(c,asOf);
+ $("detail").innerHTML="<h3 style='margin-top:0'>"+esc(c.id)+" — "+esc(REASONS[c.reason].label)+"</h3>"
+  +'<p class="sub">'+esc(c.channel)+" · "+esc(c.item)+" · $"+c.amount.toFixed(2)+" sample · due "+c.due
+  +' <span class="pill '+u.band+'">'+(u.days<0?Math.abs(u.days)+" day(s) overdue":u.days+" day(s) left")+"</span></p>"
+  +'<div class="bar"><i style="width:'+comp.pct+'%"></i></div>'
+  +'<p class="small">Completeness <strong>'+comp.pct+"%</strong> ("+comp.got+"/"+comp.total+" weighted). "
+  +(comp.submittable?"All required evidence is in hand — packet can go to a human reviewer."
+    :"Not submittable yet — missing required: "+comp.missingReq.map(function(i){return esc(i.label);}).join("; ")+".")
+  +"</p>";
+ $("checklist").innerHTML=REASONS[c.reason].items.map(function(it){
+  return '<label class="check"><input type="checkbox" data-item="'+it.id+'"'+(c.have.indexOf(it.id)>=0?" checked":"")+">"
+   +"<span>"+esc(it.label)+(it.req?' <span class="pill orange">required</span>':"")
+   +' <span class="small">(weight '+it.w+")</span></span></label>";}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-item]"),function(box){
+  box.addEventListener("change",function(){var id=box.getAttribute("data-item");
+   if(box.checked&&c.have.indexOf(id)<0)c.have.push(id);
+   if(!box.checked)c.have=c.have.filter(function(x){return x!==id;});
+   save();render();});});
+ $("timeline").innerHTML='<div class="tblwrap"><table><tr><th>Date</th><th>Event</th></tr>'
+  +sortedEvents(c.events).map(function(e){return "<tr><td>"+esc(e[0])+"</td><td>"+esc(e[1])+"</td></tr>";}).join("")
+  +"</table></div>";
+ $("preview").textContent=packetText(c,asOf);
+}
+function download(name,text){
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));
+ a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+}
+$("addEv").addEventListener("click",function(){
+ var c=sel(),err=validateEvent($("evDate").value,$("evText").value,c.events);
+ if(err){$("msg").textContent="Refused: "+err;return;}
+ c.events.push([$("evDate").value,$("evText").value.trim()]);save();
+ $("evText").value="";$("msg").textContent="Event added to "+c.id+" timeline and saved in this browser.";render();});
+$("dlMd").addEventListener("click",function(){download(sel().id+"-evidence-packet.md",packetText(sel(),$("asOf").value));});
+$("dlTxt").addEventListener("click",function(){download(sel().id+"-evidence-packet.txt",packetText(sel(),$("asOf").value));});
+$("asOf").addEventListener("change",render);
+$("resetBtn").addEventListener("click",function(){state={cases:JSON.parse(JSON.stringify(SAMPLE_CASES))};selId=state.cases[0].id;save();$("msg").textContent="Sample data reset.";render();});
+load();render();
+</script></body></html>

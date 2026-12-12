@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packaging &amp; Waste Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:220px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 53 · Packaging &amp; Waste Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>Shoe boxes inside shipping boxes inside a van: at warehouse scale, packaging is a quiet per-order tax on every channel — and over-boxing also inflates dimensional-weight shipping. This tracks sample materials by type and channel, links packaging choice to damage rates, flags over-boxed packs, and prices the fixes with labeled sample math.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Materials usage (SAMPLE month)</h2>
+<p class="sub">Sample usage at 8-location warehouse scale. Slide monthly orders and every figure rescales — unit costs and waste weights are sample planning figures to replace with supplier invoices.</p>
+<div class="controls">
+<label>Orders / month: <span id="ordersVal"></span><input type="range" id="orders" min="2000" max="30000" step="500"></label>
+<label>Sample damage claim cost ($)<input type="number" id="claimCost" min="1" max="500" step="1"></label>
+<button id="resetBtn" class="ghost">Reset</button>
+<button id="csvBtn" class="secondary">Download materials (.csv)</button>
+</div>
+<div class="cards" id="cards"></div>
+<div id="materials"></div>
+</section>
+<section>
+<h2>Per-channel packaging profiles</h2>
+<p class="sub">Each channel packs differently — FBA prep, seller-fulfilled Amazon, Shopify, eBay, Walmart, store transfers. Cost per order and damage rate side by side is where the trade-off shows.</p>
+<div id="channels"></div>
+</section>
+<section>
+<h2>Damage-rate link analysis</h2>
+<p class="sub">Cheaper packaging only wins if the damage bill doesn't eat it. Expected damage cost = orders × damage rate × sample claim cost. The honest comparison is packaging + expected damage, together.</p>
+<div id="damage"></div>
+</section>
+<section>
+<h2>Over-boxing flags (SAMPLE pack audit)</h2>
+<p class="sub">Sample audited packs: outer-box volume vs. contents volume. Ratio over 2.2× is flagged — that's void fill, tape, and dimensional weight paid to ship air.</p>
+<div id="overbox"></div>
+</section>
+<section>
+<h2>Reduction suggestions (SAMPLE math)</h2>
+<div id="suggestions"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every usage figure, unit cost, damage rate and saving is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. Built Dec 2026 as a working prototype for discussion — an AI layer extending the owner's own systems; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var BASE_ORDERS=12000; /* sample month the usage table is calibrated to */
+/* per1000 = units per 1,000 orders; unitCost sample $; grams sample waste/unit */
+var MATERIALS=[
+ {id:"box-m",label:"Shipping box — medium (shoebox size)",per1000:520,unitCost:0.92,grams:210},
+ {id:"box-l",label:"Shipping box — large (2+ pairs / apparel)",per1000:150,unitCost:1.38,grams:320},
+ {id:"mailer",label:"Padded mailer",per1000:260,unitCost:0.41,grams:55},
+ {id:"voidfill",label:"Void fill (paper pads)",per1000:980,unitCost:0.09,grams:28},
+ {id:"tape",label:"Tape (per-order share)",per1000:1000,unitCost:0.06,grams:9},
+ {id:"label",label:"Shipping label + packing slip",per1000:1000,unitCost:0.11,grams:6},
+ {id:"poly",label:"FBA poly bags + suffocation labels",per1000:180,unitCost:0.14,grams:12}
+];
+var CHANNELS=[
+ {id:"shopify",label:"Shopify (direct)",share:0.34,packPerOrder:1.42,damageRate:0.006,profile:"Medium box standard; mailer for apparel-only"},
+ {id:"amazon-sf",label:"Amazon seller-fulfilled",share:0.22,packPerOrder:1.55,damageRate:0.008,profile:"Box + extra void fill (damage-sensitive reviews)"},
+ {id:"amazon-fba",label:"Amazon FBA prep",share:0.18,packPerOrder:0.38,damageRate:0.004,profile:"Poly bag + label; Amazon boxes it"},
+ {id:"ebay",label:"eBay",share:0.09,packPerOrder:1.18,damageRate:0.011,profile:"Mailer-heavy — cheapest pack, highest damage"},
+ {id:"walmart",label:"Walmart Marketplace",share:0.07,packPerOrder:1.47,damageRate:0.007,profile:"Medium box; strict label placement"},
+ {id:"stores",label:"Store transfers (8 locations)",share:0.10,packPerOrder:0.64,damageRate:0.002,profile:"Reused vendor cartons, tote where possible"}
+];
+/* Sample pack audit: volumes in liters. */
+var PACK_AUDIT=[
+ {id:"P-01",contents:"1 pair trainers",contentsL:7.5,boxL:11,channel:"Shopify"},
+ {id:"P-02",contents:"1 pair trainers",contentsL:7.5,boxL:22,channel:"Amazon SF"},
+ {id:"P-03",contents:"Socks + tee",contentsL:2.0,boxL:11,channel:"Shopify"},
+ {id:"P-04",contents:"2 pairs",contentsL:15,boxL:22,channel:"Walmart"},
+ {id:"P-05",contents:"1 pair + socks",contentsL:8.2,boxL:26,channel:"eBay"},
+ {id:"P-06",contents:"Apparel only",contentsL:3.5,boxL:5,channel:"Shopify"},
+ {id:"P-07",contents:"1 pair trail",contentsL:8.0,boxL:11,channel:"Amazon SF"},
+ {id:"P-08",contents:"Gift set (shoes+kit)",contentsL:12,boxL:30,channel:"Shopify"},
+ {id:"P-09",contents:"1 pair kids",contentsL:4.5,boxL:11,channel:"Walmart"},
+ {id:"P-10",contents:"3 pairs family",contentsL:22.5,boxL:30,channel:"Shopify"}
+];
+function round2(n){return Math.round(n*100)/100;}
+function materialsAt(orders){
+ if(!(orders>0))throw new Error("orders must be positive");
+ return MATERIALS.map(function(m){
+  var units=Math.round(m.per1000*orders/1000);
+  return {id:m.id,label:m.label,units:units,unitCost:m.unitCost,
+   cost:round2(units*m.unitCost),wasteKg:round2(units*m.grams/1000)};
+ });
+}
+function totalsAt(orders,claimCost){
+ var mats=materialsAt(orders);
+ var packCost=round2(mats.reduce(function(a,m){return a+m.cost;},0));
+ var wasteKg=round2(mats.reduce(function(a,m){return a+m.wasteKg;},0));
+ var chan=channelRows(orders,claimCost);
+ var damageCost=round2(chan.reduce(function(a,c){return a+c.damageCost;},0));
+ return {orders:orders,packCost:packCost,wasteKg:wasteKg,
+  packPerOrder:round2(packCost/orders),damageCost:damageCost,
+  combinedPerOrder:round2((packCost+damageCost)/orders)};
+}
+function channelRows(orders,claimCost){
+ if(!(orders>0))throw new Error("orders must be positive");
+ if(!(claimCost>0))throw new Error("claim cost must be positive");
+ return CHANNELS.map(function(c){
+  var chOrders=Math.round(orders*c.share);
+  var pack=round2(chOrders*c.packPerOrder);
+  var dmg=round2(chOrders*c.damageRate*claimCost);
+  return {id:c.id,label:c.label,profile:c.profile,orders:chOrders,
+   packPerOrder:c.packPerOrder,damageRate:c.damageRate,packCost:pack,damageCost:dmg,
+   combinedPerOrder:round2((pack+dmg)/Math.max(1,chOrders))};
+ }).sort(function(a,b){return b.combinedPerOrder-a.combinedPerOrder;});
+}
+function overBoxFlags(audit,threshold){
+ threshold=threshold||2.2;
+ return audit.map(function(p){
+  var ratio=p.boxL/p.contentsL;
+  return {id:p.id,contents:p.contents,channel:p.channel,ratio:round2(ratio),
+   flagged:ratio>threshold,airL:round2(p.boxL-p.contentsL)};
+ }).sort(function(a,b){return b.ratio-a.ratio;});
+}
+function suggestions(orders,claimCost){
+ if(!(orders>0)||!(claimCost>0))throw new Error("orders and claim cost must be positive");
+ var ebay=CHANNELS.filter(function(c){return c.id==="ebay";})[0];
+ var ebayOrders=Math.round(orders*ebay.share);
+ /* Move eBay shoe orders mailer->box: pack +$0.51, damage 1.1%->0.6% (sample) */
+ var ebayNet=round2(ebayOrders*(0.011-0.006)*claimCost-ebayOrders*0.51);
+ /* Right-size over-boxed packs: sample 14% of boxed orders drop one box size, saving $0.46 + dim-weight sample $0.35 */
+ var boxedShare=0.67,rightSized=Math.round(orders*boxedShare*0.14);
+ var rightSizeSaving=round2(rightSized*(0.46+0.35));
+ /* Void fill: paper pads 980/1000 -> 700/1000 with right-sizing */
+ var voidSaving=round2(orders*(980-700)/1000*0.09);
+ var voidWasteKg=round2(orders*(980-700)/1000*28/1000);
+ return [
+  {title:"Right-size the box (kill the air)",sampleMonthly:rightSizeSaving,
+   detail:rightSized.toLocaleString()+" sample orders/month drop one box size: $0.46 box + $0.35 sample dimensional-weight saving each. Needs a small-box station + pack-station prompt."},
+  {title:"eBay shoes: mailer → medium box",sampleMonthly:ebayNet,
+   detail:"Pack cost up $0.51/order, sample damage 1.1% → 0.6%. Net at sample claim cost $"+claimCost+": "+(ebayNet>=0?"saves":"COSTS")+" $"+Math.abs(ebayNet).toLocaleString()+"/mo — the damage link decides, so measure real eBay damage first."},
+  {title:"Void fill follows right-sizing",sampleMonthly:voidSaving,
+   detail:"Paper pads 980 → 700 per 1,000 orders once boxes fit: saves sample $"+voidSaving.toLocaleString()+"/mo and "+voidWasteKg+" kg waste/mo."}
+ ];
+}
+function materialsCsv(orders){
+ var lines=["material,units_sample_month,unit_cost_sample_usd,cost_sample_usd,waste_kg_sample,orders_sample_month"];
+ materialsAt(orders).forEach(function(m){
+  lines.push([JSON.stringify(m.label),m.units,m.unitCost,m.cost,m.wasteKg,orders].join(","));
+ });
+ return lines.join("\n");
+}
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-packaging-v1";
+var state={orders:12000,claimCost:85};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)state=Object.assign(state,saved);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function render(){
+ $("orders").value=state.orders;$("ordersVal").textContent=state.orders.toLocaleString()+" orders";
+ if(document.activeElement!==$("claimCost"))$("claimCost").value=state.claimCost;
+ var t=totalsAt(state.orders,state.claimCost),mats=materialsAt(state.orders);
+ var maxCost=Math.max.apply(null,mats.map(function(m){return m.cost;}).concat([1]));
+ $("cards").innerHTML=
+  "<div class='card'><div class='v'>"+money(t.packCost)+"</div><div class='l'>SAMPLE packaging / month</div></div>"+
+  "<div class='card'><div class='v'>"+money(t.packPerOrder)+"</div><div class='l'>SAMPLE pack cost / order</div></div>"+
+  "<div class='card warn'><div class='v'>"+money(t.damageCost)+"</div><div class='l'>SAMPLE expected damage cost / month</div></div>"+
+  "<div class='card'><div class='v'>"+t.wasteKg.toLocaleString()+" kg</div><div class='l'>SAMPLE packaging waste / month</div></div>";
+ $("materials").innerHTML="<div class='tblwrap'><table><tr><th>Material</th><th class='n'>Units/mo</th><th class='n'>Sample unit $</th><th class='n'>SAMPLE $/mo</th><th class='n'>Waste kg/mo</th><th>Cost weight</th></tr>"+
+  mats.map(function(m){
+   return "<tr><td>"+esc(m.label)+"</td><td class='n'>"+m.units.toLocaleString()+"</td><td class='n'>"+money(m.unitCost)+"</td><td class='n'><strong>"+money(m.cost)+"</strong></td><td class='n'>"+m.wasteKg.toLocaleString()+"</td><td><div class='bar' style='width:"+Math.round(100*m.cost/maxCost)+"%'></div></td></tr>";
+  }).join("")+"</table></div>";
+ var rows=channelRows(state.orders,state.claimCost);
+ $("channels").innerHTML="<div class='tblwrap'><table><tr><th>Channel</th><th>Profile (sample)</th><th class='n'>Orders/mo</th><th class='n'>Pack $/order</th><th class='n'>Damage rate</th></tr>"+
+  rows.map(function(c){
+   return "<tr><td><strong>"+esc(c.label)+"</strong></td><td>"+esc(c.profile)+"</td><td class='n'>"+c.orders.toLocaleString()+"</td><td class='n'>"+money(c.packPerOrder)+"</td><td class='n'>"+(c.damageRate*100).toFixed(1)+"%</td></tr>";
+  }).join("")+"</table></div>";
+ $("damage").innerHTML="<div class='tblwrap'><table><tr><th>Channel (worst combined first)</th><th class='n'>Pack $/mo</th><th class='n'>Expected damage $/mo</th><th class='n'>Combined $/order</th></tr>"+
+  rows.map(function(c){
+   return "<tr><td><strong>"+esc(c.label)+"</strong></td><td class='n'>"+money(c.packCost)+"</td><td class='n'>"+money(c.damageCost)+"</td><td class='n'><strong>"+money(c.combinedPerOrder)+"</strong></td></tr>";
+  }).join("")+"</table></div>"+
+  "<p class='small'>Sample claim cost $"+state.claimCost+" (refund/reship/handling placeholder). eBay looks cheapest on pack alone and worst once damage is priced in — that flip is the whole point of tracking them together.</p>";
+ var flags=overBoxFlags(PACK_AUDIT);
+ var flagged=flags.filter(function(f){return f.flagged;}).length;
+ $("overbox").innerHTML="<p><span class='pill "+(flagged?"amber":"green")+"'>"+flagged+" of "+flags.length+" sample packs over-boxed</span></p>"+
+  "<div class='tblwrap'><table><tr><th>Pack</th><th>Contents</th><th>Channel</th><th class='n'>Box:contents</th><th class='n'>Air shipped (L)</th><th>Flag</th></tr>"+
+  flags.map(function(f){
+   return "<tr><td>"+f.id+"</td><td>"+esc(f.contents)+"</td><td>"+esc(f.channel)+"</td><td class='n'>"+f.ratio.toFixed(2)+"×</td><td class='n'>"+f.airL+"</td><td>"+(f.flagged?"<span class='pill red'>over-boxed</span>":"<span class='pill green'>fits</span>")+"</td></tr>";
+  }).join("")+"</table></div>";
+ $("suggestions").innerHTML=suggestions(state.orders,state.claimCost).map(function(s){
+  return "<h3>"+esc(s.title)+" <span class='pill "+(s.sampleMonthly>=0?"green":"red")+"'>SAMPLE "+(s.sampleMonthly>=0?"saves ":"costs ")+money(Math.abs(s.sampleMonthly))+"/mo</span></h3><p class='sub'>"+esc(s.detail)+"</p>";
+ }).join("")+"<div class='note'>All savings are sample math on sample rates — the live version prices them from supplier invoices, carrier dim-weight rules, and real damage claims by channel.</div>";
+}
+$("orders").addEventListener("input",function(){state.orders=Number(this.value);save();render();});
+$("claimCost").addEventListener("change",function(){
+ var v=Number(this.value);
+ if(!isFinite(v)||v<1||v>500){this.value=state.claimCost;return;}
+ state.claimCost=v;save();render();
+});
+$("resetBtn").addEventListener("click",function(){state={orders:12000,claimCost:85};save();render();});
+$("csvBtn").addEventListener("click",function(){
+ var blob=new Blob([materialsCsv(state.orders)],{type:"text/csv"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="packaging-materials-sample.csv";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+});
+render();
+</script></body></html>

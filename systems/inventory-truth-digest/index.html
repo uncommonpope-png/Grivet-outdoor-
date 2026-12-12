@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory Truth Digest — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}
+header p{margin:0;max-width:70ch;color:#DCE8E1}
+header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}
+h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card.accent{border-top-color:#E86A2C}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}
+.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}}
+table{border-collapse:collapse;width:100%;font-size:16px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px;letter-spacing:.02em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:#FBF3EA}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;line-height:1.5;text-align:left}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button,.btn{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;display:inline-block;text-decoration:none}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button:active{transform:translateY(1px)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input[type=number],.controls input[type=date]{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:130px;background:#fff}
+input[type=file]{font:inherit;max-width:100%}
+.errors{background:#FDECEA;border:1px solid #B3261E;border-radius:10px;padding:12px 16px;margin:12px 0}
+.errors:empty{display:none}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+.small{font-size:15px;color:#4C5850}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;color:#14342B}
+#printDigest{font-size:16px}#printDigest table{min-width:0;font-size:14px;table-layout:fixed}#printDigest th,#printDigest td{overflow-wrap:break-word}#printDigest .tblwrap::before{content:none}
+@media print{
+ @page{margin:11mm}
+ body{background:#fff;font-size:12px}
+ header,footer,main>section{display:none!important}
+ main{padding:0;max-width:none}
+ main>section#printSection{display:block!important;border:0;padding:0;margin:0}
+ #printSection h2{font-size:19px}#printSection h3{font-size:14px;margin:10px 0 3px}
+ #printDigest{font-size:12px}#printDigest table{font-size:11.5px;min-width:0}
+ #printDigest th,#printDigest td{padding:3px 5px}
+ .print-hide{display:none!important}
+}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 3 · Inventory Truth Digest<span class="badge">SAMPLE DATA</span></h1>
+<p>Aging, weeks-of-cover by size, broken size runs, markdown candidates, oversell-risk sizes, and dead-stock capital — computed live from an inventory export. One stock pool, many promises: whoever owns inventory truth owns the oversell rate.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section>
+<h2>Load inventory</h2>
+<p class="sub">Upload an inventory export (CSV) or use the built-in sample. Parsing is real: quoted fields, commas inside quotes, CRLF, any column order/case. Bad rows are listed, never silently dropped. See README.md for the exact column spec.</p>
+<div class="controls">
+<button id="loadSample">Use built-in sample export</button>
+<button id="downloadSample" class="ghost">Download sample CSV</button>
+<label>Upload your inventory CSV<input type="file" id="file" accept=".csv,text/csv"></label>
+</div>
+<p class="small" id="dataLabel"></p>
+<div class="errors" id="errors"></div>
+<h3>Thresholds (recompute live)</h3>
+<div class="controls">
+<label>As-of date<input type="date" id="asOf" value="2026-12-11"></label>
+<label>Aged ≥ days<input type="number" id="agedDays" value="180" min="0"></label>
+<label>High cover ≥ weeks<input type="number" id="coverWeeks" value="26" min="1"></label>
+<label>Dead: no sale 90d + aged ≥ days<input type="number" id="deadDays" value="180" min="0"></label>
+<label>Oversell low qty ≤<input type="number" id="lowQty" value="2" min="0"></label>
+<label>Markdown score ≥<input type="number" id="mdScore" value="40" min="0" max="100"></label>
+<label>Size-curve over-weight ≥ pp<input type="number" id="curveOverPp" value="10" min="1" max="50"></label>
+<label>Transfer donor keeps ≥<input type="number" id="donorKeep" value="2" min="0" max="10"></label>
+</div>
+<div class="controls">
+<button id="exportDigest" class="secondary">Download digest (.md)</button>
+<button id="exportFlags" class="secondary">Download flags (.csv)</button>
+<button id="printBtn" class="ghost">Print digest</button>
+</div>
+</section>
+<section><h2>Digest summary</h2><div class="cards" id="cards"></div></section>
+<section><h2>Aging &amp; dead stock</h2><p class="sub">Days since last received. Dead stock ties up cash and slot space; the outlet/eBay/markdown decision gets cheaper the earlier it is made.</p><div id="aging"></div></section>
+<section><h2>Broken size runs</h2><p class="sub">Style-color-width groups with fewer than 4 of the 9 core sizes (8–12) in stock, or only fringe sizes left. Tails sell slowly everywhere and block the slot. Click a row to drill in.</p><div id="broken"></div></section>
+<section><h2>Markdown candidates (ranked)</h2><p class="sub">Transparent additive score: age (up to 40) + weeks-of-cover (up to 30) + broken run (20) + depth (up to 10). Weeks of cover = on hand ÷ weekly sales rate (trailing 30 days, else 90). Zero sales = infinite cover, shown as ∞.</p><div id="markdown"></div></section>
+<section><h2>Oversell-risk sizes</h2><p class="sub">One physical pool promised to Shopify, Amazon, eBay, Walmart, and stores. Oversells become marketplace cancellations, which become account-health damage.</p><div id="oversell"></div></section>
+<section><h2>Channel allocation — who was promised what</h2><p class="sub">Sample allocation of the one stock pool across Shopify / Amazon / eBay / Walmart / stores, per style. <strong>Exposure</strong> = units promised beyond on-hand, summed per SKU (a healthy style total can hide an over-promised size). Unallocated = on hand − promised; negative means the style as a whole is over-promised.</p><div id="allocation"></div></section>
+<section><h2>Size-curve analysis</h2><p class="sub">Units by size vs a SAMPLE healthy curve (7:3% · 7.5:5% · 8:9% · 8.5:13% · 9:16% · 9.5:16% · 10:14% · 10.5:10% · 11:7% · 11.5:4% · 12:2% · 13:0.7% · 14:0.3% — replace with Grivet's own sell-through curve before buying on it). Curve score = 100 − half the total percentage-point deviation. Click a style for its full curve in the drill-down.</p><div id="curves"></div></section>
+<section><h2>Inter-store transfer suggestions</h2><p class="sub">From sample location stock (Warehouse / Store A / Store B / Store C columns). Suggestions complete a broken core run at a store that carries the style, or relieve a location holding 8+ of a size another location is out of. Every suggestion keeps the donor at or above the “donor keeps” threshold. Suggestions only — a human decides; freight can eat the margin.</p><div id="transfers"></div></section>
+<section><h2>Purchase-order suggestions</h2><p class="sub">Buy quantities from weeks-of-cover + broken runs: a SKU is suggested when its cover runs out inside lead time + target cover (SAMPLE defaults below). Missing core sizes in broken/thin runs are priority 1; fringe sizes are capped; SKUs with no sales rate are excluded and counted, never guessed. Estimated cost uses the export's sample unit cost — a buyer approves every line; nothing is ordered from this page.</p>
+<div class="controls">
+<label>Target cover weeks<input type="number" id="poTargetWeeks" value="8" min="1" max="52"></label>
+<label>Lead time weeks<input type="number" id="poLeadWeeks" value="4" min="0" max="26"></label>
+<button id="exportPO" class="secondary">Download PO suggestions (.csv)</button>
+</div>
+<div id="posuggest"></div></section>
+<section id="printSection"><h2>Printable one-page digest</h2><p class="sub print-hide">Preview below. “Print digest” prints only this page — summary, top actions, no controls.</p><div id="printDigest"></div></section>
+<section><h2>All styles — drill-down</h2><p class="sub">Click any style for its full size run.</p><div id="styles"></div><div id="drill"></div></section>
+</main>
+<footer>
+<p><strong>Prototype with sample data.</strong> Every number on this page comes from the built-in sample export or a file you upload in your browser — nothing is sent anywhere, and no Grivet system is connected. Sample shoe prices/costs are invented and labeled SAMPLE. Marketplace thresholds must be verified in the seller dashboard before acting. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p>
+</footer>
+<script>
+// ---------- Real CSV parser: quoted fields, embedded commas/newlines, "" escapes, CRLF ----------
+function parseCSV(text){
+  const rows=[]; let row=[], field='', inQ=false, line=1, rowStartLine=1;
+  const src=String(text==null?'':text).replace(/^\uFEFF/,'');
+  for(let i=0;i<src.length;i++){
+    const c=src[i];
+    if(inQ){
+      if(c==='"'){ if(src[i+1]==='"'){field+='"';i++;} else inQ=false; }
+      else { if(c==='\n') line++; field+=c; }
+    } else if(c==='"' && field===''){ inQ=true; }
+    else if(c===','){ row.push(field); field=''; }
+    else if(c==='\r'){ /* handled with \n or alone below */ if(src[i+1]!=='\n'){ row.push(field); field=''; rows.push({line:rowStartLine,cells:row}); row=[]; line++; rowStartLine=line; } }
+    else if(c==='\n'){ row.push(field); field=''; rows.push({line:rowStartLine,cells:row}); row=[]; line++; rowStartLine=line; }
+    else field+=c;
+  }
+  if(inQ) rows.push({line:rowStartLine,cells:null,error:'Unterminated quoted field'});
+  else if(field!==''||row.length){ row.push(field); rows.push({line:rowStartLine,cells:row}); }
+  const nonEmpty=rows.filter(r=>r.error||r.cells.some(c=>String(c).trim()!==''));
+  if(!nonEmpty.length) return {headers:[],rows:[],errors:[{line:1,message:'File is empty'}]};
+  const headers=nonEmpty[0].cells.map(h=>String(h).trim());
+  const errors=[], out=[];
+  for(let i=1;i<nonEmpty.length;i++){
+    const r=nonEmpty[i];
+    if(r.error){ errors.push({line:r.line,message:r.error}); continue; }
+    if(r.cells.length!==headers.length){ errors.push({line:r.line,message:'Expected '+headers.length+' columns, found '+r.cells.length+' — row skipped'}); continue; }
+    out.push({line:r.line,cells:r.cells});
+  }
+  return {headers,rows:out,errors};
+}
+function normHeader(h){ return String(h).toLowerCase().replace(/[^a-z0-9]/g,''); }
+// aliases: {canonical:[alias,...]} -> {canonical: columnIndex or -1}
+function mapHeaders(headers,aliases){
+  const norm=headers.map(normHeader), map={};
+  for(const key in aliases){
+    map[key]=-1;
+    for(const a of aliases[key]){ const idx=norm.indexOf(normHeader(a)); if(idx>=0){map[key]=idx;break;} }
+  }
+  return map;
+}
+function num(v){ if(v==null) return null; const s=String(v).trim().replace(/[$,]/g,''); if(s===''||s==='-'||/^n\/?a$/i.test(s)) return null; const n=Number(s); return Number.isFinite(n)?n:NaN; }
+function parseDate(v){
+  if(v==null) return null; const s=String(v).trim(); if(!s) return null;
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+  m=s.match(/^(\d{1,2})[\/](\d{1,2})[\/](\d{4})/);
+  if(m) return new Date(Date.UTC(+m[3],+m[1]-1,+m[2]));
+  const d=new Date(s); return isNaN(d)?NaN:new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));
+}
+function isoDay(d){ return d?d.toISOString().slice(0,10):''; }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function csvCell(v){const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+
+// ================= SYSTEM 3 CORE: inventory truth =================
+const INV_ALIASES={
+  sku:['sku','variant sku','item sku','barcode','upc'],
+  brand:['brand','vendor','manufacturer'],
+  model:['model','style','product','product name','title','style name'],
+  size:['size','shoe size','us size'],
+  width:['width','shoe width'],
+  color:['color','colour','colorway'],
+  qty:['qty on hand','quantity on hand','on hand','qty','quantity','inventory','stock','available'],
+  allocShopify:['alloc shopify','shopify qty','qty shopify','shopify'],
+  allocAmazon:['alloc amazon','amazon qty','qty amazon','amazon'],
+  allocEbay:['alloc ebay','ebay qty','qty ebay','ebay'],
+  allocWalmart:['alloc walmart','walmart qty','qty walmart','walmart'],
+  allocStore:['alloc store','store qty','qty store','stores','alloc stores'],
+  unitCost:['unit cost','cost','cost per unit','wholesale cost'],
+  retail:['retail','retail price','price','msrp','list price'],
+  lastReceived:['last received date','last received','received date','date received','last receipt'],
+  sold30:['units sold last 30 days','sold 30','sold last 30','units sold 30','sales 30d','sold30'],
+  sold90:['units sold last 90 days','sold 90','sold last 90','units sold 90','sales 90d','sold90']
+};
+const CORE_SIZES=[8,8.5,9,9.5,10,10.5,11,11.5,12];
+
+function parseInventory(text){
+  const parsed=parseCSV(text), errors=parsed.errors.slice();
+  if(!parsed.headers.length) return {records:[],errors,headers:[],missing:['sku','qty']};
+  const map=mapHeaders(parsed.headers,INV_ALIASES);
+  const locCols=[];
+  parsed.headers.forEach((h,i)=>{const t=String(h).trim();
+    const m=t.match(/^(warehouse|store\s+.+?)\s+qty$/i)||t.match(/^qty\s+(warehouse|store\s+.+)$/i);
+    if(m)locCols.push({name:m[1].replace(/\s+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),index:i});});
+  const missing=['sku','qty'].filter(k=>map[k]<0);
+  if(missing.length){ errors.push({line:1,message:'Missing required column(s): '+missing.join(', ')}); return {records:[],errors,headers:parsed.headers,missing}; }
+  const get=(cells,k)=>map[k]>=0?String(cells[map[k]]).trim():'';
+  const records=[], seenSku={};
+  for(const r of parsed.rows){
+    const c=r.cells, rec={line:r.line};
+    rec.sku=get(c,'sku'); rec.brand=get(c,'brand')||'(unknown brand)'; rec.model=get(c,'model')||'(unknown model)';
+    rec.color=get(c,'color')||'(no color)'; rec.width=(get(c,'width')||'M').toUpperCase();
+    rec.sizeRaw=get(c,'size'); rec.size=num(rec.sizeRaw);
+    if(!rec.sku){ errors.push({line:r.line,message:'Missing SKU — row skipped'}); continue; }
+    if(seenSku[rec.sku]) errors.push({line:r.line,message:'Duplicate SKU '+rec.sku+' (first seen line '+seenSku[rec.sku]+') — kept, verify master data'});
+    else seenSku[rec.sku]=r.line;
+    let bad=false;
+    for(const k of ['qty','allocShopify','allocAmazon','allocEbay','allocWalmart','allocStore','unitCost','retail','sold30','sold90']){
+      const v=num(get(c,k));
+      if(Number.isNaN(v)){ errors.push({line:r.line,message:'Non-numeric '+k+' "'+get(c,k)+'" for '+rec.sku+' — row skipped'}); bad=true; break; }
+      rec[k]=v;
+    }
+    if(bad) continue;
+    if(rec.qty==null){ errors.push({line:r.line,message:'Missing qty for '+rec.sku+' — row skipped'}); continue; }
+    rec.storeQtys={}; let badLoc=false;
+    for(const lc of locCols){const v=num(c[lc.index]);
+      if(Number.isNaN(v)){errors.push({line:r.line,message:'Non-numeric location qty "'+c[lc.index]+'" ('+lc.name+') for '+rec.sku+' — row skipped'});badLoc=true;break;}
+      rec.storeQtys[lc.name]=v||0;}
+    if(badLoc) continue;
+    rec.hasStoreData=locCols.length>0;
+    rec.storeTotal=Object.values(rec.storeQtys).reduce((s,v)=>s+v,0);
+    rec.allocShopify=rec.allocShopify||0; rec.allocAmazon=rec.allocAmazon||0; rec.allocEbay=rec.allocEbay||0;
+    rec.allocWalmart=rec.allocWalmart||0; rec.allocStore=rec.allocStore||0;
+    rec.hasAlloc=['allocShopify','allocAmazon','allocEbay','allocWalmart','allocStore'].some(k=>map[k]>=0);
+    rec.unitCost=rec.unitCost==null?0:rec.unitCost; rec.retail=rec.retail==null?0:rec.retail;
+    rec.sold30=rec.sold30==null?null:rec.sold30; rec.sold90=rec.sold90==null?null:rec.sold90;
+    const d=parseDate(get(c,'lastReceived'));
+    if(Number.isNaN(d)){ errors.push({line:r.line,message:'Unparseable last-received date "'+get(c,'lastReceived')+'" for '+rec.sku+' — treated as unknown'}); rec.lastReceived=null; }
+    else rec.lastReceived=d;
+    if(rec.qty<0) errors.push({line:r.line,message:'DATA ERROR: negative qty ('+rec.qty+') for '+rec.sku+' — flagged, excluded from totals'});
+    records.push(rec);
+  }
+  return {records,errors,headers:parsed.headers,missing:[],locationNames:locCols.map(l=>l.name)};
+}
+
+// Weekly sales rate: prefer trailing 30d (recent), fall back to 90d. null = no sales data at all.
+function weeklyRate(rec){
+  if(rec.sold30!=null) return rec.sold30*7/30;
+  if(rec.sold90!=null) return rec.sold90*7/90;
+  return null;
+}
+function weeksCover(rec){
+  const rate=weeklyRate(rec);
+  if(rate==null) return null;              // unknown
+  if(rate<=0) return Infinity;             // zero sales -> infinite cover, handled explicitly
+  return rec.qty/rate;
+}
+function groupKey(rec){ return [rec.brand,rec.model,rec.color,rec.width].join('|'); }
+
+function computeInventory(records,opts){
+  opts=Object.assign({today:new Date(),agedDays:180,coverWeeks:26,deadDays:180,lowQty:2,markdownMinScore:40,coreMinPresent:4,curveOverPp:10,donorKeep:2},opts||{});
+  const today=opts.today;
+  const valid=records.filter(r=>r.qty>=0);
+  const dataErrors=records.filter(r=>r.qty<0);
+  // enrich
+  const rows=valid.map(r=>{
+    const ageDays=r.lastReceived?daysBetween(r.lastReceived,today):null;
+    const cover=weeksCover(r), rate=weeklyRate(r);
+    const allocTotal=r.allocShopify+r.allocAmazon+r.allocEbay+r.allocWalmart+r.allocStore;
+    const channelsListed=[r.allocShopify,r.allocAmazon,r.allocEbay,r.allocWalmart,r.allocStore].filter(v=>v>0).length;
+    return Object.assign({},r,{ageDays,cover,weeklyRate:rate,allocTotal,channelsListed,
+      costValue:r.qty*r.unitCost, retailValue:r.qty*r.retail,
+      noSale90:(r.sold90!=null?r.sold90===0:(r.sold30!=null?r.sold30===0:false)),
+      group:groupKey(r)});
+  });
+  // aging buckets
+  const bucketDefs=[['0–90 days',0,90],['91–180 days',91,180],['181–365 days',181,365],['Over 365 days',366,Infinity],['Date unknown',null,null]];
+  const aging=bucketDefs.map(([label,lo,hi])=>{
+    const inB=rows.filter(r=>lo==null?r.ageDays==null:(r.ageDays!=null&&r.ageDays>=lo&&r.ageDays<=hi));
+    return {label,skus:inB.length,units:inB.reduce((s,r)=>s+r.qty,0),costValue:inB.reduce((s,r)=>s+r.costValue,0)};
+  });
+  // broken size runs, by style-color-width
+  const groups={};
+  for(const r of rows){ (groups[r.group]=groups[r.group]||[]).push(r); }
+  const brokenRuns=[], styleGroups=[];
+  for(const key in groups){
+    const g=groups[key], first=g[0];
+    const inStock=g.filter(r=>r.qty>0);
+    const sizesInStock=[...new Set(inStock.map(r=>r.size).filter(s=>s!=null))].sort((a,b)=>a-b);
+    const corePresent=CORE_SIZES.filter(s=>sizesInStock.includes(s));
+    const coreMissing=CORE_SIZES.filter(s=>!sizesInStock.includes(s));
+    const fringeOnly=sizesInStock.length>0&&corePresent.length===0;
+    const broken=inStock.length>0&&(fringeOnly||corePresent.length<opts.coreMinPresent);
+    const grp={key,brand:first.brand,model:first.model,color:first.color,width:first.width,
+      skuCount:g.length,units:g.reduce((s,r)=>s+r.qty,0),costValue:g.reduce((s,r)=>s+r.costValue,0),
+      sizesInStock,corePresent,coreMissing,fringeOnly,broken,
+      noSaleUnits:g.filter(r=>r.noSale90).reduce((s,r)=>s+r.qty,0),rows:g.slice().sort((a,b)=>(a.size||0)-(b.size||0))};
+    styleGroups.push(grp);
+    if(broken) brokenRuns.push(grp);
+  }
+  brokenRuns.sort((a,b)=>b.costValue-a.costValue);
+  styleGroups.sort((a,b)=>b.costValue-a.costValue);
+  const brokenKeys=new Set(brokenRuns.map(g=>g.key));
+  // markdown candidates: transparent additive score, reasons listed
+  const markdown=[];
+  for(const r of rows){
+    if(r.qty<=0) continue;
+    let score=0; const reasons=[];
+    if(r.ageDays!=null&&r.ageDays>=365){score+=40;reasons.push('received '+r.ageDays+'d ago (≥365)');}
+    else if(r.ageDays!=null&&r.ageDays>=opts.agedDays){score+=25;reasons.push('received '+r.ageDays+'d ago (≥'+opts.agedDays+')');}
+    else if(r.ageDays!=null&&r.ageDays>=90){score+=10;reasons.push('received '+r.ageDays+'d ago');}
+    if(r.cover===Infinity){score+=30;reasons.push('no sales in window — infinite cover');}
+    else if(r.cover!=null&&r.cover>=opts.coverWeeks){score+=25;reasons.push(r.cover.toFixed(1)+' wks cover (≥'+opts.coverWeeks+')');}
+    else if(r.cover!=null&&r.cover>=13){score+=15;reasons.push(r.cover.toFixed(1)+' wks cover');}
+    else if(r.cover!=null&&r.cover>=8){score+=8;reasons.push(r.cover.toFixed(1)+' wks cover');}
+    if(brokenKeys.has(r.group)){score+=20;reasons.push('in a broken size run');}
+    if(r.qty>=10){score+=10;reasons.push(r.qty+' units on hand');}
+    else if(r.qty>=5){score+=5;reasons.push(r.qty+' units on hand');}
+    if(score>=opts.markdownMinScore) markdown.push(Object.assign({},r,{score:Math.min(score,100),reasons}));
+  }
+  markdown.sort((a,b)=>b.score-a.score||b.costValue-a.costValue);
+  // oversell risk
+  const oversell=[];
+  for(const r of rows){
+    const reasons=[]; let level=null;
+    if(r.hasAlloc&&r.allocTotal>r.qty){ level='high'; reasons.push('promised '+r.allocTotal+' across channels vs '+r.qty+' on hand'); }
+    const recentSales=(r.sold30||0)>0;
+    if(r.qty>0&&r.qty<=opts.lowQty&&recentSales&&r.channelsListed>=2){ if(!level)level=r.qty===1?'high':'medium'; reasons.push(r.qty+' left, listed on '+r.channelsListed+' channels, sold '+(r.sold30||0)+' in 30d'); }
+    else if(r.qty>0&&r.qty<=opts.lowQty&&recentSales&&!r.hasAlloc){ if(!level)level='medium'; reasons.push(r.qty+' left and still selling ('+(r.sold30||0)+' in 30d); channel allocation unknown'); }
+    if(r.qty===0&&r.allocTotal>0){ level='high'; if(!reasons.length)reasons.push('zero on hand but still allocated '+r.allocTotal); }
+    if(level) oversell.push(Object.assign({},r,{level,reasons}));
+  }
+  oversell.sort((a,b)=>(a.level===b.level?a.qty-b.qty:a.level==='high'?-1:1));
+  // dead stock: no sale in 90d AND aged past deadDays (unknown-date no-sale counted separately)
+  const dead=rows.filter(r=>r.qty>0&&r.noSale90&&r.ageDays!=null&&r.ageDays>=opts.deadDays);
+  const deadUnknownDate=rows.filter(r=>r.qty>0&&r.noSale90&&r.ageDays==null);
+  const summary={
+    skuCount:rows.length, units:rows.reduce((s,r)=>s+r.qty,0),
+    costValue:rows.reduce((s,r)=>s+r.costValue,0), retailValue:rows.reduce((s,r)=>s+r.retailValue,0),
+    agedUnits:rows.filter(r=>r.ageDays!=null&&r.ageDays>=opts.agedDays).reduce((s,r)=>s+r.qty,0),
+    agedCost:rows.filter(r=>r.ageDays!=null&&r.ageDays>=opts.agedDays).reduce((s,r)=>s+r.costValue,0),
+    brokenRunCount:brokenRuns.length, markdownCount:markdown.length,
+    oversellHigh:oversell.filter(r=>r.level==='high').length, oversellCount:oversell.length,
+    deadSkus:dead.length, deadUnits:dead.reduce((s,r)=>s+r.qty,0),
+    deadCapital:dead.reduce((s,r)=>s+r.costValue,0),
+    deadUnknownSkus:deadUnknownDate.length, deadUnknownCapital:deadUnknownDate.reduce((s,r)=>s+r.costValue,0),
+    dataErrorCount:dataErrors.length,
+    zeroQtySkus:rows.filter(r=>r.qty===0).length
+  };
+  const allocation=allocationByStyle(styleGroups);
+  const allocSummary=allocationSummary(rows);
+  const curves=sizeCurveAnalysis(styleGroups,opts);
+  const transfers=transferSuggestions(rows,opts);
+  const locationMismatches=rows.filter(r=>r.hasStoreData&&r.storeTotal!==r.qty);
+  summary.allocExposureUnits=allocSummary.exposureUnits;
+  summary.allocExposureSkus=allocSummary.exposureSkus;
+  summary.transferCount=transfers.suggestions.length;
+  summary.locationMismatchCount=locationMismatches.length;
+  summary.worstCurveScore=curves.length&&curves[0].score!=null?curves[0].score:null;
+  return {rows,aging,brokenRuns,styleGroups,markdown,oversell,dead,deadUnknownDate,dataErrors,summary,opts,allocation,allocSummary,curves,transfers,locationMismatches};
+}
+
+// ================= EXPANSION: allocation / size curve / transfers =================
+const ALLOC_CHANNELS=[
+  {key:'shopify',label:'Shopify',field:'allocShopify'},
+  {key:'amazon',label:'Amazon',field:'allocAmazon'},
+  {key:'ebay',label:'eBay',field:'allocEbay'},
+  {key:'walmart',label:'Walmart',field:'allocWalmart'},
+  {key:'store',label:'Stores',field:'allocStore'}];
+// SAMPLE healthy size curve (% of units). Replace with the retailer's own sell-through curve.
+const HEALTHY_CURVE={7:3,7.5:5,8:9,8.5:13,9:16,9.5:16,10:14,10.5:10,11:7,11.5:4,12:2,13:0.7,14:0.3};
+const CURVE_SIZES=[7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.5,13,14];
+
+function allocationByStyle(styleGroups){
+  return styleGroups.map(g=>{
+    const channels={};
+    for(const ch of ALLOC_CHANNELS) channels[ch.key]=g.rows.reduce((s,r)=>s+(r[ch.field]||0),0);
+    const promised=ALLOC_CHANNELS.reduce((s,ch)=>s+channels[ch.key],0);
+    const exposureUnits=g.rows.reduce((s,r)=>s+Math.max(0,(r.allocTotal||0)-r.qty),0);
+    const exposureSkus=g.rows.filter(r=>(r.allocTotal||0)>r.qty).length;
+    return {key:g.key,brand:g.brand,model:g.model,color:g.color,width:g.width,
+      onHand:g.units,channels,promised,unallocated:g.units-promised,
+      promisedPct:g.units>0?promised/g.units*100:(promised>0?Infinity:0),
+      exposureUnits,exposureSkus};
+  }).sort((a,b)=>b.exposureUnits-a.exposureUnits||b.promised-a.promised);
+}
+function allocationSummary(rows){
+  const channels={};
+  for(const ch of ALLOC_CHANNELS) channels[ch.key]=rows.reduce((s,r)=>s+(r[ch.field]||0),0);
+  const promised=ALLOC_CHANNELS.reduce((s,ch)=>s+channels[ch.key],0);
+  const onHand=rows.reduce((s,r)=>s+r.qty,0);
+  return {channels,promised,onHand,unallocated:onHand-promised,
+    exposureUnits:rows.reduce((s,r)=>s+Math.max(0,(r.allocTotal||0)-r.qty),0),
+    exposureSkus:rows.filter(r=>(r.allocTotal||0)>r.qty).length,
+    hasAlloc:rows.some(r=>r.hasAlloc)};
+}
+
+function sizeCurveAnalysis(styleGroups,opts){
+  opts=Object.assign({curveOverPp:10},opts||{});
+  return styleGroups.map(g=>{
+    const total=g.units;
+    const sizes=[...new Set(CURVE_SIZES.concat(g.rows.map(r=>r.size).filter(s=>s!=null)))].sort((a,b)=>a-b);
+    const bySize=sizes.map(size=>{
+      const units=g.rows.filter(r=>r.size===size).reduce((s,r)=>s+r.qty,0);
+      const actualPct=total>0?units/total*100:0;
+      const expectedPct=HEALTHY_CURVE[size]||0;
+      return {size,units,actualPct,expectedPct,deviationPp:actualPct-expectedPct,
+        core:CORE_SIZES.includes(size),fringe:size<8||size>12};
+    });
+    const deviationIndex=bySize.reduce((s,b)=>s+Math.abs(b.deviationPp),0)/2; // pp, 0..100
+    const missingCore=bySize.filter(b=>b.core&&b.units===0).map(b=>b.size);
+    const thinCore=total>=20?bySize.filter(b=>b.core&&b.units>0&&b.actualPct<b.expectedPct*0.5)
+      .map(b=>({size:b.size,units:b.units,actualPct:b.actualPct,expectedPct:b.expectedPct})):[];
+    const overWeighted=bySize.filter(b=>b.units>0&&(b.deviationPp>=opts.curveOverPp||
+      (b.fringe&&b.expectedPct>0&&b.actualPct>=b.expectedPct*2.5&&b.units>=5)))
+      .map(b=>({size:b.size,units:b.units,actualPct:b.actualPct,expectedPct:b.expectedPct,deviationPp:b.deviationPp,fringe:b.fringe}));
+    const fringeUnits=bySize.filter(b=>b.fringe).reduce((s,b)=>s+b.units,0);
+    const fringeExpectedPct=bySize.filter(b=>b.fringe).reduce((s,b)=>s+b.expectedPct,0);
+    return {key:g.key,brand:g.brand,model:g.model,color:g.color,width:g.width,totalUnits:total,
+      bySize,deviationIndex,score:total>0?Math.max(0,Math.round(100-deviationIndex)):null,
+      missingCore,thinCore,overWeighted,
+      fringeUnits,fringePct:total>0?fringeUnits/total*100:0,fringeExpectedPct};
+  }).sort((a,b)=>(a.score==null?999:a.score)-(b.score==null?999:b.score)||b.totalUnits-a.totalUnits);
+}
+
+function transferSuggestions(rows,opts){
+  opts=Object.assign({donorKeep:2,overstockQty:8},opts||{});
+  const donorKeep=Math.max(0,opts.donorKeep);
+  const locations=[...new Set(rows.flatMap(r=>Object.keys(r.storeQtys||{})))];
+  if(!locations.length) return {suggestions:[],locations:[],hasStoreData:false};
+  const groups={};
+  for(const r of rows){ (groups[r.group]=groups[r.group]||[]).push(r); }
+  const found=new Map();
+  function add(sug){
+    const k=[sug.sku,sug.from,sug.to].join('|');
+    if(found.has(k)){const prev=found.get(k);
+      prev.qty=Math.max(prev.qty,sug.qty); prev.priority=Math.min(prev.priority,sug.priority);
+      if(!prev.reasons.includes(sug.reason))prev.reasons.push(sug.reason);}
+    else found.set(k,Object.assign({},sug,{reasons:[sug.reason]}));
+  }
+  for(const key in groups){
+    const g=groups[key], first=g[0];
+    const styleAt={}, corePresentAt={};
+    for(const loc of locations){
+      styleAt[loc]=g.reduce((s,r)=>s+((r.storeQtys||{})[loc]||0),0);
+      corePresentAt[loc]=CORE_SIZES.filter(sz=>g.some(r=>r.size===sz&&((r.storeQtys||{})[loc]||0)>0)).length;
+    }
+    // 1) complete a broken core run at a location that carries the style
+    for(const to of locations){
+      if(/^warehouse$/i.test(to)) continue; // warehouse is a donor, not a broken-run recipient
+      if(styleAt[to]<=0||corePresentAt[to]<2) continue; // store doesn't carry it — not a broken run, a ranging decision
+      for(const size of CORE_SIZES){
+        const recipQty=g.filter(r=>r.size===size).reduce((s,r)=>s+((r.storeQtys||{})[to]||0),0);
+        if(recipQty>0) continue;
+        const sizeRow=g.find(r=>r.size===size);
+        const donors=!sizeRow?[]:locations.filter(l=>l!==to)
+          .map(from=>({row:sizeRow,from,donorQty:(sizeRow.storeQtys||{})[from]||0}))
+          .filter(d=>d.donorQty>donorKeep)
+          .sort((a,b)=>b.donorQty-a.donorQty);
+        if(!donors.length) continue;
+        const d=donors[0], move=Math.min(2,d.donorQty-donorKeep);
+        add({priority:1,sku:d.row.sku,brand:first.brand,model:first.model,color:first.color,width:first.width,
+          size,from:d.from,to,qty:move,donorQty:d.donorQty,recipientQty:0,
+          reason:'Completes broken run at '+to+': core size '+size+' is out there while '+d.from+' holds '+d.donorQty+' (keeps '+(d.donorQty-move)+')'});
+      }
+    }
+    // 2) relieve overstock: a location holds 8+ of a size another carrying location is (nearly) out of
+    for(const r of g){
+      if(r.size==null) continue;
+      for(const from of locations){
+        const donorQty=(r.storeQtys||{})[from]||0;
+        if(donorQty<opts.overstockQty) continue;
+        const recipients=locations.filter(l=>l!==from&&styleAt[l]>0)
+          .map(to=>({to,qty:(r.storeQtys||{})[to]||0}))
+          .filter(x=>x.qty<=1).sort((a,b)=>(/^warehouse$/i.test(a.to)?1:0)-(/^warehouse$/i.test(b.to)?1:0)||a.qty-b.qty);
+        if(!recipients.length) continue;
+        const rec=recipients[0];
+        const move=Math.min(3,Math.floor((donorQty-rec.qty)/2),donorQty-donorKeep);
+        if(move<1) continue;
+        add({priority:2,sku:r.sku,brand:first.brand,model:first.model,color:first.color,width:first.width,
+          size:r.size,from,to:rec.to,qty:move,donorQty,recipientQty:rec.qty,
+          reason:'Relieves overstock at '+from+': '+donorQty+' of size '+r.size+' there vs '+rec.qty+' at '+rec.to+' (donor keeps '+(donorQty-move)+')'});
+      }
+    }
+  }
+  const suggestions=[...found.values()].sort((a,b)=>a.priority-b.priority||b.qty-a.qty||
+    (a.brand+a.model).localeCompare(b.brand+b.model)||a.size-b.size);
+  return {suggestions,locations,hasStoreData:true};
+}
+
+
+/* --- Wave-2: purchase-order suggestions from cover + broken runs --- */
+/* Suggest a buy quantity per SKU whose cover will run out inside
+   leadTime + target cover. Only SKUs with a real sales rate are suggested;
+   zero-rate and data-error rows are excluded and counted, never guessed.
+   Broken-run core sizes get priority 1 (the run cannot sell whole without
+   them); fringe sizes are never suggested above a small cap. */
+function purchaseOrderSuggestions(records,opts){
+  const o=Object.assign({targetWeeks:8,leadTimeWeeks:4,fringeCap:4,coreMinPresent:4},opts||{});
+  const horizon=o.targetWeeks+o.leadTimeWeeks;
+  const valid=(records||[]).filter(r=>r.qty>=0);
+  const groups={};
+  for(const r of valid){const k=groupKey(r);(groups[k]=groups[k]||[]).push(r);}
+  const brokenKeys=new Set(), missingCoreByKey={};
+  for(const k in groups){
+    const inStock=groups[k].filter(r=>r.qty>0).map(r=>r.size);
+    const corePresent=CORE_SIZES.filter(s=>inStock.includes(s));
+    missingCoreByKey[k]=CORE_SIZES.filter(s=>!inStock.includes(s));
+    if(inStock.length&&corePresent.length<o.coreMinPresent)brokenKeys.add(k);
+  }
+  let excludedNoRate=0, excludedCovered=0;
+  const suggestions=[];
+  for(const r of valid){
+    const rate=weeklyRate(r);
+    if(rate==null||rate<=0){excludedNoRate++;continue;}
+    const cover=weeksCover(r);
+    if(cover!=null&&cover>=horizon){excludedCovered++;continue;}
+    const need=Math.ceil(rate*horizon-r.qty);
+    if(need<=0){excludedCovered++;continue;}
+    const isCore=CORE_SIZES.includes(r.size);
+    const fillsMissingCore=isCore&&missingCoreByKey[groupKey(r)].includes(r.size);
+    let qty=need; const reasons=[];
+    reasons.push((cover==null?'cover unknown':cover.toFixed(1)+' wks cover')+' < '+horizon+' wk horizon ('+o.leadTimeWeeks+' lead + '+o.targetWeeks+' target, SAMPLE defaults)');
+    reasons.push('sells ~'+rate.toFixed(1)+'/wk, '+r.qty+' on hand');
+    if(fillsMissingCore)reasons.push('fills missing core size '+r.size+' in a '+(brokenKeys.has(groupKey(r))?'broken':'thin')+' run');
+    if(!isCore&&qty>o.fringeCap){qty=o.fringeCap;reasons.push('fringe size capped at '+o.fringeCap+' (SAMPLE cap)');}
+    suggestions.push({sku:r.sku,brand:r.brand,model:r.model,color:r.color,width:r.width,
+      size:r.size,qtyOnHand:r.qty,weeklyRate:Math.round(rate*10)/10,
+      coverWeeks:cover==null?null:Math.round(cover*10)/10,suggestedQty:qty,
+      estCost:Math.round(qty*(r.unitCost||0)),priority:fillsMissingCore?1:(cover!=null&&cover<o.leadTimeWeeks?1:2),
+      reasons});
+  }
+  suggestions.sort((a,b)=>a.priority-b.priority||(a.coverWeeks??99)-(b.coverWeeks??99)||b.suggestedQty-a.suggestedQty);
+  return {suggestions,horizonWeeks:horizon,excludedNoRate,excludedCovered,
+    totalUnits:suggestions.reduce((s,x)=>s+x.suggestedQty,0),
+    totalEstCost:suggestions.reduce((s,x)=>s+x.estCost,0)};
+}
+function poSuggestionsToCSV(result){
+  const head='Priority,SKU,Brand,Model,Color,Width,Size,On hand,Weekly rate,Cover weeks,Suggested qty,Est cost (sample $),Reasons';
+  return head+'\n'+(result.suggestions||[]).map(s=>[s.priority,s.sku,s.brand,s.model,s.color,s.width,s.size,
+    s.qtyOnHand,s.weeklyRate,s.coverWeeks==null?'':s.coverWeeks,s.suggestedQty,s.estCost,s.reasons.join('; ')]
+    .map(csvCell).join(',')).join('\n')+'\n';
+}
+
+if(typeof module!=='undefined'&&module.exports){module.exports={parseCSV,mapHeaders,parseInventory,computeInventory,weeklyRate,weeksCover,CORE_SIZES,ALLOC_CHANNELS,HEALTHY_CURVE,allocationByStyle,allocationSummary,sizeCurveAnalysis,transferSuggestions,purchaseOrderSuggestions,poSuggestionsToCSV};}
+
+const SAMPLE_CSV="SKU,Brand,Model,Size,Width,Color,Qty On Hand,Alloc Shopify,Alloc Amazon,Alloc eBay,Alloc Walmart,Alloc Store,Unit Cost,Retail,Last Received Date,Units Sold Last 30 Days,Units Sold Last 90 Days,Warehouse Qty,Store A Qty,Store B Qty,Store C Qty\r\nHOK-CLIFTON9-7M-1,Hoka,Clifton 9,7,M,\"Black, White\",4,1,1,0,0,0,82,145,2026-10-02,0,0,1,0,1,2\r\nHOK-CLIFTON9-7_5M-2,Hoka,Clifton 9,7.5,M,\"Black, White\",3,1,1,0,0,0,82,145,2026-11-13,1,4,1,0,0,2\r\nHOK-CLIFTON9-8M-3,Hoka,Clifton 9,8,M,\"Black, White\",5,2,2,0,0,0,82,145,2026-09-22,5,15,2,1,1,1\r\nHOK-CLIFTON9-8_5M-4,Hoka,Clifton 9,8.5,M,\"Black, White\",9,3,3,0,1,0,82,145,2026-11-15,8,26,4,2,2,1\r\nHOK-CLIFTON9-9M-5,Hoka,Clifton 9,9,M,\"Black, White\",12,4,4,0,1,2,82,145,2026-11-16,8,24,3,0,7,2\r\nHOK-CLIFTON9-9_5M-6,Hoka,Clifton 9,9.5,M,\"Black, White\",4,1,1,0,0,0,82,145,2026-10-26,10,33,2,1,1,0\r\nHOK-CLIFTON9-10M-7,Hoka,Clifton 9,10,M,\"Black, White\",8,3,3,0,1,0,82,145,2026-10-01,10,32,2,0,5,1\r\nHOK-CLIFTON9-10_5M-8,Hoka,Clifton 9,10.5,M,\"Black, White\",7,2,2,0,1,0,82,145,2026-11-13,9,29,3,2,1,1\r\nHOK-CLIFTON9-11M-9,Hoka,Clifton 9,11,M,\"Black, White\",12,4,4,0,1,2,82,145,2026-10-26,7,22,6,3,2,1\r\nHOK-CLIFTON9-11_5M-10,Hoka,Clifton 9,11.5,M,\"Black, White\",12,4,4,0,1,2,82,145,2026-10-22,4,12,6,3,2,1\r\nHOK-CLIFTON9-12M-11,Hoka,Clifton 9,12,M,\"Black, White\",12,4,4,0,1,2,82,145,2026-09-25,7,24,6,3,2,1\r\nHOK-CLIFTON9-13M-12,Hoka,Clifton 9,13,M,\"Black, White\",4,1,1,0,0,0,82,145,2026-10-31,1,6,1,0,1,2\r\nHOK-CLIFTON9-14M-13,Hoka,Clifton 9,14,M,\"Black, White\",1,0,0,0,0,0,82,145,2026-10-05,0,2,0,0,0,1\r\nHOK-CLIFTON9-7M-14,Hoka,Clifton 9,7,M,Dune / Oxford Tan,4,1,1,0,0,0,82,145,2026-09-18,2,7,1,0,1,2\r\nHOK-CLIFTON9-7_5M-15,Hoka,Clifton 9,7.5,M,Dune / Oxford Tan,4,1,1,0,0,0,82,145,2026-10-18,1,4,1,0,1,2\r\nHOK-CLIFTON9-8M-16,Hoka,Clifton 9,8,M,Dune / Oxford Tan,12,4,4,0,1,2,82,145,2026-09-29,9,29,3,5,3,1\r\nHOK-CLIFTON9-8_5M-17,Hoka,Clifton 9,8.5,M,Dune / Oxford Tan,12,4,4,0,1,2,82,145,2026-11-16,8,25,3,5,3,1\r\nHOK-CLIFTON9-9M-18,Hoka,Clifton 9,9,M,Dune / Oxford Tan,10,4,4,0,1,1,82,145,2026-11-18,8,26,3,0,6,1\r\nHOK-CLIFTON9-9_5M-19,Hoka,Clifton 9,9.5,M,Dune / Oxford Tan,7,2,2,0,1,0,82,145,2026-09-24,3,11,1,3,2,1\r\nHOK-CLIFTON9-10M-20,Hoka,Clifton 9,10,M,Dune / Oxford Tan,6,2,2,0,1,0,82,145,2026-09-17,10,31,2,0,3,1\r\nHOK-CLIFTON9-10_5M-21,Hoka,Clifton 9,10.5,M,Dune / Oxford Tan,11,4,4,0,1,2,82,145,2026-10-17,5,15,2,5,3,1\r\nHOK-CLIFTON9-11M-22,Hoka,Clifton 9,11,M,Dune / Oxford Tan,4,1,1,0,0,0,82,145,2026-10-27,3,11,1,2,1,0\r\nHOK-CLIFTON9-11_5M-23,Hoka,Clifton 9,11.5,M,Dune / Oxford Tan,13,5,5,0,1,2,82,145,2026-10-07,7,24,3,6,3,1\r\nHOK-CLIFTON9-12M-24,Hoka,Clifton 9,12,M,Dune / Oxford Tan,13,5,5,0,1,2,82,145,2026-10-20,4,14,3,6,3,1\r\nHOK-CLIFTON9-13M-25,Hoka,Clifton 9,13,M,Dune / Oxford Tan,4,1,1,0,0,0,82,145,2026-10-14,1,3,1,0,1,2\r\nHOK-CLIFTON9-14M-26,Hoka,Clifton 9,14,M,Dune / Oxford Tan,2,0,0,0,0,0,82,145,2026-10-10,0,0,1,0,0,1\r\nHOK-BONDI8-72E-27,Hoka,Bondi 8,7,2E,Black / Black,2,0,0,0,0,0,96,165,2026-11-10,0,2,1,0,0,1\r\nHOK-BONDI8-7_52E-28,Hoka,Bondi 8,7.5,2E,Black / Black,4,1,1,0,0,0,96,165,2026-11-20,0,3,1,0,1,2\r\nHOK-BONDI8-82E-29,Hoka,Bondi 8,8,2E,Black / Black,5,2,2,0,0,0,96,165,2026-09-19,6,19,1,1,2,1\r\nHOK-BONDI8-8_52E-30,Hoka,Bondi 8,8.5,2E,Black / Black,4,1,1,0,0,0,96,165,2026-11-18,10,33,1,2,0,1\r\nHOK-BONDI8-92E-31,Hoka,Bondi 8,9,2E,Black / Black,8,3,3,0,1,0,96,165,2026-10-29,7,23,2,1,4,1\r\nHOK-BONDI8-9_52E-32,Hoka,Bondi 8,9.5,2E,Black / Black,8,3,3,0,1,0,96,165,2026-11-01,6,18,2,1,4,1\r\nHOK-BONDI8-102E-33,Hoka,Bondi 8,10,2E,Black / Black,8,3,3,0,1,0,96,165,2026-11-20,6,20,2,1,4,1\r\nHOK-BONDI8-10_52E-34,Hoka,Bondi 8,10.5,2E,Black / Black,12,4,4,0,1,2,96,165,2026-09-25,9,27,3,2,5,2\r\nHOK-BONDI8-112E-35,Hoka,Bondi 8,11,2E,Black / Black,6,2,2,0,1,0,96,165,2026-11-18,10,30,2,3,0,1\r\nHOK-BONDI8-11_52E-36,Hoka,Bondi 8,11.5,2E,Black / Black,13,5,5,0,1,2,96,165,2026-10-06,8,27,3,2,6,2\r\nHOK-BONDI8-122E-37,Hoka,Bondi 8,12,2E,Black / Black,7,2,2,0,1,0,96,165,2026-11-05,8,24,2,1,3,1\r\nHOK-BONDI8-132E-38,Hoka,Bondi 8,13,2E,Black / Black,4,1,1,0,0,0,96,165,2026-10-14,0,0,1,0,1,2\r\nHOK-BONDI8-142E-39,Hoka,Bondi 8,14,2E,Black / Black,4,1,1,0,0,0,96,165,2026-10-18,0,0,1,0,1,2\r\nBRO-GHOST15-7M-40,Brooks,Ghost 15,7,M,Peacoat / Pearl,4,1,1,0,0,0,74,140,2026-11-18,0,2,1,0,1,2\r\nBRO-GHOST15-7_5M-41,Brooks,Ghost 15,7.5,M,Peacoat / Pearl,1,0,0,0,0,0,74,140,2026-11-12,1,6,0,0,0,1\r\nBRO-GHOST15-8M-42,Brooks,Ghost 15,8,M,Peacoat / Pearl,12,4,4,0,1,2,74,140,2026-10-11,9,29,7,3,1,1\r\nBRO-GHOST15-8_5M-43,Brooks,Ghost 15,8.5,M,Peacoat / Pearl,9,3,3,0,1,0,74,140,2026-10-26,8,27,5,2,1,1\r\nBRO-GHOST15-9M-44,Brooks,Ghost 15,9,M,Peacoat / Pearl,4,1,1,0,0,0,74,140,2026-09-29,6,20,1,0,2,1\r\nBRO-GHOST15-9_5M-45,Brooks,Ghost 15,9.5,M,Peacoat / Pearl,6,2,2,0,1,0,74,140,2026-09-17,10,33,3,1,1,1\r\nBRO-GHOST15-10M-46,Brooks,Ghost 15,10,M,Peacoat / Pearl,12,4,4,0,1,2,74,140,2026-09-17,4,15,3,0,7,2\r\nBRO-GHOST15-10_5M-47,Brooks,Ghost 15,10.5,M,Peacoat / Pearl,9,3,3,0,1,0,74,140,2026-11-03,8,24,5,2,1,1\r\nBRO-GHOST15-11M-48,Brooks,Ghost 15,11,M,Peacoat / Pearl,13,5,5,0,1,2,74,140,2026-10-19,5,18,8,3,1,1\r\nBRO-GHOST15-11_5M-49,Brooks,Ghost 15,11.5,M,Peacoat / Pearl,4,1,1,0,0,0,74,140,2026-10-08,6,20,2,1,1,0\r\nBRO-GHOST15-12M-50,Brooks,Ghost 15,12,M,Peacoat / Pearl,13,5,5,0,1,2,74,140,2026-10-03,5,17,8,3,1,1\r\nBRO-GHOST15-13M-51,Brooks,Ghost 15,13,M,Peacoat / Pearl,1,0,0,0,0,0,74,140,2026-09-23,1,6,0,0,0,1\r\nBRO-GHOST15-14M-52,Brooks,Ghost 15,14,M,Peacoat / Pearl,4,1,1,0,0,0,74,140,2026-10-02,2,7,1,0,1,2\r\nBRO-ADRENALI-72E-53,Brooks,Adrenaline GTS 23,7,2E,Alloy / White,1,1,1,0,1,0,78,140,2026-10-20,0,3,0,0,0,1\r\nBRO-ADRENALI-7_52E-54,Brooks,Adrenaline GTS 23,7.5,2E,Alloy / White,1,1,1,0,1,0,78,140,2026-09-06,0,0,0,0,0,1\r\nBRO-ADRENALI-82E-55,Brooks,Adrenaline GTS 23,8,2E,Alloy / White,3,1,1,0,0,0,78,140,2026-08-25,3,9,1,1,1,0\r\nBRO-ADRENALI-8_52E-56,Brooks,Adrenaline GTS 23,8.5,2E,Alloy / White,2,2,2,0,1,0,78,140,2026-10-20,5,15,1,1,0,0\r\nBRO-ADRENALI-92E-57,Brooks,Adrenaline GTS 23,9,2E,Alloy / White,6,2,2,0,1,0,78,140,2026-10-17,3,10,3,1,1,1\r\nBRO-ADRENALI-9_52E-58,Brooks,Adrenaline GTS 23,9.5,2E,Alloy / White,5,2,2,0,0,0,78,140,2026-10-08,7,23,2,1,1,1\r\nBRO-ADRENALI-102E-59,Brooks,Adrenaline GTS 23,10,2E,Alloy / White,4,1,1,0,0,0,78,140,2026-10-28,6,21,2,1,1,0\r\nBRO-ADRENALI-10_52E-60,Brooks,Adrenaline GTS 23,10.5,2E,Alloy / White,2,2,2,0,1,0,78,140,2026-11-04,5,18,1,1,0,0\r\nBRO-ADRENALI-112E-61,Brooks,Adrenaline GTS 23,11,2E,Alloy / White,1,1,1,0,1,0,78,140,2026-09-28,2,7,1,0,0,0\r\nBRO-ADRENALI-11_52E-62,Brooks,Adrenaline GTS 23,11.5,2E,Alloy / White,1,1,1,0,1,0,78,140,2026-09-06,2,6,1,0,0,0\r\nBRO-ADRENALI-122E-63,Brooks,Adrenaline GTS 23,12,2E,Alloy / White,6,2,2,0,1,0,78,140,2026-09-23,5,18,3,1,1,1\r\nBRO-ADRENALI-132E-64,Brooks,Adrenaline GTS 23,13,2E,Alloy / White,2,2,2,0,1,0,78,140,2026-08-18,0,3,1,0,0,1\r\nBRO-ADRENALI-142E-65,Brooks,Adrenaline GTS 23,14,2E,Alloy / White,3,1,1,0,0,0,78,140,2026-08-19,0,0,1,0,0,2\r\nNEW-FRESHFOA-7M-66,New Balance,Fresh Foam X 1080v13,7,M,Grey Matter,2,0,0,0,0,0,94,165,2026-09-26,1,5,1,0,0,1\r\nNEW-FRESHFOA-7_5M-67,New Balance,Fresh Foam X 1080v13,7.5,M,Grey Matter,3,1,1,0,0,0,94,165,2026-09-18,2,6,1,0,0,2\r\nNEW-FRESHFOA-8M-68,New Balance,Fresh Foam X 1080v13,8,M,Grey Matter,9,3,3,0,1,0,94,165,2026-09-17,10,32,2,4,2,1\r\nNEW-FRESHFOA-8_5M-69,New Balance,Fresh Foam X 1080v13,8.5,M,Grey Matter,4,1,1,0,0,0,94,165,2026-10-06,5,16,1,2,1,0\r\nNEW-FRESHFOA-9M-70,New Balance,Fresh Foam X 1080v13,9,M,Grey Matter,11,4,4,0,1,2,94,165,2026-10-27,9,29,2,5,3,1\r\nNEW-FRESHFOA-9_5M-71,New Balance,Fresh Foam X 1080v13,9.5,M,Grey Matter,13,5,5,0,1,2,94,165,2026-10-13,4,13,3,6,3,1\r\nNEW-FRESHFOA-10M-72,New Balance,Fresh Foam X 1080v13,10,M,Grey Matter,10,4,4,0,1,1,94,165,2026-09-16,8,24,2,5,2,1\r\nNEW-FRESHFOA-10_5M-73,New Balance,Fresh Foam X 1080v13,10.5,M,Grey Matter,13,5,5,0,1,2,94,165,2026-11-19,5,15,3,6,3,1\r\nNEW-FRESHFOA-11M-74,New Balance,Fresh Foam X 1080v13,11,M,Grey Matter,9,3,3,0,1,0,94,165,2026-11-17,8,27,2,4,2,1\r\nNEW-FRESHFOA-11_5M-75,New Balance,Fresh Foam X 1080v13,11.5,M,Grey Matter,9,3,3,0,1,0,94,165,2026-10-05,10,31,2,4,2,1\r\nNEW-FRESHFOA-12M-76,New Balance,Fresh Foam X 1080v13,12,M,Grey Matter,8,3,3,0,1,0,94,165,2026-10-26,9,30,2,3,2,1\r\nNEW-FRESHFOA-13M-77,New Balance,Fresh Foam X 1080v13,13,M,Grey Matter,1,0,0,0,0,0,94,165,2026-09-24,2,7,0,0,0,1\r\nNEW-FRESHFOA-14M-78,New Balance,Fresh Foam X 1080v13,14,M,Grey Matter,2,0,0,0,0,0,94,165,2026-10-21,2,6,1,0,0,1\r\nNEW-FRESHFOA-74E-79,New Balance,Fresh Foam 880v14,7,4E,Black / Sea Salt,4,1,1,1,0,0,80,140,2026-01-15,0,2,2,1,0,1\r\nNEW-FRESHFOA-7_54E-80,New Balance,Fresh Foam 880v14,7.5,4E,Black / Sea Salt,6,2,2,1,1,0,80,140,2026-01-23,1,5,3,1,1,1\r\nNEW-FRESHFOA-84E-81,New Balance,Fresh Foam 880v14,8,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-02-25,1,4,0,0,0,0\r\nNEW-FRESHFOA-8_54E-82,New Balance,Fresh Foam 880v14,8.5,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-03-11,0,0,0,0,0,0\r\nNEW-FRESHFOA-94E-83,New Balance,Fresh Foam 880v14,9,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-03-16,1,3,0,0,0,0\r\nNEW-FRESHFOA-9_54E-84,New Balance,Fresh Foam 880v14,9.5,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-05-25,0,3,0,0,0,0\r\nNEW-FRESHFOA-104E-85,New Balance,Fresh Foam 880v14,10,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-01-16,0,3,0,0,0,0\r\nNEW-FRESHFOA-10_54E-86,New Balance,Fresh Foam 880v14,10.5,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-01-23,0,0,0,0,0,0\r\nNEW-FRESHFOA-114E-87,New Balance,Fresh Foam 880v14,11,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-01-07,1,5,0,0,0,0\r\nNEW-FRESHFOA-11_54E-88,New Balance,Fresh Foam 880v14,11.5,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-05-04,0,0,0,0,0,0\r\nNEW-FRESHFOA-124E-89,New Balance,Fresh Foam 880v14,12,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-01-04,0,0,0,0,0,0\r\nNEW-FRESHFOA-134E-90,New Balance,Fresh Foam 880v14,13,4E,Black / Sea Salt,4,1,1,1,0,0,80,140,2026-05-16,1,6,2,1,0,1\r\nNEW-FRESHFOA-144E-91,New Balance,Fresh Foam 880v14,14,4E,Black / Sea Salt,7,2,2,1,1,0,80,140,2026-03-10,1,5,4,1,0,2\r\nSAU-RIDE17-7M-92,Saucony,Ride 17,7,M,Sage / Citron,3,1,1,0,0,0,76,140,2026-02-25,1,5,2,0,0,1\r\nSAU-RIDE17-7_5M-93,Saucony,Ride 17,7.5,M,Sage / Citron,3,1,1,0,0,0,76,140,2026-01-25,1,5,2,0,0,1\r\nSAU-RIDE17-8M-94,Saucony,Ride 17,8,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-03-13,0,1,0,0,0,0\r\nSAU-RIDE17-8_5M-95,Saucony,Ride 17,8.5,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-01-23,1,3,0,0,0,0\r\nSAU-RIDE17-9M-96,Saucony,Ride 17,9,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-05-02,0,3,0,0,0,0\r\nSAU-RIDE17-9_5M-97,Saucony,Ride 17,9.5,M,Sage / Citron,14,5,5,2,1,2,76,140,2026-05-12,0,3,8,1,1,4\r\nSAU-RIDE17-10M-98,Saucony,Ride 17,10,M,Sage / Citron,0,0,0,0,0,0,76,140,2025-11-14,1,3,0,0,0,0\r\nSAU-RIDE17-10_5M-99,Saucony,Ride 17,10.5,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-04-01,0,2,0,0,0,0\r\nSAU-RIDE17-11M-100,Saucony,Ride 17,11,M,Sage / Citron,12,4,4,2,1,2,76,140,2026-03-06,0,3,7,1,1,3\r\nSAU-RIDE17-11_5M-101,Saucony,Ride 17,11.5,M,Sage / Citron,17,6,6,2,1,2,76,140,2026-01-30,1,6,9,2,2,4\r\nSAU-RIDE17-12M-102,Saucony,Ride 17,12,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-01-18,0,0,0,0,0,0\r\nSAU-RIDE17-13M-103,Saucony,Ride 17,13,M,Sage / Citron,2,0,0,0,0,0,76,140,2026-04-10,0,2,1,0,0,1\r\nSAU-RIDE17-14M-104,Saucony,Ride 17,14,M,Sage / Citron,4,1,1,1,0,0,76,140,2025-12-13,1,6,2,1,0,1\r\nSAU-TRIUMPH2-7M-105,Saucony,Triumph 21,7,M,Alloy / Carbon,3,1,1,0,0,0,88,160,2025-10-15,0,0,2,0,0,1\r\nSAU-TRIUMPH2-7_5M-106,Saucony,Triumph 21,7.5,M,Alloy / Carbon,2,0,0,0,0,0,88,160,2025-03-18,0,0,1,0,0,1\r\nSAU-TRIUMPH2-8M-107,Saucony,Triumph 21,8,M,Alloy / Carbon,5,2,2,1,0,0,88,160,2025-03-23,0,0,3,1,0,1\r\nSAU-TRIUMPH2-8_5M-108,Saucony,Triumph 21,8.5,M,Alloy / Carbon,4,1,1,1,0,0,88,160,2025-07-01,0,0,2,1,0,1\r\nSAU-TRIUMPH2-9M-109,Saucony,Triumph 21,9,M,Alloy / Carbon,10,4,4,2,1,1,88,160,2025-08-09,0,0,6,1,1,2\r\nSAU-TRIUMPH2-9_5M-110,Saucony,Triumph 21,9.5,M,Alloy / Carbon,10,4,4,2,1,1,88,160,2025-06-01,0,0,6,1,1,2\r\nSAU-TRIUMPH2-10M-111,Saucony,Triumph 21,10,M,Alloy / Carbon,5,2,2,1,0,0,88,160,2025-11-17,0,0,3,1,0,1\r\nSAU-TRIUMPH2-10_5M-112,Saucony,Triumph 21,10.5,M,Alloy / Carbon,7,2,2,1,1,0,88,160,2025-11-18,0,0,4,1,0,2\r\nSAU-TRIUMPH2-11M-113,Saucony,Triumph 21,11,M,Alloy / Carbon,8,3,3,1,1,0,88,160,2025-11-23,0,0,4,1,1,2\r\nSAU-TRIUMPH2-11_5M-114,Saucony,Triumph 21,11.5,M,Alloy / Carbon,4,1,1,1,0,0,88,160,2025-05-01,0,0,2,1,0,1\r\nSAU-TRIUMPH2-12M-115,Saucony,Triumph 21,12,M,Alloy / Carbon,2,0,0,0,0,0,88,160,2025-07-23,0,0,1,0,0,1\r\nSAU-TRIUMPH2-13M-116,Saucony,Triumph 21,13,M,Alloy / Carbon,6,2,2,1,1,0,88,160,2025-03-30,0,0,3,1,1,1\r\nSAU-TRIUMPH2-14M-117,Saucony,Triumph 21,14,M,Alloy / Carbon,2,0,0,0,0,0,88,160,2025-05-01,0,0,1,0,0,1\r\nALT-TORIN7-7M-118,Altra,Torin 7,7,M,Navy / Coral,4,1,1,1,0,0,80,150,2026-03-19,0,3,2,1,0,1\r\nALT-TORIN7-7_5M-119,Altra,Torin 7,7.5,M,Navy / Coral,2,0,0,0,0,0,80,150,2026-03-09,1,3,1,0,0,1\r\nALT-TORIN7-8M-120,Altra,Torin 7,8,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-04-17,1,4,0,0,0,0\r\nALT-TORIN7-8_5M-121,Altra,Torin 7,8.5,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-06-16,1,5,0,0,0,0\r\nALT-TORIN7-9M-122,Altra,Torin 7,9,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-06-13,0,2,0,0,0,0\r\nALT-TORIN7-9_5M-123,Altra,Torin 7,9.5,M,Navy / Coral,1,0,0,0,0,0,80,150,2025-12-28,1,3,1,0,0,0\r\nALT-TORIN7-10M-124,Altra,Torin 7,10,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-01-09,0,2,0,0,0,0\r\nALT-TORIN7-10_5M-125,Altra,Torin 7,10.5,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-03-06,1,5,0,0,0,0\r\nALT-TORIN7-11M-126,Altra,Torin 7,11,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-01-30,0,2,0,0,0,0\r\nALT-TORIN7-11_5M-127,Altra,Torin 7,11.5,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-06-04,0,3,0,0,0,0\r\nALT-TORIN7-12M-128,Altra,Torin 7,12,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-01-20,0,1,0,0,0,0\r\nALT-TORIN7-13M-129,Altra,Torin 7,13,M,Navy / Coral,5,2,2,1,0,0,80,150,2026-01-27,0,3,3,1,0,1\r\nALT-TORIN7-14M-130,Altra,Torin 7,14,M,Navy / Coral,6,2,2,1,1,0,80,150,2026-04-08,1,6,3,1,1,1\r\nON-CLOUDSUR-7M-131,On,Cloudsurfer,7,M,Alloy / Glacier,4,1,1,0,0,0,92,160,2026-10-05,1,4,1,0,1,2\r\nON-CLOUDSUR-7_5M-132,On,Cloudsurfer,7.5,M,Alloy / Glacier,4,1,1,0,0,0,92,160,2026-10-29,0,0,1,0,1,2\r\nON-CLOUDSUR-8M-133,On,Cloudsurfer,8,M,Alloy / Glacier,9,3,3,0,1,0,92,160,2026-11-03,7,21,2,2,4,1\r\nON-CLOUDSUR-8_5M-134,On,Cloudsurfer,8.5,M,Alloy / Glacier,13,5,5,0,1,2,92,160,2026-11-13,5,15,3,2,6,2\r\nON-CLOUDSUR-9M-135,On,Cloudsurfer,9,M,Alloy / Glacier,5,2,2,0,0,0,92,160,2026-10-14,3,12,1,1,2,1\r\nON-CLOUDSUR-9_5M-136,On,Cloudsurfer,9.5,M,Alloy / Glacier,10,4,4,0,1,1,92,160,2026-11-19,3,10,3,2,4,1\r\nON-CLOUDSUR-10M-137,On,Cloudsurfer,10,M,Alloy / Glacier,5,2,2,0,0,0,92,160,2026-10-07,5,15,1,1,2,1\r\nON-CLOUDSUR-10_5M-138,On,Cloudsurfer,10.5,M,Alloy / Glacier,4,1,1,0,0,0,92,160,2026-09-26,10,33,1,1,2,0\r\nON-CLOUDSUR-11M-139,On,Cloudsurfer,11,M,Alloy / Glacier,6,2,2,0,1,0,92,160,2026-11-13,5,16,1,1,3,1\r\nON-CLOUDSUR-11_5M-140,On,Cloudsurfer,11.5,M,Alloy / Glacier,5,2,2,0,0,0,92,160,2026-09-28,8,25,1,1,2,1\r\nON-CLOUDSUR-12M-141,On,Cloudsurfer,12,M,Alloy / Glacier,7,2,2,0,1,0,92,160,2026-10-13,9,30,2,1,3,1\r\nON-CLOUDSUR-13M-142,On,Cloudsurfer,13,M,Alloy / Glacier,3,1,1,0,0,0,92,160,2026-09-17,2,8,1,0,0,2\r\nON-CLOUDSUR-14M-143,On,Cloudsurfer,14,M,Alloy / Glacier,2,0,0,0,0,0,92,160,2026-11-05,1,5,1,0,0,1\r\nOBO-SAWTOOTH-7M-144,Oboz,Sawtooth X Low,7,M,Charcoal / Gray,7,2,2,1,1,0,68,140,2025-05-08,0,0,4,1,0,2\r\nOBO-SAWTOOTH-7_5M-145,Oboz,Sawtooth X Low,7.5,M,Charcoal / Gray,6,2,2,1,1,0,68,140,2025-11-25,0,0,3,1,1,1\r\nOBO-SAWTOOTH-8M-146,Oboz,Sawtooth X Low,8,M,Charcoal / Gray,8,3,3,1,1,0,68,140,2025-03-25,0,0,4,1,1,2\r\nOBO-SAWTOOTH-8_5M-147,Oboz,Sawtooth X Low,8.5,M,Charcoal / Gray,4,1,1,1,0,0,68,140,2025-10-02,0,0,2,1,0,1\r\nOBO-SAWTOOTH-9M-148,Oboz,Sawtooth X Low,9,M,Charcoal / Gray,10,4,4,2,1,1,68,140,2025-09-28,0,0,6,1,1,2\r\nOBO-SAWTOOTH-9_5M-149,Oboz,Sawtooth X Low,9.5,M,Charcoal / Gray,8,3,3,1,1,0,68,140,2025-06-12,0,0,4,1,1,2\r\nOBO-SAWTOOTH-10M-150,Oboz,Sawtooth X Low,10,M,Charcoal / Gray,10,4,4,2,1,1,68,140,2025-09-24,0,0,6,1,1,2\r\nOBO-SAWTOOTH-10_5M-151,Oboz,Sawtooth X Low,10.5,M,Charcoal / Gray,6,2,2,1,1,0,68,140,2025-11-18,0,0,3,1,1,1\r\nOBO-SAWTOOTH-11M-152,Oboz,Sawtooth X Low,11,M,Charcoal / Gray,8,3,3,1,1,0,68,140,2025-04-03,0,0,4,1,1,2\r\nOBO-SAWTOOTH-11_5M-153,Oboz,Sawtooth X Low,11.5,M,Charcoal / Gray,8,3,3,1,1,0,68,140,2025-05-07,0,0,4,1,1,2\r\nOBO-SAWTOOTH-12M-154,Oboz,Sawtooth X Low,12,M,Charcoal / Gray,9,3,3,1,1,0,68,140,2025-08-11,0,0,5,1,1,2\r\nOBO-SAWTOOTH-13M-155,Oboz,Sawtooth X Low,13,M,Charcoal / Gray,2,0,0,0,0,0,68,140,2025-03-24,0,0,1,0,0,1\r\nOBO-SAWTOOTH-14M-156,Oboz,Sawtooth X Low,14,M,Charcoal / Gray,4,1,1,1,0,0,68,140,2025-06-11,0,0,2,1,0,1\r\nHOK-ARAHI7-7B-157,Hoka,Arahi 7,7,B,Stardust / Cosmic Grey,3,1,1,0,0,0,84,145,2026-10-15,1,5,1,0,0,2\r\nHOK-ARAHI7-7_5B-158,Hoka,Arahi 7,7.5,B,Stardust / Cosmic Grey,1,1,1,0,1,0,84,145,2026-08-19,1,6,0,0,0,1\r\nHOK-ARAHI7-8B-159,Hoka,Arahi 7,8,B,Stardust / Cosmic Grey,1,1,1,0,1,0,84,145,2026-09-15,3,9,1,0,0,0\r\nHOK-ARAHI7-8_5B-160,Hoka,Arahi 7,8.5,B,Stardust / Cosmic Grey,5,2,2,0,0,0,84,145,2026-10-01,6,21,2,1,1,1\r\nHOK-ARAHI7-9B-161,Hoka,Arahi 7,9,B,Stardust / Cosmic Grey,2,2,2,0,1,0,84,145,2026-10-09,7,24,1,1,0,0\r\nHOK-ARAHI7-9_5B-162,Hoka,Arahi 7,9.5,B,Stardust / Cosmic Grey,4,1,1,0,0,0,84,145,2026-10-06,5,18,2,1,1,0\r\nHOK-ARAHI7-10B-163,Hoka,Arahi 7,10,B,Stardust / Cosmic Grey,2,2,2,0,1,0,84,145,2026-11-09,2,9,1,1,0,0\r\nHOK-ARAHI7-10_5B-164,Hoka,Arahi 7,10.5,B,Stardust / Cosmic Grey,3,1,1,0,0,0,84,145,2026-11-08,6,21,1,1,1,0\r\nHOK-ARAHI7-11B-165,Hoka,Arahi 7,11,B,Stardust / Cosmic Grey,6,2,2,0,1,0,84,145,2026-10-27,5,18,3,1,1,1\r\nHOK-ARAHI7-11_5B-166,Hoka,Arahi 7,11.5,B,Stardust / Cosmic Grey,4,1,1,0,0,0,84,145,2026-10-01,3,9,2,1,1,0\r\nHOK-ARAHI7-12B-167,Hoka,Arahi 7,12,B,Stardust / Cosmic Grey,2,2,2,0,1,0,84,145,2026-11-09,4,13,1,1,0,0\r\nHOK-ARAHI7-13B-168,Hoka,Arahi 7,13,B,Stardust / Cosmic Grey,1,1,1,0,1,0,84,145,2026-10-25,0,0,0,0,0,1\r\nHOK-ARAHI7-14B-169,Hoka,Arahi 7,14,B,Stardust / Cosmic Grey,3,1,1,0,0,0,84,145,2026-09-01,0,1,1,0,0,2\r\nBRO-GLYCERIN-7M-170,Brooks,Glycerin 21,7,M,White / Grey,3,1,1,0,0,0,90,160,2026-11-04,1,6,1,0,0,2\r\nBRO-GLYCERIN-7_5M-171,Brooks,Glycerin 21,7.5,M,White / Grey,3,1,1,0,0,0,90,160,2026-10-09,2,7,1,0,0,2\r\nBRO-GLYCERIN-8M-172,Brooks,Glycerin 21,8,M,White / Grey,4,1,1,0,0,0,90,160,2026-09-25,4,12,1,2,1,0\r\nBRO-GLYCERIN-8_5M-173,Brooks,Glycerin 21,8.5,M,White / Grey,13,5,5,0,1,2,90,160,2026-11-07,7,23,3,6,3,1\r\nBRO-GLYCERIN-9M-174,Brooks,Glycerin 21,9,M,White / Grey,13,5,5,0,1,2,90,160,2026-11-01,3,12,3,6,3,1\r\nBRO-GLYCERIN-9_5M-175,Brooks,Glycerin 21,9.5,M,White / Grey,5,2,2,0,0,0,90,160,2026-10-06,10,30,1,2,1,1\r\nBRO-GLYCERIN-10M-176,Brooks,Glycerin 21,10,M,White / Grey,4,1,1,0,0,0,90,160,2026-10-15,6,20,1,2,1,0\r\nBRO-GLYCERIN-10_5M-177,Brooks,Glycerin 21,10.5,M,White / Grey,9,3,3,0,1,0,90,160,2026-10-12,8,25,2,4,2,1\r\nBRO-GLYCERIN-11M-178,Brooks,Glycerin 21,11,M,White / Grey,5,2,2,0,0,0,90,160,2026-10-16,5,15,1,2,1,1\r\nBRO-GLYCERIN-11_5M-179,Brooks,Glycerin 21,11.5,M,White / Grey,13,5,5,0,1,2,90,160,2026-11-11,3,9,3,6,3,1\r\nBRO-GLYCERIN-12M-180,Brooks,Glycerin 21,12,M,White / Grey,10,4,4,0,1,1,90,160,2026-10-31,6,18,2,5,2,1\r\nBRO-GLYCERIN-13M-181,Brooks,Glycerin 21,13,M,White / Grey,2,0,0,0,0,0,90,160,2026-09-21,1,6,1,0,0,1\r\nBRO-GLYCERIN-14M-182,Brooks,Glycerin 21,14,M,White / Grey,3,1,1,0,0,0,90,160,2026-10-19,0,3,1,0,0,2\r\nSAMPLE-DATA-ERROR-NEGATIVE,Hoka,Clifton 9,10,M,\"Black, White\",-3,0,0,0,0,0,82,145,2026-11-01,2,6,0,0,0,0\r\nSAMPLE-NO-DATE,Brooks,Ghost 15,11,M,Peacoat / Pearl,7,3,3,0,1,0,74,140,,0,0,4,1,1,1\r\nSAMPLE-FRESH-NO-SALES,On,Cloudsurfer,9.5,M,Alloy / Glacier,12,5,5,0,1,1,92,160,2026-12-05,0,0,3,2,5,2\r\n";
+const SAMPLE_ROWS=185;
+const SAMPLE_AS_OF="2026-12-11";
+// ---------- UI ----------
+const LS='grivet-inventory-truth-digest-';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const fmtCover=c=>c==null?'unknown':c===Infinity?'∞ no sales':c.toFixed(1)+' wks';
+let currentCSV=null,currentLabel='',lastDigest=null,lastErrors=[],lastPO=null;
+
+function opts(){
+  return {today:parseDate($('asOf').value)||new Date(),
+    agedDays:+$('agedDays').value||180, coverWeeks:+$('coverWeeks').value||26,
+    deadDays:+$('deadDays').value||180, lowQty:+$('lowQty').value||2,
+    markdownMinScore:+$('mdScore').value||40, coreMinPresent:4,
+    curveOverPp:+$('curveOverPp').value||10, donorKeep:+$('donorKeep').value||0};
+}
+function savePrefs(){ try{localStorage.setItem(LS+'prefs',JSON.stringify({asOf:$('asOf').value,agedDays:$('agedDays').value,coverWeeks:$('coverWeeks').value,deadDays:$('deadDays').value,lowQty:$('lowQty').value,mdScore:$('mdScore').value,curveOverPp:$('curveOverPp').value,donorKeep:$('donorKeep').value}));}catch(e){} }
+function loadPrefs(){ try{const p=JSON.parse(localStorage.getItem(LS+'prefs')||'null'); if(!p)return;
+  for(const k of ['agedDays','coverWeeks','deadDays','lowQty','mdScore','curveOverPp','donorKeep']) if(p[k]!=null&&$(k))$(k).value=p[k]; }catch(e){} }
+
+function loadCSV(text,label,asOf){
+  currentCSV=text; currentLabel=label;
+  if(asOf) $('asOf').value=asOf;
+  $('dataLabel').textContent=label;
+  render();
+}
+function render(){
+  if(!currentCSV) return;
+  savePrefs();
+  const parsed=parseInventory(currentCSV);
+  lastErrors=parsed.errors;
+  const d=computeInventory(parsed.records,opts());
+  lastDigest=d;
+  const s=d.summary;
+  $('errors').innerHTML=lastErrors.length?'<strong>'+lastErrors.length+' row issue(s) — nothing silently dropped:</strong><ul>'+lastErrors.slice(0,30).map(e=>'<li>Line '+e.line+': '+esc(e.message)+'</li>').join('')+(lastErrors.length>30?'<li>…and '+(lastErrors.length-30)+' more</li>':'')+'</ul>':'';
+  $('cards').innerHTML=[
+    ['SKUs / units',s.skuCount.toLocaleString()+' / '+s.units.toLocaleString(),'on hand in this export',''],
+    ['Inventory at cost (sample $)',money(s.costValue),'retail '+money(s.retailValue),'accent'],
+    ['Aged ≥ '+d.opts.agedDays+'d',s.agedUnits.toLocaleString()+' units',money(s.agedCost)+' at cost','warn'],
+    ['Dead stock capital',money(s.deadCapital),s.deadSkus+' SKUs, '+s.deadUnits+' units, no sale 90d','bad'],
+    ['Broken size runs',s.brokenRunCount,'style-color-width groups missing core sizes','warn'],
+    ['Markdown candidates',s.markdownCount,'score ≥ '+d.opts.markdownMinScore+', ranked below','accent'],
+    ['Oversell risk',s.oversellCount+' SKUs',s.oversellHigh+' high — last pairs promised widely','bad'],
+    ['Data errors',s.dataErrorCount,'negative qty etc. — see row issues','bad'],
+    ['Allocation exposure',s.allocExposureUnits+' units',s.allocExposureSkus+' SKUs promised beyond on-hand','bad'],
+    ['Transfer suggestions',s.transferCount,'complete runs / relieve overstock (sample locations)','accent'],
+    ['Location mismatches',s.locationMismatchCount,'location split ≠ qty on hand','warn']
+  ].map(c=>'<div class="card '+c[3]+'"><div class="v">'+esc(c[1])+'</div><div class="l"><strong>'+esc(c[0])+'</strong><br>'+esc(c[2])+'</div></div>').join('');
+
+  $('aging').innerHTML='<div class="tblwrap"><table><tr><th>Age since received</th><th class="n">SKUs</th><th class="n">Units</th><th class="n">At cost (sample $)</th><th>Share of units</th></tr>'+
+    d.aging.map(a=>'<tr><td>'+a.label+'</td><td class="n">'+a.skus+'</td><td class="n">'+a.units+'</td><td class="n">'+money(a.costValue)+'</td><td><div class="bar" style="width:'+(s.units?Math.max(1,a.units/s.units*100):0)+'%"></div></td></tr>').join('')+'</table></div>'+
+    '<p class="small">Dead stock = no units sold in 90 days AND received ≥ '+d.opts.deadDays+' days ago: <strong>'+money(s.deadCapital)+'</strong> tied up ('+s.deadUnits+' units). '+
+    (s.deadUnknownSkus?'Plus '+s.deadUnknownSkus+' no-sale SKU(s) with no received date ('+money(s.deadUnknownCapital)+') — date missing, so not counted as dead.':'')+
+    ' Carrying dead stock costs roughly 20–30% of its value per year (study rule of thumb).</p>';
+
+  $('broken').innerHTML=d.brokenRuns.length?'<div class="tblwrap"><table><tr><th>Style</th><th>Sizes in stock</th><th>Core sizes missing (8–12)</th><th class="n">Units</th><th class="n">At cost</th><th></th></tr>'+
+    d.brokenRuns.map((g,i)=>'<tr class="clickable" data-group="'+esc(g.key)+'"><td><strong>'+esc(g.brand+' '+g.model)+'</strong><br><span class="small">'+esc(g.color)+' · width '+esc(g.width)+(g.fringeOnly?' · <span class="pill red">fringe only</span>':'')+'</span></td><td>'+(g.sizesInStock.join(', ')||'—')+'</td><td>'+g.coreMissing.join(', ')+'</td><td class="n">'+g.units+'</td><td class="n">'+money(g.costValue)+'</td><td>drill ↓</td></tr>').join('')+'</table></div>'
+    :'<p>No broken runs at current thresholds.</p>';
+
+  $('markdown').innerHTML=d.markdown.length?'<div class="tblwrap"><table><tr><th class="n">Score</th><th>SKU / style</th><th class="n">Size</th><th class="n">Qty</th><th class="n">Cover</th><th class="n">Age</th><th class="n">At cost</th><th>Why flagged</th></tr>'+
+    d.markdown.slice(0,60).map(r=>'<tr><td class="n"><strong>'+r.score+'</strong></td><td>'+esc(r.sku)+'<br><span class="small">'+esc(r.brand+' '+r.model+' · '+r.color)+'</span></td><td class="n">'+esc(r.sizeRaw)+' '+esc(r.width)+'</td><td class="n">'+r.qty+'</td><td class="n">'+fmtCover(r.cover)+'</td><td class="n">'+(r.ageDays==null?'unknown':r.ageDays+'d')+'</td><td class="n">'+money(r.costValue)+'</td><td class="small">'+esc(r.reasons.join('; '))+'</td></tr>').join('')+'</table></div>'+(d.markdown.length>60?'<p class="small">Showing top 60 of '+d.markdown.length+'. Export flags for the full list.</p>':'')
+    :'<p>No markdown candidates at current thresholds.</p>';
+
+  $('oversell').innerHTML=d.oversell.length?'<div class="tblwrap"><table><tr><th>Risk</th><th>SKU / style</th><th class="n">Size</th><th class="n">On hand</th><th class="n">Promised</th><th>Channels</th><th>Why</th></tr>'+
+    d.oversell.slice(0,60).map(r=>'<tr><td><span class="pill '+(r.level==='high'?'red':'amber')+'">'+r.level+'</span></td><td>'+esc(r.sku)+'<br><span class="small">'+esc(r.brand+' '+r.model+' · '+r.color)+'</span></td><td class="n">'+esc(r.sizeRaw)+' '+esc(r.width)+'</td><td class="n">'+r.qty+'</td><td class="n">'+(r.hasAlloc?r.allocTotal:'—')+'</td><td class="small">'+(r.hasAlloc?['Shopify '+r.allocShopify,'Amazon '+r.allocAmazon,'eBay '+r.allocEbay,'Walmart '+r.allocWalmart,'Store '+r.allocStore].filter(x=>!x.endsWith(' 0')).join(', '):'allocation not in export')+'</td><td class="small">'+esc(r.reasons.join('; '))+'</td></tr>').join('')+'</table></div>'
+    :'<p>No oversell-risk sizes at current thresholds.</p>';
+
+  const as=d.allocSummary;
+  $('allocation').innerHTML=!as.hasAlloc?'<p class="note">No allocation columns in this export (Alloc Shopify / Amazon / eBay / Walmart / Store) — allocation view needs them. Oversell detection above is running in its weaker low-qty mode.</p>'
+   :'<p class="small">Totals: <strong>'+as.promised.toLocaleString()+'</strong> promised vs <strong>'+as.onHand.toLocaleString()+'</strong> on hand · unallocated <strong>'+as.unallocated.toLocaleString()+'</strong> · exposure <strong>'+as.exposureUnits+' units across '+as.exposureSkus+' SKUs</strong> (per-SKU, so netting cannot hide it). Channel totals: '+ALLOC_CHANNELS.map(ch=>ch.label+' '+as.channels[ch.key].toLocaleString()).join(' · ')+'.</p>'+
+   '<div class="tblwrap"><table><tr><th>Style</th><th class="n">On hand</th>'+ALLOC_CHANNELS.map(ch=>'<th class="n">'+ch.label+'</th>').join('')+'<th class="n">Promised</th><th class="n">Unallocated</th><th>Exposure</th></tr>'+
+   d.allocation.map(a=>'<tr><td><strong>'+esc(a.brand+' '+a.model)+'</strong><br><span class="small">'+esc(a.color)+' · '+esc(a.width)+'</span></td><td class="n">'+a.onHand+'</td>'+
+     ALLOC_CHANNELS.map(ch=>'<td class="n">'+a.channels[ch.key]+'</td>').join('')+
+     '<td class="n">'+a.promised+'<br><span class="small">'+(a.promisedPct===Infinity?'∞':a.promisedPct.toFixed(0))+'% of on-hand</span></td>'+
+     '<td class="n">'+a.unallocated+'</td><td>'+(a.exposureUnits?'<span class="pill red">'+a.exposureUnits+' units / '+a.exposureSkus+' SKUs</span>':'<span class="pill green">none</span>')+'</td></tr>').join('')+'</table></div>';
+
+  $('curves').innerHTML='<div class="tblwrap"><table><tr><th class="n">Curve score</th><th>Style</th><th class="n">Units</th><th>Missing core sizes</th><th>Thin core (&lt;½ expected)</th><th>Over-weighted sizes</th><th class="n">Fringe share</th></tr>'+
+   d.curves.map(c=>'<tr class="clickable" data-group="'+esc(c.key)+'"><td class="n"><strong>'+(c.score==null?'—':c.score)+'</strong></td><td><strong>'+esc(c.brand+' '+c.model)+'</strong><br><span class="small">'+esc(c.color)+' · '+esc(c.width)+'</span></td><td class="n">'+c.totalUnits+'</td>'+
+     '<td>'+(c.missingCore.length?'<span class="pill red">'+c.missingCore.join(', ')+'</span>':'<span class="pill green">none</span>')+'</td>'+
+     '<td class="small">'+(c.thinCore.length?c.thinCore.map(t=>t.size+' ('+t.actualPct.toFixed(1)+'% vs '+t.expectedPct+'%)').join(', '):'—')+'</td>'+
+     '<td class="small">'+(c.overWeighted.length?c.overWeighted.map(o=>o.size+(o.fringe?' fringe':'')+' '+o.actualPct.toFixed(1)+'% vs '+o.expectedPct+'%').join(', '):'—')+'</td>'+
+     '<td class="n">'+c.fringePct.toFixed(1)+'%<br><span class="small">healthy ≈'+c.fringeExpectedPct.toFixed(1)+'%</span></td></tr>').join('')+'</table></div>'+
+   '<p class="small">Worst curves first. A low score with missing core sizes and a fat fringe share is the classic wrong-curve buy: the sizes people want are gone, the tails remain.</p>';
+
+  const tr=d.transfers;
+  $('transfers').innerHTML=!tr.hasStoreData?'<p class="note">No location columns in this export. Add columns like <code>Warehouse Qty</code>, <code>Store A Qty</code> (any “Store … Qty”) to get transfer suggestions.</p>'
+   :(d.locationMismatches.length?'<p class="note">'+d.locationMismatches.length+' SKU(s) where the location split does not add up to qty on hand (e.g. '+esc(d.locationMismatches[0].sku)+': locations '+d.locationMismatches[0].storeTotal+' vs on hand '+d.locationMismatches[0].qty+') — fix the export; suggestions below use the location split as given.</p>':'')+
+   (tr.suggestions.length?'<div class="tblwrap"><table><tr><th>Type</th><th>Move</th><th>Style / size</th><th>From → To</th><th>Why</th></tr>'+
+     tr.suggestions.slice(0,40).map(t=>'<tr><td><span class="pill '+(t.priority===1?'orange':'amber')+'">'+(t.priority===1?'complete run':'relieve overstock')+'</span></td><td><strong>'+t.qty+' ×</strong></td><td>'+esc(t.brand+' '+t.model)+'<br><span class="small">'+esc(t.color)+' · size '+t.size+' '+esc(t.width)+' · '+esc(t.sku)+'</span></td><td>'+esc(t.from)+' ('+t.donorQty+') → '+esc(t.to)+' ('+t.recipientQty+')</td><td class="small">'+esc(t.reasons.join('; '))+'</td></tr>').join('')+'</table></div>'+
+     (tr.suggestions.length>40?'<p class="small">Showing 40 of '+tr.suggestions.length+' suggestions. Export flags for the full list.</p>':'')
+     :'<p>No transfer suggestions at current thresholds — no carrying store is missing a core size a donor can spare, and no location holds 8+ of a size another is out of.</p>');
+
+  const po=purchaseOrderSuggestions(parsed.records,{targetWeeks:Math.max(1,Number($('poTargetWeeks').value)||8),leadTimeWeeks:Math.max(0,Number($('poLeadWeeks').value)||0)});
+  lastPO=po;
+  $('posuggest').innerHTML='<p class="small"><strong>'+po.suggestions.length+' suggested lines · '+po.totalUnits+' units · '+money(po.totalEstCost)+' at sample cost</strong> · horizon '+po.horizonWeeks+' weeks · '+po.excludedCovered+' SKUs already covered · '+po.excludedNoRate+' excluded (no sales rate — dead/unknown, see markdown view instead of reordering).</p>'
+   +(po.suggestions.length?'<div class="tblwrap"><table><tr><th>Priority</th><th>SKU / style</th><th class="n">Size</th><th class="n">On hand</th><th class="n">Cover</th><th class="n">Suggested qty</th><th class="n">Est. cost</th><th>Why</th></tr>'
+     +po.suggestions.slice(0,40).map(s=>'<tr><td><span class="pill '+(s.priority===1?'orange':'amber')+'">P'+s.priority+'</span></td><td>'+esc(s.sku)+'<br><span class="small">'+esc(s.brand+' '+s.model+' · '+s.color)+'</span></td><td class="n">'+esc(s.size)+' '+esc(s.width)+'</td><td class="n">'+s.qtyOnHand+'</td><td class="n">'+(s.coverWeeks==null?'unknown':s.coverWeeks+' wks')+'</td><td class="n"><strong>'+s.suggestedQty+'</strong></td><td class="n">'+money(s.estCost)+'</td><td class="small">'+esc(s.reasons.join('; '))+'</td></tr>').join('')
+     +'</table></div>'+(po.suggestions.length>40?'<p class="small">Showing 40 of '+po.suggestions.length+' lines — export the CSV for the full list.</p>':'')
+     :'<p>No purchase suggestions at current targets — every selling SKU is covered past the horizon.</p>');
+  $('printDigest').innerHTML=
+   '<p><strong>Inventory Truth Digest — '+esc($('asOf').value)+'</strong> <span class="badge">SAMPLE DATA</span><br><span class="small">'+esc(currentLabel)+'</span></p>'+
+   '<div class="tblwrap"><table><tr><th>Measure</th><th class="n">Value</th><th>Measure</th><th class="n">Value</th></tr>'+
+   '<tr><td>SKUs / units on hand</td><td class="n">'+s.skuCount+' / '+s.units.toLocaleString()+'</td><td>At cost (sample $)</td><td class="n">'+money(s.costValue)+'</td></tr>'+
+   '<tr><td>Dead-stock capital</td><td class="n">'+money(s.deadCapital)+' ('+s.deadUnits+' units)</td><td>Broken size runs</td><td class="n">'+s.brokenRunCount+'</td></tr>'+
+   '<tr><td>Markdown candidates</td><td class="n">'+s.markdownCount+'</td><td>Oversell risk (high)</td><td class="n">'+s.oversellCount+' ('+s.oversellHigh+')</td></tr>'+
+   '<tr><td>Allocation exposure</td><td class="n">'+s.allocExposureUnits+' units / '+s.allocExposureSkus+' SKUs</td><td>Transfer suggestions</td><td class="n">'+s.transferCount+'</td></tr></table></div>'+
+   '<h3>Top markdown candidates</h3><ol>'+d.markdown.slice(0,5).map(r=>'<li>['+r.score+'] '+esc(r.brand+' '+r.model)+' size '+esc(r.sizeRaw)+' '+esc(r.width)+' — qty '+r.qty+', cover '+fmtCover(r.cover)+' — '+esc(r.reasons.join('; '))+'</li>').join('')+'</ol>'+
+   '<h3>Broken runs / worst size curves</h3><ul>'+d.curves.filter(c=>c.missingCore.length).slice(0,5).map(c=>'<li>'+esc(c.brand+' '+c.model+' '+c.color)+' — curve score '+c.score+', missing core '+c.missingCore.join(', ')+', fringe '+c.fringePct.toFixed(1)+'%</li>').join('')+'</ul>'+
+   '<h3>First transfer moves</h3><ul>'+tr.suggestions.slice(0,5).map(t=>'<li>Move '+t.qty+' × '+esc(t.brand+' '+t.model)+' size '+t.size+' — '+esc(t.from)+' → '+esc(t.to)+' ('+esc(t.reasons[0])+')</li>').join('')+'</ul>'+
+   '<p class="small">Sample/demo digest. Verify against the system of record before acting. Nothing here is connected to Grivet.</p>';
+
+  $('styles').innerHTML='<div class="tblwrap"><table><tr><th>Style-color-width</th><th class="n">SKUs</th><th class="n">Units</th><th class="n">At cost</th><th>Core sizes present</th><th></th></tr>'+
+    d.styleGroups.map(g=>'<tr class="clickable" data-group="'+esc(g.key)+'"><td><strong>'+esc(g.brand+' '+g.model)+'</strong><br><span class="small">'+esc(g.color)+' · width '+esc(g.width)+'</span></td><td class="n">'+g.skuCount+'</td><td class="n">'+g.units+'</td><td class="n">'+money(g.costValue)+'</td><td>'+g.corePresent.length+' / 9'+(g.broken?' <span class="pill amber">broken</span>':'')+'</td><td>drill ↓</td></tr>').join('')+'</table></div>';
+
+  document.querySelectorAll('[data-group]').forEach(tr=>tr.addEventListener('click',()=>drill(tr.getAttribute('data-group'))));
+}
+function drill(key){
+  const g=lastDigest.styleGroups.find(x=>x.key===key); if(!g)return;
+  $('drill').innerHTML='<h3>'+esc(g.brand+' '+g.model+' — '+g.color+' · width '+g.width)+'</h3>'+
+   '<p class="small">Sizes in stock: '+(g.sizesInStock.join(', ')||'none')+' · Core missing: '+(g.coreMissing.join(', ')||'none')+' · '+g.units+' units · '+money(g.costValue)+' at cost (sample $)</p>'+
+   (function(){const c=lastDigest.curves.find(x=>x.key===key); if(!c)return '';
+     return '<h3>Size curve vs SAMPLE healthy curve (score '+(c.score==null?'—':c.score)+')</h3>'+
+     '<div class="tblwrap"><table><tr><th class="n">Size</th><th class="n">Units</th><th class="n">Actual %</th><th class="n">Healthy %</th><th>Actual (orange) vs healthy (dark tick = healthy %)</th><th>Flag</th></tr>'+
+     c.bySize.map(b=>'<tr><td class="n">'+b.size+(b.core?'':' <span class="small">fringe</span>')+'</td><td class="n">'+b.units+'</td><td class="n">'+b.actualPct.toFixed(1)+'%</td><td class="n">'+b.expectedPct+'%</td>'+
+       '<td><div style="position:relative;height:14px;background:#EFE9DC;border-radius:4px;min-width:120px"><div class="bar" style="width:'+Math.min(100,b.actualPct*4)+'%"></div><div style="position:absolute;top:-2px;bottom:-2px;left:'+Math.min(100,b.expectedPct*4)+'%;width:3px;background:#14342B"></div></div></td>'+
+       '<td class="small">'+(b.core&&b.units===0?'<span class="pill red">missing core</span>':(c.overWeighted.some(o=>o.size===b.size)?'<span class="pill amber">over-weighted</span>':''))+'</td></tr>').join('')+'</table></div>';})()+
+   '<div class="tblwrap"><table><tr><th>SKU</th><th class="n">Size</th><th class="n">Qty</th><th class="n">Sold 30d</th><th class="n">Sold 90d</th><th class="n">Weeks cover</th><th class="n">Age</th><th class="n">Promised</th></tr>'+
+   g.rows.map(r=>'<tr><td>'+esc(r.sku)+'</td><td class="n">'+esc(r.sizeRaw)+'</td><td class="n">'+r.qty+'</td><td class="n">'+(r.sold30==null?'—':r.sold30)+'</td><td class="n">'+(r.sold90==null?'—':r.sold90)+'</td><td class="n">'+fmtCover(r.cover)+'</td><td class="n">'+(r.ageDays==null?'unknown':r.ageDays+'d')+'</td><td class="n">'+(r.hasAlloc?r.allocTotal:'—')+'</td></tr>').join('')+'</table></div>';
+  $('drill').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function flagsCSV(){
+  const d=lastDigest; if(!d)return;
+  const head=['flag','sku','brand','model','color','size','width','qty','weeks_cover','age_days','cost_value_sample','score_or_level','reasons'];
+  const rows=[];
+  const push=(flag,r,extra,reasons)=>rows.push([flag,r.sku,r.brand,r.model,r.color,r.sizeRaw,r.width,r.qty,r.cover===Infinity?'infinite (no sales)':r.cover==null?'unknown':r.cover.toFixed(1),r.ageDays==null?'unknown':r.ageDays,Math.round(r.costValue),extra,reasons]);
+  d.markdown.forEach(r=>push('markdown_candidate',r,r.score,r.reasons.join('; ')));
+  d.oversell.forEach(r=>push('oversell_risk',r,r.level,r.reasons.join('; ')));
+  d.dead.forEach(r=>push('dead_stock',r,'','no sale 90d, received '+r.ageDays+'d ago'));
+  d.brokenRuns.forEach(g=>g.rows.filter(r=>r.qty>0).forEach(r=>push('broken_size_run',r,g.fringeOnly?'fringe_only':'broken','core missing: '+g.coreMissing.join(' '))));
+  d.rows.filter(r=>(r.allocTotal||0)>r.qty).forEach(r=>push('allocation_exposure',r,(r.allocTotal-r.qty)+' units over','promised '+r.allocTotal+' vs on hand '+r.qty+' (Shopify '+r.allocShopify+', Amazon '+r.allocAmazon+', eBay '+r.allocEbay+', Walmart '+r.allocWalmart+', Store '+r.allocStore+')'));
+  d.transfers.suggestions.forEach(t=>rows.push(['transfer_suggestion',t.sku,t.brand,t.model,t.color,t.size,t.width,t.qty,'','','',t.priority===1?'complete_run':'relieve_overstock','Move '+t.qty+' from '+t.from+' to '+t.to+': '+t.reasons.join('; ')]));
+  d.curves.filter(c=>c.missingCore.length||c.overWeighted.length).forEach(c=>rows.push(['size_curve','',c.brand,c.model,c.color,'',c.width,c.totalUnits,'','','',c.score,'missing core: '+(c.missingCore.join(' ')||'none')+'; over-weighted: '+(c.overWeighted.map(o=>o.size).join(' ')||'none')+'; fringe '+c.fringePct.toFixed(1)+'% vs healthy '+c.fringeExpectedPct.toFixed(1)+'%']));
+  d.locationMismatches.forEach(r=>push('location_mismatch',r,'','location split '+r.storeTotal+' != qty on hand '+r.qty));
+  download('inventory-flags.csv',[head].concat(rows).map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv');
+}
+function digestMD(){
+  const d=lastDigest,s=d.summary; if(!d)return;
+  let md='# Inventory Truth Digest — '+$('asOf').value+'\n\nData: '+currentLabel+'\n\n'+
+   '- SKUs/units: '+s.skuCount+' / '+s.units+'\n- At cost (sample $): '+money(s.costValue)+'\n'+
+   '- Dead stock capital: '+money(s.deadCapital)+' ('+s.deadSkus+' SKUs, no sale 90d, aged ≥'+d.opts.deadDays+'d)\n'+
+   '- Broken size runs: '+s.brokenRunCount+'\n- Markdown candidates: '+s.markdownCount+'\n- Oversell risk: '+s.oversellCount+' ('+s.oversellHigh+' high)\n\n'+
+   '## Top markdown candidates\n'+d.markdown.slice(0,20).map(r=>'- ['+r.score+'] '+r.sku+' '+r.brand+' '+r.model+' size '+r.sizeRaw+' '+r.width+' — qty '+r.qty+', cover '+fmtCover(r.cover)+' — '+r.reasons.join('; ')).join('\n')+
+   '\n\n## Broken size runs\n'+d.brokenRuns.map(g=>'- '+g.brand+' '+g.model+' '+g.color+' '+g.width+': in stock '+(g.sizesInStock.join(', ')||'none')+'; core missing '+g.coreMissing.join(', ')+'; '+money(g.costValue)+' at cost').join('\n')+
+   '\n\n## Oversell risk\n'+d.oversell.slice(0,30).map(r=>'- ['+r.level+'] '+r.sku+' size '+r.sizeRaw+' — '+r.reasons.join('; ')).join('\n')+
+   '\n\n## Channel allocation exposure\nPromised '+d.allocSummary.promised+' vs on hand '+d.allocSummary.onHand+'; exposure '+d.allocSummary.exposureUnits+' units across '+d.allocSummary.exposureSkus+' SKUs. Channel totals: '+ALLOC_CHANNELS.map(ch=>ch.label+' '+d.allocSummary.channels[ch.key]).join(', ')+'.'+
+   '\n'+d.allocation.filter(a=>a.exposureUnits).map(a=>'- '+a.brand+' '+a.model+' '+a.color+': exposure '+a.exposureUnits+' units / '+a.exposureSkus+' SKUs; promised '+a.promised+' vs on hand '+a.onHand).join('\n')+
+   '\n\n## Worst size curves (vs SAMPLE healthy curve)\n'+d.curves.slice(0,8).map(c=>'- ['+c.score+'] '+c.brand+' '+c.model+' '+c.color+': missing core '+(c.missingCore.join(', ')||'none')+'; over-weighted '+(c.overWeighted.map(o=>o.size).join(', ')||'none')+'; fringe '+c.fringePct.toFixed(1)+'% vs healthy '+c.fringeExpectedPct.toFixed(1)+'%').join('\n')+
+   '\n\n## Transfer suggestions ('+d.transfers.suggestions.length+')\n'+d.transfers.suggestions.slice(0,20).map(t=>'- Move '+t.qty+' x '+t.brand+' '+t.model+' size '+t.size+' '+t.width+': '+t.from+' -> '+t.to+' — '+t.reasons.join('; ')).join('\n')+
+   '\n\nSample/demo digest. Verify against the system of record before acting.\n';
+  download('inventory-truth-digest.md',md,'text/markdown');
+}
+$('loadSample').addEventListener('click',()=>loadCSV(SAMPLE_CSV,'Built-in SAMPLE export ('+SAMPLE_ROWS+' SKU rows, invented data, as of '+SAMPLE_AS_OF+')',SAMPLE_AS_OF));
+$('downloadSample').addEventListener('click',()=>download('sample-inventory.csv',SAMPLE_CSV,'text/csv'));
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>loadCSV(t,'Uploaded file: '+f.name,new Date().toISOString().slice(0,10)));});
+['asOf','agedDays','coverWeeks','deadDays','lowQty','mdScore','curveOverPp','donorKeep','poTargetWeeks','poLeadWeeks'].forEach(id=>$(id).addEventListener('input',render));
+$('exportPO').addEventListener('click',()=>{if(lastPO)download('po-suggestions-sample.csv',poSuggestionsToCSV(lastPO),'text/csv');});
+$('exportFlags').addEventListener('click',flagsCSV);
+$('exportDigest').addEventListener('click',digestMD);
+$('printBtn').addEventListener('click',()=>window.print());
+loadPrefs();
+loadCSV(SAMPLE_CSV,'Built-in SAMPLE export ('+SAMPLE_ROWS+' SKU rows, invented data, as of '+SAMPLE_AS_OF+')',SAMPLE_AS_OF);
+
+</script>
+</body></html>

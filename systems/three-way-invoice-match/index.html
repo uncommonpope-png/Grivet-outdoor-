@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three-Way Invoice Match — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+</head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 37 · Three-Way Invoice Match<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: every vendor invoice is reconciled against its purchase order <em>and</em> what the warehouse actually received, size by size, before anyone pays it. Price and quantity variances land in an approval queue with the sample dollars attached; duplicate invoices are blocked outright. All dollars on this page are SAMPLE planning figures.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Invoice queue at a glance (SAMPLE $)</h2>
+<p class="sub">Three-way rule: pay for what was ordered, at the price agreed, for units actually received. Anything else is a variance a human approves — or doesn't.</p>
+<div class="cards" id="cards"></div>
+<div id="dupNote"></div>
+</section>
+<section>
+<h2>Reconciliation</h2>
+<div class="controls">
+<label>Price tolerance (%)<input type="number" id="priceTol" min="0" max="10" step="0.5"></label>
+<label>Qty tolerance (units/line)<input type="number" id="qtyTol" min="0" max="20" step="1"></label>
+<button id="applyCfg" class="secondary">Apply tolerances</button>
+<button id="exportCsv" class="ghost">Export reconciliation (.csv)</button>
+<button id="exportMd" class="ghost">Export approval queue (.md)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg">Tolerances and decisions save in this browser. Variances inside tolerance auto-match; outside, they queue for approval.</p>
+<div id="invoices"></div>
+</section>
+<section>
+<h2>Line detail — PO vs receipt vs invoice</h2>
+<div id="detail"></div>
+</section>
+<section>
+<h2>Approval queue</h2>
+<p class="sub">Variance invoices, largest sample-dollar exposure first. Approving here records a decision in this browser only — it does not pay anything.</p>
+<div id="queue"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every vendor, invoice, price and dollar figure is invented and labeled SAMPLE; no Grivet revenue or cost figure appears anywhere. Nothing is connected, nothing is paid, nobody has been contacted. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   ALL dollars are SAMPLE planning figures. */
+var VENDORS=["Summit Footwear Co (SAMPLE)","Riverbend Athletics (SAMPLE)","Delta Trail Supply (SAMPLE)","NorthStar Sport Group (SAMPLE)"];
+var MODELS=["Velocity Road 2 (SAMPLE)","Trail Ridge GTX (SAMPLE)","Marathon Elite Racer (SAMPLE)","Court Flex Knit (SAMPLE)","Everyday Walker (SAMPLE)"];
+/* PO lines: [size,width,orderedQty,unitPriceSample]. Receipt: units received
+   per line index. Invoices bill per line index: [lineIdx,qtyInvoiced,unitPriceSample]. */
+var POS=[
+ {id:"PO-V2401",vendor:0,model:0,lines:[["10","D",48,62.00],["10.5","D",36,62.00],["11","2E",30,64.50],["12","2E",18,64.50]],
+  received:[40,20,0,0]},
+ {id:"PO-V2405",vendor:2,model:3,lines:[["8.5","B",24,41.25],["9.5","D",48,41.25],["10","D",36,41.25],["11","2E",20,43.00]],
+  received:[24,48,36,20]},
+ {id:"PO-V2403",vendor:1,model:1,lines:[["9.5","D",30,78.00],["10","2E",36,80.50],["10.5","D",30,78.00],["11.5","D",20,78.00]],
+  received:[30,12,30,0]},
+ {id:"PO-V2408",vendor:3,model:4,lines:[["9","2E",30,38.75],["10","2E",42,38.75],["11","4E",24,40.25],["12","D",30,38.75]],
+  received:[18,42,6,30]},
+ {id:"PO-V2402",vendor:0,model:2,lines:[["9","D",20,95.00],["10","D",40,95.00],["11","D",30,95.00]],
+  received:[0,0,0]}
+];
+var INVOICES=[
+ {id:"INV-9001",number:"S-4471",vendor:2,poId:"PO-V2405",receivedDaysAgo:3,
+  lines:[[0,24,41.25],[1,48,41.25],[2,36,41.25],[3,20,43.00]]},
+ {id:"INV-9002",number:"S-4480",vendor:0,poId:"PO-V2401",receivedDaysAgo:2,
+  lines:[[0,40,62.00],[1,20,62.00]]},
+ {id:"INV-9003",number:"R-2210",vendor:1,poId:"PO-V2403",receivedDaysAgo:5,
+  lines:[[0,30,78.00],[1,36,80.50],[2,30,78.00]]},
+ {id:"INV-9004",number:"N-1187",vendor:3,poId:"PO-V2408",receivedDaysAgo:4,
+  lines:[[0,18,39.90],[1,42,38.75],[2,6,40.25],[3,30,38.75]]},
+ {id:"INV-9005",number:"S-4471",vendor:2,poId:"PO-V2405",receivedDaysAgo:1,
+  lines:[[0,24,41.25],[1,48,41.25],[2,36,41.25],[3,20,43.00]]},
+ {id:"INV-9006",number:"S-4492",vendor:0,poId:"PO-V2402",receivedDaysAgo:1,
+  lines:[[0,20,95.00],[1,40,95.00],[2,30,95.00]]},
+ {id:"INV-9007",number:"R-2218",vendor:1,poId:"PO-V2403",receivedDaysAgo:2,
+  lines:[[3,20,79.50]]}
+];
+function poById(id){for(var i=0;i<POS.length;i++)if(POS[i].id===id)return POS[i];return null;}
+function money(n){return "$"+Number(n).toFixed(2);}
+function invoiceTotal(inv){return +inv.lines.reduce(function(s,l){return s+l[1]*l[2];},0).toFixed(2);}
+/* Duplicate = same vendor + same invoice number. Near-duplicate = same
+   vendor, same total, different number, arrived within 14 days — flagged
+   for a human, not auto-blocked (legit repeat orders look like this). */
+function duplicateCheck(invoices){
+  var seen={},dups={},near={};
+  (invoices||[]).forEach(function(inv){
+    var k=inv.vendor+"|"+inv.number;
+    if(seen[k])dups[inv.id]={of:seen[k],reason:"Same vendor and invoice number "+inv.number+" as "+seen[k]};
+    else seen[k]=inv.id;
+  });
+  (invoices||[]).forEach(function(inv){
+    if(dups[inv.id])return;
+    (invoices||[]).forEach(function(other){
+      if(other.id===inv.id||dups[other.id])return;
+      if(other.vendor!==inv.vendor||other.number===inv.number)return;
+      if(Math.abs(invoiceTotal(other)-invoiceTotal(inv))<0.005&&
+         Math.abs(other.receivedDaysAgo-inv.receivedDaysAgo)<=14)
+        near[inv.id]={of:other.id,reason:"Same vendor and same sample total as "+other.id+" ("+other.number+") within 14 days"};
+    });
+  });
+  return {duplicates:dups,nearDuplicates:near};
+}
+/* Per-line three-way comparison. qtyVariance = invoiced - received
+   (billing for units not in the building). priceVariancePct vs PO price.
+   Line variance $ = what paying as-billed would over/under-pay vs
+   received-qty × PO-price. */
+function matchInvoice(inv,tolerances){
+  tolerances=tolerances||{priceTolPct:1,qtyTol:0};
+  var po=poById(inv.poId);
+  if(!po)return {invoice:inv,status:"blocked-no-po",lines:[],varianceDollars:0,total:invoiceTotal(inv)};
+  var lines=inv.lines.map(function(l){
+    var poLine=po.lines[l[0]];
+    var received=po.received[l[0]]||0;
+    var qtyVar=l[1]-received;
+    var priceVarPct=poLine[3]?+((l[2]-poLine[3])/poLine[3]*100).toFixed(2):0;
+    var billed=+(l[1]*l[2]).toFixed(2);
+    var shouldPay=+(Math.min(l[1],received)*poLine[3]).toFixed(2);
+    var flags=[];
+    if(qtyVar>tolerances.qtyTol)flags.push("billed "+qtyVar+" more than received");
+    if(qtyVar<-tolerances.qtyTol)flags.push("billed "+(-qtyVar)+" fewer than received");
+    if(Math.abs(priceVarPct)>tolerances.priceTolPct)
+      flags.push("price "+(priceVarPct>0?"+":"")+priceVarPct+"% vs PO");
+    if(received===0&&l[1]>0)flags.push("nothing received on this line");
+    return {lineIdx:l[0],size:poLine[0],width:poLine[1],ordered:poLine[2],received:received,
+      invoiced:l[1],poPrice:poLine[3],invPrice:l[2],qtyVariance:qtyVar,priceVariancePct:priceVarPct,
+      billed:billed,shouldPay:shouldPay,varianceDollars:+(billed-shouldPay).toFixed(2),flags:flags};
+  });
+  var anyReceived=po.received.some(function(r){return r>0;});
+  var varianceDollars=+lines.reduce(function(s,l){return s+l.varianceDollars;},0).toFixed(2);
+  var hasFlags=lines.some(function(l){return l.flags.length>0;});
+  var status=!anyReceived?"blocked-no-receipt":hasFlags?"review":"matched";
+  return {invoice:inv,po:po,status:status,lines:lines,varianceDollars:varianceDollars,
+    total:invoiceTotal(inv),shouldPayTotal:+lines.reduce(function(s,l){return s+l.shouldPay;},0).toFixed(2)};
+}
+function reconcile(invoices,tolerances){
+  var dup=duplicateCheck(invoices);
+  var results=(invoices||[]).map(function(inv){
+    var r=matchInvoice(inv,tolerances);
+    if(dup.duplicates[inv.id]){r.status="blocked-duplicate";r.duplicateOf=dup.duplicates[inv.id].of;
+      r.duplicateReason=dup.duplicates[inv.id].reason;}
+    else if(dup.nearDuplicates[inv.id]){r.nearDuplicateOf=dup.nearDuplicates[inv.id].of;
+      r.nearDuplicateReason=dup.nearDuplicates[inv.id].reason;
+      if(r.status==="matched")r.status="review";}
+    return r;
+  });
+  var queue=results.filter(function(r){return r.status==="review";})
+    .sort(function(a,b){return Math.abs(b.varianceDollars)-Math.abs(a.varianceDollars);});
+  return {results:results,queue:queue,
+    matched:results.filter(function(r){return r.status==="matched";}).length,
+    review:queue.length,
+    blocked:results.filter(function(r){return r.status.indexOf("blocked")===0;}).length,
+    totalBilled:+results.reduce(function(s,r){return s+r.total;},0).toFixed(2),
+    totalVariance:+results.reduce(function(s,r){return s+r.varianceDollars;},0).toFixed(2),
+    blockedDollars:+results.filter(function(r){return r.status.indexOf("blocked")===0;})
+      .reduce(function(s,r){return s+r.total;},0).toFixed(2)};
+}
+function validateTolerances(priceTolPct,qtyTol){
+  priceTolPct=Number(priceTolPct);qtyTol=Number(qtyTol);
+  if(!isFinite(priceTolPct)||priceTolPct<0||priceTolPct>10)return {ok:false,reason:"Price tolerance must be 0–10%."};
+  if(!isFinite(qtyTol)||qtyTol<0||qtyTol>20||Math.floor(qtyTol)!==qtyTol)return {ok:false,reason:"Qty tolerance must be a whole number 0–20."};
+  return {ok:true,tolerances:{priceTolPct:priceTolPct,qtyTol:qtyTol}};
+}
+function reconcileCsv(rec){
+  var rows=[["invoice_id","invoice_number","vendor","po_id","status","billed_sample","should_pay_sample","variance_sample","flags"]];
+  rec.results.forEach(function(r){
+    rows.push([r.invoice.id,r.invoice.number,VENDORS[r.invoice.vendor],r.invoice.poId,r.status,
+      r.total.toFixed(2),r.shouldPayTotal==null?"":r.shouldPayTotal.toFixed(2),r.varianceDollars.toFixed(2),
+      r.lines.reduce(function(a,l){return a.concat(l.flags);},[]).join("; ")||r.duplicateReason||r.nearDuplicateReason||""]);
+  });
+  return rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={VENDORS:VENDORS,MODELS:MODELS,POS:POS,INVOICES:INVOICES,
+ poById:poById,money:money,invoiceTotal:invoiceTotal,duplicateCheck:duplicateCheck,matchInvoice:matchInvoice,
+ reconcile:reconcile,validateTolerances:validateTolerances,reconcileCsv:reconcileCsv};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-three-way-";
+ var state={priceTolPct:1,qtyTol:0,decisions:{},selected:"INV-9003"};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function download(name,text,type){var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();
+   setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+ function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+ function statusPill(r){
+   if(state.decisions[r.invoice.id]==="approved")return pill("APPROVED (LOCAL)","green");
+   if(state.decisions[r.invoice.id]==="rejected")return pill("REJECTED (LOCAL)","red");
+   var map={"matched":["MATCHED","green"],"review":["REVIEW","amber"],
+     "blocked-duplicate":["BLOCKED · DUPLICATE","red"],"blocked-no-receipt":["BLOCKED · NO RECEIPT","red"],
+     "blocked-no-po":["BLOCKED · NO PO","red"]};
+   var m=map[r.status]||[r.status.toUpperCase(),"grey"];return pill(m[0],m[1]);
+ }
+ function render(){
+   save();
+   document.getElementById("priceTol").value=state.priceTolPct;
+   document.getElementById("qtyTol").value=state.qtyTol;
+   var rec=reconcile(INVOICES,{priceTolPct:state.priceTolPct,qtyTol:state.qtyTol});
+   document.getElementById("cards").innerHTML=
+     "<div class='card'><div class='l'>Invoices (SAMPLE)</div><div class='v'>"+rec.results.length+"</div><div class='l'>"+money(rec.totalBilled)+" billed (SAMPLE $)</div></div>"+
+     "<div class='card good'><div class='l'>Matched clean</div><div class='v'>"+rec.matched+"</div><div class='l'>ready to pay as billed</div></div>"+
+     "<div class='card warn'><div class='l'>In approval queue</div><div class='v'>"+rec.review+"</div><div class='l'>variance beyond tolerance</div></div>"+
+     "<div class='card "+(rec.blocked?"bad":"good")+"'><div class='l'>Blocked</div><div class='v'>"+rec.blocked+"</div><div class='l'>"+money(rec.blockedDollars)+" held (SAMPLE $)</div></div>"+
+     "<div class='card'><div class='l'>Net variance</div><div class='v'>"+money(rec.totalVariance)+"</div><div class='l'>billed vs received × PO price (SAMPLE $)</div></div>";
+   var dups=rec.results.filter(function(r){return r.status==="blocked-duplicate";});
+   document.getElementById("dupNote").innerHTML=dups.length?
+     "<div class='note'><strong>Duplicate blocked:</strong> "+dups.map(function(r){
+       return esc(r.invoice.id)+" ("+esc(r.invoice.number)+", "+money(r.total)+" SAMPLE) duplicates "+esc(r.duplicateOf);
+       }).join(" · ")+". Paying both would pay twice for the same shoes.</div>":"";
+   renderInvoices(rec);renderDetail(rec);renderQueue(rec);
+ }
+ function renderInvoices(rec){
+   document.getElementById("invoices").innerHTML=
+     "<div class='tblwrap'><table><tr><th>Invoice</th><th>Vendor / PO</th><th>Status</th><th class='n'>Billed (SAMPLE $)</th><th class='n'>Should pay (SAMPLE $)</th><th class='n'>Variance</th><th></th></tr>"+
+     rec.results.map(function(r){
+       return "<tr><td><strong>"+esc(r.invoice.id)+"</strong><br><span class='small'>#"+esc(r.invoice.number)+" · "+r.invoice.receivedDaysAgo+"d ago</span></td>"+
+        "<td>"+esc(VENDORS[r.invoice.vendor])+"<br><span class='small'>"+esc(r.invoice.poId)+" · "+esc(r.po?MODELS[r.po.model]:"")+"</span></td>"+
+        "<td>"+statusPill(r)+"</td><td class='n'>"+money(r.total)+"</td><td class='n'>"+
+        (r.shouldPayTotal==null?"—":money(r.shouldPayTotal))+"</td><td class='n'>"+
+        (r.varianceDollars===0?"$0.00":(r.varianceDollars>0?"+":"")+money(r.varianceDollars))+"</td>"+
+        "<td><button class='ghost' data-inv='"+esc(r.invoice.id)+"'>Lines</button></td></tr>";}).join("")+"</table></div>";
+   Array.prototype.forEach.call(document.querySelectorAll("[data-inv]"),function(b){
+     b.onclick=function(){state.selected=b.getAttribute("data-inv");render();
+       document.getElementById("detail").scrollIntoView({behavior:"smooth"});};});
+ }
+ function renderDetail(rec){
+   var r=null;rec.results.forEach(function(x){if(x.invoice.id===state.selected)r=x;});
+   if(!r)r=rec.results[0];
+   document.getElementById("detail").innerHTML=
+     "<h3>"+esc(r.invoice.id)+" #"+esc(r.invoice.number)+" — "+esc(VENDORS[r.invoice.vendor])+" · "+esc(r.invoice.poId)+" "+statusPill(r)+"</h3>"+
+     (r.duplicateReason?"<div class='note'>"+esc(r.duplicateReason)+"</div>":"")+
+     (r.nearDuplicateReason?"<div class='note'>Near-duplicate: "+esc(r.nearDuplicateReason)+"</div>":"")+
+     "<div class='tblwrap'><table><tr><th>Size / width</th><th class='n'>Ordered</th><th class='n'>Received</th><th class='n'>Invoiced</th><th class='n'>PO price</th><th class='n'>Invoice price</th><th class='n'>Variance (SAMPLE $)</th><th>Flags</th></tr>"+
+     r.lines.map(function(l){
+       return "<tr><td>"+esc(l.size)+" "+esc(l.width)+"</td><td class='n'>"+l.ordered+"</td><td class='n'>"+l.received+
+        "</td><td class='n'>"+l.invoiced+"</td><td class='n'>"+money(l.poPrice)+"</td><td class='n'>"+money(l.invPrice)+
+        (l.priceVariancePct?"<br><span class='small'>"+(l.priceVariancePct>0?"+":"")+l.priceVariancePct+"%</span>":"")+
+        "</td><td class='n'>"+(l.varianceDollars===0?"$0.00":(l.varianceDollars>0?"+":"")+money(l.varianceDollars))+"</td><td>"+
+        (l.flags.length?l.flags.map(function(f){return pill(f,"amber");}).join(" "):pill("clean","green"))+"</td></tr>";}).join("")+
+     "</table></div><p class='small'>All prices SAMPLE. “Should pay” = min(invoiced, received) × PO price, per line.</p>";
+ }
+ function renderQueue(rec){
+   var open=rec.queue.filter(function(r){return !state.decisions[r.invoice.id];});
+   document.getElementById("queue").innerHTML=open.length?
+     "<div class='tblwrap'><table><tr><th>#</th><th>Invoice</th><th>Why it's here</th><th class='n'>Exposure (SAMPLE $)</th><th>Decision</th></tr>"+
+     open.map(function(r,i){
+       var why=r.lines.reduce(function(a,l){return a.concat(l.flags);},[]).join("; ")||r.nearDuplicateReason||"variance";
+       return "<tr><td>"+(i+1)+"</td><td><strong>"+esc(r.invoice.id)+"</strong><br><span class='small'>"+esc(VENDORS[r.invoice.vendor])+" · "+esc(r.invoice.poId)+"</span></td>"+
+        "<td>"+esc(why)+"</td><td class='n'>"+(r.varianceDollars>0?"+":"")+money(r.varianceDollars)+"</td>"+
+        "<td><button data-approve='"+esc(r.invoice.id)+"'>Approve</button> <button class='ghost' data-reject='"+esc(r.invoice.id)+"'>Reject</button></td></tr>";}).join("")+"</table></div>"
+     :"<p class='sub'>Approval queue is clear at the current tolerances.</p>";
+   Array.prototype.forEach.call(document.querySelectorAll("[data-approve]"),function(b){
+     b.onclick=function(){state.decisions[b.getAttribute("data-approve")]="approved";
+       document.getElementById("msg").textContent=b.getAttribute("data-approve")+" approved locally (records a decision only; pays nothing).";render();};});
+   Array.prototype.forEach.call(document.querySelectorAll("[data-reject]"),function(b){
+     b.onclick=function(){state.decisions[b.getAttribute("data-reject")]="rejected";
+       document.getElementById("msg").textContent=b.getAttribute("data-reject")+" rejected locally — vendor follow-up is a human step.";render();};});
+ }
+ document.getElementById("applyCfg").onclick=function(){
+   var r=validateTolerances(document.getElementById("priceTol").value,document.getElementById("qtyTol").value);
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   state.priceTolPct=r.tolerances.priceTolPct;state.qtyTol=r.tolerances.qtyTol;
+   document.getElementById("msg").textContent="Tolerances applied: price ±"+state.priceTolPct+"%, qty ±"+state.qtyTol+" (saved locally).";render();};
+ document.getElementById("exportCsv").onclick=function(){
+   download("three-way-reconciliation-SAMPLE.csv",
+     reconcileCsv(reconcile(INVOICES,{priceTolPct:state.priceTolPct,qtyTol:state.qtyTol})),"text/csv");};
+ document.getElementById("exportMd").onclick=function(){
+   var rec=reconcile(INVOICES,{priceTolPct:state.priceTolPct,qtyTol:state.qtyTol});
+   download("invoice-approval-queue-SAMPLE.md","# Invoice approval queue (SAMPLE $ — do not pay from this)\n\n"+
+     rec.queue.map(function(r){return "## "+r.invoice.id+" · "+VENDORS[r.invoice.vendor]+" · "+r.invoice.poId+
+       "\n\nBilled "+money(r.total)+" (SAMPLE), should pay "+money(r.shouldPayTotal)+
+       " (SAMPLE), variance "+money(r.varianceDollars)+".\n\n"+
+       r.lines.map(function(l){return "- "+l.size+" "+l.width+": ordered "+l.ordered+", received "+l.received+
+         ", invoiced "+l.invoiced+" @ "+money(l.invPrice)+" vs PO "+money(l.poPrice)+
+         (l.flags.length?" — "+l.flags.join("; "):" — clean");}).join("\n");}).join("\n\n"),"text/markdown");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={priceTolPct:1,qtyTol:0,decisions:{},selected:"INV-9003"};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+</script></body></html>

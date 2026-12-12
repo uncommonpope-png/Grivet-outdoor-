@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bin Location Audit & Relabel Planner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 46 · Bin Location Audit & Relabel Planner<span class="badge">SAMPLE DATA</span></h1>
+<p>Location integrity checks over the bin map — duplicate labels, orphan stock, empty-but-listed bins, size-run scatter — scored, batched into a relabel plan, and ordered into a walkable audit list.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Location integrity — SAMPLE bin map</h2>
+<p class="sub">96 sample bins, aisles A–H. The checks hunt the faults that quietly break every channel promise: duplicate/unknown labels, orphan stock no system can see, empty-but-listed bins the website still sells from, quantity drift, stale counts, and size runs scattered across aisles.</p>
+<div class="cards" id="cards"></div><div id="kinds"></div></section>
+<section><h2>Audit task list — walk it in this order</h2><p class="sub">Severity first (oversell and invisible-stock risks before housekeeping), aisle order within severity. Marking a task resolved here simulates the fix so the score moves; in real use the fix happens at the bin, then gets scanned.</p>
+<div class="controls"><button id="csvBtn" class="secondary">Export task list CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<div class="tblwrap" id="tasks"></div><p class="small" id="msg">Resolutions save in this browser (localStorage).</p></section>
+<section><h2>Relabel batch planner</h2><p class="sub">Label faults batched by aisle so one walk fixes one aisle: 5-minute setup + 3 minutes per label (SAMPLE planning rate). Print the batch, walk the aisle, rescan-verify each bin.</p><div id="relabel"></div></section>
+<section><h2>Bin map</h2><div class="controls"><label>Aisle<select id="fAisle"><option value="">All aisles</option></select></label>
+<label>Show<select id="fShow"><option value="">All bins</option><option value="issues">Only bins with issues</option></select></label></div>
+<div class="tblwrap" id="bins"></div></section>
+<section><h2>Why this layer</h2><p class="sub">One inventory pool is promised to Shopify, Amazon, eBay, Walmart and 8 stores. A duplicate label or an empty-but-listed bin is not a warehouse nit — it is a cancelled marketplace order. This layer audits the location map the owner's systems already hold and turns faults into a walkable fix list with a score that proves the map is getting truer.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every asset, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Sample bin map: aisles A-H, bays. Fields: code,labelCode(what the physical label scans as),
+   model,size,width,physicalQty,systemQty,lastCountedDaysAgo,inSystem */
+function makeBins(){
+  var models=["Velocity Runner","Trail Beast GTX","Court Classic","Tempo Racer","Cloud Walker","Marathon Pro"];
+  var sizes=["8","8.5","9","9.5","10","10.5","11","12"],widths=["D","2E"];
+  var seed=46046;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+  var out=[],aisles="ABCDEFGH";
+  for(var a=0;a<8;a++)for(var b=1;b<=6;b++)for(var lvl=1;lvl<=2;lvl++){
+    var code=aisles[a]+"-"+String(b).padStart(2,"0")+"-"+lvl;
+    var mi=Math.floor(rnd()*models.length),qty=Math.floor(rnd()*14);
+    out.push({code:code,labelCode:code,model:models[mi],size:sizes[Math.floor(rnd()*sizes.length)],
+      width:widths[rnd()<0.3?1:0],physicalQty:qty,systemQty:qty,
+      lastCountedDaysAgo:Math.floor(rnd()*70),inSystem:true});
+  }
+  /* Planted integrity faults (SAMPLE) so every check has something to find: */
+  function bin(code){return out.filter(function(x){return x.code===code})[0]}
+  bin("B-03-1").labelCode="B-03-2";            /* duplicate label: two bins scan as B-03-2 */
+  bin("C-02-2").labelCode="C-02-2X";           /* label matches no system location */
+  bin("D-04-1").inSystem=false;bin("D-04-1").physicalQty=9;bin("D-04-1").systemQty=0; /* orphan stock */
+  bin("E-01-2").physicalQty=0;bin("E-01-2").systemQty=11;   /* empty but listed */
+  bin("F-05-1").physicalQty=0;bin("F-05-1").systemQty=6;    /* empty but listed */
+  bin("A-01-1").physicalQty=4;bin("A-01-1").systemQty=12;   /* qty mismatch */
+  bin("G-06-2").lastCountedDaysAgo=148;bin("H-02-1").lastCountedDaysAgo=121;bin("A-06-2").lastCountedDaysAgo=97;
+  /* Size-run scatter: same model/size/width living in 4 aisles */
+  ["A-02-1","C-05-2","F-01-1","H-04-2"].forEach(function(c){var x=bin(c);x.model="Velocity Runner";x.size="10";x.width="D";x.physicalQty=Math.max(x.physicalQty,3);x.systemQty=x.physicalQty});
+  return out;
+}
+var BINS=makeBins();
+function skuKey(b){return b.model+"|"+b.size+"|"+b.width}
+/* Integrity checks. Each issue: {code,aisle,kind,detail,severity 1-3} */
+function findIssues(bins){
+  var issues=[],labelCount={},skuAisles={};
+  bins.forEach(function(b){labelCount[b.labelCode]=(labelCount[b.labelCode]||0)+1;
+    if(b.physicalQty>0){var k=skuKey(b);(skuAisles[k]=skuAisles[k]||{})[b.code[0]]=true}});
+  var known={};bins.forEach(function(b){known[b.code]=true});
+  bins.forEach(function(b){
+    var aisle=b.code[0];
+    if(labelCount[b.labelCode]>1)issues.push({code:b.code,aisle:aisle,kind:"duplicate-label",severity:3,
+      detail:"Label scans as "+b.labelCode+", shared by "+labelCount[b.labelCode]+" bins — scans land in the wrong location"});
+    else if(!known[b.labelCode])issues.push({code:b.code,aisle:aisle,kind:"unknown-label",severity:3,
+      detail:"Label scans as "+b.labelCode+", which is not a system location"});
+    if(!b.inSystem&&b.physicalQty>0)issues.push({code:b.code,aisle:aisle,kind:"orphan-stock",severity:3,
+      detail:b.physicalQty+" pairs physically here, location not in system — invisible to every channel"});
+    if(b.inSystem&&b.systemQty>0&&b.physicalQty===0)issues.push({code:b.code,aisle:aisle,kind:"empty-but-listed",severity:3,
+      detail:"System promises "+b.systemQty+" pairs, bin is empty — oversell risk on Shopify/Amazon/eBay/Walmart"});
+    else if(b.inSystem&&b.physicalQty!==b.systemQty)issues.push({code:b.code,aisle:aisle,kind:"qty-mismatch",severity:2,
+      detail:"Physical "+b.physicalQty+" vs system "+b.systemQty+" (Δ "+(b.physicalQty-b.systemQty)+")"});
+    if(b.lastCountedDaysAgo>90)issues.push({code:b.code,aisle:aisle,kind:"stale-count",severity:1,
+      detail:"Not counted in "+b.lastCountedDaysAgo+" days"});
+  });
+  Object.keys(skuAisles).forEach(function(k){var aisles=Object.keys(skuAisles[k]);
+    if(aisles.length>=4){var p=k.split("|");
+      issues.push({code:aisles.join("/"),aisle:aisles[0],kind:"size-run-scatter",severity:2,
+        detail:p[0]+" "+p[1]+p[2]+" lives in "+aisles.length+" aisles ("+aisles.join(", ")+") — pickers walk, counts drift"});}});
+  return issues.sort(function(x,y){return y.severity-x.severity||x.code.localeCompare(y.code)});
+}
+/* Integrity score: 100 minus weighted deductions, floored at 0. */
+function integrityScore(bins,issues){
+  var w={3:1.5,2:0.75,1:0.5},ded=issues.reduce(function(n,i){return n+w[i.severity]},0);
+  return Math.max(0,Math.round((100-ded)*10)/10);
+}
+function scoreBand(score){return score>=95?"green":score>=85?"amber":"red"}
+/* Relabel planner: batch label fixes by aisle, est minutes per label + aisle setup. */
+function relabelPlan(bins,issues){
+  var labelIssues=issues.filter(function(i){return i.kind==="duplicate-label"||i.kind==="unknown-label"});
+  var byAisle={};
+  labelIssues.forEach(function(i){(byAisle[i.aisle]=byAisle[i.aisle]||[]).push(i)});
+  return Object.keys(byAisle).sort().map(function(aisle){
+    var items=byAisle[aisle];
+    return{aisle:aisle,labels:items.length,codes:items.map(function(i){return i.code}),
+      estMinutes:5+items.length*3}; /* 5 min aisle setup + 3 min per label (SAMPLE planning rate) */
+  });
+}
+/* Audit task list: one walkable list, severity first, then aisle order within severity. */
+function auditTasks(issues){
+  return issues.slice().sort(function(x,y){return y.severity-x.severity||x.aisle.localeCompare(y.aisle)||x.code.localeCompare(y.code)})
+    .map(function(i,idx){return{seq:idx+1,code:i.code,kind:i.kind,severity:i.severity,detail:i.detail,
+      action:{"duplicate-label":"Relabel bin, rescan-verify","unknown-label":"Relabel bin, rescan-verify",
+        "orphan-stock":"Create location in system or move stock to a known bin","empty-but-listed":"Zero the system qty or find the stock — today",
+        "qty-mismatch":"Blind recount, adjust with reason","stale-count":"Cycle count","size-run-scatter":"Consolidate to one home aisle"}[i.kind]}});
+}
+function summarize(bins){
+  var issues=findIssues(bins),byKind={};
+  issues.forEach(function(i){byKind[i.kind]=(byKind[i.kind]||0)+1});
+  return{bins:bins.length,issues:issues.length,byKind:byKind,score:integrityScore(bins,issues),
+    labelsToPrint:relabelPlan(bins,issues).reduce(function(n,p){return n+p.labels},0),
+    pairsAtRisk:bins.filter(function(b){return b.inSystem&&b.systemQty>b.physicalQty})
+      .reduce(function(n,b){return n+(b.systemQty-b.physicalQty)},0)};
+}
+function csvEscape(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function tasksCSV(issues){
+  var rows=[["seq","bin","issue","severity","detail","action"].join(",")];
+  auditTasks(issues).forEach(function(t){rows.push([t.seq,t.code,t.kind,t.severity,t.detail,t.action].map(csvEscape).join(","))});
+  return rows.join("\n");
+}
+
+/*LOGIC_END*/
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function download(name,text){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+
+var KEY="grivet46";var state=load(KEY,null)||{bins:BINS,resolved:[]};function save(){store(KEY,state)}
+function liveIssues(){var done={};state.resolved.forEach(function(k){done[k]=true});
+ return findIssues(state.bins).filter(function(i){return!done[i.code+"|"+i.kind]})}
+function render(){
+ var issues=liveIssues(),s=summarize(state.bins),score=integrityScore(state.bins,issues);
+ document.getElementById("cards").innerHTML=
+  '<div class="card '+(scoreBand(score)==="green"?"good":scoreBand(score)==="amber"?"warn":"bad")+'"><div class="v">'+score+'</div><div class="l">integrity score / 100</div></div>'+
+  '<div class="card"><div class="v">'+s.bins+'</div><div class="l">sample bins, aisles A–H</div></div>'+
+  '<div class="card bad"><div class="v">'+issues.length+'</div><div class="l">open issues</div></div>'+
+  '<div class="card bad"><div class="v">'+s.pairsAtRisk+'</div><div class="l">pairs promised but not there</div></div>'+
+  '<div class="card warn"><div class="v">'+s.labelsToPrint+'</div><div class="l">labels to reprint</div></div>';
+ var byKind={};issues.forEach(function(i){byKind[i.kind]=(byKind[i.kind]||0)+1});
+ document.getElementById("kinds").innerHTML="<p>"+Object.keys(byKind).sort().map(function(k){
+  return pill(k+" × "+byKind[k],k==="stale-count"?"amber":(k==="qty-mismatch"||k==="size-run-scatter")?"orange":"red")}).join(" ")+"</p>";
+ var tasks=auditTasks(issues);
+ document.getElementById("tasks").innerHTML=tasks.length?"<table><tr><th>#</th><th>Bin</th><th>Issue</th><th>Detail</th><th>Action</th><th></th></tr>"+
+  tasks.map(function(t){return "<tr><td>"+t.seq+"</td><td><strong>"+esc(t.code)+"</strong></td><td>"+pill(t.kind,t.severity===3?"red":t.severity===2?"orange":"amber")+"</td><td>"+esc(t.detail)+"</td><td>"+esc(t.action)+'</td><td><button class="small-btn secondary" data-resolve="'+esc(t.code+"|"+t.kind)+'">Resolved</button></td></tr>'}).join("")+"</table>"
+  :"<p>"+pill("clean","green")+" No open issues — the map matches the floor (sample).</p>";
+ var plan=relabelPlan(state.bins,issues);
+ document.getElementById("relabel").innerHTML=plan.length?plan.map(function(p){
+  return '<div class="note"><strong>Aisle '+esc(p.aisle)+"</strong> — "+p.labels+" label(s): "+esc(p.codes.join(", "))+" · est. "+p.estMinutes+" min</div>"}).join("")
+  :"<p>No label faults open.</p>";
+ var fa=document.getElementById("fAisle").value,only=document.getElementById("fShow").value;
+ var issueBins={};issues.forEach(function(i){issueBins[i.code]=true});
+ var rows=state.bins.filter(function(b){return(!fa||b.code[0]===fa)&&(!only||issueBins[b.code])});
+ document.getElementById("bins").innerHTML="<table><tr><th>Bin</th><th>Label scans as</th><th>Model / size</th><th class='n'>Physical</th><th class='n'>System</th><th class='n'>Counted</th></tr>"+
+  rows.map(function(b){return "<tr><td><strong>"+esc(b.code)+"</strong>"+(issueBins[b.code]?" "+pill("issue","red"):"")+"</td><td>"+esc(b.labelCode)+(b.labelCode!==b.code?" "+pill("mismatch","red"):"")+"</td><td>"+esc(b.model)+" "+esc(b.size)+esc(b.width)+"</td><td class='n'>"+b.physicalQty+"</td><td class='n'>"+(b.inSystem?b.systemQty:"—")+"</td><td class='n'>"+b.lastCountedDaysAgo+"d ago</td></tr>"}).join("")+"</table>";
+ document.querySelectorAll("[data-resolve]").forEach(function(btn){btn.onclick=function(){
+  state.resolved.push(btn.dataset.resolve);save();render();msg("Resolved (sample): "+btn.dataset.resolve.replace("|"," — ")+". Score updated.")}});
+}
+function msg(t){document.getElementById("msg").textContent=t}
+var fa=document.getElementById("fAisle");"ABCDEFGH".split("").forEach(function(a){var o=document.createElement("option");o.value=a;o.textContent="Aisle "+a;fa.appendChild(o)});
+fa.onchange=render;document.getElementById("fShow").onchange=render;
+document.getElementById("csvBtn").onclick=function(){download("bin-audit-tasks-SAMPLE.csv",tasksCSV(liveIssues()))};
+document.getElementById("resetBtn").onclick=function(){state={bins:BINS,resolved:[]};save();render();msg("Sample data reset.")};
+render();
+
+</script></body></html>

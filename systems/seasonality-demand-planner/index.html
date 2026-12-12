@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seasonality &amp; Demand Planner — Grivet Outdoors Warehouse Systems (SAMPLE)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:.2em 0;font-size:1.7rem}h2{font-size:1.3rem;color:#14342B}h3{font-size:1.1rem}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.05em;font-size:14px}
+main{max-width:1080px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea{width:100%;min-height:52px;font:inherit;padding:10px;border:2px solid #9aa79f;border-radius:10px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+button{min-height:54px;font:inherit;font-weight:750;padding:12px 20px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#14342B}button.orange{background:#E86A2C;border-color:#E86A2C}
+.tabs button[aria-selected=true]{background:#E86A2C;border-color:#E86A2C}
+.warn{border-left:8px solid #B7791F;background:#FFF6E0;padding:12px 16px;border-radius:8px}
+.bad{border-left:8px solid #B3261E;background:#FDECEA;padding:12px 16px;border-radius:8px}
+.good{border-left:8px solid #1E7A46;background:#EAF6EF;padding:12px 16px;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.month{border:2px solid #ddd6c9;border-radius:12px;padding:10px;overflow-wrap:anywhere}
+.month.peak{border-color:#E86A2C;background:#FFF3E6}.month.quiet{border-color:#9aa79f;background:#f1efe9}
+.bar{height:16px;background:#e8e2d4;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:#E86A2C}
+small{color:#4c5a52}footer{padding:24px;text-align:center;color:#4c5a52}
+svg{max-width:100%;height:auto;display:block}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px;min-width:600px}td,th{padding:7px 6px}}
+@media print{header .noprint,.tabs,.noprint,footer{display:none!important}body{background:#fff}.card{border:none}}
+</style></head><body>
+<header>
+<div class="noprint"><a href="../index.html">← All systems</a></div>
+<div>GRIVET OUTDOORS — Warehouse Systems</div>
+<h1>Seasonality &amp; Demand Planner</h1>
+<span class="badge">SAMPLE DATA</span>
+<p>Running retail does not sell evenly: marathon build-ups, track season, back-to-school, model launches, and the holidays move pairs in waves. This planner reads a variant's SAMPLE sales history, shows the demand curve with an honest uncertainty band, and turns it into a buy quantity split between futures (committed early) and at-once (kept flexible).</p>
+</header>
+<main>
+<div class="card warn"><strong>Prototype only.</strong> Sales history, calendar multipliers, and size curves are SAMPLE. A forecast is a planning aid with a visible error band — not a promise, and not a purchase order. Nothing is ordered from this page.</div>
+
+<nav class="tabs noprint" aria-label="Views">
+<button id="tab-calendar" aria-selected="true" onclick="showView('calendar')">Retail calendar</button>
+<button id="tab-forecast" aria-selected="false" onclick="showView('forecast')">Variant forecast &amp; buy</button>
+</nav>
+
+<section id="view-calendar" class="card">
+<h2>Running-retail calendar (SAMPLE multipliers)</h2>
+<p>Multiplier 1.00 = an average month for a core road trainer. Peaks are when the warehouse feels it: more picks, more size stockouts, more returns a few weeks later. Confirm Grivet's real event calendar (local races, school seasons, brand launch dates) before planning on these.</p>
+<div class="cal" id="calendar"></div>
+<div id="calendarNotes"></div>
+</section>
+
+<section id="view-forecast" class="card" hidden>
+<h2>Variant demand curve &amp; buy suggestion</h2>
+<label for="variantSel">Variant / style (SAMPLE history, trailing 12 months)</label>
+<select id="variantSel" onchange="renderForecast()"></select>
+<div class="grid">
+<div><label for="startMonth">Forecast starts (month)</label>
+<select id="startMonth" onchange="renderForecast()">
+<option value="0" selected>January</option><option value="1">February</option><option value="2">March</option>
+<option value="3">April</option><option value="4">May</option><option value="5">June</option>
+<option value="6">July</option><option value="7">August</option><option value="8">September</option>
+<option value="9">October</option><option value="10">November</option><option value="11">December</option>
+</select></div>
+<div><label for="horizon">Forecast horizon (months)</label><input id="horizon" type="number" min="1" max="12" step="1" value="6" onchange="renderForecast()"></div>
+<div><label for="onHand">On hand now (pairs, SAMPLE)</label><input id="onHand" type="number" min="0" step="1" value="84" onchange="renderForecast()"></div>
+<div><label for="onOrder">Already on order (pairs)</label><input id="onOrder" type="number" min="0" step="1" value="36" onchange="renderForecast()"></div>
+<div><label for="leadWeeks">Lead time (weeks)</label><input id="leadWeeks" type="number" min="0" max="52" step="1" value="8" onchange="renderForecast()"></div>
+<div><label for="serviceZ">Safety-stock service level</label>
+<select id="serviceZ" onchange="renderForecast()">
+<option value="0">None — buy the forecast only</option>
+<option value="0.84">80% in-stock (z 0.84)</option>
+<option value="1.28" selected>90% in-stock (z 1.28)</option>
+<option value="1.65">95% in-stock (z 1.65)</option>
+</select></div>
+<div><label for="casePack">Case pack / order multiple (pairs)</label><input id="casePack" type="number" min="1" step="1" value="6" onchange="renderForecast()"></div>
+</div>
+<div id="chart"></div>
+<div id="forecastTable"></div>
+<div id="buyBox"></div>
+<button class="orange noprint" onclick="exportPlan()">⬇ Export buy plan (.txt)</button>
+<button class="alt noprint" onclick="window.print()">🖨 Print plan</button>
+</section>
+</main>
+<footer>Prototype with SAMPLE data only. Not connected to any POS, inventory, or vendor ordering system. No purchase order is created here.</footer>
+
+<script>
+"use strict";
+/*PURE-START*/
+/* ===== Pure seasonality / demand logic — no DOM, no storage. Tested in Node. ===== */
+var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+/* SAMPLE running-retail calendar. Multiplier vs an average month (=1.00)
+   for a core road trainer; events explain WHY, so a planner can override. */
+var CALENDAR=[
+ {month:0,multiplier:0.92,events:["New-year resolution runners","Winter clearance of prior model"]},
+ {month:1,multiplier:0.98,events:["Marathon build-up begins","Track pre-season fittings"]},
+ {month:2,multiplier:1.18,events:["Spring marathon season","Track season spikes/trainers","Model-launch window (SAMPLE)"]},
+ {month:3,multiplier:1.24,events:["Peak spring marathon month","Race-week replacement pairs"]},
+ {month:4,multiplier:1.10,events:["Late spring races","Trail season opens"]},
+ {month:5,multiplier:1.02,events:["Summer training base-building","Heat shifts picks to early morning"]},
+ {month:6,multiplier:0.94,events:["Mid-summer lull","Fall marathon training starts"]},
+ {month:7,multiplier:1.16,events:["Back-to-school / cross-country fittings","Fall model-launch window (SAMPLE)"]},
+ {month:8,multiplier:1.12,events:["Cross-country season","Fall marathon peak training"]},
+ {month:9,multiplier:1.20,events:["Fall marathon season","Cooler-weather apparel attach"]},
+ {month:10,multiplier:1.06,events:["Holiday gift buying begins","Turkey-trot registrations"]},
+ {month:11,multiplier:1.14,events:["Holiday peak","Gift-card redemptions start late month"]}
+];
+function calendarFor(month){return CALENDAR[((month%12)+12)%12];}
+function round2(x){return Math.round(Number(x)*100)/100;}
+function mean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;}
+function stdev(a){if(a.length<2)return 0;var m=mean(a);
+  return Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m);},0)/(a.length-1));}
+/* Ordinary least-squares trend over the history (units/month slope). */
+function linearTrend(history){
+  var n=history.length; if(!n)return{slope:0,intercept:0};
+  var xs=history.map(function(_,i){return i;});
+  var mx=mean(xs),my=mean(history),num=0,den=0;
+  xs.forEach(function(x,i){num+=(x-mx)*(history[i]-my);den+=(x-mx)*(x-mx);});
+  var slope=den?num/den:0;
+  return{slope:round2(slope),intercept:round2(my-slope*mx)};
+}
+/* Seasonal index per calendar month from history aligned to startMonth
+   (history[0] is that calendar month). Index 1.00 = average month.
+   With one year of history each index is that month / overall mean —
+   honest about its thinness via the uncertainty band, not hidden. */
+function seasonalIndices(history,historyStartMonth){
+  var avg=mean(history);
+  var idx=new Array(12).fill(1),seen=new Array(12).fill(0),sums=new Array(12).fill(0);
+  history.forEach(function(units,i){
+    var m=(historyStartMonth+i)%12; sums[m]+=units; seen[m]++;});
+  for(var m=0;m<12;m++)if(seen[m]&&avg>0)idx[m]=round2((sums[m]/seen[m])/avg);
+  return idx;
+}
+/* Forecast: trend projection x seasonal index, band widening with horizon.
+   sigma = residual stdev of history around trend x seasonal fit;
+   band half-width = 1.28 x sigma x sqrt(horizon step) (~80% band). */
+function forecastDemand(history,opts){
+  opts=opts||{};
+  var hist=(history||[]).map(function(x){return Math.max(0,Number(x)||0);});
+  var historyStartMonth=opts.historyStartMonth||0;
+  var startMonth=opts.startMonth!=null?opts.startMonth:
+    (historyStartMonth+hist.length)%12;
+  var horizon=Math.min(12,Math.max(1,Math.round(Number(opts.horizon)||6)));
+  if(hist.length<3)return{ok:false,reason:"Need at least 3 months of history to forecast."};
+  var trend=linearTrend(hist);
+  var idx=seasonalIndices(hist,historyStartMonth);
+  var residuals=hist.map(function(units,i){
+    var fitted=Math.max(0,trend.intercept+trend.slope*i)*idx[(historyStartMonth+i)%12];
+    return units-fitted;});
+  var sigma=stdev(residuals);
+  var avg=mean(hist);
+  var cv=avg>0?sigma/avg:0;
+  var rows=[];
+  for(var h=0;h<horizon;h++){
+    var t=hist.length+h, month=(startMonth+h)%12;
+    var base=Math.max(0,trend.intercept+trend.slope*t);
+    var point=base*idx[month];
+    var half=1.28*sigma*Math.sqrt(h+1);
+    rows.push({month:month,monthLabel:MONTHS[month],step:h+1,
+      seasonalIndex:idx[month],calendarMultiplier:calendarFor(month).multiplier,
+      events:calendarFor(month).events,
+      forecast:Math.round(point),
+      low:Math.max(0,Math.round(point-half)),
+      high:Math.round(point+half)});
+  }
+  return{ok:true,rows:rows,trend:trend,seasonalIndices:idx,
+    sigma:round2(sigma),cv:round2(cv),historyAvg:round2(avg),
+    totalForecast:rows.reduce(function(a,r){return a+r.forecast;},0),
+    totalLow:rows.reduce(function(a,r){return a+r.low;},0),
+    totalHigh:rows.reduce(function(a,r){return a+r.high;},0),
+    confidence:cv<0.15?"high":cv<0.30?"medium":"low"};
+}
+/* Buy quantity: horizon demand + safety stock - on hand - on order,
+   rounded UP to the case pack. Safety = z x sigma x sqrt(lead months).
+   Never negative; the arithmetic is returned so a human can audit it. */
+function buySuggestion(fc,opts){
+  opts=opts||{};
+  if(!fc||!fc.ok)return{ok:false,reason:"No valid forecast."};
+  var onHand=Math.max(0,Number(opts.onHand)||0);
+  var onOrder=Math.max(0,Number(opts.onOrder)||0);
+  var leadWeeks=Math.max(0,Number(opts.leadWeeks)||0);
+  var z=Math.max(0,Number(opts.serviceZ)||0);
+  var casePack=Math.max(1,Math.round(Number(opts.casePack)||1));
+  var safety=Math.ceil(z*fc.sigma*Math.sqrt(Math.max(leadWeeks,0)/4.33));
+  var grossNeed=fc.totalForecast+safety;
+  var netNeed=Math.max(0,grossNeed-onHand-onOrder);
+  var buy=netNeed===0?0:Math.ceil(netNeed/casePack)*casePack;
+  return{ok:true,forecastTotal:fc.totalForecast,safetyStock:safety,
+    onHand:onHand,onOrder:onOrder,grossNeed:grossNeed,netNeed:netNeed,
+    casePack:casePack,buyQty:buy,
+    weeksCoverAfter:fc.historyAvg>0?
+      round2((onHand+onOrder+buy)/(fc.historyAvg/4.33)):null,
+    note:buy===0?"On hand + on order already cover the horizon forecast plus safety stock — buy nothing this cycle.":
+      "Buy "+buy+" pairs ("+netNeed+" net need rounded up to case pack "+casePack+")."};
+}
+/* Size curve: share of units by size; allocate a buy with largest-remainder
+   rounding so the allocation sums EXACTLY to the buy quantity. */
+function sizeCurve(salesBySize){
+  var sizes=Object.keys(salesBySize||{}).map(Number).sort(function(a,b){return a-b;});
+  var total=sizes.reduce(function(a,s){return a+(Number(salesBySize[s])||0);},0);
+  return sizes.map(function(s){return{size:s,units:Number(salesBySize[s])||0,
+    pct:total?round2((Number(salesBySize[s])||0)/total*100):0};});
+}
+function allocateBySize(buyQty,salesBySize){
+  var curve=sizeCurve(salesBySize);
+  var qty=Math.max(0,Math.round(Number(buyQty)||0));
+  if(!curve.length||qty===0)return curve.map(function(c){
+    return{size:c.size,pct:c.pct,allocate:0};});
+  var raw=curve.map(function(c){return{size:c.size,pct:c.pct,
+    exact:qty*c.pct/100,allocate:Math.floor(qty*c.pct/100)};});
+  var assigned=raw.reduce(function(a,r){return a+r.allocate;},0);
+  raw.slice().sort(function(a,b){
+    return (b.exact-b.allocate)-(a.exact-a.allocate);})
+    .forEach(function(r){if(assigned<qty){r.allocate++;assigned++;}});
+  return raw.map(function(r){return{size:r.size,pct:r.pct,allocate:r.allocate};});
+}
+/* Futures vs at-once: commit more early when confidence is high and the
+   style is a core/launch franchise; keep flexibility when volatile.
+   Returns whole pairs summing exactly to the buy. */
+function futuresSplit(buyQty,opts){
+  opts=opts||{};
+  var qty=Math.max(0,Math.round(Number(buyQty)||0));
+  var pct=50;
+  if(opts.confidence==="high")pct+=20;
+  if(opts.confidence==="low")pct-=20;
+  if(opts.coreStyle)pct+=15;
+  if(opts.launchWindow)pct+=10;
+  if(opts.fashionRisk)pct-=15;
+  pct=Math.min(90,Math.max(20,pct));
+  var futures=Math.round(qty*pct/100);
+  return{buyQty:qty,futuresPct:pct,futuresQty:futures,atOnceQty:qty-futures,
+    reason:"Futures "+pct+"% ("+futures+" pairs committed early for allocation/price protection), "+
+      "at-once "+(100-pct)+"% ("+(qty-futures)+" pairs held flexible for chase or cut). "+
+      "Driven by forecast confidence ("+(opts.confidence||"medium")+")"+
+      (opts.coreStyle?", core franchise style":"")+
+      (opts.launchWindow?", launch window":"")+
+      (opts.fashionRisk?", fashion/colorway risk":"")+"."};
+}
+function planText(variantLabel,fc,buy,split,allocation){
+  var out=["SEASONALITY BUY PLAN — "+variantLabel+" (SAMPLE DATA)",
+    "Forecast confidence: "+fc.confidence+" (residual sigma "+fc.sigma+
+    " pairs/mo, CV "+fc.cv+"). Trend "+(fc.trend.slope>=0?"+":"")+fc.trend.slope+" pairs/mo.","",
+    "Month  Index  Forecast  Band (low–high)  Calendar"];
+  fc.rows.forEach(function(r){
+    out.push(r.monthLabel+"    "+r.seasonalIndex.toFixed(2)+"   "+r.forecast+
+      "        "+r.low+"–"+r.high+"        x"+r.calendarMultiplier.toFixed(2)+
+      " — "+r.events.join("; "));});
+  out.push("","Horizon total: "+fc.totalForecast+" pairs (band "+fc.totalLow+"–"+fc.totalHigh+").",
+    "Safety stock: "+buy.safetyStock+" · on hand "+buy.onHand+" · on order "+buy.onOrder+
+    " · net need "+buy.netNeed+" · BUY "+buy.buyQty+" pairs (case pack "+buy.casePack+").",
+    split.reason,"","Size allocation (sums to buy qty):");
+  allocation.forEach(function(a){
+    out.push("  US "+a.size+": "+a.allocate+" pairs ("+a.pct+"% of curve)");});
+  out.push("","SAMPLE history and multipliers — replace with Grivet POS history and the real event/launch calendar before ordering.");
+  return out.join("\n");
+}
+/*PURE-END*/
+
+/* ===== SAMPLE variants: trailing 12 months, history starts January ===== */
+var VARIANTS=[
+ {id:"ghost16w",label:"Brooks Ghost 16 — Women's (SAMPLE)",coreStyle:true,launchWindow:false,fashionRisk:false,
+  history:[182,196,238,252,224,208,192,236,228,244,214,232],
+  sizeSales:{6:38,6.5:96,7:214,7.5:342,8:486,8.5:552,9:518,9.5:402,10:318,10.5:186,11:112,12:44},
+  onHand:84,onOrder:36},
+ {id:"clif10m",label:"Hoka Clifton 10 — Men's (SAMPLE)",coreStyle:true,launchWindow:true,fashionRisk:false,
+  history:[164,178,224,240,216,202,186,228,220,236,206,224],
+  sizeSales:{8:142,8.5:268,9:424,9.5:512,10:548,10.5:486,11:398,11.5:246,12:188,13:96,14:38},
+  onHand:96,onOrder:48},
+ {id:"cloudsurfw",label:"On Cloudsurfer — Women's (SAMPLE)",coreStyle:false,launchWindow:false,fashionRisk:true,
+  history:[88,96,128,142,118,104,92,134,122,138,108,126],
+  sizeSales:{6:22,6.5:58,7:124,7.5:196,8:248,8.5:232,9:198,9.5:142,10:104,11:44},
+  onHand:52,onOrder:0},
+ {id:"torin7w",label:"Altra Torin 7 — Women's (SAMPLE)",coreStyle:false,launchWindow:false,fashionRisk:false,
+  history:[54,58,72,78,70,64,60,76,72,80,66,72],
+  sizeSales:{6.5:28,7:64,7.5:104,8:138,8.5:146,9:128,9.5:96,10:72,11:30},
+  onHand:38,onOrder:24},
+ {id:"spike",label:"Track spikes — seasonal (SAMPLE)",coreStyle:false,launchWindow:false,fashionRisk:false,
+  history:[22,64,148,132,74,30,18,96,58,26,14,12],
+  sizeSales:{7:48,7.5:86,8:132,8.5:158,9:164,9.5:142,10:118,10.5:82,11:54,12:22},
+  onHand:44,onOrder:0}
+];
+
+/* ===== Browser UI ===== */
+var LS="grivet-seasonality-planner-inputs";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function showView(name){
+  ["calendar","forecast"].forEach(function(n){
+    document.getElementById("view-"+n).hidden=n!==name;
+    document.getElementById("tab-"+n).setAttribute("aria-selected",n===name);
+  });
+  if(name==="forecast")renderForecast();
+}
+function renderCalendar(){
+  document.getElementById("calendar").innerHTML=CALENDAR.map(function(c){
+    var cls=c.multiplier>=1.15?"peak":c.multiplier<0.97?"quiet":"";
+    var pct=Math.round((c.multiplier-0.8)/0.5*100);
+    return '<div class="month '+cls+'"><strong>'+MONTHS[c.month]+
+      "</strong> · ×"+c.multiplier.toFixed(2)+
+      '<div class="bar"><i style="width:'+Math.max(4,Math.min(100,pct))+'%"></i></div>'+
+      c.events.map(function(e){return "<small>"+esc(e)+"</small>";}).join("<br>")+"</div>";
+  }).join("");
+  var peak=CALENDAR.slice().sort(function(a,b){return b.multiplier-a.multiplier;})[0];
+  var quiet=CALENDAR.slice().sort(function(a,b){return a.multiplier-b.multiplier;})[0];
+  document.getElementById("calendarNotes").innerHTML=
+    '<div class="warn">Peak SAMPLE month: <strong>'+MONTHS[peak.month]+" (×"+peak.multiplier.toFixed(2)+
+    ")</strong> — staff and size-depth for it 6–8 weeks ahead. Quietest: <strong>"+MONTHS[quiet.month]+
+    " (×"+quiet.multiplier.toFixed(2)+")</strong> — the window for cycle counts, transfers, and outlet consolidation.</div>";
+}
+function currentVariant(){
+  var id=document.getElementById("variantSel").value;
+  return VARIANTS.filter(function(v){return v.id===id;})[0]||VARIANTS[0];
+}
+function currentPlan(){
+  var v=currentVariant();
+  var fc=forecastDemand(v.history,{
+    historyStartMonth:0,
+    startMonth:Number(document.getElementById("startMonth").value),
+    horizon:Number(document.getElementById("horizon").value)||6});
+  var buy=buySuggestion(fc,{
+    onHand:document.getElementById("onHand").value,
+    onOrder:document.getElementById("onOrder").value,
+    leadWeeks:document.getElementById("leadWeeks").value,
+    serviceZ:document.getElementById("serviceZ").value,
+    casePack:document.getElementById("casePack").value});
+  var split=futuresSplit(buy.buyQty,{confidence:fc.confidence,
+    coreStyle:v.coreStyle,launchWindow:v.launchWindow,fashionRisk:v.fashionRisk});
+  var allocation=allocateBySize(buy.buyQty,v.sizeSales);
+  return{v:v,fc:fc,buy:buy,split:split,allocation:allocation};
+}
+function chartSvg(v,fc){
+  var hist=v.history, rows=fc.rows;
+  var max=Math.max.apply(null,hist.concat(rows.map(function(r){return r.high;})))*1.1;
+  var W=720,H=260,pad=34,n=hist.length+rows.length,bw=(W-pad*2)/n;
+  function y(val){return H-28-(val/max)*(H-60);}
+  var parts=['<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Demand curve chart">'];
+  hist.forEach(function(units,i){
+    var x=pad+i*bw;
+    parts.push('<rect x="'+(x+2)+'" y="'+y(units)+'" width="'+(bw-4)+'" height="'+(H-28-y(units))+'" fill="#14342B"/>');
+    parts.push('<text x="'+(x+bw/2)+'" y="'+(H-10)+'" font-size="11" text-anchor="middle">'+MONTHS[i]+"</text>");
+  });
+  rows.forEach(function(r,i){
+    var x=pad+(hist.length+i)*bw;
+    parts.push('<rect x="'+(x+2)+'" y="'+y(r.high)+'" width="'+(bw-4)+'" height="'+Math.max(2,y(r.low)-y(r.high))+'" fill="#FFD9C4"/>');
+    parts.push('<rect x="'+(x+2)+'" y="'+y(r.forecast)+'" width="'+(bw-4)+'" height="'+(H-28-y(r.forecast))+'" fill="#E86A2C"/>');
+    parts.push('<text x="'+(x+bw/2)+'" y="'+(H-10)+'" font-size="11" text-anchor="middle">'+r.monthLabel+"</text>");
+    parts.push('<text x="'+(x+bw/2)+'" y="'+(y(r.high)-4)+'" font-size="11" text-anchor="middle">'+r.forecast+"</text>");
+  });
+  parts.push("</svg>");
+  return parts.join("")+"<p><small>Pine = SAMPLE history · orange = forecast · pale band = ~80% uncertainty range (widens with horizon). A narrow-looking forecast with no band would be lying.</small></p>";
+}
+function renderForecast(){
+  var p=currentPlan(),fc=p.fc,buy=p.buy;
+  try{localStorage.setItem(LS,JSON.stringify({
+    variant:p.v.id,startMonth:document.getElementById("startMonth").value,
+    horizon:document.getElementById("horizon").value,
+    onHand:document.getElementById("onHand").value,
+    onOrder:document.getElementById("onOrder").value}));}catch(e){}
+  if(!fc.ok){
+    document.getElementById("chart").innerHTML='<div class="bad">'+esc(fc.reason)+"</div>";
+    return;
+  }
+  document.getElementById("chart").innerHTML=chartSvg(p.v,fc);
+  document.getElementById("forecastTable").innerHTML=
+    "<p>History average <strong>"+fc.historyAvg+" pairs/mo</strong> · trend <strong>"+
+    (fc.trend.slope>=0?"+":"")+fc.trend.slope+" pairs/mo</strong> · residual σ <strong>"+fc.sigma+
+    "</strong> · confidence <strong>"+fc.confidence+"</strong> (SAMPLE history).</p>"+
+    '<div class="tblwrap"><table><thead><tr><th>Month</th><th>Seasonal index</th><th>Forecast</th><th>Band low–high</th><th>Calendar (SAMPLE)</th></tr></thead><tbody>'+
+    fc.rows.map(function(r){
+      return "<tr><td><strong>"+r.monthLabel+"</strong></td><td>"+r.seasonalIndex.toFixed(2)+
+        "</td><td><strong>"+r.forecast+"</strong></td><td>"+r.low+"–"+r.high+"</td><td>×"+
+        r.calendarMultiplier.toFixed(2)+" — "+esc(r.events.join("; "))+"</td></tr>";
+    }).join("")+"</tbody></table></div>"+
+    "<p>Horizon total <strong>"+fc.totalForecast+" pairs</strong> (band "+fc.totalLow+"–"+fc.totalHigh+").</p>";
+  document.getElementById("buyBox").innerHTML=
+    '<div class="'+(buy.buyQty?"good":"warn")+'"><h3>Buy suggestion: '+buy.buyQty+" pairs</h3>"+
+    "<p>Arithmetic, auditable: forecast "+buy.forecastTotal+" + safety stock "+buy.safetyStock+
+    " − on hand "+buy.onHand+" − on order "+buy.onOrder+" = net need "+buy.netNeed+
+    ", rounded up to case pack "+buy.casePack+". "+esc(buy.note)+
+    (buy.weeksCoverAfter!=null?" Cover after buy ≈ "+buy.weeksCoverAfter+" weeks at the history-average rate.":"")+"</p>"+
+    "<p><strong>Futures vs at-once:</strong> "+esc(p.split.reason)+"</p></div>"+
+    "<h3>Size allocation of the buy (SAMPLE size curve)</h3>"+
+    '<div class="tblwrap"><table><thead><tr><th>US size</th><th>Curve share</th><th>Allocate</th></tr></thead><tbody>'+
+    p.allocation.map(function(a){
+      return "<tr><td>"+a.size+"</td><td>"+a.pct+"%</td><td><strong>"+a.allocate+"</strong></td></tr>";
+    }).join("")+"</tbody></table></div>"+
+    "<p><small>Allocation sums exactly to the buy quantity (largest-remainder rounding). Core sizes carry the depth; fringe sizes stay thin on purpose — they are tomorrow's broken runs.</small></p>";
+}
+function exportPlan(){
+  var p=currentPlan();
+  var blob=new Blob([planText(p.v.label,p.fc,p.buy,p.split,p.allocation)],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="grivet-buy-plan-SAMPLE.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+document.getElementById("variantSel").innerHTML=VARIANTS.map(function(v){
+  return '<option value="'+v.id+'">'+esc(v.label)+"</option>";}).join("");
+document.getElementById("variantSel").addEventListener("change",function(){
+  var v=currentVariant();
+  document.getElementById("onHand").value=v.onHand;
+  document.getElementById("onOrder").value=v.onOrder;
+  renderForecast();
+});
+renderCalendar();
+renderForecast();
+</script></body></html>

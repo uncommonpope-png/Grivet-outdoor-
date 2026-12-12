@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat & Ergonomics Monitor — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;max-width:100%;background:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 43 · Heat &amp; Ergonomics Monitor<span class="badge">SAMPLE DATA</span></h1>
+<p>The warehouse has no HVAC and Memphis summers are real. This monitor turns temperature + humidity readings into a heat index, a risk band, and a break/hydration cadence for the shift — plus a log that proves the checks happened. Prevention, scheduled, instead of an incident, remembered.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Right now — heat index calculator</h2>
+<p class="sub">Enter a zone reading (a $30 thermo-hygrometer per zone is enough to start). Heat index uses the National Weather Service Rothfusz regression. Guidance below is general information — <strong>verify cadences against current OSHA/NIOSH heat guidance and Grivet's own policy before adopting them</strong>; this prototype does not set policy.</p>
+<div class="controls">
+<label>Air temperature (°F)<input type="number" id="tempF" value="94" step="0.1" style="width:130px"></label>
+<label>Relative humidity (%)<input type="number" id="rh" value="62" step="1" style="width:130px"></label>
+<label>Zone<select id="zone">
+<option>Pick aisles</option><option>Pack stations</option><option>Receiving dock</option>
+<option>Mezzanine / upper level</option><option>Returns grading</option></select></label>
+<button id="calcBtn" class="secondary">Calculate</button>
+<button id="logBtn">Log this reading</button>
+</div>
+<div id="calcResult"></div>
+</section>
+<section>
+<h2>Risk bands &amp; cadence guidance</h2>
+<div id="bands"></div>
+<p class="small">Band boundaries follow the NWS heat-index categories. Work/rest and hydration cadences are commonly published general guidance for moderate work, shown as planning defaults to verify against OSHA/NIOSH guidance and a qualified safety review — acclimatization, workload, clothing/PPE and individual factors all change the right answer. Anyone feeling ill stops and gets help regardless of what the chart says.</p>
+</section>
+<section>
+<h2>Memphis summer sample week</h2>
+<p class="sub">Invented July week, afternoon peak readings indoors (no HVAC). Watch how many afternoons land in Danger — that count is the case for fans, shade breaks, and shifting heavy work earlier.</p>
+<div class="cards" id="weekCards"></div>
+<div class="tblwrap"><table id="weekTable"></table></div>
+</section>
+<section>
+<h2>Shift heat log</h2>
+<div id="logTable"><p class="sub">No readings logged yet this browser. Log the calculator reading above at each check (suggested: start of shift, midday, mid-afternoon, and whenever conditions change).</p></div>
+<div class="controls">
+<button id="exportCsv" class="ghost">Export log (CSV)</button>
+<button id="clearLog" class="ghost">Clear log</button>
+</div>
+<p class="small" id="msg">Log saves in this browser. A real deployment would timestamp from zone sensors and keep the record where safety audits can find it.</p>
+</section>
+<section>
+<h2>Incident-prevention checklist</h2>
+<p class="sub">Heat is only half of it — lifting, repetition and footing injure people in every season. Check off today's walk; completeness is computed.</p>
+<div id="ergoList"></div>
+<div id="ergoResult"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Sample week and cadences are planning defaults labeled SAMPLE; verify all heat guidance against current OSHA/NIOSH publications and Grivet policy. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* NWS Rothfusz heat-index regression with low/high humidity adjustments.
+   Valid roughly 80-112F; below 80F the simple Steadman approximation is used. */
+function heatIndexF(tempF,rh){
+  var T=Number(tempF),R=Number(rh);
+  if(!isFinite(T)||!isFinite(R))return null;
+  if(T<40||T>130||R<0||R>100)return null;
+  var simple=0.5*(T+61.0+(T-68.0)*1.2+R*0.094);
+  var avg=(simple+T)/2;
+  if(avg<80)return +avg.toFixed(1);
+  var hi=-42.379+2.04901523*T+10.14333127*R-0.22475541*T*R
+    -0.00683783*T*T-0.05481717*R*R+0.00122874*T*T*R
+    +0.00085282*T*R*R-0.00000199*T*T*R*R;
+  if(R<13&&T>=80&&T<=112)
+    hi-=((13-R)/4)*Math.sqrt((17-Math.abs(T-95))/17);
+  else if(R>85&&T>=80&&T<=87)
+    hi+=((R-85)/10)*((87-T)/5);
+  return +hi.toFixed(1);
+}
+var BANDS=[
+ {id:"caution",label:"Caution",min:80,max:90.9,pill:"amber",
+  guidance:"Fatigue possible with prolonged exposure. Normal breaks; water visible and encouraged.",
+  cadence:"Regular breaks · water every ~20 min"},
+ {id:"extreme-caution",label:"Extreme caution",min:91,max:102.9,pill:"orange",
+  guidance:"Heat cramps / exhaustion possible. Scheduled shade-or-cool breaks; buddy checks.",
+  cadence:"~10 min rest per hour · ~1 cup water every 15–20 min"},
+ {id:"danger",label:"Danger",min:103,max:124.9,pill:"red",
+  guidance:"Heat exhaustion likely, heat stroke possible. Enforced work/rest cycle; move heavy work to cooler hours; leads actively check people.",
+  cadence:"~15 min rest per hour (more for heavy work) · water + electrolytes"},
+ {id:"extreme-danger",label:"Extreme danger",min:125,max:999,pill:"red",
+  guidance:"Heat stroke highly likely. Stop non-essential physical work in the heat; essential work only with a written plan and monitoring.",
+  cadence:"Stop / reschedule · medical readiness"}
+];
+function bandFor(hi){
+  if(hi==null||!isFinite(hi))return null;
+  if(hi<80)return {id:"normal",label:"Normal",min:null,max:79.9,pill:"green",
+    guidance:"No heat-specific action beyond normal hydration and breaks.",
+    cadence:"Normal breaks · water available"};
+  for(var i=0;i<BANDS.length;i++)if(hi>=BANDS[i].min&&hi<=BANDS[i].max)return BANDS[i];
+  return BANDS[BANDS.length-1];
+}
+function assess(tempF,rh){
+  var hi=heatIndexF(tempF,rh);
+  if(hi==null)return {ok:false,reason:"Enter temperature 40–130°F and humidity 0–100%."};
+  return {ok:true,tempF:Number(tempF),rh:Number(rh),heatIndex:hi,band:bandFor(hi)};
+}
+/* Memphis July sample week: invented indoor afternoon peaks, no HVAC. */
+var SAMPLE_WEEK=[
+ {day:"Mon",tempF:93,rh:60},{day:"Tue",tempF:95,rh:63},{day:"Wed",tempF:97,rh:58},
+ {day:"Thu",tempF:96,rh:66},{day:"Fri",tempF:94,rh:71},{day:"Sat",tempF:92,rh:55},
+ {day:"Sun",tempF:95,rh:64}
+];
+function weekSummary(week){
+  var rows=(week||SAMPLE_WEEK).map(function(d){
+    var a=assess(d.tempF,d.rh);
+    return {day:d.day,tempF:d.tempF,rh:d.rh,heatIndex:a.heatIndex,band:a.band};});
+  var dangerDays=rows.filter(function(r){return r.band.id==="danger"||r.band.id==="extreme-danger";}).length;
+  var peak=rows.reduce(function(m,r){return r.heatIndex>m.heatIndex?r:m;},rows[0]);
+  return {rows:rows,dangerDays:dangerDays,peak:peak,
+    avgHeatIndex:+(rows.reduce(function(s,r){return s+r.heatIndex;},0)/rows.length).toFixed(1)};
+}
+function validateReading(tempF,rh,zone){
+  var a=assess(tempF,rh);
+  if(!a.ok)return a;
+  if(!zone||!String(zone).trim())return {ok:false,reason:"Pick a zone for the log entry."};
+  return {ok:true,entry:{tempF:a.tempF,rh:a.rh,heatIndex:a.heatIndex,
+    band:a.band.id,bandLabel:a.band.label,zone:String(zone).trim()}};
+}
+function logSummary(log){
+  log=log||[];
+  if(!log.length)return {count:0,maxHeatIndex:null,dangerCount:0,zones:[]};
+  var zones={};log.forEach(function(e){zones[e.zone]=true;});
+  return {count:log.length,
+    maxHeatIndex:Math.max.apply(null,log.map(function(e){return e.heatIndex;})),
+    dangerCount:log.filter(function(e){return e.band==="danger"||e.band==="extreme-danger";}).length,
+    zones:Object.keys(zones)};
+}
+function logCsv(log){
+  var head="when,zone,temp_f,rh_pct,heat_index_f,band";
+  function q(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+  return head+"\n"+(log||[]).map(function(e){
+    return [q(e.when),q(e.zone),e.tempF,e.rh,e.heatIndex,e.band].join(",");}).join("\n");
+}
+var ERGO_ITEMS=[
+ "Water stations stocked, cups available, electrolytes on Danger days",
+ "Cool/shade break area identified and actually cooler than the floor",
+ "Heavy lifts use team lift or equipment — no hero lifts over ~50 lb",
+ "Job rotation scheduled for repetitive stations (pack, grading, FBA prep)",
+ "Aisles and dock edges clear; no trip hazards, spills cleaned and marked",
+ "Fans/airflow running in pick aisles and mezzanine; blocked fans reported",
+ "New hires on acclimatization ramp (gradual heat exposure, buddy assigned)",
+ "Leads briefed on heat-illness signs and the stop-and-get-help rule",
+ "Footwear check: closed, supportive shoes on the floor (we sell them — wear them)",
+ "Incident/near-miss from yesterday reviewed with the shift"
+];
+function checklistCompleteness(checked){
+  checked=checked||{};
+  var done=ERGO_ITEMS.filter(function(_,i){return checked[i];}).length;
+  return {required:ERGO_ITEMS.length,done:done,
+    pct:Math.round(done/ERGO_ITEMS.length*100),complete:done===ERGO_ITEMS.length,
+    missing:ERGO_ITEMS.filter(function(_,i){return !checked[i];})};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={heatIndexF:heatIndexF,BANDS:BANDS,
+ bandFor:bandFor,assess:assess,SAMPLE_WEEK:SAMPLE_WEEK,weekSummary:weekSummary,
+ validateReading:validateReading,logSummary:logSummary,logCsv:logCsv,
+ ERGO_ITEMS:ERGO_ITEMS,checklistCompleteness:checklistCompleteness};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("calcBtn")){
+ var LS="grivet-heat-monitor-";
+ var state={log:[],checked:{}};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function bandPill(b){return "<span class='pill "+b.pill+"'>"+esc(b.label.toUpperCase())+"</span>";}
+ function current(){return assess(document.getElementById("tempF").value,
+   document.getElementById("rh").value);}
+ function renderCalc(){
+   var a=current();
+   document.getElementById("calcResult").innerHTML=a.ok?
+    "<div class='cards'><div class='card "+(a.band.id==="danger"||a.band.id==="extreme-danger"?"bad":
+      a.band.id==="normal"?"good":"warn")+"'><div class='v'>"+a.heatIndex+"°F</div>"+
+     "<div class='l'>heat index at "+a.tempF+"°F / "+a.rh+"% RH</div></div>"+
+     "<div class='card'><div class='v' style='font-size:22px'>"+bandPill(a.band)+"</div>"+
+     "<div class='l'>"+esc(a.band.guidance)+"</div></div>"+
+     "<div class='card'><div class='v' style='font-size:20px'>"+esc(a.band.cadence)+"</div>"+
+     "<div class='l'>suggested cadence — verify vs OSHA/NIOSH + Grivet policy</div></div></div>"
+    :"<div class='note'>"+esc(a.reason)+"</div>";
+ }
+ function renderBands(){
+   var rows=[bandFor(70)].concat(BANDS);
+   document.getElementById("bands").innerHTML=
+    "<div class='tblwrap'><table><tr><th>Heat index</th><th>Band</th><th>What it means</th><th>Suggested cadence*</th></tr>"+
+    rows.map(function(b){
+      var range=b.id==="normal"?"under 80°F":b.id==="extreme-danger"?"125°F+":b.min+"–"+Math.floor(b.max)+"°F";
+      return "<tr><td><strong>"+range+"</strong></td><td>"+bandPill(b)+"</td><td>"+esc(b.guidance)+
+       "</td><td>"+esc(b.cadence)+"</td></tr>";}).join("")+"</table></div>";
+ }
+ function renderWeek(){
+   var w=weekSummary();
+   document.getElementById("weekCards").innerHTML=
+    "<div class='card bad'><div class='v'>"+w.dangerDays+" / 7</div><div class='l'>sample afternoons in Danger or worse</div></div>"+
+    "<div class='card warn'><div class='v'>"+w.peak.heatIndex+"°F</div><div class='l'>peak heat index ("+esc(w.peak.day)+", "+w.peak.tempF+"°F / "+w.peak.rh+"% RH)</div></div>"+
+    "<div class='card'><div class='v'>"+w.avgHeatIndex+"°F</div><div class='l'>average afternoon heat index, sample week</div></div>";
+   document.getElementById("weekTable").innerHTML=
+    "<tr><th>Day (SAMPLE)</th><th class='n'>Indoor temp</th><th class='n'>Humidity</th><th class='n'>Heat index</th><th>Band</th><th></th></tr>"+
+    w.rows.map(function(r){
+      return "<tr><td><strong>"+esc(r.day)+"</strong></td><td class='n'>"+r.tempF+"°F</td>"+
+       "<td class='n'>"+r.rh+"%</td><td class='n'><strong>"+r.heatIndex+"°F</strong></td>"+
+       "<td>"+bandPill(r.band)+"</td>"+
+       "<td><div class='bar' style='width:"+Math.max(4,Math.min(100,(r.heatIndex-70)*2.2))+"%'></div></td></tr>";}).join("");
+ }
+ function renderLog(){
+   var s=logSummary(state.log);
+   document.getElementById("logTable").innerHTML=state.log.length?
+    "<p><strong>"+s.count+" reading(s)</strong> · max heat index "+s.maxHeatIndex+"°F · "+
+     s.dangerCount+" in Danger+ · zones: "+esc(s.zones.join(", "))+"</p>"+
+    "<div class='tblwrap'><table><tr><th>When</th><th>Zone</th><th class='n'>Temp</th><th class='n'>RH</th><th class='n'>Heat index</th><th>Band</th></tr>"+
+    state.log.slice().reverse().map(function(e){
+      return "<tr><td>"+esc(e.when)+"</td><td>"+esc(e.zone)+"</td><td class='n'>"+e.tempF+"°F</td>"+
+       "<td class='n'>"+e.rh+"%</td><td class='n'><strong>"+e.heatIndex+"°F</strong></td>"+
+       "<td>"+bandPill(bandFor(e.heatIndex))+"</td></tr>";}).join("")+"</table></div>"
+    :"<p class='sub'>No readings logged yet this browser. Log the calculator reading above at each check (suggested: start of shift, midday, mid-afternoon, and whenever conditions change).</p>";
+ }
+ function renderErgo(){
+   document.getElementById("ergoList").innerHTML=ERGO_ITEMS.map(function(item,i){
+     return "<label class='check'><input type='checkbox' data-ergo='"+i+"'"+
+      (state.checked[i]?" checked":"")+"><span>"+esc(item)+"</span></label>";}).join("");
+   Array.prototype.forEach.call(document.querySelectorAll("[data-ergo]"),function(el){
+     el.onchange=function(){state.checked[el.getAttribute("data-ergo")]=el.checked;save();renderErgoResult();};});
+   renderErgoResult();
+ }
+ function renderErgoResult(){
+   var r=checklistCompleteness(state.checked);
+   document.getElementById("ergoResult").innerHTML="<p><strong>Today's walk: "+r.done+"/"+r.required+
+    " ("+r.pct+"%)</strong> — "+(r.complete?"<span class='pill green'>COMPLETE</span>":
+    "<span class='pill amber'>INCOMPLETE</span> still open: "+esc(r.missing.join("; ")))+"</p>";
+ }
+ document.getElementById("calcBtn").onclick=renderCalc;
+ document.getElementById("logBtn").onclick=function(){
+   var v=validateReading(document.getElementById("tempF").value,
+     document.getElementById("rh").value,document.getElementById("zone").value);
+   var msg=document.getElementById("msg");
+   if(!v.ok){msg.textContent=v.reason;return;}
+   v.entry.when=new Date().toLocaleString();
+   state.log.push(v.entry);save();renderCalc();renderLog();
+   msg.textContent="Logged "+v.entry.zone+": heat index "+v.entry.heatIndex+"°F ("+v.entry.bandLabel+").";};
+ document.getElementById("exportCsv").onclick=function(){
+   if(!state.log.length){document.getElementById("msg").textContent="Log at least one reading before exporting.";return;}
+   var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([logCsv(state.log)],{type:"text/csv"}));
+   a.download="shift-heat-log-sample.csv";a.click();URL.revokeObjectURL(a.href);};
+ document.getElementById("clearLog").onclick=function(){
+   state.log=[];save();renderLog();
+   document.getElementById("msg").textContent="Log cleared.";};
+ renderCalc();renderBands();renderWeek();renderLog();renderErgo();
+}
+</script></body></html>

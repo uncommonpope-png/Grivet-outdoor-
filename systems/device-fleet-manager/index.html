@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device Fleet Manager — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 45 · Device Fleet Manager<span class="badge">SAMPLE DATA</span></h1>
+<p>Scanners, printers and tablets across the warehouse + 8 stores — ready-vs-required coverage per site, missing-device flags, and a repair queue ranked by health, battery and recency.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Fleet at a glance — SAMPLE</h2>
+<p class="sub">168 sample devices (scanners, label printers, tablets) across the warehouse + 8 stores. A device only counts toward coverage if it is <strong>ready right now</strong>: seen in the last 24h, battery ≥20%, health ≥60%, not charging, not in repair. Owned ≠ available — that gap is the point of this board.</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>Coverage by site — ready vs required</h2><p class="sub">Required counts are SAMPLE planning numbers. A red gap means that site starts a shift short of working devices even though the fleet list looks fine.</p>
+<div class="tblwrap" id="coverage"></div></section>
+<section><h2>Missing devices</h2><p class="sub">Not seen in over 24 hours and not in repair. Usually a drawer, a tote, or another store — the board makes the hunt list explicit instead of tribal.</p><div id="missing"></div></section>
+<section><h2>Repair queue</h2><p class="sub">In repair plus failing-health devices, worst composite score first (health 55% · battery 25% · recency 20%).</p><div class="tblwrap" id="repair"></div></section>
+<section><h2>All devices</h2>
+<div class="controls"><label>Site<select id="fSite"><option value="">All sites</option></select></label>
+<label>Type<select id="fType"><option value="">All types</option><option>scanner</option><option>printer</option><option>tablet</option></select></label>
+<label>State<select id="fState"><option value="">All states</option><option>ready</option><option>missing</option><option>repair</option><option>low-battery</option><option>failing</option><option>charging</option></select></label>
+<button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<div class="tblwrap" id="table"></div><p class="small" id="msg">Actions save in this browser (localStorage). Showing worst-score devices first, capped at 60 rows — filter to narrow.</p></section>
+<section><h2>Why this layer</h2><p class="sub">At 3 people, everyone knows where the scanner is. At ~200 people and 9 sites, devices walk. This layer sits on top of whatever asset list already exists and answers the only questions that matter at shift start: what is ready, where is the gap, what is missing, and what hits the repair bench first.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every asset, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var SITES=["Warehouse","Store 1 — Cooper-Young","Store 2","Store 3","Store 4","Store 5","Store 6","Store 7","Store 8"];
+/* Required working devices per site (SAMPLE planning numbers): scanners, printers, tablets */
+var REQUIRED={"Warehouse":{scanner:34,printer:10,tablet:12},
+"Store 1 — Cooper-Young":{scanner:6,printer:3,tablet:4},"Store 2":{scanner:5,printer:2,tablet:3},
+"Store 3":{scanner:5,printer:2,tablet:3},"Store 4":{scanner:4,printer:2,tablet:3},
+"Store 5":{scanner:4,printer:2,tablet:2},"Store 6":{scanner:4,printer:2,tablet:3},
+"Store 7":{scanner:4,printer:2,tablet:2},"Store 8":{scanner:4,printer:2,tablet:2}};
+/* Deterministic sample fleet (~200-person scale): seeded LCG so every load is identical. */
+function makeFleet(){
+  var seed=222044;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+  var plan=[["Warehouse","scanner",38],["Warehouse","printer",12],["Warehouse","tablet",14]];
+  SITES.slice(1).forEach(function(s){plan.push([s,"scanner",6],[s,"printer",3],[s,"tablet",4])});
+  var roles={scanner:["Receiving","Pick A","Pick B","Pack","FBA prep","Returns","Cycle count","Store floor"],
+             printer:["Pack bench","Receiving","FBA prep","Service desk","Back room"],
+             tablet:["Lead","Cycle count","Training","Store floor","Manager"]};
+  var prefixes={scanner:"SCN",printer:"PRN",tablet:"TAB"},counters={scanner:0,printer:0,tablet:0},out=[];
+  plan.forEach(function(p){for(var i=0;i<p[2];i++){var type=p[1];counters[type]++;
+    var r=rnd(),status="in-service",lastSeenH=Math.round(rnd()*6),battery=Math.round(35+rnd()*65),health=Math.round(70+rnd()*30);
+    if(r<0.05){status="repair";health=Math.round(20+rnd()*35);battery=Math.round(rnd()*40)}
+    else if(r<0.09){lastSeenH=Math.round(30+rnd()*90)}              /* missing: not seen 30-120h */
+    else if(r<0.16){battery=Math.round(4+rnd()*15)}                 /* low battery */
+    else if(r<0.20){health=Math.round(38+rnd()*22)}                 /* failing health */
+    else if(r<0.24){status="charging";battery=Math.round(10+rnd()*40)}
+    out.push({id:prefixes[type]+"-"+String(counters[type]).padStart(3,"0"),type:type,site:p[0],
+      assignedTo:roles[type][Math.floor(rnd()*roles[type].length)]+" · "+(rnd()<0.5?"AM":"PM")+" shift",
+      battery:battery,health:health,lastSeenH:lastSeenH,status:status,
+      repairNote:status==="repair"?"SAMPLE — awaiting bench check":""});
+  }});return out;
+}
+var DEVICES=makeFleet();
+/* A device only counts toward coverage if it is actually usable right now. */
+function deviceState(d){
+  if(d.status==="repair")return"repair";
+  if(d.lastSeenH>24)return"missing";
+  if(d.status==="charging")return"charging";
+  if(d.battery<20)return"low-battery";
+  if(d.health<60)return"failing";
+  return"ready";
+}
+function isReady(d){return deviceState(d)==="ready"}
+function healthScore(d){ /* 0-100 composite: health, battery, recency */
+  var recency=d.lastSeenH<=6?100:d.lastSeenH<=24?60:0;
+  return Math.round(d.health*0.55+d.battery*0.25+recency*0.20);
+}
+function coverage(devices){
+  return SITES.map(function(site){
+    var row={site:site,types:{},gapTotal:0,readyTotal:0,requiredTotal:0};
+    ["scanner","printer","tablet"].forEach(function(t){
+      var ready=devices.filter(function(d){return d.site===site&&d.type===t&&isReady(d)}).length;
+      var req=REQUIRED[site][t],gap=Math.max(0,req-ready);
+      row.types[t]={ready:ready,required:req,gap:gap};row.gapTotal+=gap;row.readyTotal+=ready;row.requiredTotal+=req;
+    });return row;
+  });
+}
+function summarize(devices){
+  var out={total:devices.length,ready:0,missing:0,repair:0,lowBattery:0,failing:0,charging:0};
+  devices.forEach(function(d){var s=deviceState(d);
+    if(s==="ready")out.ready++;else if(s==="missing")out.missing++;else if(s==="repair")out.repair++;
+    else if(s==="low-battery")out.lowBattery++;else if(s==="failing")out.failing++;else out.charging++;});
+  out.coverageGap=coverage(devices).reduce(function(n,r){return n+r.gapTotal},0);
+  return out;
+}
+/* Repair queue: worst health first, warehouse-critical types weighted. */
+function repairQueue(devices){
+  return devices.filter(function(d){var s=deviceState(d);return s==="repair"||s==="failing"})
+    .sort(function(a,b){return healthScore(a)-healthScore(b)});
+}
+function missingList(devices){return devices.filter(function(d){return deviceState(d)==="missing"})
+  .sort(function(a,b){return b.lastSeenH-a.lastSeenH})}
+function validateBattery(b){return (typeof b==="number"&&isFinite(b)&&b>=0&&b<=100)?null:"Battery must be 0–100%."}
+function validateRepairNote(n){return n&&n.trim().length>=6?null:"Repair queue needs a symptom note (6+ characters) so the bench knows what to check."}
+function csvEscape(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(devices){
+  var rows=[["device","type","site","state","assigned_to","battery_pct","health_pct","last_seen_hrs_ago","score"].join(",")];
+  devices.slice().sort(function(a,b){return healthScore(a)-healthScore(b)}).forEach(function(d){
+    rows.push([d.id,d.type,d.site,deviceState(d),d.assignedTo,d.battery,d.health,d.lastSeenH,healthScore(d)].map(csvEscape).join(","));});
+  return rows.join("\n");
+}
+
+/*LOGIC_END*/
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function download(name,text){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+
+var KEY="grivet45";var state=load(KEY,null)||{devices:DEVICES};function save(){store(KEY,state)}
+function statePill(s){return pill(s,{"ready":"green","missing":"red","repair":"red","low-battery":"amber","failing":"amber","charging":"grey"}[s])}
+function act(id,fn){state.devices=state.devices.map(function(d){return d.id===id?fn(Object.assign({},d)):d});save();render()}
+function render(){
+ var s=summarize(state.devices);
+ document.getElementById("cards").innerHTML=
+  '<div class="card"><div class="v">'+s.total+'</div><div class="l">sample devices, 9 sites</div></div>'+
+  '<div class="card good"><div class="v">'+s.ready+'</div><div class="l">ready right now</div></div>'+
+  '<div class="card bad"><div class="v">'+s.coverageGap+'</div><div class="l">coverage gap vs required</div></div>'+
+  '<div class="card bad"><div class="v">'+s.missing+'</div><div class="l">missing (&gt;24h unseen)</div></div>'+
+  '<div class="card warn"><div class="v">'+s.repair+'</div><div class="l">in repair</div></div>'+
+  '<div class="card warn"><div class="v">'+(s.lowBattery+s.failing)+'</div><div class="l">low battery / failing</div></div>';
+ document.getElementById("coverage").innerHTML="<table><tr><th>Site</th><th>Scanners</th><th>Printers</th><th>Tablets</th><th class='n'>Gap</th></tr>"+
+  coverage(state.devices).map(function(r){function cell(t){var c=r.types[t];return c.ready+"/"+c.required+(c.gap?' '+pill("−"+c.gap,"red"):"")}
+   return "<tr><td><strong>"+esc(r.site)+"</strong></td><td>"+cell("scanner")+"</td><td>"+cell("printer")+"</td><td>"+cell("tablet")+"</td><td class='n'>"+(r.gapTotal?pill(r.gapTotal+" short","red"):pill("covered","green"))+"</td></tr>"}).join("")+"</table>";
+ var miss=missingList(state.devices);
+ document.getElementById("missing").innerHTML=miss.length?miss.map(function(d){
+  return '<div class="note"><strong>'+esc(d.id)+"</strong> "+esc(d.type)+" · "+esc(d.site)+" · last with "+esc(d.assignedTo)+" · unseen "+d.lastSeenH+'h <button class="small-btn ghost" data-found="'+esc(d.id)+'">Mark found</button></div>'}).join(""):"<p>Nothing missing.</p>";
+ var rq=repairQueue(state.devices);
+ document.getElementById("repair").innerHTML=rq.length?"<table><tr><th>Device</th><th>Site</th><th>State</th><th class='n'>Score</th><th>Note</th><th>Action</th></tr>"+
+  rq.map(function(d){return "<tr><td><strong>"+esc(d.id)+"</strong> "+esc(d.type)+"</td><td>"+esc(d.site)+"</td><td>"+statePill(deviceState(d))+"</td><td class='n'>"+healthScore(d)+"</td><td>"+esc(d.repairNote||"Failing health — bench check")+'</td><td><button class="small-btn secondary" data-fixed="'+esc(d.id)+'">Return to service</button></td></tr>'}).join("")+"</table>":"<p>Repair queue empty.</p>";
+ var fs=document.getElementById("fSite").value,ft=document.getElementById("fType").value,fst=document.getElementById("fState").value;
+ var rows=state.devices.filter(function(d){return(!fs||d.site===fs)&&(!ft||d.type===ft)&&(!fst||deviceState(d)===fst)})
+  .sort(function(a,b){return healthScore(a)-healthScore(b)}).slice(0,60);
+ document.getElementById("table").innerHTML="<table><tr><th>Device</th><th>Site</th><th>State</th><th>Assigned</th><th>Battery</th><th class='n'>Health</th><th class='n'>Seen</th><th>Actions</th></tr>"+
+  rows.map(function(d){return "<tr><td><strong>"+esc(d.id)+"</strong><br>"+esc(d.type)+"</td><td>"+esc(d.site)+"</td><td>"+statePill(deviceState(d))+"</td><td>"+esc(d.assignedTo)+"</td>"+
+   "<td>"+d.battery+"%<div class='bar-wrap'><div class='bar' style='width:"+d.battery+"%'></div></div></td><td class='n'>"+d.health+"%</td><td class='n'>"+d.lastSeenH+"h ago</td>"+
+   '<td><button class="small-btn ghost" data-repair="'+esc(d.id)+'">To repair</button></td></tr>'}).join("")+"</table>";
+ document.querySelectorAll("[data-found]").forEach(function(b){b.onclick=function(){act(b.dataset.found,function(d){d.lastSeenH=0;return d});msg(b.dataset.found+" marked found — seen now.")}});
+ document.querySelectorAll("[data-fixed]").forEach(function(b){b.onclick=function(){act(b.dataset.fixed,function(d){d.status="in-service";d.health=Math.max(d.health,85);d.battery=100;d.lastSeenH=0;d.repairNote="";return d});msg(b.dataset.fixed+" returned to service.")}});
+ document.querySelectorAll("[data-repair]").forEach(function(b){b.onclick=function(){var n=prompt("Symptom for "+b.dataset.repair+":");var e=validateRepairNote(n||"");if(e){msg(e);return}
+  act(b.dataset.repair,function(d){d.status="repair";d.repairNote=n.trim();return d});msg(b.dataset.repair+" sent to repair queue.")}});
+}
+function msg(t){document.getElementById("msg").textContent=t}
+var fs=document.getElementById("fSite");SITES.forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;fs.appendChild(o)});
+["fSite","fType","fState"].forEach(function(id){document.getElementById(id).onchange=render});
+document.getElementById("csvBtn").onclick=function(){download("device-fleet-SAMPLE.csv",toCSV(state.devices))};
+document.getElementById("resetBtn").onclick=function(){state={devices:DEVICES};save();render();msg("Sample data reset.")};
+render();
+
+</script></body></html>

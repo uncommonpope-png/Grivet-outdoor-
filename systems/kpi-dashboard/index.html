@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI Dashboard — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;cursor:pointer}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card.sel{outline:3px solid #E86A2C}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:160px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 19 · Warehouse KPI Dashboard<span class="badge">SAMPLE DATA</span></h1>
+<p>One scorecard for the warehouse: pick accuracy, dock-to-stock, returns cycle time, sample cost per order, ship-on-time by channel, and inventory accuracy — each against a target band, with the trend and the drill-down behind it.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Scorecard — latest sample week</h2>
+<p class="sub">Twelve sample weeks per metric. Green = at/inside target, amber = inside the warning band, red = outside it. Tap any card for its drill-down. Targets are planning defaults to agree with Grivet, not marketplace thresholds.</p>
+<div class="cards" id="cards"></div>
+<div id="attention"></div>
+</section>
+<section><h2>Drill-down</h2><div id="drill"></div>
+<div class="controls">
+<label>Add this week's value (selected metric)<input type="number" id="newVal" step="any" placeholder="e.g. 99.4"></label>
+<button id="addWeek" class="secondary">Append week</button>
+<label>Green target<input type="number" id="targetGreen" step="any"></label>
+<label>Amber limit<input type="number" id="targetAmber" step="any"></label>
+<button id="saveTargets" class="ghost">Save targets</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg">Appended weeks and edited targets save in this browser. Appending is how a real weekly feed would land here until systems are connected.</p>
+</section>
+<section><h2>Ship-on-time by channel</h2>
+<p class="sub">The same warehouse, four promises. A channel drifting amber while others hold green usually means cutoff or carrier-handoff trouble on that channel, not a general slowdown.</p>
+<div id="channels"></div></section>
+<section><h2>How each number is defined</h2><div id="defs"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every series, target and cost figure is invented and labeled SAMPLE — sample cost per order is a planning placeholder, not a Grivet figure, and no revenue figure appears anywhere. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* direction "higher": green >= greenAt, amber >= amberAt, else red.
+   direction "lower":  green <= greenAt, amber <= amberAt, else red. */
+var METRICS=[
+ {id:"pickAccuracy",label:"Pick accuracy",unit:"%",direction:"higher",greenAt:99.5,amberAt:99.0,decimals:2,
+  definition:"Correct lines ÷ total lines picked (scan-verified). Wrong size/width counts as incorrect even if the style was right.",
+  source:"Pick scan logs (System 7 error log is the manual stand-in)",
+  series:[99.42,99.48,99.51,99.39,99.55,99.47,99.36,99.44,99.31,99.38,99.27,99.33]},
+ {id:"dockToStock",label:"Dock-to-stock time",unit:" hrs",direction:"lower",greenAt:24,amberAt:36,decimals:1,
+  definition:"Median hours from carrier delivery scan at the dock to the units being pickable in a location.",
+  source:"Receiving log timestamps",
+  series:[21,23,26,24,29,31,28,34,38,35,33,36.5]},
+ {id:"returnsCycle",label:"Returns cycle time",unit:" days",direction:"lower",greenAt:3,amberAt:5,decimals:1,
+  definition:"Median days from return parcel arrival to graded disposition (restock / open-box / write-off) and refund decision.",
+  source:"Returns grading queue (System 1)",
+  series:[2.6,2.8,3.1,2.9,3.4,3.8,3.6,4.2,4.6,4.4,4.1,4.3]},
+ {id:"costPerOrder",label:"Cost per order (SAMPLE)",unit:"",prefix:"$",direction:"lower",greenAt:6.5,amberAt:7.5,decimals:2,
+  definition:"Sample warehouse cost per shipped order: pick/pack labor + packaging + allocated overhead. SAMPLE dollars — replace with Grivet's real loaded costs; excludes carrier freight.",
+  source:"Labor hours + packaging spend ÷ orders shipped",
+  series:[6.21,6.34,6.28,6.47,6.55,6.71,6.66,6.89,7.08,6.97,6.92,7.04]},
+ {id:"shipOnTime",label:"Ship-on-time (all channels)",unit:"%",direction:"higher",greenAt:98,amberAt:96,decimals:1,
+  definition:"Orders handed to carrier by the promised ship date ÷ orders due. Channel split below.",
+  source:"Order management ship timestamps vs promise dates",
+  series:[98.6,98.4,98.1,97.9,98.2,97.6,97.2,96.8,96.4,96.9,97.1,96.7]},
+ {id:"inventoryAccuracy",label:"Inventory accuracy",unit:"%",direction:"higher",greenAt:98,amberAt:96.5,decimals:1,
+  definition:"Locations counted exact ÷ locations counted (blind cycle counts), rolling 4 weeks.",
+  source:"Cycle counts (System 8)",
+  series:[97.8,97.5,97.9,98.1,97.6,97.2,96.9,96.6,96.8,97.0,96.7,96.9]}
+];
+var CHANNEL_SHIP=[
+ {channel:"Shopify",series:[99.1,99.0,98.8,98.7,98.9,98.5,98.3,98.0,97.8,98.1,98.2,98.0]},
+ {channel:"Amazon",series:[98.2,97.9,97.4,97.1,97.5,96.8,96.1,95.6,95.2,95.8,96.0,95.5]},
+ {channel:"eBay",series:[98.8,98.9,98.6,98.5,98.7,98.4,98.2,98.1,97.9,98.3,98.4,98.2]},
+ {channel:"Walmart",series:[97.9,97.6,97.2,96.9,97.0,96.4,95.9,95.4,95.1,95.6,95.8,95.4]}
+];
+/* Drill-down breakdowns (SAMPLE): where the latest week is coming from. */
+var BREAKDOWNS={
+ pickAccuracy:[["Pick A (core sizes)",99.61],["Pick B (wide widths)",98.94],["FBA Prep picks",99.38],["Store transfers",99.52]],
+ dockToStock:[["Footwear cartons",31.2],["Apparel / soft goods",18.4],["Accessories",12.6],["Returns-to-stock",52.8]],
+ returnsCycle:[["Grade A restock",2.1],["Grade B open-box",4.8],["Grade C/D write-off path",6.3],["Awaiting customer info",7.9]],
+ costPerOrder:[["Pick labor (sample)",2.41],["Pack labor (sample)",1.86],["Packaging (sample)",1.12],["Overhead allocation (sample)",1.65]],
+ shipOnTime:[["Shopify",98.0],["Amazon",95.5],["eBay",98.2],["Walmart",95.4]],
+ inventoryAccuracy:[["Zone 1 fast movers",98.4],["Zone 2 core footwear",97.1],["Zone 3 wide widths",94.8],["Zone 4 long tail",96.2]]
+};
+function metricById(id){for(var i=0;i<METRICS.length;i++)if(METRICS[i].id===id)return METRICS[i];return null;}
+function bandFor(metric,value,targets){
+  var greenAt=targets&&targets.greenAt!=null?targets.greenAt:metric.greenAt;
+  var amberAt=targets&&targets.amberAt!=null?targets.amberAt:metric.amberAt;
+  if(value==null||!isFinite(value))return "grey";
+  if(metric.direction==="higher")return value>=greenAt?"green":value>=amberAt?"amber":"red";
+  return value<=greenAt?"green":value<=amberAt?"amber":"red";
+}
+function fmt(metric,value){
+  if(value==null||!isFinite(value))return "—";
+  return (metric.prefix||"")+Number(value).toFixed(metric.decimals==null?1:metric.decimals)+(metric.unit||"");
+}
+function avg(xs){return xs.length?xs.reduce(function(s,x){return s+x;},0)/xs.length:null;}
+/* Trend: last-4 average vs prior-4, signed in the "good" direction so a
+   positive goodDelta always means improving, whichever way the metric runs. */
+function trendFor(metric,series){
+  var s=(series||metric.series).filter(function(x){return isFinite(x);});
+  if(!s.length)return {latest:null,band:"grey",deltaVsPrev:null,recent4:null,prior4:null,goodDelta4:null,improving:null};
+  var latest=s[s.length-1];
+  var recent=avg(s.slice(-4)),prior=s.length>4?avg(s.slice(-8,-4)):null;
+  var raw=(recent!=null&&prior!=null)?recent-prior:null;
+  var good=raw==null?null:(metric.direction==="higher"?raw:-raw);
+  return {latest:latest,band:bandFor(metric,latest),
+    deltaVsPrev:s.length>1?+(latest-s[s.length-2]).toFixed(3):null,
+    recent4:recent==null?null:+recent.toFixed(3),
+    prior4:prior==null?null:+prior.toFixed(3),
+    goodDelta4:good==null?null:+good.toFixed(3),
+    improving:good==null?null:Math.abs(good)<0.005?"flat":good>0?"improving":"worsening"};
+}
+function scorecard(seriesById,targetsById){
+  var rows=METRICS.map(function(m){
+    var series=(seriesById&&seriesById[m.id])||m.series;
+    var t=trendFor(m,series);
+    var targets=targetsById&&targetsById[m.id];
+    if(targets)t.band=bandFor(m,t.latest,targets);
+    return {metric:m,series:series,trend:t,band:t.band,
+      targets:targets||{greenAt:m.greenAt,amberAt:m.amberAt}};
+  });
+  var counts={green:0,amber:0,red:0,grey:0};
+  rows.forEach(function(r){counts[r.band]++;});
+  var attention=rows.filter(function(r){return r.band!=="green"||r.trend.improving==="worsening";})
+    .sort(function(a,b){
+      var rank={red:0,amber:1,green:2,grey:3};
+      return rank[a.band]-rank[b.band]||((a.trend.goodDelta4||0)-(b.trend.goodDelta4||0));});
+  return {rows:rows,counts:counts,attention:attention};
+}
+function channelScorecard(){
+  var ship=metricById("shipOnTime");
+  return CHANNEL_SHIP.map(function(c){
+    var t=trendFor(ship,c.series);
+    return {channel:c.channel,series:c.series,latest:t.latest,band:t.band,
+      improving:t.improving,goodDelta4:t.goodDelta4};
+  }).sort(function(a,b){return a.latest-b.latest;});
+}
+/* Sparkline geometry: normalized points, flat series handled (no div-by-zero),
+   optional target line position. Pure math — UI wraps it in SVG. */
+function sparklinePoints(series,width,height,pad){
+  width=width||220;height=height||56;pad=pad==null?4:pad;
+  var s=(series||[]).filter(function(x){return isFinite(x);});
+  if(!s.length)return {points:"",min:null,max:null,coords:[]};
+  var min=Math.min.apply(null,s),max=Math.max.apply(null,s);
+  if(max-min<1e-9){min-=0.5;max+=0.5;}
+  var coords=s.map(function(v,i){
+    var x=s.length===1?width/2:pad+(width-2*pad)*i/(s.length-1);
+    var y=pad+(height-2*pad)*(1-(v-min)/(max-min));
+    return {x:+x.toFixed(1),y:+y.toFixed(1),value:v};
+  });
+  return {points:coords.map(function(c){return c.x+","+c.y;}).join(" "),
+    min:Math.min.apply(null,s),max:Math.max.apply(null,s),coords:coords};
+}
+function appendWeek(series,value){
+  var v=Number(value);
+  if(!isFinite(v))return {ok:false,reason:"Enter a number for this week's value."};
+  return {ok:true,series:(series||[]).concat([v])};
+}
+function validateTargets(metric,greenAt,amberAt){
+  greenAt=Number(greenAt);amberAt=Number(amberAt);
+  if(!isFinite(greenAt)||!isFinite(amberAt))return {ok:false,reason:"Both targets must be numbers."};
+  if(metric.direction==="higher"&&amberAt>greenAt)
+    return {ok:false,reason:"For a higher-is-better metric the amber limit must be at or below the green target."};
+  if(metric.direction==="lower"&&amberAt<greenAt)
+    return {ok:false,reason:"For a lower-is-better metric the amber limit must be at or above the green target."};
+  return {ok:true,targets:{greenAt:greenAt,amberAt:amberAt}};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={METRICS:METRICS,CHANNEL_SHIP:CHANNEL_SHIP,
+ BREAKDOWNS:BREAKDOWNS,metricById:metricById,bandFor:bandFor,fmt:fmt,trendFor:trendFor,
+ scorecard:scorecard,channelScorecard:channelScorecard,sparklinePoints:sparklinePoints,
+ appendWeek:appendWeek,validateTargets:validateTargets};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-kpi-dashboard-";
+ var state={selected:"pickAccuracy",extra:{},targets:{}};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function seriesFor(m){return m.series.concat(state.extra[m.id]||[]);}
+ function sparkSVG(m,series,band){
+   var sp=sparklinePoints(series,220,56,5);
+   var color={green:"#1E7A46",amber:"#B7791F",red:"#B3261E",grey:"#6B7670"}[band];
+   var last=sp.coords[sp.coords.length-1];
+   return "<svg viewBox='0 0 220 56' width='100%' style='max-width:240px' role='img' aria-label='"+
+     esc(m.label)+" trend, latest "+esc(fmt(m,series[series.length-1]))+"'>"+
+     "<polyline points='"+sp.points+"' fill='none' stroke='"+color+"' stroke-width='2.5'/>"+
+     (last?"<circle cx='"+last.x+"' cy='"+last.y+"' r='3.5' fill='"+color+"'/>":"")+"</svg>";
+ }
+ function bandPill(band){return "<span class='pill "+(band==="green"?"green":band==="amber"?"amber":band==="red"?"red":"grey")+"'>"+
+   band.toUpperCase()+"</span>";}
+ function render(){
+   save();
+   var seriesById={};METRICS.forEach(function(m){seriesById[m.id]=seriesFor(m);});
+   var sc=scorecard(seriesById,state.targets);
+   document.getElementById("cards").innerHTML=sc.rows.map(function(r){
+     var m=r.metric,t=r.trend;
+     return "<div class='card "+(r.band==="green"?"good":r.band==="amber"?"warn":"bad")+
+      (state.selected===m.id?" sel":"")+"' data-metric='"+m.id+"' tabindex='0' role='button' aria-label='Drill into "+esc(m.label)+"'>"+
+      "<div class='l'><strong>"+esc(m.label)+"</strong> "+bandPill(r.band)+"</div>"+
+      "<div class='v'>"+esc(fmt(m,t.latest))+"</div>"+
+      "<div class='l'>target "+(m.direction==="higher"?"≥ ":"≤ ")+esc(fmt(m,r.targets.greenAt))+
+      " · amber to "+esc(fmt(m,r.targets.amberAt))+"<br>"+
+      (t.improving?esc(t.improving)+" (last 4 wks vs prior 4)":"")+"</div>"+
+      sparkSVG(m,r.series,r.band)+"</div>";}).join("");
+   Array.prototype.forEach.call(document.querySelectorAll("[data-metric]"),function(el){
+     function pick(){state.selected=el.getAttribute("data-metric");render();}
+     el.onclick=pick;el.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick();}};});
+   document.getElementById("attention").innerHTML=sc.attention.length?
+     "<div class='note'><strong>Needs attention ("+sc.counts.red+" red · "+sc.counts.amber+" amber · "+
+     sc.counts.green+" green):</strong> "+sc.attention.map(function(r){
+       return esc(r.metric.label)+" "+esc(fmt(r.metric,r.trend.latest))+" ("+r.band+
+        (r.trend.improving?", "+r.trend.improving:"")+")";}).join(" · ")+
+     ". Red/amber first, worst trend first within band.</div>"
+     :"<div class='note'><strong>All green and not worsening.</strong> Keep the cadence; recheck next week.</div>";
+   renderDrill(sc);renderChannels();renderDefs();
+ }
+ function renderDrill(sc){
+   var row=null;sc.rows.forEach(function(r){if(r.metric.id===state.selected)row=r;});
+   if(!row)row=sc.rows[0];
+   var m=row.metric,t=row.trend;
+   document.getElementById("targetGreen").value=row.targets.greenAt;
+   document.getElementById("targetAmber").value=row.targets.amberAt;
+   var weeks=row.series.map(function(v,i){
+     var band=bandFor(m,v,row.targets);
+     return "<tr><td>Week "+(i+1)+(i>=m.series.length?" (appended)":"")+"</td><td class='n'>"+esc(fmt(m,v))+
+      "</td><td>"+bandPill(band)+"</td><td class='n'>"+
+      (i===0?"—":((v-row.series[i-1])>=0?"+":"")+(v-row.series[i-1]).toFixed(m.decimals))+"</td></tr>";}).join("");
+   var breakdown=(BREAKDOWNS[m.id]||[]).map(function(b){
+     var band=m.id==="costPerOrder"?"grey":bandFor(m,b[1],row.targets);
+     var max=Math.max.apply(null,(BREAKDOWNS[m.id]||[]).map(function(x){return x[1];}))||1;
+     return "<tr><td>"+esc(b[0])+"</td><td class='n'>"+esc(fmt(m,b[1]))+"</td><td>"+
+      (band==="grey"?"<span class='small'>component</span>":bandPill(band))+
+      "</td><td><div class='bar' style='width:"+Math.max(2,b[1]/max*100)+"%'></div></td></tr>";}).join("");
+   document.getElementById("drill").innerHTML=
+     "<h3>"+esc(m.label)+" — "+esc(fmt(m,t.latest))+" "+bandPill(row.band)+"</h3>"+
+     "<p class='sub'>"+esc(m.definition)+"<br><span class='small'>Feed: "+esc(m.source)+
+     " · last 4 wks avg "+esc(fmt(m,t.recent4))+" vs prior 4 "+esc(fmt(m,t.prior4))+
+     " ("+esc(t.improving||"not enough weeks")+")</span></p>"+
+     sparkSVG(m,row.series,row.band)+
+     "<h3>Where the latest week comes from (SAMPLE breakdown)</h3>"+
+     "<div class='tblwrap'><table><tr><th>Segment</th><th class='n'>Value</th><th>Band</th><th></th></tr>"+breakdown+"</table></div>"+
+     "<h3>Weekly history</h3><div class='tblwrap'><table><tr><th>Week</th><th class='n'>Value</th><th>Band</th><th class='n'>Change</th></tr>"+
+     weeks+"</table></div>";
+ }
+ function renderChannels(){
+   var ship=metricById("shipOnTime");
+   document.getElementById("channels").innerHTML=
+    "<div class='tblwrap'><table><tr><th>Channel</th><th class='n'>Latest</th><th>Band</th><th>Trend (12 sample wks)</th><th>Direction</th></tr>"+
+    channelScorecard().map(function(c){
+      return "<tr><td><strong>"+esc(c.channel)+"</strong></td><td class='n'>"+esc(fmt(ship,c.latest))+"</td><td>"+
+       bandPill(c.band)+"</td><td>"+sparkSVG(ship,c.series,c.band)+"</td><td>"+esc(c.improving||"—")+"</td></tr>";}).join("")+
+    "</table></div><p class='small'>Worst channel first. In this sample, Amazon and Walmart sit in red and worsening while Shopify/eBay hold green — the pattern that points at channel cutoffs and carrier handoffs rather than the whole warehouse slowing down.</p>";
+ }
+ function renderDefs(){
+   document.getElementById("defs").innerHTML="<div class='tblwrap'><table><tr><th>Metric</th><th>Definition</th><th>Real feed needed</th></tr>"+
+    METRICS.map(function(m){return "<tr><td><strong>"+esc(m.label)+"</strong></td><td>"+esc(m.definition)+
+     "</td><td>"+esc(m.source)+"</td></tr>";}).join("")+"</table></div>";
+ }
+ document.getElementById("addWeek").onclick=function(){
+   var m=metricById(state.selected);
+   var res=appendWeek(seriesFor(m),document.getElementById("newVal").value);
+   if(!res.ok){document.getElementById("msg").textContent=res.reason;return;}
+   state.extra[m.id]=(state.extra[m.id]||[]).concat([Number(document.getElementById("newVal").value)]);
+   document.getElementById("newVal").value="";
+   document.getElementById("msg").textContent="Appended a week to "+m.label+" (saved locally).";
+   render();};
+ document.getElementById("saveTargets").onclick=function(){
+   var m=metricById(state.selected);
+   var res=validateTargets(m,document.getElementById("targetGreen").value,document.getElementById("targetAmber").value);
+   if(!res.ok){document.getElementById("msg").textContent=res.reason;return;}
+   state.targets[m.id]=res.targets;
+   document.getElementById("msg").textContent="Targets saved for "+m.label+".";
+   render();};
+ document.getElementById("resetBtn").onclick=function(){
+   state={selected:"pickAccuracy",extra:{},targets:{}};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+</script></body></html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartonization &amp; Dim-Weight Optimizer — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.best td{background:#EAF4EE;font-weight:700}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 25 · Cartonization &amp; Dim-Weight Optimizer<span class="badge">SAMPLE DATA</span></h1>
+<p>Pick the smallest box that safely fits, see the dimensional weight before the carrier does, and get void-fill guidance per order. An AI layer extending the owner's own systems — it recommends the carton at pack time; packers keep the final call.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Build a sample order</h2>
+<p class="sub">Add items (shoe boxes, apparel, accessories — sample dims). The optimizer tests every carton in the sample catalog and ranks the ones that fit by billable weight.</p>
+<div class="controls">
+<label>Item<select id="itemSel"></select></label>
+<label>Qty<input id="itemQty" type="number" min="1" max="50" value="1"></label>
+<button id="addItem">Add to order</button>
+<button id="clearOrder" class="ghost">Clear</button>
+</div>
+<div id="orderList"></div>
+<div class="controls">
+<label>Dim divisor (SAMPLE — verify in carrier account)<input id="divisor" type="number" min="50" max="300" value="139"></label>
+<label>Sample freight $/billable lb<input id="ratePerLb" type="number" min="0" step="0.05" value="0.85"></label>
+<button id="exportBtn" class="secondary">Export recommendation CSV</button>
+</div>
+<p class="small" id="msg">Divisor 139 and $0.85/lb are sample planning values only — verify the real divisor and rates in each carrier account / Seller Central before trusting a dollar figure.</p>
+<div class="cards" id="cards"></div>
+<div id="verdict"></div>
+</section>
+<section>
+<h2>Every carton, tested</h2>
+<p class="sub">Fit rule (honest heuristic, not a 3D packer): the largest item must fit the box in some orientation, and total item volume must stay under 85% of box volume to leave room for void fill and imperfect stacking. Billable weight = max(actual, dim), rounded up to the next whole lb.</p>
+<div class="tblwrap"><table><thead><tr><th>Carton (sample)</th><th>Inner dims (in)</th><th class="n">Box vol (in³)</th><th class="n">Fill %</th><th class="n">Dim wt (lb)</th><th class="n">Billable (lb)</th><th class="n">Sample freight</th><th>Verdict</th></tr></thead><tbody id="boxRows"></tbody></table></div>
+</section>
+<section>
+<h2>Sample box catalog &amp; item dims</h2>
+<p class="sub">Replace with Grivet's real carton list and measured item dims to go live. Shoe-box dims vary by size run — a size 14 wide box is not a size 7 box, and the optimizer is only as honest as these numbers.</p>
+<div id="catalog"></div>
+<h3>Add a carton to the catalog</h3>
+<div class="controls">
+<label>Name<input id="bName" placeholder="e.g. Box G"></label>
+<label>L (in)<input id="bL" type="number" min="1" step="0.5"></label>
+<label>W (in)<input id="bW" type="number" min="1" step="0.5"></label>
+<label>H (in)<input id="bH" type="number" min="1" step="0.5"></label>
+<label>Empty wt (lb)<input id="bWt" type="number" min="0" step="0.1" value="0.5"></label>
+<button id="addBox">Add carton</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every carton, item dimension, divisor and freight figure is invented and labeled SAMPLE — not real carrier terms. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var MAX_FILL=0.85;
+var ITEMS=[
+ {id:"shoe-std",name:"Shoe box — standard (sample)",l:13,w:9,h:5,wt:2.6},
+ {id:"shoe-big",name:"Shoe box — size 13+ / wide (sample)",l:14.5,w:10,h:6,wt:3.4},
+ {id:"shoe-kids",name:"Shoe box — kids (sample)",l:10,w:7,h:4,wt:1.4},
+ {id:"apparel",name:"Apparel polybag (sample)",l:12,w:9,h:2,wt:0.6},
+ {id:"socks",name:"Sock pack (sample)",l:8,w:4,h:2,wt:0.3},
+ {id:"spikes",name:"Spike plate box (sample)",l:11,w:5,h:4,wt:1.1},
+ {id:"bottle",name:"Bottle / accessory (sample)",l:10,w:4,h:4,wt:0.8}
+];
+var SEED_BOXES=[
+ {name:"Mailer S",l:12,w:9,h:3,wt:0.2},
+ {name:"Box A",l:14,w:10,h:6,wt:0.5},
+ {name:"Box B",l:16,w:12,h:8,wt:0.8},
+ {name:"Box C",l:18,w:14,h:10,wt:1.1},
+ {name:"Box D",l:20,w:16,h:12,wt:1.4},
+ {name:"Box E",l:24,w:18,h:14,wt:1.9},
+ {name:"Box F (biggest)",l:28,w:20,h:16,wt:2.4}
+];
+function vol(d){return d.l*d.w*d.h;}
+function sortedDims(d){return [d.l,d.w,d.h].sort(function(a,b){return b-a;});}
+function itemFitsBox(item,box){
+  var i=sortedDims(item),b=sortedDims(box);
+  return i[0]<=b[0]&&i[1]<=b[1]&&i[2]<=b[2];
+}
+function orderTotals(order){ /* order: [{item, qty}] */
+  var v=0,wt=0,count=0,largest=null;
+  order.forEach(function(line){
+    v+=vol(line.item)*line.qty;wt+=line.item.wt*line.qty;count+=line.qty;
+    if(!largest||vol(line.item)>vol(largest))largest=line.item;
+  });
+  return{volume:v,weight:wt,count:count,largest:largest};
+}
+function dimWeight(box,divisor){return vol(box)/divisor;}
+function billableWeight(actualLb,box,divisor){
+  return Math.ceil(Math.max(actualLb,dimWeight(box,divisor))-1e-9);
+}
+function voidFillGuidance(fillPct){
+  if(fillPct>=75)return{level:"minimal",text:"Snug fit — one sheet of paper fill on top; no air pillows needed."};
+  if(fillPct>=55)return{level:"moderate",text:"Moderate void — paper fill or 2–3 air pillows; check the shoe box cannot slide."};
+  if(fillPct>=35)return{level:"heavy",text:"Heavy void — fill all sides; consider whether a smaller carton was missed. Sliding = crushed corners."};
+  return{level:"excessive",text:"Excessive void — this carton is far too big; product will shift and dim weight is being paid for air."};
+}
+function evaluateBoxes(order,boxes,divisor,ratePerLb){
+  var t=orderTotals(order);
+  var rows=boxes.map(function(box){
+    var fitsLargest=t.largest?itemFitsBox(t.largest,box):false;
+    var fillPct=vol(box)?(t.volume/vol(box))*100:0;
+    var fits=fitsLargest&&t.volume<=MAX_FILL*vol(box);
+    var actual=t.weight+box.wt;
+    var bill=billableWeight(actual,box,divisor);
+    return{box:box,fits:fits,fitsLargest:fitsLargest,fillPct:fillPct,boxVol:vol(box),
+      dimWt:dimWeight(box,divisor),actualWt:actual,billable:bill,
+      freight:bill*ratePerLb,void:voidFillGuidance(fillPct),
+      reason:!fitsLargest?"Largest item does not fit":(fits?"":"Over 85% fill — no room for fill/stacking")};
+  });
+  var fitting=rows.filter(function(r){return r.fits;}).sort(function(a,b){
+    return a.billable-b.billable||a.boxVol-b.boxVol;});
+  var biggest=boxes.slice().sort(function(a,b){return vol(b)-vol(a);})[0];
+  var naive=rows.filter(function(r){return r.box===biggest;})[0]||null;
+  var best=fitting[0]||null;
+  return{totals:t,rows:rows,best:best,naive:naive,
+    savingsLb:best&&naive?naive.billable-best.billable:0,
+    savingsDollars:best&&naive?naive.freight-best.freight:0};
+}
+function validateDims(l,w,h,wt){
+  var dims=[l,w,h];
+  for(var i=0;i<3;i++){if(!(dims[i]>0)||dims[i]>60)return "Each dimension must be over 0 and at most 60 inches.";}
+  if(!(wt>=0)||wt>20)return "Empty weight must be between 0 and 20 lb.";
+  return null;
+}
+function csvEscape(v){var s=String(v===null||v===undefined?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+/*LOGIC_END*/
+var KEY="grivet-cartonization-v1";
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY))||null;}catch(e){state=null;}
+if(!state||!state.boxes)state={boxes:JSON.parse(JSON.stringify(SEED_BOXES)),
+  order:[{id:"shoe-std",qty:1},{id:"socks",qty:1}]};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function $(id){return document.getElementById(id);}
+function itemById(id){return ITEMS.filter(function(i){return i.id===id;})[0];}
+function fmt(n,d){return Number(n).toFixed(d===undefined?1:d);}
+function currentOrder(){return state.order.map(function(l){return{item:itemById(l.id),qty:l.qty};}).filter(function(l){return l.item;});}
+function render(){
+  var divisor=Number($("divisor").value)||139, rate=Number($("ratePerLb").value)||0;
+  var order=currentOrder();
+  $("orderList").innerHTML=order.length?'<div class="tblwrap"><table><thead><tr><th>Item</th><th>Dims (in)</th><th class="n">Qty</th><th class="n">Line wt (lb)</th><th></th></tr></thead><tbody>'+
+    state.order.map(function(l,i){var it=itemById(l.id);if(!it)return "";
+      return "<tr><td>"+esc(it.name)+"</td><td>"+it.l+"×"+it.w+"×"+it.h+'</td><td class="n">'+l.qty+'</td><td class="n">'+fmt(it.wt*l.qty,1)+'</td><td><button class="smallbtn ghost" data-rm="'+i+'">Remove</button></td></tr>';}).join("")+"</tbody></table></div>"
+    :'<p class="small">Order is empty — add an item above.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rm]"),function(b){
+    b.onclick=function(){state.order.splice(Number(b.getAttribute("data-rm")),1);save();render();};});
+  var ev=evaluateBoxes(order,state.boxes,divisor,rate);
+  if(!order.length){$("cards").innerHTML="";$("verdict").innerHTML="";$("boxRows").innerHTML="";}
+  else{
+    $("cards").innerHTML=
+      '<div class="card"><div class="v">'+ev.totals.count+'</div><div class="l">items · '+fmt(ev.totals.weight,1)+' lb actual (excl. carton)</div></div>'+
+      (ev.best?'<div class="card good"><div class="v">'+esc(ev.best.box.name)+'</div><div class="l">recommended carton · '+fmt(ev.best.fillPct,0)+'% full</div></div>'+
+      '<div class="card"><div class="v">'+ev.best.billable+' lb</div><div class="l">billable (dim '+fmt(ev.best.dimWt,1)+' lb vs actual '+fmt(ev.best.actualWt,1)+' lb)</div></div>'+
+      '<div class="card '+(ev.savingsLb>0?"good":"")+'"><div class="v">'+ev.savingsLb+' lb</div><div class="l">saved vs biggest box ('+esc(ev.naive.box.name)+', '+ev.naive.billable+' lb) ≈ $'+fmt(ev.savingsDollars,2)+' sample freight</div></div>'
+      :'<div class="card bad"><div class="v">No fit</div><div class="l">no carton fits this order — split shipment or add a bigger carton</div></div>');
+    $("verdict").innerHTML=ev.best?'<div class="note"><strong>Pack in '+esc(ev.best.box.name)+"</strong> ("+ev.best.box.l+"×"+ev.best.box.w+"×"+ev.best.box.h+' in). Void fill: '+esc(ev.best.void.text)+
+      (ev.best.dimWt>ev.best.actualWt?' <strong>Dim weight is what you are paying for here</strong> — a smaller carton or a divisor change moves this number; verify the divisor in the carrier account.':" Actual weight drives the bill here; carton size is not costing extra freight on this order.")+"</div>"
+      :'<div class="note"><strong>No carton fits.</strong> Split the order into two parcels or add a larger carton below. Do not force-fit — crushed shoe boxes become returns.</div>';
+    $("boxRows").innerHTML=ev.rows.map(function(r){
+      var isBest=ev.best&&r.box===ev.best.box;
+      return '<tr class="'+(isBest?"best":"")+'"><td>'+esc(r.box.name)+(isBest?' <span class="pill green">pick</span>':"")+"</td><td>"+r.box.l+"×"+r.box.w+"×"+r.box.h+'</td><td class="n">'+Math.round(r.boxVol)+'</td><td class="n">'+fmt(r.fillPct,0)+'%</td><td class="n">'+fmt(r.dimWt,1)+'</td><td class="n">'+r.billable+'</td><td class="n">$'+fmt(r.freight,2)+"</td><td>"+(r.fits?'<span class="ok">Fits</span> — '+esc(r.void.level)+" void":'<span class="err">'+esc(r.reason)+"</span>")+"</td></tr>";
+    }).join("");
+  }
+  $("catalog").innerHTML='<div class="tblwrap"><table><thead><tr><th>Carton (sample)</th><th>Inner dims (in)</th><th class="n">Volume (in³)</th><th class="n">Empty wt (lb)</th><th class="n">Dim wt @ divisor</th></tr></thead><tbody>'+
+    state.boxes.map(function(b){return "<tr><td>"+esc(b.name)+"</td><td>"+b.l+"×"+b.w+"×"+b.h+'</td><td class="n">'+Math.round(vol(b))+'</td><td class="n">'+fmt(b.wt,1)+'</td><td class="n">'+fmt(dimWeight(b,divisor),1)+"</td></tr>";}).join("")+"</tbody></table></div>";
+  return ev;
+}
+$("itemSel").innerHTML=ITEMS.map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+" — "+i.l+"×"+i.w+"×"+i.h+" in, "+i.wt+" lb</option>";}).join("");
+$("addItem").onclick=function(){
+  var qty=Number($("itemQty").value);
+  if(!Number.isInteger(qty)||qty<1||qty>50){$("msg").innerHTML='<span class="err">Refused: qty must be a whole number 1–50.</span>';return;}
+  var id=$("itemSel").value,found=state.order.filter(function(l){return l.id===id;})[0];
+  if(found)found.qty=Math.min(50,found.qty+qty);else state.order.push({id:id,qty:qty});
+  save();render();
+};
+$("clearOrder").onclick=function(){state.order=[];save();render();};
+$("divisor").onchange=$("ratePerLb").onchange=function(){
+  var d=Number($("divisor").value),r=Number($("ratePerLb").value);
+  if(!(d>=50&&d<=300)){$("msg").innerHTML='<span class="err">Refused: divisor must be 50–300. Sample default is 139 — verify in carrier account.</span>';$("divisor").value=139;return;}
+  if(!(r>=0&&r<=10)){$("msg").innerHTML='<span class="err">Refused: sample $/lb must be 0–10.</span>';$("ratePerLb").value=0.85;return;}
+  render();
+};
+$("addBox").onclick=function(){
+  var name=$("bName").value.trim(),l=Number($("bL").value),w=Number($("bW").value),h=Number($("bH").value),wt=Number($("bWt").value);
+  if(!name){$("msg").innerHTML='<span class="err">Refused: carton needs a name.</span>';return;}
+  var err=validateDims(l,w,h,wt);
+  if(err){$("msg").innerHTML='<span class="err">Refused: '+esc(err)+"</span>";return;}
+  if(state.boxes.some(function(b){return b.name.toLowerCase()===name.toLowerCase();})){
+    $("msg").innerHTML='<span class="err">Refused: a carton named "'+esc(name)+'" already exists.</span>';return;}
+  state.boxes.push({name:name,l:l,w:w,h:h,wt:wt});save();render();
+  $("msg").innerHTML='<span class="ok">Carton added to sample catalog.</span>';
+};
+$("exportBtn").onclick=function(){
+  var ev=render();
+  if(!ev||!ev.best){$("msg").innerHTML='<span class="err">Nothing to export: no fitting carton for this order.</span>';return;}
+  var lines=["item,qty,dims_in,line_weight_lb"].concat(currentOrder().map(function(l){
+    return [l.item.name,l.qty,l.item.l+"x"+l.item.w+"x"+l.item.h,(l.item.wt*l.qty).toFixed(1)].map(csvEscape).join(",");}));
+  lines.push("");lines.push("recommended_carton,"+csvEscape(ev.best.box.name));
+  lines.push("fill_pct,"+ev.best.fillPct.toFixed(0));lines.push("billable_lb,"+ev.best.billable);
+  lines.push("dim_weight_lb,"+ev.best.dimWt.toFixed(1));lines.push("void_fill,"+csvEscape(ev.best.void.text));
+  lines.push("saved_vs_biggest_lb,"+ev.savingsLb);lines.push("note,SAMPLE data - verify divisor/rates in carrier account");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download="carton-recommendation-sample.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+};
+$("resetBtn").onclick=function(){state={boxes:JSON.parse(JSON.stringify(SEED_BOXES)),order:[{id:"shoe-std",qty:1},{id:"socks",qty:1}]};save();render();};
+render();
+</script>
+</body></html>

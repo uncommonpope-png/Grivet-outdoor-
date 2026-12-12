@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Win-Back Segmenter — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:180px;max-width:100%;background:#fff}
+.controls input[type=range]{width:220px}
+.toggle{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#4C5850}
+.toggle input{width:24px;height:24px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.draft{background:#F7F5F0;border:1px solid #E3DED2;border-radius:12px;padding:14px;margin:10px 0;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 50 · Customer Win-Back Segmenter<span class="badge">SAMPLE DATA</span></h1>
+<p>At ~200 people and 8 locations, Grivet's lapsed runners are sitting in Shopify, Amazon, eBay, Walmart and store POS histories that never talk to each other. This segments a sample purchase history by recency, frequency and whether their size is known — with suppression rules first, so nobody who just returned shoes, has an open complaint, or opted out ever gets a cheery "we miss you."</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Segments from sample purchase history</h2>
+<p class="sub">2,400 invented sample customers (deterministic sample set, no real people). Suppression runs before segmentation — a suppressed customer is never counted in a sendable segment. Drag the lapsed threshold and watch the segments rebuild. <strong>Nothing here sends anything</strong> — drafts are for human approval.</p>
+<div class="controls">
+<label>Lapsed after (days since last order): <span id="lapsedVal"></span><input type="range" id="lapsed" min="60" max="540" step="30"></label>
+<label class="toggle"><input type="checkbox" id="supReturn"> Suppress recent returners (&lt;45d)</label>
+<label class="toggle"><input type="checkbox" id="supComplain"> Suppress open complaints</label>
+<label class="toggle"><input type="checkbox" id="supOptout"> Suppress opted-out (always on live)</label>
+<button id="resetBtn" class="ghost">Reset</button>
+</div>
+<div class="cards" id="cards"></div>
+<div id="segTable"></div>
+<p class="small">Sample value math: segment size × sample response rate × sample average order. Every dollar is a labeled SAMPLE planning figure, not a Grivet number.</p>
+<div class="controls"><button id="csvBtn" class="secondary">Download segment summary (.csv)</button></div>
+</section>
+<section>
+<h2>Suppression audit</h2>
+<p class="sub">Who was held back and why. Turning a suppression off here only shows the size of the risk — live, opt-outs are never mailed, and a recent returner gets service, not marketing.</p>
+<div id="suppression"></div>
+</section>
+<section>
+<h2>Message drafts per segment</h2>
+<p class="sub">Drafts only — placeholders like {size} fill from the customer's known size when Grivet's real data is connected. A human approves exact text before anything sends, through Grivet's own email tool.</p>
+<div id="drafts"></div>
+</section>
+<section>
+<h2>How the segmentation decides</h2>
+<div id="rules"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> All 2,400 customers, response rates and sample dollars are invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent, and no message can be sent from this page. Built Dec 2026 as a working prototype for discussion — an AI layer extending the owner's own systems; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* Deterministic PRNG so the sample set is identical on every load/test. */
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var CHANNELS=["Shopify","Amazon","eBay","Walmart","Store POS"];
+function sampleCustomers(n,seed){
+ var rnd=mulberry32(seed||222);
+ var out=[];
+ for(var i=0;i<n;i++){
+  var orders=1+Math.floor(Math.pow(rnd(),1.6)*9);           /* 1..9, skewed low */
+  var recency=Math.floor(20+Math.pow(rnd(),1.25)*880);      /* 20..~900 days */
+  out.push({
+   id:"SAMPLE-"+(1000+i),
+   channel:CHANNELS[Math.floor(rnd()*CHANNELS.length)],
+   orders:orders,
+   recencyDays:recency,
+   sizeKnown:rnd()<0.58,
+   lastReturnDays:rnd()<0.16?Math.floor(rnd()*120):null,    /* recent returner pool */
+   openComplaint:rnd()<0.03,
+   optedOut:rnd()<0.07
+  });
+ }
+ return out;
+}
+var SEGMENTS=[
+ {id:"lapsed-vip",label:"Lapsed VIPs",rule:"5+ orders, lapsed",sampleResponse:0.09,sampleAov:165,
+  draft:"Hi {firstName} — it's been a while since your last pair with us. Your size {size} is back in stock in a few of the models you ran in before. Come in for a free fitting check, or reply and we'll hold a pair at your nearest store. No pressure either way — we just miss seeing you."},
+ {id:"lapsed-regular",label:"Lapsed regulars",rule:"2–4 orders, lapsed",sampleResponse:0.06,sampleAov:145,
+  draft:"Hi {firstName}, your last shoes from us have probably done their miles by now. We kept your size {size} on file — want us to set aside the new version to try on? Free gait check in store, as always."},
+ {id:"one-and-done",label:"One-and-done",rule:"1 order, lapsed",sampleResponse:0.035,sampleAov:130,
+  draft:"Hi {firstName} — thanks for your first order with us a while back. If the fit wasn't perfect, tell us and we'll make it right; if it was, the updated model is in. Either way, a free fitting at any of our stores is on us."},
+ {id:"size-known",label:"Size-known lapsed",rule:"lapsed, size on file (any frequency not above)",sampleResponse:0.05,sampleAov:140,
+  draft:"Hi {firstName}, good news: we have your size {size} in stock right now in the styles runners your size are loving. Want us to hold a pair for 48 hours at your store?"}
+];
+function suppressionReason(c,opts){
+ if(opts.supOptout&&c.optedOut)return "opted-out";
+ if(opts.supComplain&&c.openComplaint)return "open-complaint";
+ if(opts.supReturn&&c.lastReturnDays!=null&&c.lastReturnDays<45)return "recent-returner";
+ return null;
+}
+function segmentOf(c,lapsedDays){
+ if(c.recencyDays<lapsedDays)return null;                    /* still active */
+ if(c.orders>=5)return "lapsed-vip";
+ if(c.orders>=2)return "lapsed-regular";
+ if(c.orders===1&&!c.sizeKnown)return "one-and-done";
+ if(c.sizeKnown)return "size-known";
+ return "one-and-done";
+}
+function segmentCustomers(customers,opts){
+ var lapsedDays=opts.lapsedDays;
+ var segs={};SEGMENTS.forEach(function(s){segs[s.id]={def:s,count:0,sizeKnown:0,channels:{}};});
+ var suppressed={"opted-out":0,"open-complaint":0,"recent-returner":0};
+ var active=0,lapsedTotal=0;
+ customers.forEach(function(c){
+  var reason=suppressionReason(c,opts);
+  if(reason){suppressed[reason]++;return;}
+  var seg=segmentOf(c,lapsedDays);
+  if(!seg){active++;return;}
+  lapsedTotal++;
+  var bucket=segs[seg];bucket.count++;
+  if(c.sizeKnown)bucket.sizeKnown++;
+  bucket.channels[c.channel]=(bucket.channels[c.channel]||0)+1;
+ });
+ var rows=SEGMENTS.map(function(s){
+  var b=segs[s.id];
+  var sampleValue=Math.round(b.count*s.sampleResponse*s.sampleAov);
+  return {id:s.id,label:s.label,rule:s.rule,count:b.count,sizeKnown:b.sizeKnown,
+   sizeKnownPct:b.count?Math.round(100*b.sizeKnown/b.count):0,
+   sampleResponse:s.sampleResponse,sampleAov:s.sampleAov,sampleValue:sampleValue,
+   channels:b.channels};
+ });
+ var suppressedTotal=Object.keys(suppressed).reduce(function(a,k){return a+suppressed[k];},0);
+ return {rows:rows,suppressed:suppressed,suppressedTotal:suppressedTotal,active:active,
+  lapsedTotal:lapsedTotal,total:customers.length,
+  sampleValueTotal:rows.reduce(function(a,r){return a+r.sampleValue;},0)};
+}
+function segmentCsv(result,lapsedDays){
+ var lines=["segment,count,size_known,size_known_pct,sample_response_rate,sample_aov_usd,sample_value_usd,lapsed_threshold_days,note"];
+ result.rows.forEach(function(r){
+  lines.push([r.id,r.count,r.sizeKnown,r.sizeKnownPct,r.sampleResponse,r.sampleAov,r.sampleValue,lapsedDays,"SAMPLE figures only"].join(","));
+ });
+ lines.push(["suppressed_total",result.suppressedTotal,"","","","","",lapsedDays,"held back before segmentation"].join(","));
+ lines.push(["still_active",result.active,"","","","","",lapsedDays,"not lapsed"].join(","));
+ return lines.join("\n");
+}
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-winback-v1";
+var state={lapsedDays:180,supReturn:true,supComplain:true,supOptout:true};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)state=Object.assign(state,saved);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var CUSTOMERS=sampleCustomers(2400,222);
+function money(n){return "$"+n.toLocaleString("en-US");}
+function render(){
+ $("lapsed").value=state.lapsedDays;$("lapsedVal").textContent=state.lapsedDays+" days";
+ $("supReturn").checked=state.supReturn;$("supComplain").checked=state.supComplain;$("supOptout").checked=state.supOptout;
+ var r=segmentCustomers(CUSTOMERS,state);
+ $("cards").innerHTML=
+  "<div class='card'><div class='v'>"+r.total.toLocaleString()+"</div><div class='l'>sample customers</div></div>"+
+  "<div class='card warn'><div class='v'>"+r.lapsedTotal.toLocaleString()+"</div><div class='l'>lapsed &amp; sendable (≥"+state.lapsedDays+"d)</div></div>"+
+  "<div class='card bad'><div class='v'>"+r.suppressedTotal.toLocaleString()+"</div><div class='l'>suppressed before segmentation</div></div>"+
+  "<div class='card good'><div class='v'>"+money(r.sampleValueTotal)+"</div><div class='l'>SAMPLE expected value if mailed</div></div>";
+ $("segTable").innerHTML="<div class='tblwrap'><table><tr><th>Segment</th><th>Rule</th><th class='n'>Customers</th><th class='n'>Size known</th><th class='n'>Sample response</th><th class='n'>Sample AOV</th><th class='n'>SAMPLE value</th></tr>"+
+  r.rows.map(function(row){
+   return "<tr><td><strong>"+esc(row.label)+"</strong></td><td>"+esc(row.rule)+"</td><td class='n'>"+row.count.toLocaleString()+"</td><td class='n'>"+row.sizeKnownPct+"%</td><td class='n'>"+(row.sampleResponse*100).toFixed(1)+"%</td><td class='n'>"+money(row.sampleAov)+"</td><td class='n'><strong>"+money(row.sampleValue)+"</strong></td></tr>";
+  }).join("")+"</table></div>"+
+  "<p class='small'>Still active (not lapsed): "+r.active.toLocaleString()+" sample customers — they get normal lifecycle mail, not win-back.</p>";
+ $("suppression").innerHTML="<div class='tblwrap'><table><tr><th>Suppression</th><th class='n'>Held back</th><th>Why</th></tr>"+
+  "<tr><td>Opted out</td><td class='n'>"+r.suppressed["opted-out"]+"</td><td>Legal + trust. Never mailed, no toggle live.</td></tr>"+
+  "<tr><td>Open complaint</td><td class='n'>"+r.suppressed["open-complaint"]+"</td><td>Fix the problem first; marketing mid-complaint reads as not listening.</td></tr>"+
+  "<tr><td>Recent returner (&lt;45d)</td><td class='n'>"+r.suppressed["recent-returner"]+"</td><td>They just had a fit problem — service follow-up, not a sales pitch.</td></tr></table></div>"+
+  ((!state.supOptout||!state.supComplain||!state.supReturn)?"<div class='note'>A suppression is OFF in this sample view so you can see its size. Live, all three stay on — opt-outs unconditionally.</div>":"");
+ $("drafts").innerHTML=SEGMENTS.map(function(s){
+  var row=r.rows.filter(function(x){return x.id===s.id;})[0];
+  return "<h3>"+esc(s.label)+" <span class='pill orange'>"+row.count.toLocaleString()+" sample customers</span></h3><div class='draft'>"+esc(s.draft)+"</div>"+
+   "<button class='ghost' data-copy='"+s.id+"'>Copy draft</button>";
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"),function(btn){
+  btn.addEventListener("click",function(){
+   var s=SEGMENTS.filter(function(x){return x.id===btn.getAttribute("data-copy");})[0];
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s.draft);
+   btn.textContent="Copied — draft only, nothing sent";
+  });
+ });
+ $("rules").innerHTML="<div class='tblwrap'><table><tr><th>Order</th><th>Check</th><th>Result</th></tr>"+
+  "<tr><td>1</td><td>Suppressed? (opt-out → complaint → recent return)</td><td>Held back, counted in audit</td></tr>"+
+  "<tr><td>2</td><td>Ordered within "+state.lapsedDays+" days?</td><td>Still active — no win-back</td></tr>"+
+  "<tr><td>3</td><td>5+ orders / 2–4 / 1 / size on file</td><td>VIP / regular / one-and-done / size-known</td></tr></table></div>"+
+  "<p class='small'>Marketplace buyers (Amazon/eBay/Walmart) often can't be emailed directly — live, those segments route to marketplace-permitted messaging or insert cards in the next order, never scraped addresses.</p>";
+}
+$("lapsed").addEventListener("input",function(){state.lapsedDays=Number(this.value);save();render();});
+[["supReturn","supReturn"],["supComplain","supComplain"],["supOptout","supOptout"]].forEach(function(pair){
+ $(pair[0]).addEventListener("change",function(){state[pair[1]]=this.checked;save();render();});
+});
+$("resetBtn").addEventListener("click",function(){state={lapsedDays:180,supReturn:true,supComplain:true,supOptout:true};save();render();});
+$("csvBtn").addEventListener("click",function(){
+ var r=segmentCustomers(CUSTOMERS,state);
+ var blob=new Blob([segmentCsv(r,state.lapsedDays)],{type:"text/csv"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="winback-segments-sample.csv";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+});
+render();
+</script></body></html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlet & Liquidation Routing Optimizer — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:680px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel td{background:#FFF3E6}td.best{background:#EDF5EF;font-weight:700}td.blocked{color:#9AA39D;text-decoration:line-through}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;max-width:100%;background:#fff}
+.check input{width:24px;height:24px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 41 · Outlet &amp; Liquidation Routing Optimizer<span class="badge">SAMPLE DATA</span></h1>
+<p>Every graded return and aged lot, routed to the channel that recovers the most: restock, eBay open-box, outlet store, liquidation, or donate. Grade × age × channel value compared side by side, with brand restrictions enforced — some brands must never appear in liquidation or on eBay, whatever the math says.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Sample lots awaiting routing</h2>
+<p class="sub">Expected net per unit (SAMPLE $) = retail × channel recovery rate × age sell-through − channel fees − handling. Tap a lot to see all five channels; tick lots to build a routing batch. <span class="pill red">BRAND-RESTRICTED</span> lots are blocked from eBay and liquidation by rule, not by price.</p>
+<div class="cards" id="summaryCards"></div>
+<div class="tblwrap"><table id="lotTable"></table></div>
+</section>
+<section>
+<h2>Channel comparison</h2>
+<div id="compare"><p class="sub">Select a lot above.</p></div>
+<h3>Recovery matrix (SAMPLE planning defaults)</h3>
+<div id="matrix"></div>
+<p class="small">Recovery rates, fees and handling are invented planning defaults. Real rates come from Grivet's own eBay/outlet sell-through history and any liquidation quotes — the optimizer's job is to make the comparison explicit and enforce the restrictions, then let a human override with a reason.</p>
+</section>
+<section>
+<h2>Routing batch</h2>
+<div id="batch"><p class="sub">No lots ticked yet — tick lots in the table above, or take all recommendations at once.</p></div>
+<div class="controls">
+<button id="takeAll" class="secondary">Batch all lots at recommendation</button>
+<button id="exportCsv" class="ghost">Export batch (CSV)</button>
+<button id="clearBatch" class="ghost">Clear batch</button>
+</div>
+<p class="small" id="msg">Batch choices save in this browser. Overrides are allowed only to channels the rules permit — a restricted brand cannot be overridden into liquidation.</p>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every lot, price, recovery rate and dollar figure is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected, listed, or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var CHANNELS=[
+ {id:"restock",label:"Restock (full price)",feeRate:0,handling:2.50,daysToSell:21},
+ {id:"ebay",label:"eBay open-box",feeRate:0.13,handling:6.00,daysToSell:35},
+ {id:"outlet",label:"Outlet store",feeRate:0,handling:4.00,daysToSell:45},
+ {id:"liquidation",label:"Liquidation bulk",feeRate:0,handling:1.50,daysToSell:7},
+ {id:"donate",label:"Donate / recycle",feeRate:0,handling:1.00,daysToSell:3}
+];
+/* Recovery: fraction of retail expected per grade x channel (SAMPLE).
+   null = channel not eligible for that grade at all. */
+var RECOVERY={
+ A:{restock:0.98,ebay:0.72,outlet:0.65,liquidation:0.30,donate:0},
+ B:{restock:null,ebay:0.62,outlet:0.50,liquidation:0.24,donate:0},
+ C:{restock:null,ebay:0.38,outlet:0.30,liquidation:0.16,donate:0},
+ D:{restock:null,ebay:null,outlet:null,liquidation:null,donate:0}
+};
+/* Sample lots: graded returns + aged stock. retail is SAMPLE $ per unit. */
+var LOTS=[
+ {id:"LOT-101",desc:"Road racers, grade A returns",grade:"A",qty:24,retail:180,ageDays:12,brandRestricted:false},
+ {id:"LOT-102",desc:"Trail shoes, grade B open-box",grade:"B",qty:41,retail:140,ageDays:38,brandRestricted:false},
+ {id:"LOT-103",desc:"Premium racers, grade B (restricted brand)",grade:"B",qty:9,retail:260,ageDays:20,brandRestricted:true},
+ {id:"LOT-104",desc:"Daily trainers, grade C worn",grade:"C",qty:63,retail:130,ageDays:74,brandRestricted:false},
+ {id:"LOT-105",desc:"Last-season colorway, grade A aged",grade:"A",qty:88,retail:150,ageDays:210,brandRestricted:false},
+ {id:"LOT-106",desc:"Grade D damaged/contaminated",grade:"D",qty:17,retail:120,ageDays:9,brandRestricted:false},
+ {id:"LOT-107",desc:"Wide-width trainers, grade B slow size run",grade:"B",qty:36,retail:135,ageDays:150,brandRestricted:false},
+ {id:"LOT-108",desc:"Restricted-brand apparel, grade A aged",grade:"A",qty:52,retail:85,ageDays:260,brandRestricted:true},
+ {id:"LOT-109",desc:"Grade C kids' shoes",grade:"C",qty:29,retail:70,ageDays:55,brandRestricted:false},
+ {id:"LOT-110",desc:"Grade B spikes, off-season",grade:"B",qty:22,retail:110,ageDays:320,brandRestricted:false}
+];
+function channelById(id){for(var i=0;i<CHANNELS.length;i++)if(CHANNELS[i].id===id)return CHANNELS[i];return null;}
+/* Age decay: older stock sells through worse in price channels; liquidation
+   and donate are age-insensitive. Floor keeps very old stock comparable. */
+function ageFactor(ageDays,channelId){
+  if(channelId==="liquidation"||channelId==="donate")return 1;
+  return Math.max(0.35,1-ageDays/600);
+}
+function channelOptions(lot){
+  return CHANNELS.map(function(ch){
+    var rate=RECOVERY[lot.grade][ch.id];
+    var blockedReason=null;
+    if(rate==null)blockedReason="Grade "+lot.grade+" not eligible";
+    else if(lot.brandRestricted&&(ch.id==="ebay"||ch.id==="liquidation"))
+      blockedReason="Brand restriction";
+    var gross=rate==null?null:lot.retail*rate*ageFactor(lot.ageDays,ch.id);
+    var net=gross==null?null:gross*(1-ch.feeRate)-ch.handling;
+    return {channel:ch.id,label:ch.label,rate:rate,blocked:!!blockedReason,
+      blockedReason:blockedReason,ageFactor:+ageFactor(lot.ageDays,ch.id).toFixed(3),
+      netPerUnit:net==null?null:+net.toFixed(2),
+      netLot:net==null?null:+(net*lot.qty).toFixed(2),daysToSell:ch.daysToSell};
+  });
+}
+function recommend(lot){
+  var opts=channelOptions(lot).filter(function(o){return !o.blocked;});
+  /* Donate is always available; it wins only when every sellable net is worse
+     than donating (negative recovery after handling). */
+  opts.sort(function(a,b){return b.netPerUnit-a.netPerUnit;});
+  var best=opts[0];
+  var runnerUp=opts.length>1?opts[1]:null;
+  return {lot:lot,channel:best.channel,label:best.label,netPerUnit:best.netPerUnit,
+    netLot:best.netLot,runnerUp:runnerUp?{channel:runnerUp.channel,netPerUnit:runnerUp.netPerUnit}:null,
+    upliftVsRunnerUp:runnerUp?+(best.netPerUnit-runnerUp.netPerUnit).toFixed(2):null,
+    options:channelOptions(lot)};
+}
+function buildBatch(lots,choices){
+  /* choices: {lotId: channelId} overrides; invalid/blocked overrides refused. */
+  choices=choices||{};
+  var rows=[],refused=[];
+  lots.forEach(function(lot){
+    var rec=recommend(lot);
+    var chosen=choices[lot.id]||rec.channel;
+    var opt=channelOptions(lot).filter(function(o){return o.channel===chosen;})[0];
+    if(!opt||opt.blocked){refused.push({lotId:lot.id,channel:chosen,
+      reason:opt?opt.blockedReason:"Unknown channel"});chosen=rec.channel;
+      opt=channelOptions(lot).filter(function(o){return o.channel===chosen;})[0];}
+    rows.push({lot:lot,channel:chosen,label:opt.label,overridden:chosen!==rec.channel,
+      netPerUnit:opt.netPerUnit,netLot:opt.netLot,qty:lot.qty});
+  });
+  var byChannel={};
+  rows.forEach(function(r){
+    if(!byChannel[r.channel])byChannel[r.channel]={channel:r.channel,label:r.label,lots:0,units:0,net:0};
+    byChannel[r.channel].lots++;byChannel[r.channel].units+=r.qty;
+    byChannel[r.channel].net=+(byChannel[r.channel].net+r.netLot).toFixed(2);});
+  return {rows:rows,refused:refused,byChannel:Object.keys(byChannel).map(function(k){return byChannel[k];}),
+    totalUnits:rows.reduce(function(s,r){return s+r.qty;},0),
+    totalNet:+rows.reduce(function(s,r){return s+r.netLot;},0).toFixed(2),
+    totalRetail:+rows.reduce(function(s,r){return s+r.lot.retail*r.qty;},0).toFixed(2)};
+}
+function batchCsv(batch){
+  var head="lot,description,grade,qty,age_days,brand_restricted,channel,net_per_unit_sample,net_lot_sample,overridden";
+  function q(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+  return head+"\n"+batch.rows.map(function(r){
+    return [r.lot.id,q(r.lot.desc),r.lot.grade,r.qty,r.lot.ageDays,r.lot.brandRestricted,
+      r.channel,r.netPerUnit,r.netLot,r.overridden].join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={CHANNELS:CHANNELS,RECOVERY:RECOVERY,
+ LOTS:LOTS,ageFactor:ageFactor,channelOptions:channelOptions,recommend:recommend,
+ buildBatch:buildBatch,batchCsv:batchCsv};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("lotTable")){
+ var LS="grivet-outlet-router-";
+ var state={selected:null,ticked:{},choices:{}};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function money(v){return (v<0?"−$":"$")+Math.abs(v).toFixed(2);}
+ function render(){
+   save();
+   var all=buildBatch(LOTS,{});
+   document.getElementById("summaryCards").innerHTML=
+    "<div class='card'><div class='v'>"+all.totalUnits+"</div><div class='l'>units in sample lots</div></div>"+
+    "<div class='card'><div class='v'>"+money(all.totalNet)+"</div><div class='l'>expected recovery at recommendation (SAMPLE $)</div></div>"+
+    "<div class='card'><div class='v'>"+Math.round(all.totalNet/all.totalRetail*100)+"%</div><div class='l'>of sample retail value recovered</div></div>"+
+    "<div class='card'><div class='v'>"+LOTS.filter(function(l){return l.brandRestricted;}).length+"</div><div class='l'>brand-restricted lots (eBay/liquidation blocked)</div></div>";
+   document.getElementById("lotTable").innerHTML=
+    "<tr><th>Batch</th><th>Lot (SAMPLE)</th><th>Grade</th><th class='n'>Qty</th><th class='n'>Age</th>"+
+    "<th>Recommended</th><th class='n'>Net/unit</th><th class='n'>Net lot</th></tr>"+
+    LOTS.map(function(lot){var r=recommend(lot);
+     return "<tr data-lot='"+lot.id+"' class='"+(state.selected===lot.id?"sel":"")+"'>"+
+      "<td class='check'><input type='checkbox' data-tick='"+lot.id+"'"+(state.ticked[lot.id]?" checked":"")+
+      " aria-label='Include "+lot.id+" in batch'></td>"+
+      "<td style='cursor:pointer'><strong>"+lot.id+"</strong> "+esc(lot.desc)+
+      (lot.brandRestricted?" <span class='pill red'>BRAND-RESTRICTED</span>":"")+"</td>"+
+      "<td><span class='pill "+(lot.grade==="A"?"green":lot.grade==="B"?"amber":lot.grade==="C"?"orange":"red")+"'>"+lot.grade+"</span></td>"+
+      "<td class='n'>"+lot.qty+"</td><td class='n'>"+lot.ageDays+"d</td>"+
+      "<td><strong>"+esc(r.label)+"</strong></td><td class='n'>"+money(r.netPerUnit)+"</td>"+
+      "<td class='n'>"+money(r.netLot)+"</td></tr>";}).join("");
+   Array.prototype.forEach.call(document.querySelectorAll("[data-lot]"),function(el){
+     el.onclick=function(ev){if(ev.target.type==="checkbox")return;
+       state.selected=el.getAttribute("data-lot");render();};});
+   Array.prototype.forEach.call(document.querySelectorAll("[data-tick]"),function(el){
+     el.onchange=function(){state.ticked[el.getAttribute("data-tick")]=el.checked;save();renderBatch();};});
+   renderCompare();renderMatrix();renderBatch();
+ }
+ function renderCompare(){
+   var lot=null;LOTS.forEach(function(l){if(l.id===state.selected)lot=l;});
+   if(!lot){document.getElementById("compare").innerHTML="<p class='sub'>Select a lot above.</p>";return;}
+   var rec=recommend(lot);
+   document.getElementById("compare").innerHTML=
+    "<h3>"+lot.id+" — "+esc(lot.desc)+"</h3>"+
+    "<p class='sub'>Grade "+lot.grade+" · "+lot.qty+" units · retail "+money(lot.retail)+"/unit (SAMPLE) · "+
+    lot.ageDays+" days old"+(lot.brandRestricted?" · brand-restricted":"")+
+    ". Recommendation: <strong>"+esc(rec.label)+"</strong> at "+money(rec.netPerUnit)+"/unit"+
+    (rec.runnerUp?" ("+money(rec.upliftVsRunnerUp)+"/unit ahead of the runner-up)":"")+".</p>"+
+    "<div class='tblwrap'><table><tr><th>Channel</th><th class='n'>Recovery rate</th><th class='n'>Age factor</th>"+
+    "<th class='n'>Net/unit (SAMPLE)</th><th class='n'>Net lot</th><th class='n'>Days to sell</th><th>Status</th></tr>"+
+    rec.options.map(function(o){
+     return "<tr><td><strong>"+esc(o.label)+"</strong></td>"+
+      "<td class='n'>"+(o.rate==null?"—":Math.round(o.rate*100)+"%")+"</td>"+
+      "<td class='n'>"+o.ageFactor+"</td>"+
+      "<td class='n "+(o.channel===rec.channel?"best":o.blocked?"blocked":"")+"'>"+
+       (o.netPerUnit==null?"—":money(o.netPerUnit))+"</td>"+
+      "<td class='n'>"+(o.netLot==null?"—":money(o.netLot))+"</td>"+
+      "<td class='n'>~"+o.daysToSell+"</td>"+
+      "<td>"+(o.blocked?"<span class='pill grey'>"+esc(o.blockedReason)+"</span>":
+        o.channel===rec.channel?"<span class='pill green'>RECOMMENDED</span>":"available")+"</td></tr>";}).join("")+
+    "</table></div>"+
+    "<div class='controls'><label>Override channel for this lot<select id='overrideSel'>"+
+    rec.options.filter(function(o){return !o.blocked;}).map(function(o){
+      return "<option value='"+o.channel+"'"+((state.choices[lot.id]||rec.channel)===o.channel?" selected":"")+">"+esc(o.label)+"</option>";}).join("")+
+    "</select></label><button id='overrideBtn' class='secondary'>Apply override + add to batch</button></div>";
+   document.getElementById("overrideBtn").onclick=function(){
+     state.choices[lot.id]=document.getElementById("overrideSel").value;
+     state.ticked[lot.id]=true;save();render();
+     document.getElementById("msg").textContent=lot.id+" added to batch via "+
+       channelById(state.choices[lot.id]).label+".";};
+ }
+ function renderMatrix(){
+   document.getElementById("matrix").innerHTML=
+    "<div class='tblwrap'><table><tr><th>Grade</th>"+CHANNELS.map(function(c){return "<th class='n'>"+esc(c.label)+"</th>";}).join("")+"</tr>"+
+    ["A","B","C","D"].map(function(g){
+      return "<tr><td><strong>"+g+"</strong></td>"+CHANNELS.map(function(c){
+        var r=RECOVERY[g][c.id];
+        return "<td class='n'>"+(r==null?"not eligible":Math.round(r*100)+"% of retail")+"</td>";}).join("")+"</tr>";}).join("")+
+    "</table></div><p class='small'>eBay fee 13% and per-channel handling ($1.00–$6.00/unit, SAMPLE) are deducted after the recovery rate; age decay applies to restock/eBay/outlet only.</p>";
+ }
+ function tickedLots(){return LOTS.filter(function(l){return state.ticked[l.id];});}
+ function renderBatch(){
+   var lots=tickedLots();
+   if(!lots.length){document.getElementById("batch").innerHTML=
+     "<p class='sub'>No lots ticked yet — tick lots in the table above, or take all recommendations at once.</p>";return;}
+   var b=buildBatch(lots,state.choices);
+   document.getElementById("batch").innerHTML=
+    "<div class='tblwrap'><table><tr><th>Lot</th><th>Channel</th><th class='n'>Units</th><th class='n'>Net/unit</th><th class='n'>Net lot (SAMPLE)</th><th></th></tr>"+
+    b.rows.map(function(r){return "<tr><td><strong>"+r.lot.id+"</strong> "+esc(r.lot.desc)+"</td>"+
+      "<td>"+esc(r.label)+"</td><td class='n'>"+r.qty+"</td><td class='n'>"+money(r.netPerUnit)+"</td>"+
+      "<td class='n'>"+money(r.netLot)+"</td><td>"+(r.overridden?"<span class='pill orange'>OVERRIDE</span>":"")+"</td></tr>";}).join("")+
+    "</table></div>"+
+    "<p><strong>Batch total: "+b.totalUnits+" units · expected recovery "+money(b.totalNet)+" (SAMPLE $)</strong> — "+
+    b.byChannel.map(function(c){return esc(c.label)+": "+c.units+" units, "+money(c.net);}).join(" · ")+".</p>"+
+    (b.refused.length?"<div class='note'>Refused overrides: "+b.refused.map(function(r){
+      return esc(r.lotId)+" → "+esc(r.channel)+" ("+esc(r.reason)+")";}).join("; ")+"</div>":"");
+ }
+ document.getElementById("takeAll").onclick=function(){
+   LOTS.forEach(function(l){state.ticked[l.id]=true;});save();render();
+   document.getElementById("msg").textContent="All lots batched at recommendation (overrides kept).";};
+ document.getElementById("clearBatch").onclick=function(){
+   state.ticked={};state.choices={};save();render();
+   document.getElementById("msg").textContent="Batch cleared.";};
+ document.getElementById("exportCsv").onclick=function(){
+   var lots=tickedLots();
+   if(!lots.length){document.getElementById("msg").textContent="Tick at least one lot before exporting.";return;}
+   var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([batchCsv(buildBatch(lots,state.choices))],{type:"text/csv"}));
+   a.download="routing-batch-sample.csv";a.click();URL.revokeObjectURL(a.href);};
+ render();
+}
+</script></body></html>

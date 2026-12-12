@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listing Pipeline + QA — Grivet Outdoors Warehouse Systems</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:8px 0}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:84px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.danger{background:#B3261E}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 ui-monospace,monospace;max-height:520px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:16px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800}.pill.pass{background:#E3F2E8}.pill.warn{background:#FBF0D3}.pill.fail{background:#F9E1DF}
+.small{font-size:15px;color:#4a554f}.count{font-size:14px;color:#4a554f}footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}
+.tabs button[aria-selected=true]{background:#E86A2C}
+</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Listing Pipeline + QA <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">⛔ Nothing posts from this page. It builds channel-ready <em>drafts</em> and runs QA checks. A human approves or rejects each draft, then copies/exports it into Shopify, Amazon, eBay, or Walmart by hand (or a future approved integration). All products, prices, and MAP floors below are SAMPLE data.</p>
+
+<section class="card"><h2>1. Bulk queue — every master record</h2>
+<p class="small">QA status per record, computed live. <strong>Batch approve</strong> approves all four channel drafts only for records with a clean QA PASS (no fails, no warnings); everything else is skipped with its reason and logged. Nothing posts.</p>
+<div class="tblwrap"><table id="bulkTable"><thead><tr><th>Record</th><th>QA verdict</th><th>Pass/Warn/Fail</th><th>Title score (avg)</th><th>Best net channel (sample fees)</th><th>Decision so far</th><th></th></tr></thead><tbody></tbody></table></div>
+<p><button id="batchApproveBtn">✓ Batch approve QA-PASS records</button>
+<button class="orange" id="batchExportBtn">Export whole queue (.md)</button>
+<span id="batchMsg" class="small"></span></p>
+</section>
+
+<section class="card"><h2>2. Master product record</h2>
+<label>Sample product</label><select id="productSel"></select>
+<button class="ghost" id="addBtn">+ New blank product</button><button class="ghost" id="resetBtn">Reset to sample data</button>
+<div class="grid">
+<div><label>Brand</label><input id="brand"></div><div><label>Model</label><input id="model"></div>
+<div><label>Gender</label><select id="gender"><option>Men's</option><option>Women's</option><option>Unisex</option><option>Kids'</option></select></div>
+<div><label>Color</label><input id="color"></div>
+<div><label>Condition</label><select id="condition"><option value="new">New</option><option value="open-box">Open-box</option><option value="used-grade">Used — graded</option></select></div>
+<div><label>Photo count</label><input id="photoCount" type="number" min="0"></div>
+<div><label>Sample unit cost ($)</label><input id="unitCost" type="number" step="0.01" min="0"></div>
+<div><label>Sizes available (comma list)</label><input id="sizes" placeholder="8, 8.5, 9, 9.5, 10"><span class="count" id="sizeCount"></span></div>
+<div><label>Widths (comma list)</label><input id="widths" placeholder="Medium (D), Wide (2E)"></div>
+<div><label>Sample retail price ($)</label><input id="retail" type="number" step="0.01" min="0"></div>
+<div><label>MAP floor — SAMPLE ($)</label><input id="mapFloor" type="number" step="0.01" min="0"></div>
+<div><label>Shopify price ($)</label><input id="priceShopify" type="number" step="0.01" min="0"></div>
+<div><label>Amazon price ($)</label><input id="priceAmazon" type="number" step="0.01" min="0"></div>
+<div><label>eBay price ($)</label><input id="priceEbay" type="number" step="0.01" min="0"></div>
+<div><label>Walmart price ($)</label><input id="priceWalmart" type="number" step="0.01" min="0"></div>
+</div>
+<label>Condition notes (required unless New — be specific: wear, box, laces, odor)</label><textarea id="conditionNotes"></textarea>
+<label>Description bullets (one per line)</label><textarea id="bullets"></textarea><span class="count" id="bulletCount"></span>
+<label>Size-chart data (one row per line, e.g. "US 9 = EU 42.5 = 27.1 cm") — leave blank to see QA fail</label><textarea id="sizeChart"></textarea>
+<label>Backend keywords (Amazon)</label><input id="keywords"><span class="count" id="kwCount"></span>
+<p class="small">Edits save automatically in this browser (localStorage) and re-run QA + drafts live.</p>
+</section>
+
+<section class="card"><h2>3. QA / MAP report</h2><div id="qaSummary"></div><div class="tblwrap"><table id="qaTable"><thead><tr><th>Result</th><th>Check</th><th>Detail</th></tr></thead><tbody></tbody></table></div></section>
+
+<section class="card"><h2>4. Title / keyword scoring</h2>
+<p class="small">Each channel title scored out of 100: keyword coverage (brand, model, gender, color, “running shoes”, size info, width info), length vs the channel limit, and readability. Every deduction is explained — no black box.</p>
+<div class="tblwrap"><table id="titleTable"><thead><tr><th>Channel</th><th>Score</th><th>Keyword coverage</th><th>Length</th><th>Deductions</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card"><h2>5. Channel fee estimator — SAMPLE assumptions</h2>
+<p class="banner">⚠️ Fee percentages and shipping figures below are <strong>SAMPLE assumptions for arithmetic only — not actual Shopify/Amazon/eBay/Walmart rates</strong>. Replace them with the rates from each seller account before pricing on them. Net proceeds = channel price − referral/final-value fee − payment fee − fixed/closing fee − shipping estimate. Contribution also subtracts the sample unit cost.</p>
+<div id="feeInputs"></div>
+<div class="tblwrap"><table id="feeTable"><thead><tr><th>Channel</th><th>Price</th><th>Referral fee</th><th>Payment fee</th><th>Fixed/closing</th><th>Shipping est.</th><th>Total fees</th><th>Net proceeds</th><th>Net % of price</th><th>Contribution after sample unit cost</th></tr></thead><tbody></tbody></table></div>
+<p class="small" id="feeBest"></p>
+</section>
+
+<section class="card"><h2>6. Image checklist — required shots per channel</h2>
+<p class="small">Tick the shots that exist for this colorway. This feeds the QA report: the photo-count rule checks <em>how many</em>, this checks <em>which ones</em> — outsole, size label, and (for non-new) a flaw close-up are the shots that prevent fit/condition returns. Required sets differ per channel.</p>
+<div id="imageChecklist"></div>
+<p><button class="ghost" id="syncPhotoCountBtn">Set photo count = ticked shots</button> <span class="small" id="imageMsg"></span></p>
+</section>
+
+<section class="card"><h2>7. Channel drafts — approve / reject</h2>
+<div class="tabs" id="channelTabs"></div>
+<div id="draftBox"></div>
+<label>Reviewer note for this channel</label><input id="reviewNote" placeholder="e.g. Fix MAP price before this goes anywhere">
+<button id="approveBtn">✓ Approve draft</button><button class="danger" id="rejectBtn">✕ Reject draft</button>
+<button class="ghost" id="copyBtn">Copy this draft</button><span id="copyMsg" class="small"></span>
+<p><button class="orange" id="exportMd">Export all drafts (.md)</button><button class="orange" id="exportTxt">Export all drafts (.txt)</button></p>
+<h3>Approval log</h3><div id="logBox" class="small">No decisions yet.</div>
+</section>
+
+<section class="card"><h2>8. Duplicate-listing detector + condition-language grader</h2>
+<p class="small">Before anything posts, every master record is checked two ways. <strong>Duplicates:</strong> against the other records in this queue <em>and</em> against a SAMPLE set of already-live channel listings — same brand/model/gender/colorway/condition on the same channel means a duplicate listing waiting to split reviews, strand inventory, or draw a marketplace duplicate-listing warning. <strong>Condition language:</strong> open-box/used notes are graded for specific disclosures (outsole, upper, box, laces/insoles, odor, tried-on vs worn) and penalized for vague phrases buyers dispute.</p>
+<div id="dupBox"></div>
+<h3>Condition-language grade — current record</h3>
+<div id="condBox"></div>
+</section>
+</main>
+<footer>Prototype with SAMPLE DATA only — no real Grivet catalog, prices, or MAP sheets. Nothing is posted, sent, or published from this page. Human approval is required before any listing goes live.</footer>
+
+<script>
+"use strict";
+/* ---------- Pure logic (tested in Node) ---------- */
+var CHANNELS=["shopify","amazon","ebay","walmart"];
+var CHANNEL_LABEL={shopify:"Shopify",amazon:"Amazon",ebay:"eBay",walmart:"Walmart"};
+var TITLE_LIMIT={shopify:255,amazon:200,ebay:140,walmart:150};
+var BANNED=["best ever","guaranteed","#1","number one","miracle","cure","cheapest","perfect fit for everyone","never fails","world's best"];
+function parseList(s){return String(s||"").split(",").map(function(x){return x.trim();}).filter(Boolean);}
+function money(n){n=Number(n);return isNaN(n)?"$—":"$"+n.toFixed(2);}
+function truncateTitle(t,limit){t=String(t||"").trim();if(t.length<=limit)return t;var cut=t.slice(0,limit);var sp=cut.lastIndexOf(" ");if(sp>limit*0.6)cut=cut.slice(0,sp);return cut.trim();}
+function variants(p){var out=[];parseList(p.sizes).forEach(function(s){parseList(p.widths).forEach(function(w){out.push({size:s,width:w,sku:(p.brand+"-"+p.model+"-"+s+"-"+w).toUpperCase().replace(/[^A-Z0-9]+/g,"-")});});});return out;}
+function duplicateVariants(p){var seen={},dups=[];variants(p).forEach(function(v){var k=v.size+"|"+v.width.toLowerCase();if(seen[k])dups.push(k);seen[k]=1;});return dups;}
+function sizeGaps(p){var nums=parseList(p.sizes).map(Number).filter(function(n){return !isNaN(n);}).sort(function(a,b){return a-b;});if(nums.length<2)return[];var gaps=[];for(var x=nums[0];x<nums[nums.length-1]-1e-9;x+=0.5){var v=Math.round(x*2)/2;if(nums.indexOf(v)===-1)gaps.push(v);}return gaps;}
+function baseTitle(p){return [p.brand,p.gender,p.model,"Running Shoes",p.color].filter(Boolean).join(" ");}
+function conditionLabel(p){return p.condition==="new"?"New":(p.condition==="open-box"?"Open-Box":"Used — Graded");}
+function bulletLines(p){return String(p.bullets||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);}
+function shopifyDraft(p){var vs=variants(p);var rows=vs.map(function(v){return "| "+v.size+" | "+v.width+" | "+v.sku+" | "+money(p.priceShopify)+" |";}).join("\n");
+ return "TITLE: "+baseTitle(p)+"\nPRICE: "+money(p.priceShopify)+" (sample)\nCONDITION: "+conditionLabel(p)+(p.conditionNotes?"\nCONDITION NOTES: "+p.conditionNotes:"")+
+ "\n\nDESCRIPTION (HTML-ish):\n<p>"+bulletLines(p).join("</p>\n<p>")+"</p>"+
+ (p.sizeChart?"\n\nSIZE CHART:\n"+p.sizeChart:"\n\nSIZE CHART: [MISSING]")+
+ "\n\nTAGS: "+[p.brand,p.model,p.gender,"running shoes",p.color,conditionLabel(p)].filter(Boolean).join(", ").toLowerCase()+
+ "\n\nVARIANTS ("+vs.length+" size × width):\n| Size | Width | SKU (sample) | Price |\n|---|---|---|---|\n"+rows;}
+function channelTitleRaw(p,ch){
+ if(ch==="amazon")return baseTitle(p)+" — "+parseList(p.widths).join(", ")+" Widths, Sizes "+parseList(p.sizes).join(", ");
+ if(ch==="ebay")return baseTitle(p)+" Size "+parseList(p.sizes).join("/")+" "+parseList(p.widths).join("/")+" "+conditionLabel(p).toUpperCase();
+ if(ch==="walmart")return baseTitle(p)+", "+parseList(p.widths).join("/")+", Sizes "+parseList(p.sizes).join(", ");
+ return baseTitle(p);}
+function channelTitle(p,ch){return truncateTitle(channelTitleRaw(p,ch),TITLE_LIMIT[ch]);}
+function amazonDraft(p){var t=channelTitle(p,"amazon");
+ return "TITLE ("+t.length+"/"+TITLE_LIMIT.amazon+" chars): "+t+"\nPRICE: "+money(p.priceAmazon)+" (sample)\nCONDITION: "+conditionLabel(p)+
+ "\n\nBULLET POINTS:\n"+bulletLines(p).slice(0,5).map(function(b){return "• "+b;}).join("\n")+
+ "\n\nBACKEND KEYWORDS ("+String(p.keywords||"").length+" chars): "+(p.keywords||"[none]")+
+ (p.sizeChart?"\n\nSIZE CHART:\n"+p.sizeChart:"\n\nSIZE CHART: [MISSING — add before submitting]");}
+function ebayDraft(p){var raw=channelTitleRaw(p,"ebay");
+ var t=channelTitle(p,"ebay");
+ return "TITLE ("+t.length+"/"+TITLE_LIMIT.ebay+" chars, enforced): "+t+(raw.length>TITLE_LIMIT.ebay?"\n[Original title was "+raw.length+" chars — truncated at a word boundary. Shorten the master record.]":"")+
+ "\nPRICE: "+money(p.priceEbay)+" (sample)\nCONDITION: "+conditionLabel(p)+"\nCONDITION NOTES: "+(p.conditionNotes||"[MISSING — required for non-new; describe wear, box, laces, odor honestly]")+
+ "\n\nITEM SPECIFICS:\nBrand: "+p.brand+"\nModel: "+p.model+"\nGender: "+p.gender+"\nColor: "+p.color+"\nSizes: "+parseList(p.sizes).join(", ")+"\nWidths: "+parseList(p.widths).join(", ")+"\nPhotos: "+p.photoCount+
+ "\n\nDESCRIPTION:\n"+bulletLines(p).join("\n")+(p.sizeChart?"\n\nSIZE CHART:\n"+p.sizeChart:"");}
+function walmartDraft(p){var t=channelTitle(p,"walmart");
+ return "TITLE ("+t.length+"/"+TITLE_LIMIT.walmart+" chars): "+t+"\nPRICE: "+money(p.priceWalmart)+" (sample)\nCONDITION: "+conditionLabel(p)+
+ "\n\nKEY FEATURES:\n"+bulletLines(p).slice(0,4).map(function(b){return "• "+b;}).join("\n")+
+ (p.sizeChart?"\n\nSIZE CHART:\n"+p.sizeChart:"\n\nSIZE CHART: [MISSING]");}
+function allDrafts(p){return {shopify:shopifyDraft(p),amazon:amazonDraft(p),ebay:ebayDraft(p),walmart:walmartDraft(p)};}
+function draftTitle(p,ch){var d=allDrafts(p)[ch];var m=d.match(/TITLE(?: \([^)]*\))?: (.*)/);return m?m[1]:"";}
+function runQA(p){
+ var checks=[];function add(id,label,status,detail){checks.push({id:id,label:label,status:status,detail:detail});}
+ var prices={shopify:p.priceShopify,amazon:p.priceAmazon,ebay:p.priceEbay,walmart:p.priceWalmart};
+ CHANNELS.forEach(function(ch){var price=Number(prices[ch]),map=Number(p.mapFloor);
+  if(!price)add("map-"+ch,"MAP floor — "+CHANNEL_LABEL[ch],"fail","No "+CHANNEL_LABEL[ch]+" price set.");
+  else if(map&&price<map)add("map-"+ch,"MAP floor — "+CHANNEL_LABEL[ch],"fail",money(price)+" is BELOW the sample MAP floor "+money(map)+" by "+money(map-price)+". Do not advertise at this price.");
+  else add("map-"+ch,"MAP floor — "+CHANNEL_LABEL[ch],"pass",money(price)+" ≥ sample MAP floor "+money(map)+".");});
+ CHANNELS.forEach(function(ch){var t=draftTitle(p,ch),lim=TITLE_LIMIT[ch];
+  if(t.length>lim)add("title-"+ch,"Title length — "+CHANNEL_LABEL[ch],"fail",t.length+"/"+lim+" chars.");
+  else if(t.length>lim*0.95)add("title-"+ch,"Title length — "+CHANNEL_LABEL[ch],"warn",t.length+"/"+lim+" chars — nearly full.");
+  else add("title-"+ch,"Title length — "+CHANNEL_LABEL[ch],"pass",t.length+"/"+lim+" chars.");});
+ add("size-chart","Size chart present",String(p.sizeChart||"").trim()?"pass":"fail",String(p.sizeChart||"").trim()?"Size-chart data on the master record.":"Missing size chart — the #1 fit-return driver. Add US/EU/cm rows.");
+ if(p.condition!=="new")add("condition-notes","Condition notes (non-new)",String(p.conditionNotes||"").trim().length>=20?"pass":"fail",String(p.conditionNotes||"").trim()?"Notes present ("+String(p.conditionNotes).trim().length+" chars).":"Open-box/used listings need specific condition notes (wear, box, laces, odor) — vague notes cause 'not as described' returns.");
+ else add("condition-notes","Condition notes (non-new)","pass","New item — condition notes not required.");
+ var hay=(baseTitle(p)+" "+p.bullets+" "+p.keywords).toLowerCase();var hits=BANNED.filter(function(w){return hay.indexOf(w)>-1;});
+ add("banned","Banned / absolute claims",hits.length?"fail":"pass",hits.length?"Found: "+hits.join(", ")+" — remove absolute claims before publishing.":"No banned claim words found.");
+ var gaps=sizeGaps(p);add("size-gaps","Size-run gaps",gaps.length?"warn":"pass",gaps.length?"Missing sizes inside the run: "+gaps.join(", ")+" — confirm intentional (broken run) or restock/consolidate.":"Continuous half-size run.");
+ var dups=duplicateVariants(p);add("dup-variants","Duplicate variants",dups.length?"fail":"pass",dups.length?"Duplicate size×width: "+dups.join("; "):variants(p).length+" unique variants.");
+ var pc=Number(p.photoCount)||0;add("photos","Photo count minimum",pc>=6?"pass":(pc>=4?"warn":"fail"),pc+" photos. Minimum 4 (fail below), 6+ recommended incl. outsole, size label, flaw close-up for non-new.");
+ var img=imageChecklist(p);
+ var imgStatus=img.complete?"pass":(img.pct>=75?"warn":"fail");
+ var imgDetail=img.doneRequired+"/"+img.totalRequired+" required shots ticked ("+Math.round(img.pct)+"%); missing: "+(img.missingLabels.join(", ")||"none")+".";
+ if(img.checkedCount>pc){imgStatus=imgStatus==="fail"?"fail":"warn";imgDetail+=" Ticked shots ("+img.checkedCount+") exceed photo count ("+pc+") — reconcile.";}
+ add("image-checklist","Image checklist (required shots)",imgStatus,imgDetail);
+ var bl=bulletLines(p);add("bullets","Description bullets",bl.length>=3?"pass":(bl.length?"warn":"fail"),bl.length+" bullet(s); 3–5 recommended.");
+ add("widths","Widths listed",parseList(p.widths).length?"pass":"fail",parseList(p.widths).length?parseList(p.widths).join(", "):"No widths — width is a hidden fit-return cause.");
+ add("sizes","Sizes listed",parseList(p.sizes).length?"pass":"fail",parseList(p.sizes).length+" size(s) listed.");
+ return checks;
+}
+function qaSummary(checks){var s={pass:0,warn:0,fail:0};checks.forEach(function(c){s[c.status]++;});s.verdict=s.fail?"FAIL — fix before publishing":(s.warn?"WARN — review warnings":"PASS — ready for human approval");return s;}
+function exportText(p,format,fees){var d=allDrafts(p),q=runQA(p),s=qaSummary(q);var h=format==="md"?"# ":"";
+ var out=h+"Listing drafts — "+baseTitle(p)+" (SAMPLE DATA)\nQA: "+s.verdict+" ("+s.pass+" pass / "+s.warn+" warn / "+s.fail+" fail)\nNothing in this file has been posted.\n";
+ CHANNELS.forEach(function(ch){out+="\n"+(format==="md"?"## ":"=== ")+CHANNEL_LABEL[ch]+(format==="md"?"":" ===")+"\n"+d[ch]+"\n";});
+ out+="\n"+(format==="md"?"## ":"=== ")+"QA report"+(format==="md"?"":" ===")+"\n"+q.map(function(c){return "["+c.status.toUpperCase()+"] "+c.label+" — "+c.detail;}).join("\n")+"\n";
+ var scores=allTitleScores(p);
+ out+="\nTitle scores: "+CHANNELS.map(function(ch){var s2=scores[ch];return CHANNEL_LABEL[ch]+" "+s2.score+"/100 ("+s2.grade+", keywords "+s2.coverage.pct+"%"+(s2.deductions.length?"; "+s2.deductions.map(function(d){return d.points+" "+d.reason;}).join("; "):"")+")";}).join(" | ")+"\n";
+ var est=feeEstimate(p,fees);
+ out+="\nNet proceeds per channel (SAMPLE fee assumptions, not actual channel rates): "+CHANNELS.map(function(ch){var e=est[ch];return CHANNEL_LABEL[ch]+" price "+money(e.price)+" − fees "+money(e.totalFees)+" = net "+money(e.net)+" ("+e.netPct+"%)";}).join(" | ")+"\n";
+ var img=imageChecklist(p);
+ out+="\nImage checklist: "+img.doneRequired+"/"+img.totalRequired+" required shots; missing: "+(img.missingLabels.join(", ")||"none")+"\n";
+ return out;}
+
+/* ---------- Expansion: title scoring / fees / image checklist / bulk ---------- */
+function round2(n){return Math.round((Number(n)||0)*100)/100;}
+function titleScore(p,ch){
+ var raw=channelTitleRaw(p,ch),limit=TITLE_LIMIT[ch],title=truncateTitle(raw,limit);
+ var lower=title.toLowerCase(),deductions=[];
+ function deduct(points,reason){deductions.push({points:-points,reason:reason});}
+ var terms=[
+  {label:"brand",present:!!p.brand&&lower.indexOf(String(p.brand).toLowerCase())>-1,points:15},
+  {label:"model",present:!!p.model&&lower.indexOf(String(p.model).toLowerCase())>-1,points:15},
+  {label:"gender",present:!!p.gender&&lower.indexOf(String(p.gender).toLowerCase())>-1,points:10},
+  {label:"color",present:!!p.color&&lower.indexOf(String(p.color).toLowerCase())>-1,points:10},
+  {label:"'running shoes'",present:lower.indexOf("running shoes")>-1,points:10},
+  {label:"size info",present:/\bsizes?\b/.test(lower)||/\d+(\.\d+)?\s*\/\s*\d/.test(title),points:5},
+  {label:"width info",present:/width|medium|wide|narrow|2e|4e|\(d\)|\(b\)/i.test(title),points:5}];
+ terms.forEach(function(t){if(!t.present)deduct(t.points,"Missing keyword: "+t.label);});
+ var present=terms.filter(function(t){return t.present;}).map(function(t){return t.label;});
+ var missing=terms.filter(function(t){return !t.present;}).map(function(t){return t.label;});
+ if(raw.length>limit)deduct(15,"Title truncated: raw "+raw.length+" chars over the "+limit+" limit — keywords at the end are cut");
+ else if(title.length>limit*0.95)deduct(10,"Title nearly full: "+title.length+"/"+limit+" chars");
+ if(title.length<40)deduct(15,"Title too short ("+title.length+" chars) — wasted search space");
+ else if(title.length<70)deduct(8,"Title short ("+title.length+" chars) — room for size/width/use keywords");
+ var words=title.split(/\s+/).filter(Boolean);
+ var caps=words.filter(function(w){var clean=w.replace(/[^A-Za-z-]/g,"");return clean.length>=3&&clean===clean.toUpperCase()&&["NEW","USED","OPEN-BOX","GRADED"].indexOf(clean)===-1;});
+ if(caps.length>2)deduct(10,caps.length+" ALL-CAPS words ("+caps.slice(0,4).join(", ")+") — reads as shouting, some channels suppress it");
+ else if(caps.length)deduct(4,caps.length+" ALL-CAPS word(s): "+caps.join(", "));
+ var counts={};words.forEach(function(w){var k=w.toLowerCase().replace(/[^a-z0-9]/g,"");if(k.length>2)counts[k]=(counts[k]||0)+1;});
+ var repeated=Object.keys(counts).filter(function(k){return counts[k]>=3;});
+ if(repeated.length)deduct(8,"Keyword stuffing: '"+repeated.join("', '")+"' repeated 3+ times");
+ if(/!!|\.\.\./.test(title))deduct(5,"Punctuation spam (!! or ...)");
+ var avgWordLen=words.length?words.join("").length/words.length:0;
+ if(avgWordLen>9)deduct(5,"Hard to scan: average word length "+avgWordLen.toFixed(1)+" chars");
+ var score=Math.max(0,Math.min(100,100+deductions.reduce(function(s,d){return s+d.points;},0)));
+ return {channel:ch,title:title,rawLength:raw.length,length:title.length,limit:limit,truncated:raw.length>limit,
+  score:score,grade:score>=90?"A":score>=80?"B":score>=65?"C":"D",
+  coverage:{present:present,missing:missing,pct:Math.round(present.length/terms.length*100)},
+  deductions:deductions};
+}
+function allTitleScores(p){var out={};CHANNELS.forEach(function(ch){out[ch]=titleScore(p,ch);});return out;}
+
+/* SAMPLE fee assumptions — arithmetic placeholders, NOT actual channel rates. */
+var SAMPLE_FEES={
+ shopify:{referralPct:0,paymentPct:2.9,fixedFee:0.30,shipping:8},
+ amazon:{referralPct:15,paymentPct:0,fixedFee:0,shipping:9},
+ ebay:{referralPct:13,paymentPct:0,fixedFee:0.40,shipping:8},
+ walmart:{referralPct:15,paymentPct:0,fixedFee:0,shipping:9}};
+function feeEstimate(p,assumptions){
+ var prices={shopify:p.priceShopify,amazon:p.priceAmazon,ebay:p.priceEbay,walmart:p.priceWalmart};
+ var out={};
+ CHANNELS.forEach(function(ch){
+  var a=Object.assign({},SAMPLE_FEES[ch],(assumptions||{})[ch]||{});
+  ["referralPct","paymentPct","fixedFee","shipping"].forEach(function(k){a[k]=Math.max(0,Number(a[k])||0);});
+  var price=round2(prices[ch]);
+  var referral=round2(price*a.referralPct/100),payment=round2(price*a.paymentPct/100);
+  var fixed=round2(a.fixedFee),shipping=round2(a.shipping);
+  var totalFees=round2(referral+payment+fixed+shipping);
+  var net=round2(price-totalFees);
+  var unitCost=round2(p.unitCost);
+  out[ch]={channel:ch,price:price,assumptions:a,referral:referral,payment:payment,fixed:fixed,shipping:shipping,
+   totalFees:totalFees,net:net,netPct:price>0?round2(net/price*100):0,
+   unitCost:unitCost,contribution:round2(net-unitCost)};
+ });
+ var best=CHANNELS.slice().sort(function(x,y){return out[y].net-out[x].net;})[0];
+ out.bestChannel=best;out.bestNet=out[best].net;
+ return out;
+}
+
+var IMAGE_SHOTS=[
+ {id:"hero",label:"Hero side profile (single shoe, clean background)",required:["shopify","amazon","ebay","walmart"]},
+ {id:"pair-top",label:"Pair, top-down",required:["shopify","amazon","ebay","walmart"]},
+ {id:"outsole",label:"Outsole / tread",required:["shopify","amazon","ebay","walmart"]},
+ {id:"heel",label:"Heel / back view",required:["shopify","amazon","ebay","walmart"]},
+ {id:"size-label",label:"Size label close-up",required:["amazon","ebay","walmart"]},
+ {id:"on-foot",label:"On-foot / width shot",required:["shopify","amazon"]},
+ {id:"lifestyle",label:"Lifestyle / in-context shot",required:["shopify"]},
+ {id:"size-chart-image",label:"Size-chart image",required:["amazon","walmart"]},
+ {id:"box",label:"Box condition shot",required:["ebay"]},
+ {id:"flaw",label:"Flaw close-up (wear, creasing, odor notes)",required:["shopify","amazon","ebay","walmart"],nonNewOnly:true}];
+function requiredShots(p,ch){return IMAGE_SHOTS.filter(function(s){
+ return s.required.indexOf(ch)>-1&&(!s.nonNewOnly||p.condition!=="new");});}
+function imageChecklist(p){
+ var checked=(p.photoShots||[]).slice();
+ var perChannel={},uniqueRequired={};
+ CHANNELS.forEach(function(ch){
+  var req=requiredShots(p,ch);
+  req.forEach(function(s){uniqueRequired[s.id]=s;});
+  var done=req.filter(function(s){return checked.indexOf(s.id)>-1;});
+  var missing=req.filter(function(s){return checked.indexOf(s.id)===-1;});
+  perChannel[ch]={required:req.length,done:done.length,missing:missing.map(function(s){return s.id;}),
+   missingLabels:missing.map(function(s){return s.label;}),
+   pct:req.length?done.length/req.length*100:100,complete:missing.length===0};
+ });
+ var uniq=Object.keys(uniqueRequired).map(function(k){return uniqueRequired[k];});
+ var doneUniq=uniq.filter(function(s){return checked.indexOf(s.id)>-1;});
+ var missingUniq=uniq.filter(function(s){return checked.indexOf(s.id)===-1;});
+ return {perChannel:perChannel,checked:checked,checkedCount:checked.length,
+  totalRequired:uniq.length,doneRequired:doneUniq.length,
+  missing:missingUniq.map(function(s){return s.id;}),missingLabels:missingUniq.map(function(s){return s.label;}),
+  pct:uniq.length?doneUniq.length/uniq.length*100:100,complete:missingUniq.length===0};
+}
+
+function bulkQueue(products,log,fees){
+ log=log||[];
+ return products.map(function(p,i){
+  var checks=runQA(p),s=qaSummary(checks),scores=allTitleScores(p),est=feeEstimate(p,fees);
+  var mine=log.filter(function(l){return l.productId===p.id||(!l.productId&&l.product===(p.brand+" "+p.model));});
+  var approvedChannels={};mine.forEach(function(l){if(l.decision==="APPROVED")approvedChannels[l.channel]=1;});
+  return {index:i,id:p.id,name:(p.brand+" "+p.model).trim()||"(unnamed)",condition:p.condition,
+   qa:s,failLabels:checks.filter(function(c){return c.status==="fail";}).map(function(c){return c.label;}),
+   warnLabels:checks.filter(function(c){return c.status==="warn";}).map(function(c){return c.label;}),
+   titleAvg:Math.round(CHANNELS.reduce(function(sum,ch){return sum+scores[ch].score;},0)/CHANNELS.length),
+   bestChannel:est.bestChannel,bestNet:est.bestNet,
+   approvedChannelCount:Object.keys(approvedChannels).length,
+   lastDecision:mine.length?mine[mine.length-1].decision:null};
+ });
+}
+function batchApprove(products,log,when){
+ var entries=[],approvedIds=[],skipped=[];
+ products.forEach(function(p){
+  var s=qaSummary(runQA(p));
+  if(s.fail===0&&s.warn===0){
+   approvedIds.push(p.id);
+   CHANNELS.forEach(function(ch){entries.push({when:when,decision:"APPROVED",channel:CHANNEL_LABEL[ch],
+    product:p.brand+" "+p.model,productId:p.id,note:"Batch approve — QA PASS ("+s.pass+" checks)"});});
+  }else{
+   skipped.push({id:p.id,name:p.brand+" "+p.model,
+    reason:"QA "+(s.fail?"FAIL":"WARN")+" ("+s.pass+" pass / "+s.warn+" warn / "+s.fail+" fail) — batch approve takes clean PASS only"});
+  }
+ });
+ return {approvedIds:approvedIds,skipped:skipped,entries:entries,newLog:(log||[]).concat(entries)};
+}
+function batchExportText(products,fees){
+ return "# Listing drafts — bulk queue ("+products.length+" records, SAMPLE DATA)\nNothing in this file has been posted.\n\n"+
+  products.map(function(p){return exportText(p,"md",fees);}).join("\n\n---\n\n");
+}
+
+var SAMPLE_PRODUCTS=[
+ {id:"clean",brand:"Brooks",model:"Ghost 16",gender:"Women's",color:"Black/White",condition:"new",conditionNotes:"",sizes:"6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11",widths:"Medium (B), Wide (D)",retail:140,mapFloor:140,priceShopify:140,priceAmazon:140,priceEbay:140,priceWalmart:140,photoCount:9,unitCost:74,photoShots:["hero","pair-top","outsole","heel","size-label","on-foot","lifestyle","size-chart-image","box"],
+  bullets:"Neutral daily trainer with soft, balanced cushioning\nBreathable engineered mesh upper\nSmooth heel-to-toe transitions for everyday miles\nTrue to size for most runners — see size chart",sizeChart:"US 7 = EU 38 = 24.0 cm\nUS 8 = EU 39 = 25.0 cm\nUS 9 = EU 40.5 = 26.0 cm\nUS 10 = EU 42 = 27.0 cm",keywords:"womens neutral running shoes daily trainer cushioned road shoes wide width"},
+ {id:"map",brand:"Hoka",model:"Clifton 9",gender:"Men's",color:"Black/Black",condition:"new",conditionNotes:"",sizes:"8, 8.5, 9, 9.5, 10, 10.5, 11, 12, 13",widths:"Medium (D), Wide (2E)",retail:145,mapFloor:145,priceShopify:145,priceAmazon:119.99,priceEbay:145,priceWalmart:129.99,photoCount:7,unitCost:82,photoShots:["hero","pair-top","outsole","heel","size-label","on-foot","lifestyle"],
+  bullets:"Lightweight cushioned road trainer\nEarly-stage MetaRocker for smooth strides\nBreathable engineered knit upper",sizeChart:"US 9 = EU 42.5 = 27.1 cm\nUS 10 = EU 44 = 28.0 cm\nUS 11 = EU 45.3 = 29.0 cm",keywords:"mens cushioned running shoes lightweight road trainer"},
+ {id:"messy",brand:"Saucony",model:"Ride 17",gender:"Women's",color:"Alloy/Quartz",condition:"open-box",conditionNotes:"",sizes:"7, 8, 8, 9, 11",widths:"Medium (B)",retail:140,mapFloor:119.99,priceShopify:99.99,priceAmazon:99.99,priceEbay:89.99,priceWalmart:99.99,photoCount:2,unitCost:76,photoShots:["hero","outsole"],
+  bullets:"The best ever daily trainer — guaranteed perfect fit for everyone!\nSoft foam midsole",sizeChart:"",keywords:"womens running shoes sale"},
+ {id:"warn-checklist",brand:"New Balance",model:"Fresh Foam X 1080v13",gender:"Men's",color:"Grey Matter",condition:"new",conditionNotes:"",sizes:"8, 8.5, 9, 9.5, 10, 10.5, 11, 12",widths:"Medium (D), Wide (2E), X-Wide (4E)",retail:165,mapFloor:165,priceShopify:165,priceAmazon:165,priceEbay:165,priceWalmart:165,photoCount:8,unitCost:94,photoShots:["hero","pair-top","outsole","heel","size-label","on-foot","lifestyle","box"],
+  bullets:"Plush Fresh Foam X midsole for long miles\nBreathable engineered mesh upper\nAvailable in wide and x-wide widths — see size chart",sizeChart:"US 9 = EU 42.5 = 27.1 cm\nUS 10 = EU 44 = 28.0 cm\nUS 11 = EU 45.3 = 29.0 cm",keywords:"mens cushioned running shoes wide 4e daily trainer"},
+ {id:"clean-on",brand:"On",model:"Cloudsurfer",gender:"Women's",color:"Alloy/Glacier",condition:"new",conditionNotes:"",sizes:"6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11",widths:"Medium (B)",retail:160,mapFloor:160,priceShopify:160,priceAmazon:160,priceEbay:160,priceWalmart:160,photoCount:9,unitCost:92,photoShots:["hero","pair-top","outsole","heel","size-label","on-foot","lifestyle","size-chart-image","box"],
+  bullets:"CloudTec Phase cushioning for soft landings\nLightweight engineered mesh upper\nSmooth rolling ride for daily training",sizeChart:"US 7 = EU 38 = 24.0 cm\nUS 8 = EU 39 = 25.0 cm\nUS 9 = EU 40.5 = 26.0 cm",keywords:"womens cushioned running shoes daily trainer"},
+ {id:"used-ebay",brand:"Altra",model:"Torin 7",gender:"Women's",color:"Navy/Coral",condition:"used-grade",conditionNotes:"Light heel wear, uppers clean, original laces, no odor, box included with shelf wear. Graded honestly — see flaw close-up.",sizes:"7, 7.5, 8, 9, 10",widths:"Medium (B)",retail:150,mapFloor:90,priceShopify:99.99,priceAmazon:99.99,priceEbay:79.99,priceWalmart:99.99,photoCount:10,unitCost:80,photoShots:["hero","pair-top","outsole","heel","size-label","on-foot","lifestyle","size-chart-image","box","flaw"],
+  bullets:"Zero-drop platform with roomy toe box\nBalanced cushioning for daily miles\nUsed — graded, see condition notes and flaw photo",sizeChart:"US 8 = EU 39 = 25.0 cm\nUS 9 = EU 40.5 = 26.0 cm\nUS 10 = EU 42 = 27.0 cm",keywords:"womens zero drop running shoes wide toe box used"}
+];
+
+/* ---- Duplicate detection + condition-language grading (pure) ---- */
+function normalizeText(s){return String(s||"").toLowerCase()
+ .replace(/women'?s/g,"womens").replace(/men'?s/g,"mens").replace(/kids'?/g,"kids")
+ .replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");}
+function titleTokens(s){var stop={the:1,a:1,an:1,for:1,with:1,shoes:1,shoe:1,running:1};
+ return normalizeText(s).split(" ").filter(function(w){return w&&!stop[w];});}
+function jaccard(a,b){var A={},B={},inter=0,union={};
+ a.forEach(function(x){A[x]=1;union[x]=1;});b.forEach(function(x){B[x]=1;union[x]=1;});
+ Object.keys(A).forEach(function(x){if(B[x])inter++;});
+ var u=Object.keys(union).length;return u?round2(inter/u):0;}
+function listingFingerprint(p){return [p.brand,p.model,p.gender,p.color,p.condition]
+ .map(normalizeText).join("|");}
+function variantOverlap(a,b){
+ var setB={};variants(b).forEach(function(v){setB[v.size+"|"+v.width.toLowerCase()]=1;});
+ return variants(a).filter(function(v){return setB[v.size+"|"+v.width.toLowerCase()];}).length;}
+/* existingListings: [{channel,brand,model,gender,color,condition,title,sizes,widths,id}]
+   A queue record would post to all 4 channels, so an exact fingerprint match
+   against a live listing on ANY channel is a duplicate on that channel. */
+function findDuplicates(products,existingListings){
+ var out=[];
+ products.forEach(function(p,i){
+  products.forEach(function(q,j){
+   if(j<=i)return;
+   var samePrint=listingFingerprint(p)===listingFingerprint(q);
+   var sim=jaccard(titleTokens(baseTitle(p)),titleTokens(baseTitle(q)));
+   var overlap=variantOverlap(p,q);
+   if(samePrint)out.push({severity:"exact",kind:"queue-vs-queue",
+     a:p.brand+" "+p.model+" ("+p.id+")",b:q.brand+" "+q.model+" ("+q.id+")",
+     channels:CHANNELS.map(function(c){return CHANNEL_LABEL[c];}),
+     titleSimilarity:sim,variantOverlap:overlap,
+     reason:"Identical brand/model/gender/colorway/condition — posting both creates duplicate listings on every channel."});
+   else if(sim>=0.8&&normalizeText(p.brand)===normalizeText(q.brand)&&overlap>0)
+     out.push({severity:"near",kind:"queue-vs-queue",
+     a:p.brand+" "+p.model+" ("+p.id+")",b:q.brand+" "+q.model+" ("+q.id+")",
+     channels:CHANNELS.map(function(c){return CHANNEL_LABEL[c];}),
+     titleSimilarity:sim,variantOverlap:overlap,
+     reason:"Titles "+Math.round(sim*100)+"% similar with "+overlap+" overlapping size/width variant(s) — check colorway/condition really differ."});
+  });
+  (existingListings||[]).forEach(function(e){
+   var samePrint=listingFingerprint(p)===listingFingerprint(e);
+   var sim=jaccard(titleTokens(baseTitle(p)),titleTokens(e.title||baseTitle(e)));
+   if(samePrint)out.push({severity:"exact",kind:"queue-vs-live",
+     a:p.brand+" "+p.model+" ("+p.id+")",
+     b:(e.title||e.brand+" "+e.model)+" ("+(e.id||"live")+")",
+     channels:[CHANNEL_LABEL[e.channel]||e.channel],
+     titleSimilarity:sim,variantOverlap:variantOverlap(p,e),
+     reason:"Already live on "+(CHANNEL_LABEL[e.channel]||e.channel)+" with the same fingerprint — update that listing instead of posting a second one."});
+   else if(sim>=0.85&&normalizeText(p.brand)===normalizeText(e.brand))
+     out.push({severity:"near",kind:"queue-vs-live",
+     a:p.brand+" "+p.model+" ("+p.id+")",
+     b:(e.title||e.brand+" "+e.model)+" ("+(e.id||"live")+")",
+     channels:[CHANNEL_LABEL[e.channel]||e.channel],
+     titleSimilarity:sim,variantOverlap:variantOverlap(p,e),
+     reason:"Title "+Math.round(sim*100)+"% similar to a live "+(CHANNEL_LABEL[e.channel]||e.channel)+" listing — verify it is a genuinely different colorway/condition."});
+  });
+ });
+ var rank={exact:0,near:1};
+ return out.sort(function(x,y){return rank[x.severity]-rank[y.severity]||
+   y.titleSimilarity-x.titleSimilarity;});
+}
+var SAMPLE_EXISTING_LISTINGS=[
+ {id:"SAMPLE-LIVE-001",channel:"shopify",brand:"Brooks",model:"Ghost 16",gender:"Women's",
+  color:"Black/White",condition:"new",sizes:"6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11",
+  widths:"Medium (B), Wide (D)",title:"Brooks Women's Ghost 16 Running Shoes Black/White"},
+ {id:"SAMPLE-LIVE-002",channel:"amazon",brand:"Hoka",model:"Clifton 9",gender:"Men's",
+  color:"Black/Black",condition:"new",sizes:"8, 8.5, 9, 9.5, 10, 10.5, 11, 12, 13",
+  widths:"Medium (D), Wide (2E)",title:"Hoka Men's Clifton 9 Running Shoes Black/Black"},
+ {id:"SAMPLE-LIVE-003",channel:"ebay",brand:"Altra",model:"Torin 7",gender:"Women's",
+  color:"Navy/Coral",condition:"used-grade",sizes:"7, 7.5, 8, 9, 10",widths:"Medium (B)",
+  title:"Altra Women's Torin 7 Running Shoes Navy/Coral USED"}
+];
+var CONDITION_TOPICS=[
+ {id:"outsole",label:"Outsole / tread wear",re:/outsole|tread|sole wear|heel wear/i},
+ {id:"upper",label:"Upper condition",re:/upper|mesh|scuff|stain|tear|creasing/i},
+ {id:"box",label:"Box condition",re:/box/i},
+ {id:"laces-insoles",label:"Laces / insoles",re:/lace|insole/i},
+ {id:"odor",label:"Odor",re:/odor|smell/i},
+ {id:"wear-history",label:"Tried-on vs worn history",re:/tried on|try-on|worn|unworn|miles|indoors/i},
+ {id:"photo",label:"Flaw-photo pointer",re:/photo|picture|close-up/i}
+];
+var VAGUE_PHRASES=["good condition","great condition","like new","barely used",
+ "gently used","excellent condition","as pictured","see photos","normal wear","minor wear"];
+function gradeConditionLanguage(p){
+ var notes=String(p.conditionNotes||"").trim();
+ var lower=notes.toLowerCase();
+ var contradictions=[];
+ if(p.condition==="new"){
+  if(/worn|wear|odor|scuff|stain/i.test(notes))
+   contradictions.push("Record says NEW but notes describe wear — one of them is wrong; marketplaces treat this as misrepresentation.");
+  var scoreNew=contradictions.length?20:100;
+  return{score:scoreNew,grade:scoreNew>=90?"A":"F",applicable:false,
+   covered:[],missing:[],vague:[],contradictions:contradictions,
+   verdict:contradictions.length?"Contradiction — fix condition or notes before posting.":
+    "New item: no condition disclosure needed."};
+ }
+ var covered=CONDITION_TOPICS.filter(function(tp){return tp.re.test(notes);})
+  .map(function(tp){return tp.label;});
+ var missing=CONDITION_TOPICS.filter(function(tp){return !tp.re.test(notes);})
+  .map(function(tp){return tp.label;});
+ var vague=VAGUE_PHRASES.filter(function(v){return lower.indexOf(v)>-1;});
+ if(/like new|brand new/i.test(notes)&&p.condition!=="new")
+  contradictions.push("Notes claim “like new/brand new” on a "+conditionLabel(p)+" record — buyers and eBay condition policy will hold you to the stronger claim.");
+ var score=Math.round(covered.length/CONDITION_TOPICS.length*80);
+ if(notes.length>=80)score+=10; else if(notes.length>=40)score+=5;
+ if(/\d/.test(notes))score+=5; /* specific measurement/count */
+ if(/no odor|odor-free|smoke-free/i.test(notes))score+=5;
+ score-=vague.length*8;
+ score-=contradictions.length*25;
+ if(!notes)score=0;
+ score=Math.max(0,Math.min(100,score));
+ var grade=score>=85?"A":score>=70?"B":score>=50?"C":score>=30?"D":"F";
+ return{score:score,grade:grade,applicable:true,covered:covered,missing:missing,
+  vague:vague,contradictions:contradictions,
+  verdict:!notes?"No condition notes at all — do not post a non-new listing without them.":
+   grade==="A"||grade==="B"?"Specific enough to defend in a dispute.":
+   "Thin disclosure — add the missing topics before posting; vague condition language is what turns into “item not as described.”"};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={parseList:parseList,truncateTitle:truncateTitle,variants:variants,duplicateVariants:duplicateVariants,sizeGaps:sizeGaps,allDrafts:allDrafts,runQA:runQA,qaSummary:qaSummary,exportText:exportText,SAMPLE_PRODUCTS:SAMPLE_PRODUCTS,TITLE_LIMIT:TITLE_LIMIT,channelTitleRaw:channelTitleRaw,channelTitle:channelTitle,titleScore:titleScore,allTitleScores:allTitleScores,SAMPLE_FEES:SAMPLE_FEES,feeEstimate:feeEstimate,IMAGE_SHOTS:IMAGE_SHOTS,requiredShots:requiredShots,imageChecklist:imageChecklist,bulkQueue:bulkQueue,batchApprove:batchApprove,batchExportText:batchExportText,round2:round2,normalizeText:normalizeText,jaccard:jaccard,listingFingerprint:listingFingerprint,variantOverlap:variantOverlap,findDuplicates:findDuplicates,SAMPLE_EXISTING_LISTINGS:SAMPLE_EXISTING_LISTINGS,gradeConditionLanguage:gradeConditionLanguage};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("productSel")){
+ var KEY="grivet-listing-pipeline-qa-";
+ var state;try{state=JSON.parse(localStorage.getItem(KEY+"state"))||null;}catch(e){state=null;}
+ if(!state||!state.products)state={products:JSON.parse(JSON.stringify(SAMPLE_PRODUCTS)),current:0,channel:"shopify",log:[]};
+ if(!state.fees)state.fees=JSON.parse(JSON.stringify(SAMPLE_FEES));
+ state.products.forEach(function(pr){if(!pr.photoShots)pr.photoShots=[];if(pr.unitCost==null)pr.unitCost=0;});
+ var FIELDS=["brand","model","gender","color","condition","conditionNotes","sizes","widths","retail","mapFloor","priceShopify","priceAmazon","priceEbay","priceWalmart","photoCount","unitCost","bullets","sizeChart","keywords"];
+ function cur(){return state.products[state.current];}
+ function save(){try{localStorage.setItem(KEY+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function renderExtras(){
+  var p=cur();
+  /* bulk queue */
+  var queue=bulkQueue(state.products,state.log,state.fees);
+  document.querySelector("#bulkTable tbody").innerHTML=queue.map(function(q){
+   var cls=q.qa.fail?"fail":q.qa.warn?"warn":"pass";
+   return "<tr"+(q.index===state.current?' style="background:#FFF3E6"':"")+"><td><b>"+esc(q.name)+"</b><br><span class='small'>"+esc(q.id)+" · "+esc(q.condition)+"</span></td>"+
+   "<td><span class='pill "+cls+"'>"+(q.qa.fail?"FAIL":q.qa.warn?"WARN":"PASS")+"</span>"+(q.failLabels.length?"<br><span class='small'>"+esc(q.failLabels.join("; "))+"</span>":"")+"</td>"+
+   "<td>"+q.qa.pass+"/"+q.qa.warn+"/"+q.qa.fail+"</td><td>"+q.titleAvg+"/100</td>"+
+   "<td>"+CHANNEL_LABEL[q.bestChannel]+" "+money(q.bestNet)+"</td>"+
+   "<td>"+(q.approvedChannelCount?q.approvedChannelCount+"/4 channels approved":(q.lastDecision||"—"))+"</td>"+
+   "<td><button class='ghost' data-open='"+q.index+"'>Open</button></td></tr>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open]"),function(b){
+   b.onclick=function(){state.current=Number(b.dataset.open);save();render();};});
+  /* title scores */
+  var scores=allTitleScores(p);
+  document.querySelector("#titleTable tbody").innerHTML=CHANNELS.map(function(ch){var s=scores[ch];
+   return "<tr><td><b>"+CHANNEL_LABEL[ch]+"</b><br><span class='small'>"+esc(s.title)+"</span></td>"+
+   "<td><b>"+s.score+"</b>/100 ("+s.grade+")</td>"+
+   "<td>"+s.coverage.pct+"%"+(s.coverage.missing.length?"<br><span class='small'>missing: "+esc(s.coverage.missing.join(", "))+"</span>":"")+"</td>"+
+   "<td>"+s.length+"/"+s.limit+(s.truncated?"<br><span class='fail'>truncated from "+s.rawLength+"</span>":"")+"</td>"+
+   "<td class='small'>"+(s.deductions.length?s.deductions.map(function(d){return d.points+" — "+esc(d.reason);}).join("<br>"):"No deductions.")+"</td></tr>";}).join("");
+  /* fees */
+  var est=feeEstimate(p,state.fees);
+  document.querySelector("#feeTable tbody").innerHTML=CHANNELS.map(function(ch){var e=est[ch];
+   return "<tr"+(ch===est.bestChannel?' style="background:#E3F2E8"':"")+"><td><b>"+CHANNEL_LABEL[ch]+"</b>"+(ch===est.bestChannel?" ★ best net":"")+"</td>"+
+   "<td>"+money(e.price)+"</td><td>"+money(e.referral)+"<br><span class='small'>"+e.assumptions.referralPct+"% sample</span></td>"+
+   "<td>"+money(e.payment)+"<br><span class='small'>"+e.assumptions.paymentPct+"% sample</span></td>"+
+   "<td>"+money(e.fixed)+"</td><td>"+money(e.shipping)+"</td><td>"+money(e.totalFees)+"</td>"+
+   "<td><b>"+money(e.net)+"</b></td><td>"+e.netPct+"%</td>"+
+   "<td class='"+(e.contribution<0?"fail":"pass")+"'>"+money(e.contribution)+"</td></tr>";}).join("");
+  document.getElementById("feeBest").textContent="Best net under these SAMPLE assumptions: "+CHANNEL_LABEL[est.bestChannel]+" at "+money(est.bestNet)+" per pair (before sample unit cost "+money(est[est.bestChannel].unitCost)+"). MAP and account-health rules can still rule a channel out — see QA above.";
+  /* image checklist */
+  var img=imageChecklist(p);
+  document.getElementById("imageChecklist").innerHTML=
+   "<p>"+CHANNELS.map(function(ch){var c=img.perChannel[ch];
+     return "<span class='pill "+(c.complete?"pass":c.pct>=75?"warn":"fail")+"'>"+CHANNEL_LABEL[ch]+" "+c.done+"/"+c.required+"</span>";}).join(" ")+
+   " <span class='small'>"+img.doneRequired+"/"+img.totalRequired+" unique required shots ("+Math.round(img.pct)+"%)</span></p>"+
+   IMAGE_SHOTS.map(function(s){
+    var reqFor=s.required.filter(function(ch){return !s.nonNewOnly||p.condition!=="new";});
+    var applicable=reqFor.length>0;
+    return "<label style='font-weight:500'><input type='checkbox' data-shot='"+s.id+"' style='width:auto' "+
+     (img.checked.indexOf(s.id)>-1?"checked":"")+(applicable?"":" disabled")+"> "+esc(s.label)+
+     " <span class='small'>"+(applicable?"required: "+reqFor.map(function(ch){return CHANNEL_LABEL[ch];}).join(", "):"(only required for non-new)")+"</span></label>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-shot]"),function(cb){
+   cb.onchange=function(){var shots=cur().photoShots||[];
+    if(cb.checked&&shots.indexOf(cb.dataset.shot)===-1)shots.push(cb.dataset.shot);
+    if(!cb.checked)shots=shots.filter(function(x){return x!==cb.dataset.shot;});
+    cur().photoShots=shots;save();render();};});
+  renderDupCond();
+ }
+ function renderDupCond(){
+  var dups=findDuplicates(state.products,SAMPLE_EXISTING_LISTINGS);
+  document.getElementById("dupBox").innerHTML="<h3>Duplicate check — queue vs queue + SAMPLE live listings</h3>"+
+   (dups.length?dups.map(function(d){
+     return "<p><span class='pill "+(d.severity==="exact"?"fail":"warn")+"'>"+
+      d.severity.toUpperCase()+" DUPLICATE</span> <b>"+esc(d.a)+"</b> vs <b>"+esc(d.b)+
+      "</b><br><span class='small'>Channel(s): "+esc(d.channels.join(", "))+
+      " · title similarity "+Math.round(d.titleSimilarity*100)+"% · overlapping variants "+
+      d.variantOverlap+"<br>"+esc(d.reason)+"</span></p>";}).join("")
+    :"<p class='pass'>✓ No exact or near duplicates found in the queue or against the SAMPLE live listings.</p>")+
+   "<p class='small'>SAMPLE live set: "+SAMPLE_EXISTING_LISTINGS.map(function(e){
+     return esc(CHANNEL_LABEL[e.channel]+" "+e.id);}).join(" · ")+
+   ". Go-live needs the real live-listing export per channel.</p>";
+  var g=gradeConditionLanguage(cur());
+  var cls=g.score>=70?"pass":g.score>=50?"warn":"fail";
+  document.getElementById("condBox").innerHTML=
+   "<p><span class='pill "+cls+"'>Grade "+g.grade+" · "+g.score+"/100</span> "+
+   esc(cur().brand+" "+cur().model)+" — "+esc(conditionLabel(cur()))+"</p>"+
+   "<p>"+esc(g.verdict)+"</p>"+
+   (g.applicable?"<p class='small'>Disclosed: "+esc(g.covered.join(", ")||"nothing")+
+     "<br>Missing: "+esc(g.missing.join(", ")||"nothing")+
+     (g.vague.length?"<br><span class='warn'>Vague phrases penalized: "+esc(g.vague.join(", "))+"</span>":"")+
+     "</p>":"")+
+   (g.contradictions.length?"<p class='fail'>"+g.contradictions.map(esc).join("<br>")+"</p>":"");
+ }
+ function renderFeeInputs(){
+  document.getElementById("feeInputs").innerHTML="<div class='grid'>"+CHANNELS.map(function(ch){
+   var a=state.fees[ch];
+   return "<div><h3>"+CHANNEL_LABEL[ch]+" (sample)</h3>"+
+   ["referralPct|Referral / final-value %","paymentPct|Payment %","fixedFee|Fixed / closing fee $","shipping|Shipping estimate $"].map(function(spec){
+    var k=spec.split("|")[0];
+    return "<label>"+spec.split("|")[1]+"</label><input type='number' step='0.01' min='0' data-fee='"+ch+":"+k+"' value='"+a[k]+"'>";}).join("")+"</div>";}).join("")+"</div>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fee]"),function(inp){
+   inp.addEventListener("input",function(){var parts=inp.dataset.fee.split(":");
+    state.fees[parts[0]][parts[1]]=Number(inp.value)||0;save();renderExtras();});});
+ }
+ function render(){
+  var sel=document.getElementById("productSel");
+  sel.innerHTML=state.products.map(function(p,i){return '<option value="'+i+'"'+(i===state.current?" selected":"")+">"+esc(p.brand+" "+p.model+" ("+p.id+")")+"</option>";}).join("");
+  var p=cur();FIELDS.forEach(function(f){document.getElementById(f).value=p[f]==null?"":p[f];});
+  document.getElementById("sizeCount").textContent=parseList(p.sizes).length+" sizes × "+parseList(p.widths).length+" widths = "+variants(p).length+" variants";
+  document.getElementById("bulletCount").textContent=bulletLines(p).length+" bullets";
+  document.getElementById("kwCount").textContent=String(p.keywords||"").length+" chars (Amazon backend keywords: keep under ~250 bytes)";
+  var checks=runQA(p),s=qaSummary(checks);
+  document.getElementById("qaSummary").innerHTML='<p class="'+(s.fail?"fail":s.warn?"warn":"pass")+'" style="font-size:22px">'+esc(s.verdict)+"</p><p>"+s.pass+" pass · "+s.warn+" warn · "+s.fail+" fail</p>";
+  document.querySelector("#qaTable tbody").innerHTML=checks.map(function(c){return "<tr><td><span class='pill "+c.status+"'>"+c.status.toUpperCase()+"</span></td><td>"+esc(c.label)+"</td><td>"+esc(c.detail)+"</td></tr>";}).join("");
+  document.getElementById("channelTabs").innerHTML=CHANNELS.map(function(ch){return '<button data-ch="'+ch+'" aria-selected="'+(ch===state.channel)+'">'+CHANNEL_LABEL[ch]+"</button>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#channelTabs button"),function(b){b.onclick=function(){state.channel=b.dataset.ch;save();render();};});
+  var d=allDrafts(p)[state.channel];
+  document.getElementById("draftBox").innerHTML="<h3>"+CHANNEL_LABEL[state.channel]+" draft — "+d.length+" characters</h3><pre>"+esc(d)+"</pre>";
+  document.getElementById("logBox").innerHTML=state.log.length?state.log.slice().reverse().map(function(l){return "<div>"+esc(l.when)+" — <b>"+esc(l.decision)+"</b> "+esc(l.channel)+" draft for "+esc(l.product)+(l.note?" — “"+esc(l.note)+"”":"")+"</div>";}).join(""):"No decisions yet.";
+  renderExtras();
+  save();
+ }
+ FIELDS.forEach(function(f){document.getElementById(f).addEventListener("input",function(e){cur()[f]=e.target.value;save();
+   /* light re-render of QA/drafts without stealing focus */
+   var p=cur(),checks=runQA(p),s=qaSummary(checks);
+   document.getElementById("qaSummary").innerHTML='<p class="'+(s.fail?"fail":s.warn?"warn":"pass")+'" style="font-size:22px">'+esc(s.verdict)+"</p><p>"+s.pass+" pass · "+s.warn+" warn · "+s.fail+" fail</p>";
+   document.querySelector("#qaTable tbody").innerHTML=checks.map(function(c){return "<tr><td><span class='pill "+c.status+"'>"+c.status.toUpperCase()+"</span></td><td>"+esc(c.label)+"</td><td>"+esc(c.detail)+"</td></tr>";}).join("");
+   var d=allDrafts(p)[state.channel];
+   document.getElementById("draftBox").innerHTML="<h3>"+CHANNEL_LABEL[state.channel]+" draft — "+d.length+" characters</h3><pre>"+esc(d)+"</pre>";
+   document.getElementById("sizeCount").textContent=parseList(p.sizes).length+" sizes × "+parseList(p.widths).length+" widths = "+variants(p).length+" variants";
+   document.getElementById("bulletCount").textContent=bulletLines(p).length+" bullets";
+   document.getElementById("kwCount").textContent=String(p.keywords||"").length+" chars";
+   renderExtras();
+ });});
+ document.getElementById("productSel").onchange=function(e){state.current=Number(e.target.value);render();};
+ document.getElementById("addBtn").onclick=function(){var p=JSON.parse(JSON.stringify(SAMPLE_PRODUCTS[0]));p.id="custom-"+Date.now();p.brand="";p.model="New model";p.photoShots=[];p.photoCount=0;p.unitCost=0;state.products.push(p);state.current=state.products.length-1;render();};
+ document.getElementById("resetBtn").onclick=function(){state={products:JSON.parse(JSON.stringify(SAMPLE_PRODUCTS)),current:0,channel:"shopify",log:[],fees:JSON.parse(JSON.stringify(SAMPLE_FEES))};renderFeeInputs();render();};
+ function decide(decision){state.log.push({when:new Date().toLocaleString(),decision:decision,channel:CHANNEL_LABEL[state.channel],product:cur().brand+" "+cur().model,productId:cur().id,note:document.getElementById("reviewNote").value});document.getElementById("reviewNote").value="";render();}
+ document.getElementById("approveBtn").onclick=function(){decide("APPROVED");};
+ document.getElementById("rejectBtn").onclick=function(){decide("REJECTED");};
+ document.getElementById("copyBtn").onclick=function(){var t=allDrafts(cur())[state.channel];
+   function done(){document.getElementById("copyMsg").textContent="Copied "+CHANNEL_LABEL[state.channel]+" draft.";}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fallback();});else fallback();
+   function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){document.getElementById("copyMsg").textContent="Copy failed — select the draft text manually.";}ta.remove();}};
+ function download(format){var blob=new Blob([exportText(cur(),format,state.fees)],{type:"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="listing-drafts-"+(cur().brand+"-"+cur().model).toLowerCase().replace(/[^a-z0-9]+/g,"-")+"."+format;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+ document.getElementById("exportMd").onclick=function(){download("md");};
+ document.getElementById("exportTxt").onclick=function(){download("txt");};
+ document.getElementById("batchApproveBtn").onclick=function(){
+  var r=batchApprove(state.products,state.log,new Date().toLocaleString());
+  state.log=r.newLog;save();render();
+  document.getElementById("batchMsg").textContent="Batch approve: "+r.approvedIds.length+" record(s) approved on all 4 channels ("+r.entries.length+" log entries). Skipped "+r.skipped.length+": "+
+   r.skipped.map(function(s){return s.name+" — "+s.reason;}).join(" · ");};
+ document.getElementById("batchExportBtn").onclick=function(){
+  var blob=new Blob([batchExportText(state.products,state.fees)],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="listing-drafts-bulk-queue.md";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},500);};
+ document.getElementById("syncPhotoCountBtn").onclick=function(){
+  cur().photoCount=(cur().photoShots||[]).length;save();render();
+  document.getElementById("imageMsg").textContent="Photo count set to "+cur().photoCount+".";};
+ renderFeeInputs();
+ render();
+}
+</script></body></html>

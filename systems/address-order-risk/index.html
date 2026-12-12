@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Address Validation &amp; Order-Risk Flags — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:720px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px;margin:2px 0}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:180px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 28 · Address Validation &amp; Order-Risk Flags<span class="badge">SAMPLE DATA</span></h1>
+<p>Catch the undeliverable address and the duplicate order before the label prints — across Shopify, Amazon seller-fulfilled, eBay and Walmart. Every flag names its reason, and <strong>nothing is ever auto-cancelled</strong>: flagged orders wait for a human. An AI layer extending the owner's own systems, sitting between order intake and the pack station.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Today's sample order intake</h2>
+<p class="sub">Fourteen invented sample orders with deliberate problems mixed in. Risk score = sum of named reasons; 30+ goes to human review, 60+ is held for a lead. Clean orders flow straight to picking.</p>
+<div class="cards" id="cards"></div>
+<div class="controls">
+<label>Show<select id="filter"><option value="">All orders</option><option value="review">Needs review (30+)</option><option value="clean">Clean</option><option value="decided">Decided by human</option></select></label>
+<button id="exportBtn" class="secondary">Export review queue CSV</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg"></p>
+<div class="tblwrap"><table><thead><tr><th>Order (sample)</th><th>Channel</th><th>Ship to (sample)</th><th>Item</th><th class="n">Risk</th><th>Named reasons</th><th>Human decision</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section>
+<h2>Check one address / add an order</h2>
+<div class="controls">
+<label>Street<input id="fStreet" placeholder="123 Sample St Apt 4"></label>
+<label>City<input id="fCity" placeholder="Memphis"></label>
+<label>State<input id="fState" placeholder="TN" maxlength="2"></label>
+<label>ZIP<input id="fZip" placeholder="38103" maxlength="5"></label>
+<label>Carrier<select id="fCarrier"><option>Ground carrier (no PO Box)</option><option>Postal service (PO Box OK)</option></select></label>
+<label>Email<input id="fEmail" placeholder="sample@example.com"></label>
+<label>SKU<input id="fSku" placeholder="Sample SKU"></label>
+<label>Qty<input id="fQty" type="number" min="1" max="99" value="1"></label>
+<button id="addOrder">Score &amp; add</button>
+</div>
+<p class="small">ZIP/city check uses a small sample lookup for common destinations — a mismatch is a prompt to verify, not proof of a bad address. Real validation needs a USPS/carrier address API; marketplace address rules: verify in Seller Central / each account.</p>
+</section>
+<section>
+<h2>How scoring works</h2>
+<div id="explainer"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every order, name, address and email is invented and labeled SAMPLE. Nothing is connected, cancelled, or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var WEIGHTS={missingStreetNumber:25,missingUnit:20,poBoxCarrier:30,zipCityMismatch:25,
+  badZip:30,badState:20,duplicate:35,highQty:15,freightForwarder:20,missingEmail:10};
+var REVIEW_AT=30,HOLD_AT=60;
+/* Sample ZIP-prefix -> expected city/state (small lookup, verify in real data). */
+var ZIP_LOOKUP={"381":{city:"Memphis",state:"TN"},"372":{city:"Nashville",state:"TN"},
+ "606":{city:"Chicago",state:"IL"},"752":{city:"Dallas",state:"TX"},"303":{city:"Atlanta",state:"GA"},
+ "100":{city:"New York",state:"NY"},"900":{city:"Los Angeles",state:"CA"},"981":{city:"Seattle",state:"WA"},
+ "631":{city:"St. Louis",state:"MO"},"386":{city:"Southaven",state:"MS"}};
+var STATES=["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","DC"];
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function addressFlags(order){
+  var flags=[],street=String(order.street||"").trim();
+  if(!/^\d+\s+\S/.test(street))flags.push({code:"missingStreetNumber",points:WEIGHTS.missingStreetNumber,
+    reason:"Street has no house number — likely incomplete address"});
+  var multiUnit=/\b(apartments?|condos?|suites?|units?|building|towers?|lofts?)\b/i.test(street);
+  var hasUnit=/(?:\b(?:apt|ste|suite|unit)\b\.?\s*\w+|\bapartment\s+\w+|#\s*\w+)/i.test(street);
+  if(multiUnit&&!hasUnit)flags.push({code:"missingUnit",points:WEIGHTS.missingUnit,
+    reason:"Looks like a multi-unit building but no apt/unit number"});
+  var poBox=/\bp\.?\s*o\.?\s*box\b/i.test(street);
+  if(poBox&&/no PO Box/i.test(order.carrier||""))flags.push({code:"poBoxCarrier",points:WEIGHTS.poBoxCarrier,
+    reason:"PO Box but selected carrier cannot deliver to PO Boxes — reroute postal or ask customer"});
+  if(!/^\d{5}$/.test(String(order.zip||"")))flags.push({code:"badZip",points:WEIGHTS.badZip,
+    reason:"ZIP is not 5 digits"});
+  else{
+    var exp=ZIP_LOOKUP[String(order.zip).slice(0,3)];
+    if(exp&&(norm(exp.city)!==norm(order.city)||exp.state!==String(order.state||"").toUpperCase()))
+      flags.push({code:"zipCityMismatch",points:WEIGHTS.zipCityMismatch,
+        reason:"ZIP "+order.zip+" usually maps to "+exp.city+", "+exp.state+" — verify city/state (sample lookup)"});
+  }
+  if(STATES.indexOf(String(order.state||"").toUpperCase())<0)
+    flags.push({code:"badState",points:WEIGHTS.badState,reason:"State code not recognized"});
+  if(/\b(freight|forwarding|export|logistics)\b/i.test(street+" "+(order.name||"")))
+    flags.push({code:"freightForwarder",points:WEIGHTS.freightForwarder,
+      reason:"Address/name suggests a freight forwarder — check channel policy (verify in Seller Central / account)"});
+  if(!/.+@.+\..+/.test(String(order.email||"")))
+    flags.push({code:"missingEmail",points:WEIGHTS.missingEmail,reason:"No usable email to contact customer about address problems"});
+  return flags;
+}
+function duplicateFlags(order,allOrders){
+  var flags=[];
+  var dup=allOrders.filter(function(o){return o!==order&&o.id!==order.id&&
+    norm(o.email)===norm(order.email)&&norm(o.email)!==""&&
+    norm(o.street)===norm(order.street)&&o.sku===order.sku;});
+  if(dup.length)flags.push({code:"duplicate",points:WEIGHTS.duplicate,
+    reason:"Possible duplicate of "+dup.map(function(o){return o.id;}).join(", ")+" (same email, address, SKU)"});
+  return flags;
+}
+function scoreOrder(order,allOrders){
+  var flags=addressFlags(order).concat(duplicateFlags(order,allOrders||[]));
+  if(Number(order.qty)>=6)flags.push({code:"highQty",points:WEIGHTS.highQty,
+    reason:"Qty "+order.qty+" of one SKU — resale/bulk check before picking"});
+  var score=flags.reduce(function(a,f){return a+f.points;},0);
+  var band=score>=HOLD_AT?"hold":score>=REVIEW_AT?"review":"clean";
+  return{score:score,band:band,flags:flags};
+}
+function queueStats(orders){
+  var scored=orders.map(function(o){return{order:o,result:scoreOrder(o,orders)};});
+  return{total:orders.length,
+    clean:scored.filter(function(s){return s.result.band==="clean";}).length,
+    review:scored.filter(function(s){return s.result.band==="review";}).length,
+    hold:scored.filter(function(s){return s.result.band==="hold";}).length,
+    duplicates:scored.filter(function(s){return s.result.flags.some(function(f){return f.code==="duplicate";});}).length,
+    decided:orders.filter(function(o){return o.decision;}).length,scored:scored};
+}
+var G="Ground carrier (no PO Box)",P="Postal service (PO Box OK)";
+var SEED_ORDERS=[
+ {id:"SMP-1001",channel:"Shopify",name:"Sample A",street:"412 Sample Ave",city:"Memphis",state:"TN",zip:"38103",carrier:G,email:"a@example.com",sku:"Trail Runner 10.5 2E",qty:1},
+ {id:"SMP-1002",channel:"Amazon SF",name:"Sample B",street:"88 Riverwalk Apartments",city:"Memphis",state:"TN",zip:"38103",carrier:G,email:"b@example.com",sku:"Road Racer 9 D",qty:1},
+ {id:"SMP-1003",channel:"eBay",name:"Sample C",street:"PO Box 441",city:"Nashville",state:"TN",zip:"37201",carrier:G,email:"c@example.com",sku:"Cushion Trainer 12 4E",qty:1},
+ {id:"SMP-1004",channel:"Walmart",name:"Sample D",street:"1200 Lake Shore Dr",city:"Chicago",state:"IL",zip:"38103",carrier:G,email:"d@example.com",sku:"Stability Walker 8.5 B",qty:1},
+ {id:"SMP-1005",channel:"Shopify",name:"Sample E",street:"77 Peachtree St NE Apt 9",city:"Atlanta",state:"GA",zip:"30303",carrier:G,email:"e@example.com",sku:"Spike Plate 10 D",qty:2},
+ {id:"SMP-1006",channel:"Shopify",name:"Sample E",street:"77 Peachtree St NE Apt 9",city:"Atlanta",state:"GA",zip:"30303",carrier:G,email:"e@example.com",sku:"Spike Plate 10 D",qty:2},
+ {id:"SMP-1007",channel:"Amazon SF",name:"Sample F",street:"Main Street",city:"Dallas",state:"TX",zip:"75201",carrier:G,email:"f@example.com",sku:"Kids Runner 3.5 D",qty:1},
+ {id:"SMP-1008",channel:"eBay",name:"Sample G",street:"900 Export Freight Way",city:"Los Angeles",state:"CA",zip:"90001",carrier:G,email:"g@example.com",sku:"Trail Runner 11 2E",qty:8},
+ {id:"SMP-1009",channel:"Walmart",name:"Sample H",street:"231 Sample Blvd",city:"Seattle",state:"WA",zip:"98101",carrier:G,email:"h@example.com",sku:"Recovery Slide 11 D",qty:1},
+ {id:"SMP-1010",channel:"Shopify",name:"Sample I",street:"PO Box 12",city:"Southaven",state:"MS",zip:"38671",carrier:P,email:"i@example.com",sku:"Sock 3-Pack",qty:3},
+ {id:"SMP-1011",channel:"Amazon SF",name:"Sample J",street:"55 Broadway",city:"New York",state:"NY",zip:"1000",carrier:G,email:"",sku:"Road Racer 10 D",qty:1},
+ {id:"SMP-1012",channel:"eBay",name:"Sample K",street:"640 Sample Ct Unit 2",city:"St. Louis",state:"MO",zip:"63101",carrier:G,email:"k@example.com",sku:"Cushion Trainer 9.5 D",qty:1},
+ {id:"SMP-1013",channel:"Shopify",name:"Sample L",street:"19 Music Row",city:"Nashville",state:"TN",zip:"37203",carrier:G,email:"l@example.com",sku:"Trail Runner 9 D",qty:1},
+ {id:"SMP-1014",channel:"Walmart",name:"Sample M",street:"300 Tower Suites",city:"Chicago",state:"IL",zip:"38103",carrier:G,email:"m@example.com",sku:"Spike Plate 11 D",qty:6}
+];
+function csvEscape(v){var s=String(v===null||v===undefined?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+/*LOGIC_END*/
+var KEY="grivet-address-risk-v1";
+var orders;
+try{orders=JSON.parse(localStorage.getItem(KEY))||null;}catch(e){orders=null;}
+if(!orders||!orders.length)orders=JSON.parse(JSON.stringify(SEED_ORDERS));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(orders));}catch(e){}}
+function esc(s){return String(s===null||s===undefined?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function $(id){return document.getElementById(id);}
+function render(){
+  var st=queueStats(orders);
+  $("cards").innerHTML=
+    '<div class="card"><div class="v">'+st.total+'</div><div class="l">sample orders scored</div></div>'+
+    '<div class="card good"><div class="v">'+st.clean+'</div><div class="l">clean — straight to picking</div></div>'+
+    '<div class="card warn"><div class="v">'+st.review+'</div><div class="l">human review (30–59)</div></div>'+
+    '<div class="card bad"><div class="v">'+st.hold+'</div><div class="l">held for a lead (60+) — never auto-cancelled</div></div>';
+  var filter=$("filter").value;
+  $("rows").innerHTML=st.scored.filter(function(s){
+      if(filter==="review")return s.result.score>=REVIEW_AT&&!s.order.decision;
+      if(filter==="clean")return s.result.band==="clean";
+      if(filter==="decided")return !!s.order.decision;
+      return true;
+    }).sort(function(a,b){return b.result.score-a.result.score;}).map(function(s){
+      var o=s.order,r=s.result;
+      var pill=r.band==="hold"?'<span class="pill red">hold</span>':r.band==="review"?'<span class="pill amber">review</span>':'<span class="pill green">clean</span>';
+      var decision=o.decision?'<span class="pill grey">'+esc(o.decision)+'</span>'
+        :(r.band==="clean"?'<span class="small">—</span>'
+          :'<button class="smallbtn secondary" data-decide="Approved to ship" data-id="'+esc(o.id)+'">Approve</button> '+
+           '<button class="smallbtn ghost" data-decide="Customer contacted" data-id="'+esc(o.id)+'">Contact customer</button> '+
+           '<button class="smallbtn ghost" data-decide="Held — lead review" data-id="'+esc(o.id)+'">Hold</button>');
+      return "<tr><td><strong>"+esc(o.id)+"</strong><br>"+esc(o.name)+"</td><td>"+esc(o.channel)+"</td><td>"+esc(o.street)+"<br>"+esc(o.city)+", "+esc(o.state)+" "+esc(o.zip)+'<br><span class="small">'+esc(o.carrier)+"</span></td><td>"+esc(o.sku)+" ×"+o.qty+'</td><td class="n"><strong>'+r.score+"</strong><br>"+pill+"</td><td>"+(r.flags.length?r.flags.map(function(f){return "• "+esc(f.reason)+" <strong>(+"+f.points+")</strong>";}).join("<br>"):'<span class="ok">No flags</span>')+"</td><td>"+decision+"</td></tr>";
+    }).join("")||'<tr><td colspan="7">Nothing in this view.</td></tr>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-decide]"),function(b){
+    b.onclick=function(){
+      var o=orders.filter(function(x){return x.id===b.getAttribute("data-id");})[0];
+      if(o){o.decision=b.getAttribute("data-decide");save();render();
+        $("msg").innerHTML='<span class="ok">'+esc(o.id)+": "+esc(o.decision)+". Decision recorded by a human — the system never cancels on its own.</span>";}
+    };
+  });
+}
+$("explainer").innerHTML='<p class="sub">Points per named reason: possible duplicate +'+WEIGHTS.duplicate+
+  ", PO Box vs carrier +"+WEIGHTS.poBoxCarrier+", bad ZIP +"+WEIGHTS.badZip+", ZIP/city mismatch +"+WEIGHTS.zipCityMismatch+
+  ", missing house number +"+WEIGHTS.missingStreetNumber+", missing apt/unit +"+WEIGHTS.missingUnit+
+  ", freight-forwarder pattern +"+WEIGHTS.freightForwarder+", bad state +"+WEIGHTS.badState+
+  ", qty 6+ of one SKU +"+WEIGHTS.highQty+", no usable email +"+WEIGHTS.missingEmail+
+  ". Score 30–59 = human review before label print; 60+ = held for a lead. Thresholds are sample planning defaults to tune with Grivet's real return-to-sender history. FBA orders are Amazon's address problem, not the warehouse's — this covers seller-fulfilled channels (verify in Seller Central / each account).</p>";
+$("filter").onchange=render;
+$("addOrder").onclick=function(){
+  var qty=Number($("fQty").value);
+  if(!$("fStreet").value.trim()||!$("fCity").value.trim()){$("msg").innerHTML='<span class="err">Refused: street and city are required to score an order.</span>';return;}
+  if(!Number.isInteger(qty)||qty<1||qty>99){$("msg").innerHTML='<span class="err">Refused: qty must be a whole number 1–99.</span>';return;}
+  var o={id:"SMP-"+(2000+orders.length),channel:"Manual check",name:"Sample walk-in",
+    street:$("fStreet").value.trim(),city:$("fCity").value.trim(),state:$("fState").value.trim().toUpperCase(),
+    zip:$("fZip").value.trim(),carrier:$("fCarrier").value,email:$("fEmail").value.trim(),
+    sku:$("fSku").value.trim()||"Sample SKU",qty:qty};
+  orders.unshift(o);save();render();
+  var r=scoreOrder(o,orders);
+  $("msg").innerHTML="Added "+esc(o.id)+" — risk score <strong>"+r.score+"</strong> ("+r.band+")."+
+    (r.flags.length?" "+r.flags.map(function(f){return esc(f.reason);}).join("; "):" No flags.");
+};
+$("exportBtn").onclick=function(){
+  var st=queueStats(orders);
+  var lines=["order,channel,street,city,state,zip,sku,qty,risk_score,band,reasons,decision"]
+    .concat(st.scored.filter(function(s){return s.result.score>=REVIEW_AT;}).map(function(s){
+      var o=s.order;return [o.id,o.channel,o.street,o.city,o.state,o.zip,o.sku,o.qty,s.result.score,s.result.band,
+        s.result.flags.map(function(f){return f.reason;}).join("; "),o.decision||""].map(csvEscape).join(",");}));
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download="order-review-queue-sample.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+};
+$("resetBtn").onclick=function(){orders=JSON.parse(JSON.stringify(SEED_ORDERS));save();render();$("msg").textContent="Sample orders reset.";};
+render();
+</script>
+</body></html>

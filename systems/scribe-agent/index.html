@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scribe Agent — Grivet Outdoors Warehouse Systems</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:14px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+.badge.dark{background:#14342B}.badge.grey{background:#6B7670}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.role{border:2px solid #14342B;border-radius:12px;padding:14px;background:#FBFAF6}.role.kernel{border-style:dashed;border-color:#E86A2C;background:#FFF7EF}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small{padding:6px 10px;font-size:15px}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 ui-monospace,Menlo,monospace;max-height:640px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}main{padding:10px}.card{padding:14px}}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8;color:#14532D}
+.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}.pill.grey{background:#E8EAE8;color:#3d4742}
+.small{font-size:15px;color:#4a554f}.tabs button[aria-selected=true]{background:#E86A2C}
+.finding{border:1px solid #ddd6c9;border-left:6px solid #14342B;border-radius:10px;padding:14px;margin:12px 0;background:#FBFAF6}
+.finding.critical{border-left-color:#B3261E}.finding.warn{border-left-color:#E86A2C}
+.ev{font:13px ui-monospace,Menlo,monospace;background:#EEF2EE;border-radius:6px;padding:2px 7px;margin:2px;display:inline-block;word-break:break-all}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800}.flow .box{border:2px solid #14342B;border-radius:10px;padding:10px 14px;background:#fff}.flow .box.dashed{border-style:dashed;border-color:#E86A2C;background:#FFF7EF}
+ul.tight li{margin:4px 0}
+.sysgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.syscard{border:1px solid #ddd6c9;border-radius:12px;padding:12px;background:#FBFAF6;overflow-wrap:anywhere}
+.syscard.paused{opacity:.75;border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{border-radius:999px;text-align:left}
+#chatLog{max-height:560px;overflow-y:auto;border:1px solid #ddd6c9;border-radius:12px;padding:12px;background:#FBFAF6}
+.chatmsg{margin:10px 0;padding:12px;border-radius:12px;max-width:92%;overflow-wrap:anywhere}
+.chatmsg.user{background:#14342B;color:#fff;margin-left:auto}
+.chatmsg.scribe{background:#fff;border:1px solid #ddd6c9}
+.chatbody{white-space:pre-wrap}
+.citebtn{font:12px ui-monospace,Menlo,monospace;padding:3px 8px;word-break:break-all}footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}
+</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems · System 23</div><h1>Scribe Agent <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner"><b>One master agent the owner can conversate with</b> — all 22 systems live inside it (tab: Ask the Scribe), and it answers for every part of the warehouse and takes manage instructions in the same conversation. Underneath, it is the layer that bounces between the other 22 systems and functions, collects what each one produced, cross-references it, and writes the daily warehouse digest. <b>Recommendations only — nothing auto-executes, nothing is sent anywhere, no customer is contacted.</b> A human approves every action. Why this layer exists: Grivet has grown to roughly 200 employees across 8 locations (Pope's firsthand account; older public headcount figures are stale), and at that size nobody sees the whole board — which is exactly what the Scribe is for. The owner built Grivet's current systems himself and likes AI but has not incorporated it yet; this layer <b>extends his systems, it does not replace his judgment</b>. All data on this page is SAMPLE unless you import a file or collect from a sibling prototype in this same browser.</p>
+
+<div class="grid" aria-label="The three roles">
+<div class="role"><h3>1 · SCRIBE — collects &amp; records</h3><p class="small">Visits every system/function, gathers its outputs, and stamps each record with <b>source system, time collected, and provenance</b> (sample feed / file import / sibling localStorage). The Scribe does not judge — it makes sure nothing is lost and every later claim can be traced back to a record.</p></div>
+<div class="role"><h3>2 · SESHAT — interprets &amp; recommends</h3><p class="small">The reasoning layer. Cross-references what the Scribe collected (pick errors against training sign-offs, return reasons against fit content, MAP violations against markdown plans…), explains <b>why</b> a pattern matters, ranks what to do first, and shows its evidence. Seshat recommends; a human decides.</p></div>
+<div class="role kernel"><h3>3 · GSK KERNEL — designed connection point <span class="badge">NOT CONNECTED</span></h3><p class="small">The sovereign core slot: identity, memory, and final decision layer. This prototype builds and documents the socket — inputs, outputs, guardrails — and wires <b>nothing</b> into it. Plugging the real kernel in is a decision for Pope / Ms GCP, made deliberately, not by default. See tab 6.</p></div>
+</div>
+
+<div class="tabs" id="tabs" style="margin-top:16px">
+<button data-tab="ask" aria-selected="true">★ Ask the Scribe (master agent)</button>
+<button data-tab="collect" aria-selected="false">1 · Collection</button>
+<button data-tab="findings" aria-selected="false">2 · Cross-references</button>
+<button data-tab="digest" aria-selected="false">3 · Daily digest</button>
+<button data-tab="journal" aria-selected="false">4 · Activity &amp; decisions</button>
+<button data-tab="seshat" aria-selected="false">5 · Grivet Seshat plan</button>
+<button data-tab="kernel" aria-selected="false">6 · Kernel connection point</button>
+</div>
+
+<section class="card" id="tab-ask"><h2>Ask the Scribe — one master agent, every system inside it <span class="badge">SAMPLE DATA</span></h2>
+<p class="banner">Pope's front door: <b>one agent the owner can conversate with</b> — all 22 systems live inside it, so he asks in plain words (“how many errors today, who made them, when?”) and the one agent answers for every part of the warehouse, with citations. He can also <b>manage through the same conversation</b>: pause/resume a system's collection, set anomaly thresholds, approve/dismiss queued recommendations, acknowledge flags. <b>Honest label:</b> today this is rules + retrieval over SAMPLE event records — it is <b>not trained on Grivet data</b> (that Seshat step waits until after hiring, tab 5), the GSK kernel slot is <b>not connected</b> (tab 6), sample people are invented first names labeled (sample), and every manage action is recorded only — nothing executes in any other system, nothing is sent, no customer is contacted.</p>
+<h3>All 22 systems, inside the one agent</h3>
+<p class="small">One door, not 23 tools. Live SAMPLE status per system — tap <b>Ask</b> to conversate about it, <b>Detail</b> to see its records. A paused system was paused by owner instruction in this conversation.</p>
+<div class="sysgrid" id="masterGrid"></div>
+<div id="systemDetail"></div>
+<h3>Conversate with the Scribe</h3>
+<div class="chips" id="askChips"></div>
+<div id="chatLog" aria-live="polite"></div>
+<p><label style="font-weight:700">Ask, or give a manage instruction
+<input type="text" id="askInput" placeholder="e.g. How many errors today, who made them, when?"></label>
+<button class="orange" id="askBtn">Ask the Scribe</button>
+<span class="small">Manage examples: “Turn off Price / MAP Monitor collection” · “Set the wrong-item threshold to 20%” · “Approve recommendation 1” · “Acknowledge the MAP anomaly” · “Undo”</span></p>
+</section>
+
+<section class="card" id="tab-collect" hidden><h2>Collection — where the Scribe went</h2>
+<p class="small">Three collection routes, in order of honesty: <b>(a)</b> the built-in SAMPLE feed — one simulated warehouse day across all 22 systems, so this demo works standalone; <b>(b)</b> reading sibling prototypes' localStorage in this same browser (same origin — works when all systems are opened from the same place; on <span class="ev">file://</span> some browsers isolate each file, and then this route honestly reports “nothing found”); <b>(c)</b> importing exported files the other systems produce (CSV / JSON / text). Every record carries its provenance.</p>
+<p>
+<button class="orange" id="btnSample">Load SAMPLE warehouse day</button>
+<button id="btnScan">Collect from sibling systems (this browser)</button>
+<label style="display:block;font-weight:700;margin-top:8px">Import exported file(s) <input type="file" id="fileImport" multiple accept=".csv,.json,.txt,.md" style="max-width:100%"></label>
+</p>
+<p id="collectMsg" class="small" role="status"></p>
+<div id="collectStats"></div>
+<div class="tblwrap"><table id="collectTable"><thead><tr><th>#</th><th>System</th><th>Status</th><th>Records</th><th>Collected at</th><th>Source / provenance</th><th>Headline (sample)</th></tr></thead><tbody></tbody></table></div>
+<h3>Record explorer</h3>
+<p class="small">Every collected record, with provenance. Filter by system; evidence IDs in findings and the digest point back to these rows.</p>
+<div class="grid"><div><label>System</label><select id="recFilter"><option value="all">All systems</option></select></div></div>
+<div id="recordList" class="small"></div>
+</section>
+
+<section class="card" id="tab-findings" hidden><h2>Seshat layer — cross-reference findings</h2>
+<p class="small">Nine rules, each joining two systems that normally never talk. Every finding lists its evidence record IDs — if a finding cannot show its evidence, it does not get made. Severity: <span class="pill fail">critical</span> <span class="pill warn">warn</span> <span class="pill">watch</span>.</p>
+<div id="anomalyBox"></div>
+<div id="findingList"></div>
+</section>
+
+<section class="card" id="tab-digest" hidden><h2>Daily warehouse digest</h2>
+<p class="small">Generated from whatever the Scribe has collected: headline numbers per function, anomaly flags with severity, ranked recommended actions — each traceable to a source system and record IDs. Date-stamped and SAMPLE-labeled.</p>
+<p><button class="orange" id="btnDigest">Generate digest</button>
+<button id="btnDlMd">Download .md</button><button id="btnDlTxt">Download .txt</button>
+<span id="digestMsg" class="small"></span></p>
+<pre id="digestOut">Load the SAMPLE day (tab 1), then generate.</pre>
+</section>
+
+<section class="card" id="tab-journal" hidden><h2>Agent activity log &amp; human decisions</h2>
+<p class="small">The Scribe's own journal: where it went, what it collected, what the Seshat layer concluded, and what is waiting on a human. Approving or dismissing a recommendation records the decision here — it executes nothing in any other system.</p>
+<h3>Waiting on a human</h3><div id="decisionList"></div>
+<h3>Journal</h3><div id="journalList" class="small"></div>
+<p><button class="ghost" id="btnClearJournal">Clear journal &amp; decisions (this browser)</button></p>
+</section>
+
+<section class="card" id="tab-seshat" hidden><h2>Grivet Seshat — the one step that honestly waits</h2>
+<p class="banner"><b>Pope's boundary, stated plainly:</b> we could build a Seshat for Grivet and train her on their data — <b>but we do not have the material to train with, and we do not have the hardware to train on.</b> That step has to wait until after we are hired: then we would have their data to train with and their computer/hardware to train on. So we do not present a trained Seshat as something that can start now. <b>Everything else — the Scribe collecting across all 22 systems, the cross-references, the digest, the guardrails — is buildable and presentable now.</b> The trained Seshat is the one honest wait, and saying so is a trust point, not a gap. Full plan: <span class="ev">grivet-seshat-plan.md</span> (campaign folder).</p>
+<h3>What is buildable now vs. what waits</h3>
+<div class="grid">
+<div class="role"><h3>Now — no Grivet data or hardware needed</h3><ul class="tight">
+<li>The Scribe agent layer over the 22 systems: collection, provenance, cross-reference rules, anomaly flags, daily digest (tabs 1–4).</li>
+<li>The Seshat <i>interpretation</i> layer as designed here: explicit rules with evidence IDs — it reasons over whatever records it is given and shows its work. It is not trained on Grivet data and does not claim to be.</li>
+<li>Every guardrail: read-only collection, human approval gates, audit log, kill switch, sample-vs-real labeling.</li>
+<li>The kernel connection point, designed and documented (tab 6) — socket built, nothing wired.</li>
+</ul></div>
+<div class="role kernel"><h3>After hiring — the trained Seshat <span class="badge">WAITS</span></h3><ul class="tight">
+<li>Training/grounding on Grivet's actual material: their catalog, SOPs, policies, fit notes, and logs. We do not have that material today, so this cannot start today.</li>
+<li>Running it on Grivet's own computer/hardware, in their space. We do not have that hardware today.</li>
+<li>Learned patterns from their accumulated history, and any fine-tuning if their data ever justifies it.</li>
+</ul><p class="small">Presenting this step as available now would be selling something we cannot deliver yet. It is presented as exactly what it is: the post-hiring step.</p></div>
+</div>
+<h3>What “trained on their data” would mean then — no hype</h3>
+<ul class="tight">
+<li><b>First, knowledge grounding (RAG):</b> Seshat reads Grivet's own catalog, SOPs, policies, fit notes, and logs and answers <b>from those documents with citations</b>, with an honest “I don't know — ask a lead” fallback. No model weights change; when a policy changes, the document changes and the answer follows. This still needs their documents — which is why it waits for hiring.</li>
+<li><b>Second, learned patterns:</b> statistics over their accumulated logs — which models run small, which stations drift, which listings keep failing QA — shown with evidence counts.</li>
+<li><b>Last, fine-tuning only if the data justifies it:</b> actually retraining a model is the last resort, needing volume, curation, their hardware, and a reason grounding cannot meet. Anyone who leads with fine-tuning is selling, not engineering.</li>
+</ul>
+<h3>Material we would need from Grivet, per system (after hiring)</h3>
+<p class="small">This is the training/grounding material list — named now so Grivet can see exactly what would be asked of them later, not requested or collected today.</p>
+<div class="tblwrap"><table><thead><tr><th>System</th><th>Exact export/material needed</th><th>Cadence</th></tr></thead><tbody id="seshatIngest"></tbody></table></div>
+<h3>Where it would run</h3>
+<ul class="tight">
+<li><b>On Grivet's own computer/hardware, after hiring.</b> That is the plan Pope named: once hired, their machine and their space are where Seshat is trained and runs, and their data does not have to leave the building.</li>
+<li>There is no “start training now in the cloud” version of this step. The Scribe layer above runs anywhere because it is rules over records; the trained Seshat waits for material + hardware + hiring.</li>
+</ul>
+<h3>Privacy &amp; security (designed now, enforced then)</h3>
+<ul class="tight">
+<li>Their data stays theirs: no training on Grivet data for anyone else, ever.</li>
+<li>Access control by role (lead vs. station staff); every collection and answer in an audit log.</li>
+<li>Human approval gates on anything that would change a listing, a price, a schedule, or contact a customer — Seshat recommends, a named human approves.</li>
+<li>A kill switch that stops collection and answering immediately, owned by Grivet, tested before go-live.</li>
+</ul>
+<h3>What the trained Seshat would do day-to-day (post-hiring)</h3>
+<ul class="tight">
+<li><b>Staff answers</b> grounded in Grivet SOPs/policies with citations; every unanswered question logged as an SOP gap.</li>
+<li><b>The daily digest</b> (tab 3) enriched by learned patterns, every claim still traceable to a record.</li>
+<li><b>Drift flags</b> tuned to Grivet's own baselines — wrong-item rate, grading overrides, oversell exposure, MAP violations.</li>
+<li><b>Grading calibration</b> against their boundary examples, overrides surfaced for lead review.</li>
+</ul>
+<h3>Rollout with the honest wait built in</h3>
+<ol>
+<li><b>Now — this prototype and the Scribe layer.</b> Sample data, rules with evidence, nothing connected. Exit ramp: stop here; nothing to unwind.</li>
+<li><b>Hiring gate.</b> Only after Grivet hires the team does the trained-Seshat step open: they provide the material listed above and the computer/hardware to train on.</li>
+<li><b>Grounding first</b> on their documents, citations on, unanswered-question log reviewed with a lead. Exit ramp: turn answers off, keep the Scribe/digest.</li>
+<li><b>Learned patterns</b> once their logs have accumulated enough history to mean something. <b>Fine-tuning</b> only with a separate decision and data that justifies it.</li>
+</ol>
+</section>
+
+<section class="card" id="tab-kernel" hidden><h2>GSK kernel — connection point <span class="badge">NOT CONNECTED · NOT LIVE</span></h2>
+<p class="banner">This panel is a <b>designed socket</b>, not a connection. No live kernel is wired into this prototype, nothing here talks to one, and nothing will until Pope / Ms GCP decide it should. What follows is exactly what plugging the real kernel in would take, so that decision can be made with open eyes.</p>
+<div class="flow" aria-label="Designed flow">
+<span class="box">22 systems</span><span>→</span><span class="box">SCRIBE<br><span class="small">collects, stamps provenance</span></span><span>→</span><span class="box">SESHAT layer<br><span class="small">cross-references, explains, ranks</span></span><span>→</span><span class="box dashed">GSK KERNEL SLOT<br><span class="small">identity · memory · decision — awaiting decision</span></span><span>→</span><span class="box">HUMAN<br><span class="small">approves every action</span></span>
+</div>
+<h3>Inputs the kernel would receive</h3>
+<ul class="tight">
+<li>The daily digest (tab 3) as a structured document: headlines, anomalies, ranked recommendations, evidence IDs.</li>
+<li>Cross-reference findings with their evidence record IDs and severity.</li>
+<li>The unanswered staff-question log (SOP gaps) and the human decision log (what was approved/dismissed, by whom).</li>
+<li>Collection status: which systems reported, which were silent, and provenance for every record.</li>
+</ul>
+<h3>Outputs it would return</h3>
+<ul class="tight">
+<li>Priorities: a re-ranking of recommendations against longer memory (what keeps recurring, what was tried).</li>
+<li>Decisions <i>proposed</i> for human approval — never executed directly.</li>
+<li>Memory: durable notes on patterns, people, and past calls, so next month's digest knows last month's.</li>
+</ul>
+<h3>Guardrails (non-negotiable, whichever route is chosen)</h3>
+<ul class="tight">
+<li>Read-only collection. The agent layer never writes into Grivet systems, listings, prices, or schedules.</li>
+<li>No auto-send, no customer contact, no posting — anything outbound is drafted for a human, full stop.</li>
+<li>Human approval gates on every recommended action; the approval, not the recommendation, is the record that matters.</li>
+<li>Full audit log: what was collected, what was concluded, what was proposed, what a human decided.</li>
+<li>Kill switch: one action stops collection, reasoning, and any kernel link, owned by Pope / Ms GCP (and, at Grivet, by Grivet).</li>
+<li>Sample vs. real data is labeled at the record level and can never be silently mixed.</li>
+</ul>
+<h3>Technical route options</h3>
+<ul class="tight">
+<li><b>API:</b> the Scribe posts the digest/findings bundle to a kernel endpoint and reads back priorities. Simplest to audit; needs the kernel reachable and authenticated.</li>
+<li><b>Worker / queue:</b> collection jobs land in a queue (the Cloudflare Worker pattern already proven on the Soul Log); the kernel consumes at its own pace. Best when systems report at different times.</li>
+<li><b>File bundle:</b> a signed daily bundle (digest + findings + logs) handed over as files. Slowest, most inspectable — a reasonable first step while trust is built.</li>
+</ul>
+<h3>The decision Pope / Ms GCP must make</h3>
+<p>Whether the real GSK kernel should occupy this slot at all; if yes, by which route (API / worker-queue / file bundle), with what memory it may keep, and who holds the kill switch. Until that decision is made explicitly, this slot stays empty by design — the Scribe and Seshat layers above work without it, and the digest still lands in human hands.</p>
+<h3>Scribe / Seshat roles, documented the same way</h3>
+<ul class="tight">
+<li><b>Scribe — inputs:</b> system outputs (localStorage, exports, feeds). <b>Outputs:</b> provenance-stamped records + collection status. <b>Guardrail:</b> records, never judges; a silent system is reported silent, never filled in.</li>
+<li><b>Seshat — inputs:</b> the Scribe's records. <b>Outputs:</b> findings with evidence, anomaly flags, ranked recommendations, the digest. <b>Guardrail:</b> every claim cites record IDs; no evidence, no finding; recommends only.</li>
+</ul>
+</section>
+
+<p><button class="ghost" id="resetBtn">Reset to SAMPLE warehouse day</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only. Nothing is connected to any Grivet system, nothing is sent anywhere, and the GSK kernel slot is a designed connection point awaiting Pope / Ms GCP's decision — not live, not wired.</footer>
+<script>
+"use strict";
+/*PURE-START*/
+/* ---------- Registry: the 22 sibling systems and their real storage keys ---------- */
+var SYSTEMS=[
+ {n:1,id:"returns-grading-triage",name:"Returns Grading Triage",keys:["grivet-returns-grading-triage-queue","grivet-returns-grading-triage-batch"],exportNeeded:"Returns queue export (grade, reason, model, override flag) — CSV/JSON",cadence:"Daily"},
+ {n:2,id:"warehouse-staff-assistant",name:"Warehouse Staff Assistant",keys:["grivet-warehouse-staff-assistant-log","grivet-warehouse-staff-assistant-lead-kb","grivet-warehouse-staff-assistant-feedback"],exportNeeded:"Question log + approved SOP/policy documents for grounding",cadence:"Daily log; docs on change"},
+ {n:3,id:"inventory-truth-digest",name:"Inventory Truth Digest",keys:["grivet-inventory-truth-digest-"],exportNeeded:"Inventory CSV (SKU, on hand, allocations per channel, last received, sold 30/90d)",cadence:"Daily"},
+ {n:4,id:"listing-pipeline-qa",name:"Listing Pipeline + QA/MAP",keys:["grivet-listing-pipeline-qa-"],exportNeeded:"Listing QA results per channel (pass/fail reasons, condition language)",cadence:"Daily"},
+ {n:5,id:"fba-prep-qc",name:"FBA Prep QC Station",keys:["grivet-fba-prep-qc-log","grivet-fba-prep-qc-shipments"],exportNeeded:"Prep QC log JSON (checks, critical fails, sign-offs)",cadence:"Per shipment"},
+ {n:6,id:"onboarding-training-hub",name:"Onboarding & Training Hub",keys:["grivet-onboarding-training-hub-trainees"],exportNeeded:"Trainee roster with module sign-offs and dates",cadence:"Daily"},
+ {n:7,id:"pick-error-account-health",name:"Pick-Error + Account-Health",keys:["grivet-pick-error-account-health-"],exportNeeded:"Order-error log CSV (date, channel, error type, SKU, station) + marketplace metrics CSV",cadence:"Daily"},
+ {n:8,id:"cycle-count-variance",name:"Cycle Count & Variance",keys:["grivet-cycle-count-variance-state-v1"],exportNeeded:"Count results (SKU, system qty, counted qty, variance, root cause)",cadence:"Per count day"},
+ {n:9,id:"customer-deflection",name:"Customer Deflection",keys:["grivet-customer-deflection-"],exportNeeded:"Answer templates + fit notes on file, deflection queue",cadence:"Weekly"},
+ {n:10,id:"compliance-inspection",name:"Compliance & Safety Inspections",keys:["grivet-compliance-inspection-state-v1"],exportNeeded:"Inspection results + corrective actions; incident log",cadence:"Per inspection"},
+ {n:11,id:"receiving-qc-station",name:"Receiving QC Station",keys:["grivet-receiving-qc-station-"],exportNeeded:"Receiving log CSV/JSON (ASN variance, defects, vendor flags)",cadence:"Daily"},
+ {n:12,id:"slotting-putaway-planner",name:"Slotting & Putaway Planner",keys:["grivet-slotting-putaway-planner-"],exportNeeded:"Slot map + re-slot moves CSV",cadence:"Weekly"},
+ {n:13,id:"order-routing-simulator",name:"Order Routing Simulator",keys:["grivet-order-routing-simulator-"],exportNeeded:"Routing decision log CSV (node, holds, promise risk)",cadence:"Daily"},
+ {n:14,id:"pack-station-verifier",name:"Pack Station Verifier",keys:["grivet-pack-station-verifier-log"],exportNeeded:"Pack log JSON (catches by type and station)",cadence:"Daily"},
+ {n:15,id:"store-transfer-planner",name:"Store Transfer Planner",keys:["grivet-store-transfer-planner-picks"],exportNeeded:"Transfer picks / manifest (variant, from, to, qty)",cadence:"Weekly"},
+ {n:16,id:"seasonality-demand-planner",name:"Seasonality & Demand Planner",keys:["grivet-seasonality-planner-inputs"],exportNeeded:"Buy-plan inputs and suggestions",cadence:"Monthly"},
+ {n:17,id:"markdown-engine",name:"Markdown Engine",keys:["grivet-markdown-engine-"],exportNeeded:"Markdown candidates (SKU, score, suggested ladder step)",cadence:"Weekly"},
+ {n:18,id:"shift-scheduler",name:"Shift Scheduler",keys:["grivet-shift-scheduler-"],exportNeeded:"Shift grid (who, station, sign-off gate status)",cadence:"Weekly"},
+ {n:19,id:"kpi-dashboard",name:"KPI Dashboard",keys:["grivet-kpi-dashboard-"],exportNeeded:"Weekly KPI values with bands",cadence:"Weekly"},
+ {n:20,id:"fit-sizing-intake",name:"Fit & Sizing Intake",keys:["grivet-fit-sizing-intake-state-v1"],exportNeeded:"Fit evidence per model (size/width outcomes, evidence n)",cadence:"Weekly"},
+ {n:21,id:"review-mining-board",name:"Review Mining Board",keys:["grivet-review-mining-board-state-v1"],exportNeeded:"Review themes with counts and trend flags",cadence:"Weekly"},
+ {n:22,id:"price-map-monitor",name:"Price / MAP Monitor",keys:["grivet-price-map-monitor-state-v1"],exportNeeded:"Advertised-price checks per SKU/channel vs MAP floors + promo windows",cadence:"Daily"}
+];
+function sysById(id){for(var i=0;i<SYSTEMS.length;i++)if(SYSTEMS[i].id===id)return SYSTEMS[i];return null;}
+function emptyDataset(date){return{date:date||"2026-12-11",records:[],pickErrors:[],trainees:[],returns:[],fitNotes:[],inventory:[],listings:[],mapViolations:[],markdowns:[],counts:[],compliance:[],incidents:[],questions:[],reviews:[],deflection:[],people:[],locations:[],headlineEvents:[],metrics:{},baseline:{wrongItemRate:0.12,overrideRate:0.08,oversellUnits:9,mapViolations:4},collection:{}};}
+function addRecord(D,system,kind,summary,source,ts,idSuffix){
+ var id=system+":"+(idSuffix||(D.records.length+1));
+ var r={id:id,system:system,kind:kind,summary:summary,source:source,provenance:source,collectedAt:ts||D.date};
+ D.records.push(r);return r;
+}
+function pct(a,b){return b?Math.round(a/b*1000)/10:0;}
+function groupCount(arr,keyFn){var m={};arr.forEach(function(x){var k=keyFn(x);m[k]=(m[k]||0)+1;});return m;}
+function topEntry(m){var best=null;Object.keys(m).forEach(function(k){if(!best||m[k]>m[best])best=k;});return best;}
+
+/* ---------- SAMPLE warehouse day (deterministic, labeled) ---------- */
+function sampleFeed(){
+ var D=emptyDataset("2026-12-11"),S="SAMPLE FEED (simulated warehouse day)";
+ var i,j;
+ /* pick errors: 48; wrong item 14 (29.2% vs 12% baseline), Pick B heavy */
+ var errPlan=[["wrong item",14],["wrong size",16],["missing item",10],["wrong width",8]];
+ var stations=["Pick B","Pick B","Pack 1","Pick A"]; /* Pick B = 50% */
+ var missingSkus=["HOK-CL9-M10","BRO-GH16-M11","NB-1080-M10","HOK-CL9-M10","BRO-GH16-M11","NB-1080-M10","ALT-TOR7-M9","SAU-RID17-W7","HOK-CL9-M10","BRO-GH16-M11"];
+ var mi=0,ei=0;
+ errPlan.forEach(function(p){for(i=0;i<p[1];i++){ei++;
+  var e={id:"pick-error-account-health:E"+ei,system:"pick-error-account-health",type:p[0],
+   station:stations[ei%4],channel:["Amazon","Shopify","eBay","Walmart"][ei%4],
+   sku:p[0]==="missing item"?missingSkus[mi++]:["HOK-CL9-M10","BRO-ADR23-W9","ASI-KAY30-M10","HOK-BON8-W8"][ei%4]};
+  D.pickErrors.push(e);addRecord(D,e.system,"pick-error",e.type+" · "+e.sku+" · "+e.station+" · "+e.channel,S,D.date,"E"+ei);}});
+ /* trainees: Pick B staffed by unsigned trainees (sample names from System 6 seeds) */
+ [["Maya (sample)","Picker",false,"Pick B"],["Devon (sample)","Picker",false,"Pick B"],["Priya (sample)","Picker",true,"Pick A"],["Sam (sample)","Returns Grader",false,"Grading bench"]].forEach(function(t,ix){
+  var tr={id:"onboarding-training-hub:T"+(ix+1),system:"onboarding-training-hub",name:t[0],module:t[1],signedOff:t[2],station:t[3]};
+  D.trainees.push(tr);addRecord(D,tr.system,"trainee",tr.name+" · "+tr.module+" · "+(tr.signedOff?"signed off":"NOT signed off")+" · "+tr.station,S,D.date,"T"+(ix+1));});
+ /* returns: 40; size reasons concentrated on Clifton 9; grades A10 B16 C10 D4; overrides 9 */
+ var retPlan=[["size too small","Hoka Clifton 9",9],["size too small","Brooks Adrenaline GTS 23",4],["too narrow","Hoka Bondi 8",5],["changed mind","Saucony Ride 17",6],["worn / not as described","ASICS Gel-Kayano 30",6],["damaged box","New Balance 1080v13",5],["wrong item sent","Hoka Clifton 9",5]];
+ var grades=[];for(i=0;i<10;i++)grades.push("A");for(i=0;i<16;i++)grades.push("B");for(i=0;i<10;i++)grades.push("C");for(i=0;i<4;i++)grades.push("D");
+ var ri=0;
+ retPlan.forEach(function(p){for(i=0;i<p[2];i++){ri++;
+  var r={id:"returns-grading-triage:R"+ri,system:"returns-grading-triage",reason:p[0],model:p[1],grade:grades[ri-1],override:ri<=9};
+  D.returns.push(r);addRecord(D,r.system,"return",r.model+" · "+r.reason+" · grade "+r.grade+(r.override?" · grader override":""),S,D.date,"R"+ri);}});
+ /* fit notes: Clifton 9 has none, Bondi 8 thin, Adrenaline covered */
+ [["Hoka Clifton 9",0],["Hoka Bondi 8",3],["Brooks Adrenaline GTS 23",22]].forEach(function(f,ix){
+  var fn={id:"fit-sizing-intake:F"+(ix+1),system:"fit-sizing-intake",model:f[0],evidenceN:f[1],hasFitNote:f[1]>=10};
+  D.fitNotes.push(fn);addRecord(D,fn.system,"fit-note",fn.model+" · fit evidence n="+fn.evidenceN+(fn.hasFitNote?" · fit note on file":" · NO usable fit note"),S,D.date,"F"+(ix+1));});
+ /* inventory oversell: 6 SKUs allocated over on-hand, Amazon-heavy */
+ [["HOK-CL9-M10",4,{Shopify:1,Amazon:5,eBay:1,Walmart:0}],["BRO-GH16-M11",3,{Shopify:1,Amazon:4,eBay:0,Walmart:1}],["NB-1080-M10",2,{Shopify:0,Amazon:3,eBay:2,Walmart:0}],["HOK-BON8-W8",5,{Shopify:2,Amazon:4,eBay:1,Walmart:1}],["ALT-TOR7-M9",1,{Shopify:1,Amazon:2,eBay:0,Walmart:0}],["ASI-NOV4-W8",6,{Shopify:2,Amazon:5,eBay:2,Walmart:0}],["SAU-RID17-W7",9,{Shopify:3,Amazon:3,eBay:1,Walmart:1}]].forEach(function(v,ix){
+  var alloc=Object.keys(v[2]).reduce(function(a,k){return a+v[2][k];},0);
+  var inv={id:"inventory-truth-digest:I"+(ix+1),system:"inventory-truth-digest",sku:v[0],onHand:v[1],allocations:v[2],allocated:alloc,oversell:Math.max(0,alloc-v[1])};
+  D.inventory.push(inv);addRecord(D,inv.system,"inventory",inv.sku+" · on hand "+inv.onHand+" · allocated "+alloc+(inv.oversell?" · OVERSELL by "+inv.oversell:""),S,D.date,"I"+(ix+1));});
+ /* eBay listing QA: condition-language fails */
+ for(i=1;i<=12;i++){var l={id:"listing-pipeline-qa:L"+i,system:"listing-pipeline-qa",channel:"eBay",qaPass:i>7,failReason:i<=7?"condition language (used graded stock described as new)":""};
+  D.listings.push(l);addRecord(D,l.system,"listing-qa","eBay listing L"+i+" · "+(l.qaPass?"QA pass":"QA FAIL: "+l.failReason),S,D.date,"L"+i);}
+ /* MAP violations: 10 (baseline 4); 4 overlap markdown candidates */
+ var mapSkus=["HOK-CL9-M10","HOK-BON8-W8","BRO-GH16-M11","NB-1080-M10","ALT-TOR7-M9","ASI-KAY30-M10","ASI-NOV4-W8","BRO-CAL9-W10","HOK-CL9-M10","NB-1080-M10"];
+ mapSkus.forEach(function(sku,ix){var m={id:"price-map-monitor:M"+(ix+1),system:"price-map-monitor",sku:sku,channel:["eBay","Amazon","Walmart","eBay"][ix%4],status:"violation"};
+  D.mapViolations.push(m);addRecord(D,m.system,"map-violation",sku+" advertised below MAP on "+m.channel+" (sample floor)",S,D.date,"M"+(ix+1));});
+ ["HOK-CL9-M10","NB-1080-M10","ALT-TOR7-M9","ASI-NOV4-W8","SAU-RID17-W7"].forEach(function(sku,ix){
+  var md={id:"markdown-engine:MD"+(ix+1),system:"markdown-engine",sku:sku,candidate:true};
+  D.markdowns.push(md);addRecord(D,md.system,"markdown-candidate",sku+" flagged as markdown candidate",S,D.date,"MD"+(ix+1));});
+ /* cycle counts: variances incl. phantom candidates matching missing-item SKUs */
+ [["HOK-CL9-M10",-3],["BRO-GH16-M11",-2],["NB-1080-M10",-2],["SAU-RID17-W7",1],["HOK-SPD5-M12",-1],["BRO-CAL9-W10",2]].forEach(function(c,ix){
+  var cc={id:"cycle-count-variance:C"+(ix+1),system:"cycle-count-variance",sku:c[0],variance:c[1]};
+  D.counts.push(cc);addRecord(D,cc.system,"count-variance",cc.sku+" · variance "+(cc.variance>0?"+":"")+cc.variance,S,D.date,"C"+(ix+1));});
+ /* compliance + incidents same areas */
+ [["Receiving dock egress","critical"],["Ladder storage","major"],["Grading bench housekeeping","minor"]].forEach(function(c,ix){
+  var cp={id:"compliance-inspection:CI"+(ix+1),system:"compliance-inspection",area:c[0],severity:c[1],status:"fail"};
+  D.compliance.push(cp);addRecord(D,cp.system,"compliance-fail",cp.area+" · "+cp.severity+" fail",S,D.date,"CI"+(ix+1));});
+ [["Receiving dock egress","Blocked aisle reported by picker"],["Receiving dock egress","Near-miss with pallet jack"],["Ladder storage","Ladder left in pick aisle"]].forEach(function(c,ix){
+  var inc={id:"compliance-inspection:INC"+(ix+1),system:"compliance-inspection",area:c[0],note:c[1]};
+  D.incidents.push(inc);addRecord(D,inc.system,"incident",inc.area+" · "+inc.note,S,D.date,"INC"+(ix+1));});
+ /* staff questions: unanswered clusters */
+ var qPlan=[["FBA label placement after Jan-2026 change",5,false],["Worn return after 30 days — policy or FAQ?",4,false],["Wide-width substitution when 4E is out",2,false],["Where do graded B pairs get photographed?",3,true]];
+ var qi=0;qPlan.forEach(function(p){for(i=0;i<p[1];i++){qi++;
+  var q={id:"warehouse-staff-assistant:Q"+qi,system:"warehouse-staff-assistant",topic:p[0],answered:p[2]};
+  D.questions.push(q);addRecord(D,q.system,"staff-question",(q.answered?"Answered":"UNANSWERED")+" · "+q.topic,S,D.date,"Q"+qi);}});
+ /* reviews + deflection templates */
+ [["sizing runs small",18,"RISING"],["shipping slow",9,"flat"],["box damaged",6,"flat"]].forEach(function(r,ix){
+  var rv={id:"review-mining-board:RV"+(ix+1),system:"review-mining-board",theme:r[0],count:r[1],trend:r[2]};
+  D.reviews.push(rv);addRecord(D,rv.system,"review-theme",rv.theme+" · "+rv.count+" reviews · "+rv.trend,S,D.date,"RV"+(ix+1));});
+ [["shipping slow",true],["box damaged",true],["sizing runs small",false]].forEach(function(t,ix){
+  var df={id:"customer-deflection:D"+(ix+1),system:"customer-deflection",theme:t[0],hasTemplate:t[1]};
+  D.deflection.push(df);addRecord(D,df.system,"deflection-template",df.theme+" · "+(df.hasTemplate?"template on file":"NO template on file"),S,D.date,"D"+(ix+1));});
+ /* headline metrics for remaining systems (sample) */
+ D.metrics={
+  "returns-grading-triage":"40 returns graded (A10 B16 C10 D4), 9 overrides",
+  "warehouse-staff-assistant":"14 questions, 11 unanswered (ask-a-lead)",
+  "inventory-truth-digest":"7 SKUs checked, 6 oversell-exposed",
+  "listing-pipeline-qa":"12 eBay drafts QA-checked, 7 fails",
+  "fba-prep-qc":"3 cartons checked, 1 critical fail held",
+  "onboarding-training-hub":"4 trainees tracked, 1 fully signed off",
+  "pick-error-account-health":"48 pick errors logged today (sample)",
+  "cycle-count-variance":"6 counts, 5 variances",
+  "customer-deflection":"3 themes tracked, 1 without a template",
+  "compliance-inspection":"3 fails (1 critical), 3 incidents logged",
+  "receiving-qc-station":"2 vendor cartons flagged for size-run variance",
+  "slotting-putaway-planner":"11 re-slot moves proposed, 2 broken runs",
+  "order-routing-simulator":"5 orders held-if-short, 3 promise-risk flags",
+  "pack-station-verifier":"17 pack catches (wrong size/width led)",
+  "store-transfer-planner":"8 transfers proposed, 2 stockout-first",
+  "seasonality-demand-planner":"January buy suggestion drafted, uncertainty band wide",
+  "markdown-engine":"5 markdown candidates scored",
+  "shift-scheduler":"Saturday grading cover unsigned — gate blocks assignment",
+  "kpi-dashboard":"6 KPIs tracked, 2 in amber band",
+  "fit-sizing-intake":"3 models checked, 1 with no fit note",
+  "review-mining-board":"33 reviews mined, sizing theme RISING",
+  "price-map-monitor":"10 advertised-price MAP violations (sample floors)"};
+ /* conversational enrichment: SAMPLE people / stations / locations / times,
+    so who/when/where answers compute from records. Sample people are
+    invented first names, labeled (sample) — not real employee records. */
+ D.people=["Maya (sample)","Devon (sample)","Priya (sample)","Sam (sample)","Jordan (sample)","Taylor (sample)","Casey (sample)","Riley (sample)","Morgan (sample)","Alex (sample)"];
+ D.locations=[
+  {id:"LOC1",name:"Location 1 · Warehouse (sample)",openTasks:14,behindBy:6,staffOnShift:42},
+  {id:"LOC2",name:"Location 2 · Store (sample)",openTasks:5,behindBy:2,staffOnShift:11},
+  {id:"LOC3",name:"Location 3 · Store (sample)",openTasks:19,behindBy:11,staffOnShift:9},
+  {id:"LOC4",name:"Location 4 · Store (sample)",openTasks:3,behindBy:0,staffOnShift:8},
+  {id:"LOC5",name:"Location 5 · Store (sample)",openTasks:9,behindBy:4,staffOnShift:10},
+  {id:"LOC6",name:"Location 6 · Store (sample)",openTasks:4,behindBy:1,staffOnShift:7},
+  {id:"LOC7",name:"Location 7 · Store (sample)",openTasks:12,behindBy:8,staffOnShift:8},
+  {id:"LOC8",name:"Location 8 · Store (sample)",openTasks:2,behindBy:0,staffOnShift:6}];
+ function clock(mins){var h=Math.floor(mins/60),m=mins%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m;}
+ function stamp(obj,ix,people,locs,station){
+  obj.person=people[(ix*7+3)%people.length];obj.location=locs[ix%locs.length];
+  obj.time=clock(365+((ix*173)%585));if(station)obj.station=station;}
+ D.pickErrors.forEach(function(e,ix){
+  var pool=e.station==="Pick B"?["Maya (sample)","Maya (sample)","Devon (sample)"]
+    :e.station==="Pick A"?["Priya (sample)","Jordan (sample)","Jordan (sample)"]:["Taylor (sample)","Taylor (sample)","Casey (sample)"];
+  stamp(e,ix,pool,ix%6===5?["LOC2"]:["LOC1"]);});
+ D.trainees.forEach(function(t,ix){t.person=t.name;t.location="LOC1";t.time=clock(420+ix*45);});
+ D.returns.forEach(function(r,ix){stamp(r,ix+3,["Sam (sample)","Riley (sample)","Morgan (sample)"],ix%8===7?["LOC3"]:["LOC1"],"Grading bench");});
+ D.fitNotes.forEach(function(f,ix){stamp(f,ix,["Alex (sample)"],["LOC1"],"Fit desk");});
+ D.inventory.forEach(function(v,ix){stamp(v,ix,["Casey (sample)","Priya (sample)"],["LOC1"],"Inventory desk");});
+ D.listings.forEach(function(l,ix){stamp(l,ix,["Alex (sample)","Jordan (sample)"],["LOC1"],"Listing desk");});
+ D.mapViolations.forEach(function(m,ix){stamp(m,ix+1,["Alex (sample)"],["LOC1"],"Listing desk");});
+ D.markdowns.forEach(function(m,ix){stamp(m,ix,["Morgan (sample)"],["LOC1"],"Merch desk");});
+ D.counts.forEach(function(c,ix){stamp(c,ix,["Casey (sample)","Priya (sample)"],ix%3===2?["LOC5"]:["LOC1"],"Count team");});
+ D.compliance.forEach(function(c,ix){stamp(c,ix,["Morgan (sample)"],["LOC1"],c.area);});
+ D.incidents.forEach(function(c,ix){stamp(c,ix+2,["Taylor (sample)","Devon (sample)"],["LOC1"],c.area);});
+ D.questions.forEach(function(q,ix){stamp(q,ix,["Maya (sample)","Devon (sample)","Riley (sample)","Jordan (sample)"],
+  ix%5===4?["LOC2"]:ix%7===6?["LOC4"]:["LOC1"],["Pick B","Grading bench","Pack 1","Receiving dock"][ix%4]);});
+ D.reviews.forEach(function(r,ix){stamp(r,ix,["Alex (sample)"],["LOC1"],"Review desk");});
+ D.deflection.forEach(function(d,ix){stamp(d,ix,["Alex (sample)"],["LOC1"],"Content desk");});
+ /* headline records for systems without record-level sample data, so every
+    one of the 22 inside the Scribe can be asked about and cited */
+ [["fba-prep-qc","FBA1","3 cartons checked, 1 critical fail held at prep bench","Riley (sample)","Prep bench"],
+  ["receiving-qc-station","RCV1","2 vendor cartons flagged for size-run variance","Morgan (sample)","Receiving dock"],
+  ["slotting-putaway-planner","SLT1","11 re-slot moves proposed, 2 broken size runs","Casey (sample)","Slotting desk"],
+  ["order-routing-simulator","RTE1","5 orders held-if-short, 3 promise-risk flags","Jordan (sample)","Routing desk"],
+  ["pack-station-verifier","PCK1","17 pack catches (wrong size/width led)","Taylor (sample)","Pack 1"],
+  ["store-transfer-planner","TRF1","8 transfers proposed, 2 stockout-first","Priya (sample)","Transfer desk"],
+  ["seasonality-demand-planner","SEA1","January buy suggestion drafted, uncertainty band wide","Morgan (sample)","Buying desk"],
+  ["shift-scheduler","SHF1","Saturday grading cover unsigned — gate blocks assignment","Sam (sample)","Scheduler desk"],
+  ["kpi-dashboard","KPI1","6 KPIs tracked, 2 in amber band","Alex (sample)","KPI desk"]
+ ].forEach(function(h,ix){
+  var ev={id:h[0]+":"+h[1],system:h[0],person:h[3],station:h[4],location:"LOC1",time:clock(480+ix*40)};
+  D.headlineEvents.push(ev);
+  addRecord(D,h[0],"headline-event",h[2]+" · "+h[3]+" · "+ev.time+" · "+h[4]+" · Location 1 · Warehouse (sample)",S,D.date,h[1]);});
+ D.locations.forEach(function(l,ix){
+  addRecord(D,"kpi-dashboard","location-status",
+   l.name+" · "+l.openTasks+" open tasks · behind by "+l.behindBy+" · "+l.staffOnShift+" staff on shift (sample roster) · Alex (sample) · "+clock(450+ix*15),
+   S,D.date,l.id);});
+ /* stamp who/when/where onto the record summaries themselves */
+ var byId={};
+ [D.pickErrors,D.trainees,D.returns,D.fitNotes,D.inventory,D.listings,D.mapViolations,D.markdowns,
+  D.counts,D.compliance,D.incidents,D.questions,D.reviews,D.deflection].forEach(function(arr){
+  arr.forEach(function(o){byId[o.id]=o;});});
+ D.records.forEach(function(r){var o=byId[r.id];
+  if(o&&o.person&&r.summary.indexOf(o.person)===-1)
+   r.summary+=" · "+o.person+" · "+o.time+" · "+(o.station||"")+" · "+locName(D,o.location);});
+ SYSTEMS.forEach(function(s){D.collection[s.id]={status:"collected",records:D.records.filter(function(r){return r.system===s.id;}).length,at:D.date,source:S,headline:D.metrics[s.id]||""};});
+ return D;
+}
+
+/* ---------- Collection route (b): sibling localStorage ---------- */
+function countStored(parsed){
+ if(Array.isArray(parsed))return parsed.length;
+ if(parsed&&typeof parsed==="object"){
+  var n=0,found=false;
+  Object.keys(parsed).forEach(function(k){if(Array.isArray(parsed[k])){n+=parsed[k].length;found=true;}});
+  return found?n:Object.keys(parsed).length;}
+ return parsed==null?0:1;
+}
+function scanLocalStorage(storage,nowStr){
+ var found={},total=0;
+ if(!storage)return{found:found,total:0,error:"no storage available"};
+ var keys=[];try{for(var i=0;i<storage.length;i++)keys.push(storage.key(i));}catch(e){return{found:found,total:0,error:String(e)}}
+ SYSTEMS.forEach(function(s){
+  var hits=[];
+  keys.forEach(function(k){if(!k)return;
+   s.keys.forEach(function(pat){if(k===pat||(pat.slice(-1)==="-"&&k.indexOf(pat)===0))hits.push(k);});});
+  if(hits.length){
+   var recs=0,parsedByKey={};
+   hits.forEach(function(k){var raw=null;try{raw=storage.getItem(k);}catch(e){}
+    var parsed=null;try{parsed=JSON.parse(raw);}catch(e){parsed=raw;}
+    parsedByKey[k]=parsed;recs+=countStored(parsed);});
+   found[s.id]={status:"collected",records:recs,at:nowStr,source:"sibling localStorage ("+hits.join(", ")+")",keys:hits,parsedByKey:parsedByKey};
+   total+=recs;
+  }else found[s.id]={status:"silent",records:0,at:nowStr,source:"no sibling key found in this browser",keys:[]};
+ });
+ return{found:found,total:total};
+}
+function mergeStored(D,scan){
+ var mapped=0;
+ Object.keys(scan.found).forEach(function(id){var f=scan.found[id];
+  if(f.status!=="collected")return;
+  D.collection[id]={status:"collected",records:(D.collection[id]?D.collection[id].records:0)+f.records,at:f.at,source:f.source,headline:D.metrics[id]||""};
+  Object.keys(f.parsedByKey||{}).forEach(function(k){var p=f.parsedByKey[k];
+   addRecord(D,id,"stored-state","Collected "+countStored(p)+" record(s) from key "+k,"sibling localStorage",f.at);
+   if(id==="onboarding-training-hub"&&Array.isArray(p)){p.forEach(function(t,ix){
+     D.trainees.push({id:id+":stored"+ix,system:id,name:t.name||"trainee",module:"(stored)",signedOff:!!(t.signoffs&&Object.keys(t.signoffs).length),station:"(stored)"});mapped++;});}
+   if(id==="returns-grading-triage"&&Array.isArray(p)){p.forEach(function(r,ix){
+     D.returns.push({id:id+":stored"+ix,system:id,reason:r.reason||"(stored)",model:r.model||r.sku||"(stored)",grade:r.grade||"?",override:!!r.override});mapped++;});}
+   if(id==="warehouse-staff-assistant"&&Array.isArray(p)){p.forEach(function(q,ix){
+     D.questions.push({id:id+":stored"+ix,system:id,topic:q.topic||q.question||q.q||"(stored question)",answered:!!(q.answered||q.answer)});mapped++;});}
+  });});
+ return mapped;
+}
+
+/* ---------- Collection route (c): file import ---------- */
+function parseCSV(text){
+ var rows=[],row=[],cell="",inQ=false,i,c;
+ for(i=0;i<text.length;i++){c=text[i];
+  if(inQ){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else inQ=false;}else cell+=c;}
+  else if(c==='"')inQ=true;
+  else if(c===","){row.push(cell);cell="";}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);cell="";if(row.length>1||row[0]!=="")rows.push(row);row=[];}
+  else cell+=c;}
+ if(cell!==""||row.length){row.push(cell);rows.push(row);}
+ if(!rows.length)return{headers:[],rows:[]};
+ var headers=rows[0].map(function(h){return h.trim();});
+ return{headers:headers,rows:rows.slice(1).map(function(r){var o={};headers.forEach(function(h,ix){o[h]=(r[ix]||"").trim();});return o;})};
+}
+function classifyImport(filename,headers){
+ var f=(filename||"").toLowerCase(),h=(headers||[]).join(" ").toLowerCase();
+ if(/error type|picker station/.test(h)||/error/.test(f))return"pick-error-account-health";
+ if(/qty on hand|alloc/.test(h)||/inventory/.test(f))return"inventory-truth-digest";
+ if(/receiving/.test(f))return"receiving-qc-station";
+ if(/pack/.test(f))return"pack-station-verifier";
+ if(/fba|prep/.test(f))return"fba-prep-qc";
+ if(/map|price/.test(f))return"price-map-monitor";
+ if(/review/.test(f))return"review-mining-board";
+ if(/transfer|manifest/.test(f))return"store-transfer-planner";
+ if(/routing/.test(f))return"order-routing-simulator";
+ if(/reslot|slotting/.test(f))return"slotting-putaway-planner";
+ if(/compliance|inspection|audit/.test(f))return"compliance-inspection";
+ if(/cycle|variance|count/.test(f))return"cycle-count-variance";
+ if(/listing/.test(f))return"listing-pipeline-qa";
+ if(/return|grading/.test(f))return"returns-grading-triage";
+ return"unknown";
+}
+function importText(D,filename,text,nowStr){
+ var source="file import: "+filename,added=0,mapped=0;
+ var isJSON=/\.json$/i.test(filename)||/^\s*[\[{]/.test(text);
+ var system=classifyImport(filename,[]);
+ if(isJSON){
+  var parsed;try{parsed=JSON.parse(text);}catch(e){return{ok:false,error:"JSON parse failed: "+e.message,system:system,added:0,mapped:0};}
+  var arr=Array.isArray(parsed)?parsed:(parsed.records||parsed.log||parsed.items||[parsed]);
+  if(!Array.isArray(arr))arr=[arr];
+  arr.forEach(function(item,ix){addRecord(D,system==="unknown"?"scribe-agent":system,"imported-json",
+    JSON.stringify(item).slice(0,140),source,nowStr);added++;});
+ }else if(/\.csv$/i.test(filename)||text.indexOf(",")>-1){
+  var csv=parseCSV(text);system=classifyImport(filename,csv.headers);
+  csv.rows.forEach(function(r,ix){
+   var summary=csv.headers.map(function(h){return h+"="+r[h];}).join(" · ").slice(0,180);
+   addRecord(D,system==="unknown"?"scribe-agent":system,"imported-csv-row",summary,source,nowStr);added++;
+   if(system==="pick-error-account-health"&&(r["Error Type"]||r["error type"])){
+    D.pickErrors.push({id:"pick-error-account-health:imp"+D.pickErrors.length,system:system,
+     type:(r["Error Type"]||"").toLowerCase(),station:r["Picker Station"]||"(imported)",
+     channel:r["Channel"]||"",sku:r["SKU"]||""});mapped++;}
+   if(system==="inventory-truth-digest"&&r["SKU"]){
+    var alloc={Shopify:+r["Alloc Shopify"]||0,Amazon:+r["Alloc Amazon"]||0,eBay:+r["Alloc eBay"]||0,Walmart:+r["Alloc Walmart"]||0};
+    var tot=Object.keys(alloc).reduce(function(a,k){return a+alloc[k];},0),oh=+r["Qty On Hand"]||0;
+    D.inventory.push({id:"inventory-truth-digest:imp"+D.inventory.length,system:system,sku:r["SKU"],onHand:oh,allocations:alloc,allocated:tot,oversell:Math.max(0,tot-oh)});mapped++;}
+  });
+ }else{
+  var lines=text.split(/\n/).filter(function(l){return l.trim();});
+  lines.slice(0,200).forEach(function(l){addRecord(D,system==="unknown"?"scribe-agent":system,"imported-text-line",l.trim().slice(0,180),source,nowStr);added++;});
+ }
+ if(system!=="unknown"){
+  var prev=D.collection[system]||{records:0};
+  D.collection[system]={status:"collected",records:prev.records+added,at:nowStr,source:source,headline:D.metrics[system]||""};}
+ return{ok:true,system:system,added:added,mapped:mapped};
+}
+
+/* ---------- Cross-reference engine (Seshat layer): 9 rules ---------- */
+function finding(rule,systems,severity,title,explanation,recommendation,evidence){
+ return{id:"F-"+rule,rule:rule,systems:systems,severity:severity,title:title,
+  explanation:explanation,recommendation:recommendation,evidence:evidence,
+  rank:severity==="critical"?3:severity==="warn"?2:1};
+}
+function crossReference(D){
+ var out=[];
+ /* 1 pick errors x training sign-offs */
+ if(D.pickErrors.length&&D.trainees.length){
+  var byStation=groupCount(D.pickErrors,function(e){return e.station;});
+  var top=topEntry(byStation),share=pct(byStation[top],D.pickErrors.length);
+  var unsigned=D.trainees.filter(function(t){return!t.signedOff&&t.station===top;});
+  if(share>=35&&unsigned.length){
+   out.push(finding("pick-x-training",["pick-error-account-health","onboarding-training-hub","shift-scheduler"],
+    share>=50?"critical":"warn",
+    "Pick errors concentrate at "+top+" ("+share+"% of "+D.pickErrors.length+"), where "+unsigned.length+" unsigned trainee(s) are stationed",
+    "Errors are not spread evenly — they pile up where staff have not been signed off. That points at training/coverage, not at the whole floor.",
+    "Pair "+top+" with a signed-off picker until sign-offs land; hold solo assignment there (the shift scheduler gate already models this).",
+    D.pickErrors.filter(function(e){return e.station===top;}).slice(0,6).map(function(e){return e.id;})
+     .concat(unsigned.map(function(t){return t.id;}))));}}
+ /* 2 return reasons x fit content gaps */
+ var sizeReturns=D.returns.filter(function(r){return/size|narrow|width|fit/i.test(r.reason);});
+ var byModel=groupCount(sizeReturns,function(r){return r.model;});
+ Object.keys(byModel).forEach(function(model){
+  var fit=D.fitNotes.filter(function(f){return f.model===model;})[0];
+  if(byModel[model]>=5&&(!fit||!fit.hasFitNote)){
+   out.push(finding("returns-x-fit",["returns-grading-triage","fit-sizing-intake","customer-deflection"],
+    byModel[model]>=8?"critical":"warn",
+    byModel[model]+" size/fit returns on "+model+", which has "+(fit?"only n="+fit.evidenceN+" fit evidence":"no fit note on file"),
+    "Customers keep guessing wrong on this model and the content that would stop the guess does not exist yet. Each return is a fit note that was never written.",
+    "Write the "+model+" fit note from these return reasons and put it on every channel listing; track whether size returns fall.",
+    sizeReturns.filter(function(r){return r.model===model;}).slice(0,6).map(function(r){return r.id;})
+     .concat(fit?[fit.id]:[])));}});
+ /* 3 oversell risk x channel allocation */
+ var over=D.inventory.filter(function(v){return v.oversell>0;});
+ if(over.length){
+  var units=over.reduce(function(a,v){return a+v.oversell;},0);
+  var chanTot={};over.forEach(function(v){Object.keys(v.allocations||{}).forEach(function(c){chanTot[c]=(chanTot[c]||0)+v.allocations[c];});});
+  var topChan=topEntry(chanTot);
+  out.push(finding("oversell-x-allocation",["inventory-truth-digest","order-routing-simulator"],
+   units>=15?"critical":"warn",
+   over.length+" SKUs allocated beyond on-hand ("+units+" units of oversell exposure); "+topChan+" holds the largest share of the risky allocation",
+   "Channels are promising units the warehouse does not have. The exposure is concentrated, so one channel's allocation rule is the lever.",
+   "Trim "+topChan+" allocations on the exposed SKUs to on-hand minus a safety unit; route holds through the routing simulator until counts confirm.",
+   over.map(function(v){return v.id;})));}
+ /* 4 returns grade mix x eBay listing quality */
+ if(D.returns.length&&D.listings.length){
+  var bc=D.returns.filter(function(r){return r.grade==="B"||r.grade==="C";});
+  var bcShare=pct(bc.length,D.returns.length);
+  var condFails=D.listings.filter(function(l){return!l.qaPass&&/condition/i.test(l.failReason||"");});
+  if(bcShare>=40&&condFails.length>=3){
+   out.push(finding("grade-x-ebay",["returns-grading-triage","listing-pipeline-qa"],
+    condFails.length>=6?"critical":"warn",
+    bcShare+"% of returns grade B/C, while "+condFails.length+" eBay drafts fail QA on condition language",
+    "Most graded stock is used-condition, and the listings describing it keep saying otherwise. That is the used-as-new leak the grading rules exist to stop.",
+    "Fix condition language at the template level in the listing pipeline; spot-check live eBay copy against grades before the next batch.",
+    bc.slice(0,4).map(function(r){return r.id;}).concat(condFails.slice(0,4).map(function(l){return l.id;}))));}}
+ /* 5 MAP violations x markdown decisions */
+ var mdSkus={};D.markdowns.forEach(function(m){mdSkus[m.sku]=m;});
+ var overlap=D.mapViolations.filter(function(m){return mdSkus[m.sku];});
+ if(overlap.length){
+  var skus={};overlap.forEach(function(m){skus[m.sku]=1;});
+  out.push(finding("map-x-markdown",["price-map-monitor","markdown-engine"],
+   overlap.length>=6?"critical":"warn",
+   overlap.length+" MAP violations sit on "+Object.keys(skus).length+" SKUs that are also markdown candidates ("+Object.keys(skus).join(", ")+")",
+   "Two decisions are colliding: advertised prices already below MAP, and a markdown plan that would push advertised price lower. Markdown depth and MAP floors must be reconciled before either moves.",
+   "Hold markdown steps on these SKUs until advertised prices are MAP-compliant or a promo window covers them; the markdown engine already caps advertised price at MAP — verify it is being used.",
+   overlap.slice(0,6).map(function(m){return m.id;}).concat(Object.keys(skus).map(function(s){return mdSkus[s].id;}))));}
+ /* 6 count variances x pick-error phantom candidates */
+ var missingBySku=groupCount(D.pickErrors.filter(function(e){return e.type==="missing item";}),function(e){return e.sku;});
+ var phantoms=D.counts.filter(function(c){return c.variance<0&&missingBySku[c.sku]>=2;});
+ if(phantoms.length){
+  out.push(finding("count-x-phantom",["cycle-count-variance","pick-error-account-health"],
+   phantoms.length>=3?"critical":"warn",
+   phantoms.length+" negative count variances match SKUs pickers keep reporting missing ("+phantoms.map(function(c){return c.sku;}).join(", ")+")",
+   "The system thinks these units exist; pickers and counters both say they do not. Classic phantom inventory — every allocation against it is an oversell waiting to happen.",
+   "Recount these SKUs second-person, check neighbor slots, and zero the phantom quantity with lead approval if confirmed.",
+   phantoms.map(function(c){return c.id;}).concat(D.pickErrors.filter(function(e){return e.type==="missing item"&&phantoms.some(function(c){return c.sku===e.sku;});}).slice(0,4).map(function(e){return e.id;}))));}
+ /* 7 compliance fails x incident log */
+ var incByArea=groupCount(D.incidents,function(i){return i.area;});
+ D.compliance.filter(function(c){return c.status==="fail"&&incByArea[c.area];}).forEach(function(c){
+  out.push(finding("compliance-x-incidents-"+c.id.split(":")[1],["compliance-inspection"],
+   c.severity==="critical"?"critical":"warn",
+   c.area+": "+c.severity+" inspection fail and "+incByArea[c.area]+" logged incident(s) in the same area",
+   "The inspection and the incident log are telling the same story independently. That corroboration moves this from paperwork to a floor hazard.",
+   "Corrective action with a named owner and date; re-inspect the area before the next peak shift.",
+   [c.id].concat(D.incidents.filter(function(i){return i.area===c.area;}).map(function(i){return i.id;}))));});
+ /* 8 unanswered questions x SOP gaps */
+ var un=D.questions.filter(function(q){return!q.answered;});
+ var byTopic=groupCount(un,function(q){return q.topic;});
+ Object.keys(byTopic).forEach(function(topic){
+  if(byTopic[topic]>=3){
+   out.push(finding("questions-x-sop-"+topic.slice(0,18).replace(/[^A-Za-z0-9]+/g,"-"),["warehouse-staff-assistant","onboarding-training-hub"],
+    byTopic[topic]>=5?"warn":"watch",
+    byTopic[topic]+" unanswered staff questions on one topic: “"+topic+"”",
+    "Staff keep asking and the knowledge base keeps saying “ask a lead.” A repeated unanswered question is an SOP gap with a count on it.",
+    "A lead answers it once, in writing; add it to the assistant KB and the relevant training module.",
+    un.filter(function(q){return q.topic===topic;}).map(function(q){return q.id;})));}});
+ /* 9 review themes x deflection content */
+ D.reviews.forEach(function(rv){
+  var df=D.deflection.filter(function(d){return d.theme===rv.theme;})[0];
+  if(rv.count>=10&&(!df||!df.hasTemplate)){
+   out.push(finding("reviews-x-deflection",["review-mining-board","customer-deflection","fit-sizing-intake"],
+    rv.trend==="RISING"?"warn":"watch",
+    "Review theme “"+rv.theme+"” ("+rv.count+" reviews, "+rv.trend+") has no deflection template/content answering it",
+    "Customers are saying it in public reviews and nothing on the product page answers it before purchase. The cheapest fix is content, not service recovery.",
+    "Publish the fit/deflection content for this theme and link it from the listings it names; watch the theme count next week.",
+    [rv.id].concat(df?[df.id]:[])));}});
+ out.sort(function(a,b){return b.rank-a.rank||b.evidence.length-a.evidence.length;});
+ return out;
+}
+
+/* ---------- Anomaly detection: thresholds + drift vs baseline ---------- */
+function detectAnomalies(D,thresholds){
+ var out=[],b=D.baseline||{},t=thresholds||{};
+ function add(id,label,value,baseline,unit,sev,evidence){
+  out.push({id:id,label:label,value:value,baseline:baseline,unit:unit,severity:sev,evidence:evidence||[]});}
+ if(D.pickErrors.length>=10){
+  var wi=D.pickErrors.filter(function(e){return e.type==="wrong item";});
+  var rate=wi.length/D.pickErrors.length;
+  if(rate>=(t.wrongItemRate!=null?t.wrongItemRate/100:0.25))add("wrong-item-rate","Wrong-item share of pick errors",pct(wi.length,D.pickErrors.length),pct(b.wrongItemRate,1),"%",rate>=0.35?"critical":"warn",wi.slice(0,5).map(function(e){return e.id;}));
+  else if(rate>=(b.wrongItemRate||0)*1.5)add("wrong-item-drift","Wrong-item share drifting above baseline",pct(wi.length,D.pickErrors.length),pct(b.wrongItemRate,1),"%","watch",wi.slice(0,5).map(function(e){return e.id;}));}
+ if(D.returns.length>=10){
+  var ov=D.returns.filter(function(r){return r.override;});
+  var orate=ov.length/D.returns.length;
+  if(orate>=(t.overrideRate!=null?t.overrideRate/100:0.15))add("grading-override","Grading override rate",pct(ov.length,D.returns.length),pct(b.overrideRate,1),"%",orate>=0.25?"critical":"warn",ov.slice(0,5).map(function(r){return r.id;}));}
+ var units=D.inventory.reduce(function(a,v){return a+(v.oversell||0);},0);
+ if(units>=(t.oversellUnits!=null?t.oversellUnits:(b.oversellUnits||0)*1.5)&&units>0)add("oversell-exposure","Oversell exposure (units allocated beyond on-hand)",units,b.oversellUnits," units",units>=(b.oversellUnits||0)*2.5?"critical":"warn",D.inventory.filter(function(v){return v.oversell>0;}).map(function(v){return v.id;}));
+ if(D.mapViolations.length>=(t.mapViolations!=null?t.mapViolations:8))add("map-violations","Advertised-price MAP violations",D.mapViolations.length,b.mapViolations,"",D.mapViolations.length>=12?"critical":"warn",D.mapViolations.slice(0,5).map(function(m){return m.id;}));
+ else if(t.mapViolations==null&&D.mapViolations.length>(b.mapViolations||0)*1.5&&D.mapViolations.length>0)add("map-drift","MAP violations drifting above baseline",D.mapViolations.length,b.mapViolations,"","watch",D.mapViolations.slice(0,5).map(function(m){return m.id;}));
+ var crit=D.compliance.filter(function(c){return c.severity==="critical"&&c.status==="fail";});
+ if(crit.length)add("compliance-critical","Critical compliance fails open",crit.length,0,"","critical",crit.map(function(c){return c.id;}));
+ var un=D.questions.filter(function(q){return!q.answered;}).length;
+ if(un>=(t.unanswered!=null?t.unanswered:8))add("unanswered-questions","Unanswered staff questions (ask-a-lead)",un,3,"",un>=12?"warn":"watch",D.questions.filter(function(q){return!q.answered;}).slice(0,5).map(function(q){return q.id;}));
+ var sevRank={critical:3,warn:2,watch:1};
+ out.sort(function(a,b2){return sevRank[b2.severity]-sevRank[a.severity];});
+ return out;
+}
+
+/* ---------- Daily digest ---------- */
+function generateDigest(D,findings,anomalies){
+ var L=[];
+ L.push("# Grivet Outdoors — Daily Warehouse Digest (SAMPLE DATA)");
+ L.push("Date: "+D.date+" · Written by: Scribe (collection) + Seshat layer (interpretation) · Kernel slot: NOT CONNECTED (designed connection point, awaiting Pope / Ms GCP decision)");
+ L.push("Every number below is SAMPLE unless its provenance says otherwise. Recommendations only — a human approves every action.");
+ L.push("");
+ L.push("## Headlines by function");
+ SYSTEMS.forEach(function(s){
+  var c=D.collection[s.id];
+  var head=(D.metrics&&D.metrics[s.id])||(c&&c.headline)||"no headline collected";
+  L.push("- ["+s.n+"] "+s.name+": "+head+" · collection: "+(c?c.status+" ("+c.records+" records, "+c.source+")":"not collected"));});
+ L.push("");
+ L.push("## Anomaly flags ("+anomalies.length+")");
+ if(!anomalies.length)L.push("- None over threshold today.");
+ anomalies.forEach(function(a){
+  L.push("- ["+a.severity.toUpperCase()+"] "+a.label+": "+a.value+a.unit+" (baseline "+a.baseline+a.unit+") · evidence: "+(a.evidence.join(", ")||"—"));});
+ L.push("");
+ L.push("## Cross-reference findings ("+findings.length+")");
+ if(!findings.length)L.push("- No cross-system pattern met its rule today.");
+ findings.forEach(function(f,ix){
+  L.push((ix+1)+". ["+f.severity.toUpperCase()+"] "+f.title);
+  L.push("   Why it matters: "+f.explanation);
+  L.push("   Recommended: "+f.recommendation);
+  L.push("   Systems: "+f.systems.join(" + ")+" · Evidence: "+f.evidence.join(", "));});
+ L.push("");
+ L.push("## Recommended actions, ranked (human approves each)");
+ if(!findings.length)L.push("- None.");
+ findings.forEach(function(f,ix){L.push((ix+1)+". ("+f.severity+") "+f.recommendation+" [evidence: "+f.evidence.slice(0,3).join(", ")+(f.evidence.length>3?", +"+(f.evidence.length-3)+" more":"")+"]");});
+ L.push("");
+ L.push("## Collection provenance");
+ var srcs=groupCount(D.records,function(r){return r.source;});
+ Object.keys(srcs).forEach(function(s){L.push("- "+s+": "+srcs[s]+" records");});
+ L.push("- Total records collected: "+D.records.length+" across "+Object.keys(D.collection).filter(function(k){return D.collection[k].status==="collected";}).length+" of 22 systems.");
+ L.push("");
+ L.push("SAMPLE DATA — prototype digest. Nothing was sent anywhere; nothing auto-executes.");
+ return L.join("\n");
+}
+
+/* ---------- Master agent conversation (Ask the Scribe) ----------
+   Rules + retrieval over collected records. NOT trained on Grivet data;
+   the trained Seshat remains the post-hiring step (tab 5). Every number
+   below is computed from D at ask-time and cited to record IDs. */
+var SYSTEM_KEYWORDS={
+ "returns-grading-triage":["returns","return","grading","graded","grade","override","overrides"],
+ "warehouse-staff-assistant":["staff assistant","staff question","staff questions","unanswered","ask a lead","sop"],
+ "inventory-truth-digest":["inventory","oversell","on hand","allocated","allocation","stock truth"],
+ "listing-pipeline-qa":["listing","listings","listing qa","ebay drafts","condition language"],
+ "fba-prep-qc":["fba","prep qc","prep bench","cartons"],
+ "onboarding-training-hub":["training","trainee","trainees","sign off","sign-off","signed off","onboarding"],
+ "pick-error-account-health":["pick error","pick errors","picking","picker","account health"],
+ "cycle-count-variance":["cycle count","count variance","counts","variance","phantom"],
+ "customer-deflection":["deflection","templates","fit note content"],
+ "compliance-inspection":["compliance","safety","inspection","incident","incidents","egress"],
+ "receiving-qc-station":["receiving","vendor carton","asn"],
+ "slotting-putaway-planner":["slotting","putaway","re-slot","reslot","slot map"],
+ "order-routing-simulator":["routing","order routing","promise risk","held orders"],
+ "pack-station-verifier":["pack station","pack catches","packing","pack verifier"],
+ "store-transfer-planner":["transfer","transfers","store transfer","manifest"],
+ "seasonality-demand-planner":["seasonality","demand planner","buy plan","buy suggestion"],
+ "markdown-engine":["markdown","markdowns"],
+ "shift-scheduler":["shift","scheduler","schedule","saturday cover","roster"],
+ "kpi-dashboard":["kpi","kpis","dashboard","amber band"],
+ "fit-sizing-intake":["fit sizing","fit note","fit notes","sizing intake","runs small"],
+ "review-mining-board":["review","reviews","review mining"],
+ "price-map-monitor":["map monitor","map violation","map violations","advertised price","price monitor","below map"]};
+function defaultManageState(){return{disabled:{},thresholds:{},acked:{},decisions:{},lastAction:null};}
+function normQ(q){return " "+String(q==null?"":q).toLowerCase().replace(/[^a-z0-9%\- ]+/g," ").replace(/\s+/g," ")+" ";}
+function hasAny(q,words){for(var i=0;i<words.length;i++)if(q.indexOf(words[i])>-1)return true;return false;}
+function findSystemInQuestion(q){
+ var best=null,bestScore=0;
+ SYSTEMS.forEach(function(s){
+  var score=0;
+  if(q.indexOf(" "+s.name.toLowerCase()+" ")>-1)score+=10;
+  (SYSTEM_KEYWORDS[s.id]||[]).forEach(function(k){if(q.indexOf(k)>-1)score+=k.length;});
+  if(score>bestScore){bestScore=score;best=s.id;}});
+ return best;}
+function findLocationInQuestion(D,q){
+ var m=q.match(/location\s*([1-8])/)||q.match(/\bloc\s*([1-8])\b/);
+ if(m)return "LOC"+m[1];
+ if(q.indexOf("warehouse")>-1&&hasAny(q,["behind","location","over there","over here"]))return "LOC1";
+ return null;}
+function findPersonInQuestion(D,q){
+ var found=null;
+ (D.people||[]).forEach(function(p){var first=p.split(" ")[0].toLowerCase();
+  if(q.indexOf(" "+first+" ")>-1||q.indexOf(" "+first+"s ")>-1)found=p;});
+ return found;}
+function timeToMin(t){if(!t)return null;var p=String(t).split(":");return (+p[0])*60+(+p[1]||0);}
+function parseTimeWindow(q){
+ var m=q.match(/after\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+ if(m){var h=+m[1];if(m[3]==="pm"&&h<12)h+=12;if(!m[3]&&h<=6)h+=12;
+  return{from:h*60+(+m[2]||0),to:24*60,label:"after "+m[1]+(m[3]||"")};}
+ m=q.match(/before\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+ if(m){var h2=+m[1];if(m[3]==="pm"&&h2<12)h2+=12;
+  return{from:0,to:h2*60+(+m[2]||0),label:"before "+m[1]+(m[3]||"")};}
+ if(q.indexOf("before noon")>-1||q.indexOf("morning")>-1)return{from:0,to:720,label:"this morning (before noon)"};
+ if(q.indexOf("afternoon")>-1)return{from:720,to:24*60,label:"this afternoon"};
+ if(q.indexOf("evening")>-1)return{from:1020,to:24*60,label:"this evening"};
+ return null;}
+function inWindow(obj,win){if(!win)return true;var t=timeToMin(obj.time);return t!=null&&t>=win.from&&t<win.to;}
+function sortedCounts(arr,keyFn){
+ var m=groupCount(arr,keyFn);
+ return Object.keys(m).map(function(k){return{key:k,count:m[k]};})
+  .sort(function(a,b){return b.count-a.count||String(a.key).localeCompare(String(b.key));});}
+function countsText(rows){return rows.map(function(r){return r.key+" ×"+r.count;}).join(", ");}
+function idsOf(arr,n){return arr.slice(0,n||8).map(function(x){return x.id;});}
+function locName(D,id){
+ var l=(D.locations||[]).filter(function(x){return x.id===id;})[0];
+ return l?l.name:(id||"location not recorded");}
+function problemEventsByLocation(D){
+ var ev=[];
+ D.pickErrors.forEach(function(e){ev.push(e);});
+ D.returns.filter(function(r){return r.override;}).forEach(function(r){ev.push(r);});
+ D.questions.filter(function(q){return!q.answered;}).forEach(function(q){ev.push(q);});
+ D.mapViolations.forEach(function(m){ev.push(m);});
+ D.compliance.forEach(function(c){ev.push(c);});
+ return ev;}
+function systemStatus(D,state,id){
+ if(state&&state.disabled&&state.disabled[id])return "paused by owner (collection off)";
+ var c=D.collection[id];
+ return c?c.status:"not collected";}
+function parseManageAction(D,findings,anomalies,q,raw){
+ if(hasAny(q,[" undo "," undo that","reverse that","take that back"]))
+  return{type:"undo"};
+ var sys=findSystemInQuestion(q);
+ if(sys&&hasAny(q,["turn off","disable","pause","stop collecting","switch off"]))
+  return{type:"toggle-system",system:sys,enabled:false};
+ if(sys&&hasAny(q,["turn on","enable","resume","start collecting","switch on","unpause"]))
+  return{type:"toggle-system",system:sys,enabled:true};
+ if(q.indexOf("threshold")>-1||hasAny(q,["set the","raise the","lower the"])){
+  var num=raw.match(/(\d+(?:\.\d+)?)\s*(%|percent|units)?/);
+  var key=null,label=null,unit="";
+  if(hasAny(q,["wrong item","wrong-item"])) {key="wrongItemRate";label="wrong-item share threshold";unit="%";}
+  else if(q.indexOf("override")>-1){key="overrideRate";label="grading override threshold";unit="%";}
+  else if(q.indexOf("oversell")>-1){key="oversellUnits";label="oversell exposure threshold";unit=" units";}
+  else if(q.indexOf("map")>-1){key="mapViolations";label="MAP violation threshold";unit=" violations";}
+  else if(hasAny(q,["unanswered","staff question"])){key="unanswered";label="unanswered-question threshold";unit=" questions";}
+  if(key&&num){
+   var v=parseFloat(num[1]);
+   if(unit==="%"&&(v<1||v>100))return{type:"invalid",reason:"A percent threshold must be between 1% and 100% — you said "+v+"%."};
+   if(unit!=="%"&&(v<0||v>1000))return{type:"invalid",reason:"That threshold is outside a sane range (0–1000) — you said "+v+"."};
+   return{type:"set-threshold",key:key,value:v,label:label,unit:unit};}
+  if(key)return{type:"invalid",reason:"Tell me the number too — e.g. “set the "+label+" to 20"+unit+"”."};}
+ if(hasAny(q,["approve","dismiss","reject"])){
+  var choice=q.indexOf("approve")>-1?"approved":"dismissed";
+  var nm=q.match(/recommendation\s*(?:number\s*)?(\d+)/)||q.match(/\b(\d+)(?:st|nd|rd|th)\b/);
+  var idx=nm?parseInt(nm[1],10)-1:(hasAny(q,["top","first","highest"])?0:-1);
+  if(idx>=0&&findings[idx])
+   return{type:"decide",findingId:findings[idx].id,choice:choice,index:idx,title:findings[idx].title};
+  if(idx>=0)return{type:"invalid",reason:"There is no recommendation #"+(idx+1)+" waiting — "+findings.length+" are queued. Ask “what's waiting on me?” to see them numbered."};
+  return{type:"invalid",reason:"Which one? Say “approve recommendation 1” (ask “what's waiting on me?” for the numbered list)."};}
+ if(hasAny(q,["acknowledge","ack ","mark seen","seen it"])){
+  var pick=null;
+  anomalies.forEach(function(a){
+   var hay=(a.id+" "+a.label).toLowerCase();
+   ["map","wrong","override","oversell","compliance","unanswered"].forEach(function(k){
+    if(q.indexOf(k)>-1&&hay.indexOf(k)>-1)pick=a;});});
+  if(!pick&&anomalies.length===1)pick=anomalies[0];
+  if(pick)return{type:"ack-anomaly",anomalyId:pick.id,label:pick.label};
+  return{type:"invalid",reason:"Which flag? Name it — e.g. “acknowledge the MAP anomaly”. "+anomalies.length+" flag(s) are open."};}
+ return null;}
+function applyManageAction(state,action){
+ if(!state)state=defaultManageState();
+ if(action.type==="invalid")return{ok:false,confirmation:action.reason,journal:null};
+ if(action.type==="undo"){
+  if(!state.lastAction)return{ok:false,confirmation:"Nothing to undo — no manage action has been taken in this session state.",journal:null};
+  var inv=state.lastAction.inverse,desc=state.lastAction.description;
+  state.lastAction=null;
+  var r=applyManageAction(state,inv);state.lastAction=null;
+  return{ok:r.ok,confirmation:"Undone: "+desc+". "+r.confirmation,journal:"HUMAN undid manage action ("+desc+"). Recorded only; nothing external executed."};}
+ var inverse=null,confirmation="",journal="";
+ if(action.type==="toggle-system"){
+  var s=sysById(action.system);
+  if(action.enabled)delete state.disabled[action.system];else state.disabled[action.system]=true;
+  inverse={type:"toggle-system",system:action.system,enabled:!action.enabled};
+  confirmation=(action.enabled?"Collection resumed for ":"Collection paused for ")+(s?s.name:action.system)+
+   ". Existing records stay visible and cited; pausing stops future collection from that system in this prototype. Say “undo” to reverse.";
+  journal="HUMAN "+(action.enabled?"resumed":"paused")+" collection for "+action.system+" via Ask the Scribe. Recorded only.";}
+ else if(action.type==="set-threshold"){
+  var prev=state.thresholds[action.key];
+  state.thresholds[action.key]=action.value;
+  inverse=prev==null?{type:"clear-threshold",key:action.key,label:action.label}
+                    :{type:"set-threshold",key:action.key,value:prev,label:action.label,unit:action.unit};
+  confirmation="Set the "+action.label+" to "+action.value+action.unit+
+   ". Anomaly flags re-computed against it immediately. Say “undo” to restore "+(prev==null?"the default":prev+action.unit)+".";
+  journal="HUMAN set "+action.label+" to "+action.value+action.unit+" via Ask the Scribe.";}
+ else if(action.type==="clear-threshold"){
+  delete state.thresholds[action.key];
+  inverse=null;confirmation="Restored the default "+action.label+".";
+  journal="HUMAN restored default "+action.label+".";}
+ else if(action.type==="decide"){
+  var prevD=state.decisions[action.findingId];
+  state.decisions[action.findingId]={choice:action.choice,at:"via Ask the Scribe"};
+  inverse=prevD?{type:"decide",findingId:action.findingId,choice:prevD.choice,index:action.index,title:action.title}
+               :{type:"clear-decision",findingId:action.findingId};
+  confirmation="Recorded: recommendation #"+(action.index+1)+" "+action.choice+" — “"+action.title+"”. "+
+   "This records the decision only; nothing was executed in any other system, nothing was sent, no customer was contacted. Say “undo” to reverse.";
+  journal="HUMAN decision recorded via Ask the Scribe: "+action.choice+" — "+action.findingId+". Nothing auto-executed.";}
+ else if(action.type==="clear-decision"){
+  delete state.decisions[action.findingId];inverse=null;
+  confirmation="Decision cleared — that recommendation is waiting on a human again.";
+  journal="HUMAN cleared a recorded decision via Ask the Scribe.";}
+ else if(action.type==="ack-anomaly"){
+  state.acked[action.anomalyId]=true;
+  inverse={type:"unack-anomaly",anomalyId:action.anomalyId,label:action.label};
+  confirmation="Acknowledged: “"+action.label+"”. The flag stays visible, marked acknowledged — acknowledging records that a human has seen it; it does not clear the underlying records. Say “undo” to reverse.";
+  journal="HUMAN acknowledged anomaly "+action.anomalyId+" via Ask the Scribe.";}
+ else if(action.type==="unack-anomaly"){
+  delete state.acked[action.anomalyId];inverse=null;
+  confirmation="Acknowledgement removed for “"+action.label+"”.";
+  journal="HUMAN removed acknowledgement for "+action.anomalyId+".";}
+ else return{ok:false,confirmation:"I don't know how to do that manage action.",journal:null};
+ if(inverse)state.lastAction={inverse:inverse,description:confirmation.split(".")[0]};
+ return{ok:true,confirmation:confirmation,journal:journal};}
+function answerQuestion(D,findings,anomalies,question,state){
+ state=state||defaultManageState();
+ findings=findings||[];anomalies=anomalies||[];
+ var raw=String(question==null?"":question),q=normQ(raw);
+ function ans(intent,title,lines,citations,action){
+  return{intent:intent,title:title,text:lines.join("\n"),citations:citations||[],action:action||null,
+   suggestions:["How many errors today, who made them, when?","Which location is behind?","What's waiting on me?"]};}
+ if(!raw.trim())return ans("empty","Ask me something",
+  ["Ask in plain words — errors, returns, a location, a person, MAP violations, what's waiting on you — or give me a manage instruction (pause a system, set a threshold, approve a recommendation)."],[]);
+ var manage=parseManageAction(D,findings,anomalies,q,raw);
+ if(manage)return ans("manage","Manage instruction",
+  [manage.type==="invalid"?manage.reason:"On it — applying that now and logging it in the activity journal."],
+  [],manage);
+ if(hasAny(q,["revenue","sales total","profit","how much money","earnings","income","payroll","wages","salary"])){
+  return ans("unknown","I don't have that",
+   ["I don't have that — no revenue, sales, profit, or payroll data is collected by any of the 22 systems, and I won't invent a number.",
+    "What I can see: operational records only — pick errors ("+D.pickErrors.length+"), returns ("+D.returns.length+"), MAP violations ("+D.mapViolations.length+"), unanswered staff questions ("+D.questions.filter(function(x){return!x.answered;}).length+"), oversell exposure, compliance fails, training sign-offs. Ask about any of those and I'll compute it with citations.",
+    "All figures here are SAMPLE until real feeds are connected."],[]);}
+ var win=parseTimeWindow(q),loc=findLocationInQuestion(D,q),person=findPersonInQuestion(D,q);
+ var sys=findSystemInQuestion(q);
+ /* errors: who / when / how many */
+ if(hasAny(q,["error","errors","mistake","mistakes","wrong item","wrong size","missing item"])&&
+    !hasAny(q,["threshold"])&&sys!=="price-map-monitor"){
+  var errs=D.pickErrors.filter(function(e){
+   return inWindow(e,win)&&(!loc||e.location===loc)&&(!person||e.person===person);});
+  if(q.indexOf("wrong item")>-1&&hasAny(q,["how many","count","share","rate"]))
+   errs=errs.filter(function(e){return e.type==="wrong item";});
+  var byPerson=sortedCounts(errs,function(e){return e.person||"person not recorded";});
+  var byType=sortedCounts(errs,function(e){return e.type;});
+  var byStation=sortedCounts(errs,function(e){return e.station||"station not recorded";});
+  var times=errs.map(function(e){return e.time;}).filter(Boolean).sort();
+  var lines=["SAMPLE day ("+D.date+")"+(win?", "+win.label:"")+(loc?", "+locName(D,loc):"")+(person?", "+person:"")+
+    ": "+errs.length+" pick error(s) recorded by Pick-Error + Account-Health."];
+  if(errs.length){
+   lines.push("By type: "+countsText(byType)+".");
+   lines.push("Who (sample people): "+countsText(byPerson)+".");
+   lines.push("Where: "+countsText(byStation)+" · "+countsText(sortedCounts(errs,function(e){return locName(D,e.location);}))+".");
+   if(times.length)lines.push("When: first "+times[0]+", last "+times[times.length-1]+". Latest few: "+
+    errs.slice().sort(function(a,b){return timeToMin(b.time)-timeToMin(a.time);}).slice(0,3)
+     .map(function(e){return e.time+" "+e.type+" by "+e.person+" at "+e.station;}).join("; ")+".");
+   var unsigned=D.trainees.filter(function(t){return!t.signedOff;});
+   if(unsigned.length)lines.push("Context: "+unsigned.map(function(t){return t.name+" ("+t.module+", "+t.station+")";}).join(", ")+
+    " not yet signed off — errors concentrate where unsigned staff work (see Cross-references).");
+  }else lines.push("No matching error records in the collected sample data for that filter — that's the honest count, not a guess.");
+  if(state.disabled["pick-error-account-health"])lines.push("Note: Pick-Error collection is paused by owner instruction — these are records collected before the pause.");
+  return ans("errors","Errors today — how many, who, when",lines,idsOf(errs,8));}
+ /* location status / behind */
+ if(hasAny(q,["behind","location","locations","over there","over here","which store","each store"])&&
+    !hasAny(q,["error","return","map"])){
+  var probs=problemEventsByLocation(D);
+  var rows=(D.locations||[]).map(function(l){
+   return{loc:l,problems:probs.filter(function(e){return e.location===l.id;}).length};})
+   .sort(function(a,b){return b.loc.behindBy-a.loc.behindBy||b.problems-a.problems;});
+  if(loc&&!hasAny(q,["behind","which"])){
+   var one=rows.filter(function(r){return r.loc.id===loc;})[0];
+   if(one)return ans("location",locName(D,loc),
+    ["SAMPLE: "+one.loc.openTasks+" open task(s), behind by "+one.loc.behindBy+", "+one.loc.staffOnShift+" staff on shift (sample roster).",
+     one.problems+" problem event(s) recorded there today (pick errors, grading overrides, unanswered questions, MAP violations, compliance fails).",
+     "Rank by behind-count: #"+(rows.indexOf(one)+1)+" of "+rows.length+" locations."],
+    ["kpi-dashboard:"+loc].concat(idsOf(probs.filter(function(e){return e.location===loc;}),5)));}
+  var lines2=["SAMPLE locations, ranked by how far behind they are (open-task backlog from KPI Dashboard sample records, plus today's problem events):"];
+  rows.forEach(function(r,i){lines2.push((i+1)+". "+r.loc.name+" — behind by "+r.loc.behindBy+
+   ", "+r.loc.openTasks+" open, "+r.problems+" problem event(s) today, "+r.loc.staffOnShift+" on shift.");});
+  if(rows.length)lines2.push("Most behind: "+rows[0].loc.name+". The warehouse (Location 1) carries the most recorded problem events even where its backlog rank is lower — volume and backlog are different signals, so I show both.");
+  return ans("locations","Which location is behind",lines2,
+   rows.slice(0,4).map(function(r){return "kpi-dashboard:"+r.loc.id;}));}
+ /* what's waiting / recommendations */
+ if(hasAny(q,["waiting on me","waiting","recommendation","recommendations","approve","decide","decisions","queue","queued"])){
+  var lines3=[findings.length+" recommendation(s) queued for a human decision (SAMPLE day). Approving records the decision only — nothing executes:"];
+  findings.forEach(function(f,i){
+   var d=state.decisions[f.id];
+   lines3.push((i+1)+". ["+f.severity+"] "+f.title+(d?" — "+d.choice:" — waiting"));});
+  lines3.push("Say “approve recommendation 1” or “dismiss recommendation 2”.");
+  return ans("recommendations","What's waiting on you",lines3,
+   findings.length?findings[0].evidence.slice(0,4):[]);}
+ /* anomalies */
+ if(hasAny(q,["anomal","flag","flags","alert","alerts","out of line","drift"])){
+  var lines4=[anomalies.length+" anomaly flag(s) open on the SAMPLE day:"];
+  anomalies.forEach(function(a){lines4.push("["+a.severity+"] "+a.label+": "+a.value+a.unit+
+   " vs baseline "+a.baseline+a.unit+(state.acked[a.id]?" — acknowledged":"")+".");});
+  if(!anomalies.length)lines4.push("None over threshold right now.");
+  lines4.push("Say “acknowledge the MAP anomaly” (or name another flag), or “set the wrong-item threshold to 20%” to re-tune.");
+  return ans("anomalies","Anomaly flags",lines4,
+   anomalies.length?anomalies[0].evidence.slice(0,4):[]);}
+ /* specific metrics */
+ if(hasAny(q,["override","overrides"])||(sys==="returns-grading-triage"&&hasAny(q,["who","when"]))){
+  var ov=D.returns.filter(function(r){return r.override&&inWindow(r,win)&&(!person||r.person===person);});
+  var lines5=["SAMPLE: "+ov.length+" grading override(s) out of "+D.returns.length+" returns ("+
+   pct(ov.length,D.returns.length)+"% vs "+pct(D.baseline.overrideRate,1)+"% baseline)."];
+  if(ov.length){lines5.push("Who (sample graders): "+countsText(sortedCounts(ov,function(r){return r.person;}))+".");
+   lines5.push("When/where: "+ov.slice(0,4).map(function(r){return r.time+" "+r.model+" by "+r.person+" at "+r.station;}).join("; ")+".");}
+  return ans("overrides","Grading overrides",lines5,idsOf(ov,8));}
+ if(sys==="price-map-monitor"||hasAny(q,["map violation","below map"])){
+  var mv=D.mapViolations.filter(function(m){return inWindow(m,win)&&(!loc||m.location===loc);});
+  var mdSkus={};D.markdowns.forEach(function(m){mdSkus[m.sku]=1;});
+  var overlap=mv.filter(function(m){return mdSkus[m.sku];});
+  return ans("map","MAP violations",
+   ["SAMPLE: "+mv.length+" advertised-price MAP violation(s) (baseline "+D.baseline.mapViolations+"), recorded by Price / MAP Monitor.",
+    "By channel: "+countsText(sortedCounts(mv,function(m){return m.channel;}))+". SKUs: "+
+     countsText(sortedCounts(mv,function(m){return m.sku;}))+".",
+    "Who/when: listing desk — "+countsText(sortedCounts(mv,function(m){return m.person;}))+
+     (mv.length?", "+mv[0].time+"–"+mv[mv.length-1].time:"")+".",
+    overlap.length+" of these sit on SKUs that are also markdown candidates — the colliding-decisions finding in Cross-references."].
+     concat(state.disabled["price-map-monitor"]?["Note: Price / MAP Monitor collection is paused by owner instruction — these are the records collected before the pause. Say \u201cturn on Price / MAP Monitor\u201d to resume."]:[]),
+   idsOf(mv,8));}
+ if(hasAny(q,["unanswered","staff question","ask a lead","sop gap"])){
+  var un=D.questions.filter(function(x){return!x.answered;});
+  return ans("unanswered","Unanswered staff questions",
+   ["SAMPLE: "+un.length+" unanswered staff question(s) of "+D.questions.length+" asked (Warehouse Staff Assistant).",
+    "By topic: "+countsText(sortedCounts(un,function(x){return x.topic;}))+".",
+    "Who asked (sample): "+countsText(sortedCounts(un,function(x){return x.person;}))+".",
+    "A repeated unanswered topic is an SOP gap with a count on it — a lead answers once, in writing."],
+   idsOf(un,8));}
+ if(hasAny(q,["oversell","allocated beyond","promise units"])){
+  var over=D.inventory.filter(function(v){return v.oversell>0;});
+  var units=over.reduce(function(a,v){return a+v.oversell;},0);
+  var chan={};over.forEach(function(v){Object.keys(v.allocations||{}).forEach(function(c){chan[c]=(chan[c]||0)+v.allocations[c];});});
+  return ans("oversell","Oversell risk",
+   ["SAMPLE: "+over.length+" SKU(s) allocated beyond on-hand — "+units+" unit(s) of oversell exposure (Inventory Truth Digest).",
+    over.map(function(v){return v.sku+" on hand "+v.onHand+", allocated "+v.allocated+" (over by "+v.oversell+")";}).join("; ")+".",
+    "Allocated units on exposed SKUs by channel: "+Object.keys(chan).sort(function(a,b){return chan[b]-chan[a];}).map(function(c){return c+" "+chan[c];}).join(", ")+"."],
+   idsOf(over,8));}
+ if(hasAny(q,["training gap","unsigned","not signed","sign-off","sign off","signed off","trainee"])){
+  var un2=D.trainees.filter(function(t){return!t.signedOff;});
+  var sg=D.trainees.filter(function(t){return t.signedOff;});
+  return ans("training","Training gaps",
+   ["SAMPLE: "+un2.length+" of "+D.trainees.length+" tracked trainee(s) not yet signed off (Onboarding & Training Hub).",
+    "Unsigned: "+(un2.map(function(t){return t.name+" — "+t.module+" at "+t.station;}).join("; ")||"none")+".",
+    "Signed off: "+(sg.map(function(t){return t.name+" — "+t.module+" at "+t.station;}).join("; ")||"none")+".",
+    "Saturday grading cover is unsigned — the shift-scheduler gate blocks that assignment (sample headline)."],
+   idsOf(D.trainees,8));}
+ /* person lookup */
+ if(person&&hasAny(q,["what did","how is","doing","events","today","show me"])&&!sys){
+  var mine=[];
+  [["pick error",D.pickErrors],["return graded",D.returns],["staff question",D.questions],
+   ["MAP violation",D.mapViolations],["listing QA",D.listings],["cycle count",D.counts],
+   ["compliance",D.compliance],["incident",D.incidents]].forEach(function(pair){
+   pair[1].filter(function(x){return x.person===person;}).forEach(function(x){mine.push({kind:pair[0],x:x});});});
+  mine.sort(function(a,b){return timeToMin(a.x.time)-timeToMin(b.x.time);});
+  var lines6=[person+" (SAMPLE person — not a real employee record): "+mine.length+" recorded event(s) today."];
+  lines6.push("By kind: "+countsText(sortedCounts(mine,function(m){return m.kind;}))+".");
+  mine.slice(-5).forEach(function(m){lines6.push(m.x.time+" · "+m.kind+" · "+m.x.id+" · "+(m.x.station||"")+" · "+locName(D,m.x.location));});
+  if(!mine.length)lines6.push("No events recorded under that sample name today.");
+  return ans("person",person+" today",lines6,mine.slice(0,8).map(function(m){return m.x.id;}));}
+ /* overall / digest summary */
+ if(hasAny(q,["whats going on","what is going on","going on","overall","summary","digest","whole board","everything","today look","how are we","status of everything"])){
+  var reporting=SYSTEMS.filter(function(s){return D.collection[s.id]&&D.collection[s.id].status==="collected"&&!state.disabled[s.id];}).length;
+  var probs2=problemEventsByLocation(D);
+  var behind=(D.locations||[]).slice().sort(function(a,b){return b.behindBy-a.behindBy;})[0];
+  var lines7=["SAMPLE warehouse day "+D.date+" — the whole board through one door:",
+   reporting+" of 22 systems reporting into me, "+D.records.length+" provenance-stamped records collected.",
+   "Errors: "+D.pickErrors.length+" pick errors (wrong-item "+pct(D.pickErrors.filter(function(e){return e.type==="wrong item";}).length,D.pickErrors.length)+"% vs "+pct(D.baseline.wrongItemRate,1)+"% baseline). Returns: "+D.returns.length+" graded, "+D.returns.filter(function(r){return r.override;}).length+" overrides. MAP: "+D.mapViolations.length+" violations. Unanswered staff questions: "+D.questions.filter(function(x){return!x.answered;}).length+". Oversell exposure: "+D.inventory.reduce(function(a,v){return a+(v.oversell||0);},0)+" units.",
+   anomalies.length+" anomaly flag(s), "+findings.length+" cross-reference finding(s) waiting on a human."+
+    (findings.length?" Top: "+findings[0].title:""),
+   behind?("Most behind location: "+behind.name+" (behind by "+behind.behindBy+"); "+probs2.length+" problem events recorded across locations. Ask “which location is behind?” for the ranking."):"",
+   "Ask me about any function, location, or sample person — or say “generate the digest summary” via the Daily digest tab for the full written version."];
+  return ans("overall","What's going on — whole board",lines7.filter(Boolean),
+   (anomalies.length?anomalies[0].evidence.slice(0,3):[]).concat(findings.length?findings[0].evidence.slice(0,3):[]));}
+ /* per-function status */
+ if(sys){
+  var s=sysById(sys),c=D.collection[sys];
+  var recs=D.records.filter(function(r){return r.system===sys;});
+  var relF=findings.filter(function(f){return f.systems.indexOf(sys)>-1;});
+  var relA=anomalies.filter(function(a){return a.evidence.some(function(id){return id.indexOf(sys+":")===0;});});
+  var lines8=[s.name+" (system "+s.n+" of 22, inside the Scribe) — status: "+systemStatus(D,state,sys)+
+    ", "+recs.length+" record(s) collected"+(c?", source: "+c.source:"")+".",
+   "Headline (SAMPLE): "+((D.metrics&&D.metrics[sys])||(c&&c.headline)||"no headline collected")+"."];
+  recs.slice(0,4).forEach(function(r){lines8.push("· "+r.summary);});
+  if(relA.length)lines8.push("Anomaly flags touching it: "+relA.map(function(a){return a.label+" ("+a.severity+")";}).join("; ")+".");
+  if(relF.length)lines8.push("Cross-reference findings touching it: "+relF.map(function(f){return f.title;}).join(" | "));
+  if(state.disabled[sys])lines8.push("Collection is paused by owner instruction — say “turn on "+s.name+"” to resume. Existing records above remain cited.");
+  return ans("function",s.name+" — status",lines8,idsOf(recs,6));}
+ /* honest unknown */
+ var nearest=sys?("Nearest thing I can see: "+sysById(sys).name+" — "+((D.metrics||{})[sys]||"no headline")+"."):"";
+ return ans("unknown","I don't have that",
+  ["I don't have that — nothing in the "+D.records.length+" collected SAMPLE records answers it, and I won't invent a number or a name.",
+   nearest,
+   "What I can see: all 22 systems inside me — errors (who/when/where), returns & grading overrides, MAP violations, oversell risk, unanswered staff questions, training sign-offs, compliance, per-location status, anomaly flags, and the recommendations waiting on you. I can also take manage instructions: pause/resume a system's collection, set an anomaly threshold, approve/dismiss a recommendation, acknowledge a flag, undo.",
+   "Try: “How many errors today, who made them, when?” · “What's happening in returns?” · “Which location is behind?”"],
+  []);}
+
+/*PURE-END*/
+</script>
+<script>
+"use strict";
+/* ---------- UI layer ---------- */
+var LS="grivet-scribe-agent-state-v1";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function nowStr(){return new Date().toISOString().slice(0,16).replace("T"," ");}
+var D=sampleFeed(),findings=[],anomalies=[],journal=[],decisions={};
+try{var saved=JSON.parse(localStorage.getItem(LS)||"{}");journal=saved.journal||[];decisions=saved.decisions||{};}catch(e){}
+function persist(){try{localStorage.setItem(LS,JSON.stringify({journal:journal.slice(-200),decisions:decisions}));}catch(e){}}
+function log(actor,msg){journal.push({at:nowStr(),actor:actor,msg:msg});persist();}
+function analyze(reason){
+ findings=crossReference(D);anomalies=detectAnomalies(D,(typeof manage!=="undefined"&&manage)?manage.thresholds:null);
+ log("SESHAT","Interpreted "+D.records.length+" records ("+reason+"): "+findings.length+" cross-reference findings, "+anomalies.length+" anomaly flags. Recommendations ranked; awaiting human decisions.");
+ renderAll();
+}
+function sevPill(s){return '<span class="pill '+(s==="critical"?"fail":s==="warn"?"warn":"")+'">'+esc(s)+"</span>";}
+function renderCollect(){
+ var tb=$("collectTable").querySelector("tbody");tb.innerHTML="";
+ SYSTEMS.forEach(function(s){var c=D.collection[s.id];
+  var tr=document.createElement("tr");
+  tr.innerHTML="<td>"+s.n+"</td><td><b>"+esc(s.name)+"</b></td><td>"+((typeof manage!=="undefined"&&manage&&manage.disabled[s.id])?'<span class="pill warn">paused by owner</span>':c&&c.status==="collected"?'<span class="pill">collected</span>':'<span class="pill grey">silent</span>')+"</td><td>"+(c?c.records:0)+"</td><td>"+esc(c?c.at:"—")+"</td><td>"+esc(c?c.source:"—")+"</td><td>"+esc((D.metrics[s.id]||(c&&c.headline)||"—"))+"</td>";
+  tb.appendChild(tr);});
+ var collected=SYSTEMS.filter(function(s){return D.collection[s.id]&&D.collection[s.id].status==="collected";}).length;
+ $("collectStats").innerHTML='<p><span class="pill">'+collected+" / 22 systems reporting</span> <span class=\"pill warn\">"+D.records.length+' records with provenance</span> <span class="pill grey">kernel slot: not connected</span></p>';
+ var sel=$("recFilter"),cur=sel.value;
+ sel.innerHTML='<option value="all">All systems</option>'+SYSTEMS.map(function(s){return '<option value="'+s.id+'">'+s.n+" · "+esc(s.name)+"</option>";}).join("");
+ sel.value=cur||"all";renderRecords();
+}
+function renderRecords(){
+ var f=$("recFilter").value;
+ var list=D.records.filter(function(r){return f==="all"||r.system===f;});
+ $("recordList").innerHTML="<p>"+list.length+" record(s)"+(list.length>60?", showing first 60":"")+"</p>"+
+  list.slice(0,60).map(function(r){return '<div><span class="ev">'+esc(r.id)+"</span> "+esc(r.summary)+' <span class="small">— '+esc(r.source)+", collected "+esc(r.collectedAt)+"</span></div>";}).join("");
+}
+function renderFindings(){
+ $("anomalyBox").innerHTML="<h3>Anomaly flags ("+anomalies.length+")</h3>"+
+  (anomalies.length?anomalies.map(function(a){return '<div class="finding '+(a.severity==="critical"?"critical":a.severity==="warn"?"warn":"")+'">'+sevPill(a.severity)+((typeof manage!=="undefined"&&manage&&manage.acked[a.id])?' <span class="pill grey">acknowledged</span>':"")+" <b>"+esc(a.label)+":</b> "+esc(a.value+a.unit)+" vs baseline "+esc(a.baseline+a.unit)+'<div class="small">Evidence: '+a.evidence.map(function(e){return '<span class="ev">'+esc(e)+"</span>";}).join("")+"</div></div>";}).join(""):'<p class="small">None over threshold.</p>');
+ $("findingList").innerHTML="<h3>Findings ("+findings.length+")</h3>"+
+  (findings.length?findings.map(function(f){return '<div class="finding '+(f.severity==="critical"?"critical":f.severity==="warn"?"warn":"")+'">'+sevPill(f.severity)+" <b>"+esc(f.title)+"</b>"+
+   '<p class="small">'+esc(f.explanation)+"</p><p><b>Recommended:</b> "+esc(f.recommendation)+"</p>"+
+   '<div class="small">Systems: '+esc(f.systems.join(" + "))+"</div>"+
+   '<div class="small">Evidence: '+f.evidence.map(function(e){return '<span class="ev">'+esc(e)+"</span>";}).join("")+"</div></div>";}).join("")
+   :'<p class="small">No cross-system pattern met its rule. Load the SAMPLE day or import more records.</p>');
+}
+function renderJournal(){
+ $("decisionList").innerHTML=findings.length?findings.map(function(f){
+  var d=decisions[f.id];
+  return '<div class="finding"><b>'+esc(f.title)+"</b><div class=\"small\">"+esc(f.recommendation)+"</div>"+
+   (d?'<p>'+(d.choice==="approved"?'<span class="pill">approved by human</span>':'<span class="pill grey">dismissed by human</span>')+' <span class="small">'+esc(d.at)+" — recorded only; nothing was executed in any other system.</span></p>"
+     :'<p><button class="small orange" data-decide="approved" data-id="'+esc(f.id)+'">Approve recommendation</button><button class="small ghost" data-decide="dismissed" data-id="'+esc(f.id)+'">Dismiss</button></p>')+"</div>";}).join("")
+  :'<p class="small">No findings waiting.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-decide]"),function(b){
+  b.addEventListener("click",function(){
+   decisions[b.getAttribute("data-id")]={choice:b.getAttribute("data-decide"),at:nowStr()};if(typeof manage!=="undefined"&&manage)manage.decisions=decisions;persist();
+   log("HUMAN","Decision recorded: "+b.getAttribute("data-decide")+" — "+b.getAttribute("data-id")+". Nothing auto-executed.");
+   renderJournal();});});
+ $("journalList").innerHTML=journal.length?journal.slice().reverse().map(function(j){
+  return '<div><span class="ev">'+esc(j.at)+'</span> <b>'+esc(j.actor)+"</b> — "+esc(j.msg)+"</div>";}).join("")
+  :'<p class="small">Journal is empty.</p>';
+}
+function renderSeshatIngest(){
+ $("seshatIngest").innerHTML=SYSTEMS.map(function(s){
+  return "<tr><td>"+s.n+" · "+esc(s.name)+"</td><td>"+esc(s.exportNeeded)+"</td><td>"+esc(s.cadence)+"</td></tr>";}).join("");
+}
+function renderAll(){renderCollect();renderFindings();renderJournal();if(typeof renderMaster==="function")renderMaster();}
+function download(name,text){
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+/* tabs */
+Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){
+ b.addEventListener("click",function(){
+  Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+  ["ask","collect","findings","digest","journal","seshat","kernel"].forEach(function(t){$("tab-"+t).hidden=t!==b.getAttribute("data-tab");});
+ });});
+$("recFilter").addEventListener("change",renderRecords);
+$("btnSample").addEventListener("click",function(){
+ D=sampleFeed();log("SCRIBE","Loaded SAMPLE warehouse day: collected "+D.records.length+" records across 22 systems (simulated feed, labeled SAMPLE).");
+ $("collectMsg").textContent="SAMPLE day loaded: "+D.records.length+" records, 22/22 systems reporting (simulated).";
+ analyze("sample feed");});
+$("btnScan").addEventListener("click",function(){
+ var scan=scanLocalStorage(window.localStorage,nowStr());
+ var reporting=Object.keys(scan.found).filter(function(k){return scan.found[k].status==="collected";}).length;
+ var mapped=mergeStored(D,scan);
+ log("SCRIBE","Sibling localStorage collection: "+reporting+"/22 systems had stored state in this browser, "+scan.total+" stored records counted, "+mapped+" mapped into cross-reference shapes. Silent systems reported silent, not filled in.");
+ $("collectMsg").textContent=reporting?("Collected from "+reporting+"/22 sibling systems in this browser ("+scan.total+" stored records). Open sibling systems first so they save state, then collect again.")
+  :"No sibling state found in this browser yet — open some sibling systems (same origin) so they save state, or import their exports. On file:// some browsers isolate each file; that is reported honestly, not worked around.";
+ analyze("sibling localStorage");});
+$("fileImport").addEventListener("change",function(ev){
+ var files=Array.prototype.slice.call(ev.target.files||[]);if(!files.length)return;
+ var done=0,msgs=[];
+ files.forEach(function(file){
+  file.text().then(function(text){
+   var r=importText(D,file.name,text,nowStr());
+   msgs.push(r.ok?(file.name+": "+r.added+" records → "+r.system+(r.mapped?", "+r.mapped+" mapped for cross-reference":""))
+               :(file.name+": FAILED — "+r.error));
+   log("SCRIBE","File import "+file.name+": "+(r.ok?r.added+" records collected as "+r.system+", provenance stamped":"failed ("+r.error+")")+".");
+   if(++done===files.length){$("collectMsg").textContent=msgs.join(" · ");analyze("file import");}
+  }).catch(function(e){msgs.push(file.name+": read failed");if(++done===files.length){$("collectMsg").textContent=msgs.join(" · ");}});});
+ ev.target.value="";});
+$("btnDigest").addEventListener("click",function(){
+ $("digestOut").textContent=generateDigest(D,findings,anomalies);
+ log("SESHAT","Generated daily digest for "+D.date+" ("+findings.length+" findings, "+anomalies.length+" anomalies, ranked actions with evidence).");
+ renderJournal();$("digestMsg").textContent="Generated "+nowStr()+" — SAMPLE labeled, evidence-linked.";});
+$("btnDlMd").addEventListener("click",function(){download("grivet-daily-digest-"+D.date+"-SAMPLE.md",generateDigest(D,findings,anomalies));});
+$("btnDlTxt").addEventListener("click",function(){download("grivet-daily-digest-"+D.date+"-SAMPLE.txt",generateDigest(D,findings,anomalies));});
+$("btnClearJournal").addEventListener("click",function(){journal=[];decisions={};if(typeof manage!=="undefined"){manage.decisions=decisions;manage.acked={};}persist();renderAll();});
+$("resetBtn").addEventListener("click",function(){
+ D=sampleFeed();if(typeof manage!=="undefined"){manage=defaultManageState();manage.decisions=decisions;}log("SCRIBE","Reset to SAMPLE warehouse day ("+D.records.length+" records); manage state (pauses/thresholds/acks) cleared.");
+ $("collectMsg").textContent="Reset to SAMPLE day.";analyze("reset");});
+/* ---------- Ask the Scribe: master-agent front door (UI) ---------- */
+var manage=defaultManageState();
+try{var msaved=JSON.parse(localStorage.getItem(LS)||"{}");
+ if(msaved.manage){manage=msaved.manage;
+  manage.disabled=manage.disabled||{};manage.thresholds=manage.thresholds||{};
+  manage.acked=manage.acked||{};manage.decisions=manage.decisions||decisions;}}catch(e){}
+var _persistBase=persist;
+persist=function(){try{localStorage.setItem(LS,JSON.stringify(
+ {journal:journal.slice(-200),decisions:decisions,manage:manage}));}catch(e){}};
+var ASK_CHIPS=["How many errors today, who made them, when?","What's happening in returns?",
+ "Which location is behind?","What's going on over here / over there?",
+ "Any MAP violations?","What staff questions are unanswered?",
+ "Who overrode grading, and when?","Where is the oversell risk?",
+ "Who isn't signed off yet?","What's waiting on me?",
+ "What anomaly flags are open?","Give me the whole-board summary"];
+function chatMsg(who,text,citations){
+ var div=document.createElement("div");div.className="chatmsg "+who;
+ var body=document.createElement("div");body.className="chatbody";
+ body.textContent=text;div.appendChild(body);
+ if(citations&&citations.length){
+  var cdiv=document.createElement("div");cdiv.className="small";
+  cdiv.appendChild(document.createTextNode("Citations (tap to see the record): "));
+  citations.forEach(function(id){
+   var b=document.createElement("button");b.className="small ghost citebtn";b.textContent=id;
+   b.addEventListener("click",function(){jumpToRecord(id);});cdiv.appendChild(b);});
+  div.appendChild(cdiv);}
+ $("chatLog").appendChild(div);
+ div.scrollIntoView({block:"nearest"});return div;}
+function jumpToRecord(id){
+ var sys=id.split(":")[0];
+ Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(x){
+  x.setAttribute("aria-selected",x.getAttribute("data-tab")==="collect"?"true":"false");});
+ ["ask","collect","findings","digest","journal","seshat","kernel"].forEach(function(t){
+  $("tab-"+t).hidden=t!=="collect";});
+ if(sysById(sys)){$("recFilter").value=sys;renderRecords();}
+ $("collectMsg").textContent="Showing records for "+sys+" — cited record: "+id;}
+function askQuestion(q){
+ if(!q||!q.trim())return;
+ chatMsg("user",q);
+ var a=answerQuestion(D,findings,anomalies,q,manage);
+ if(a.action){
+  var r=applyManageAction(manage,a.action);
+  if(r.ok){
+   decisions=manage.decisions;
+   if(r.journal)log("HUMAN",r.journal);
+   findings=crossReference(D);anomalies=detectAnomalies(D,manage.thresholds);
+   persist();renderAll();}
+  chatMsg("scribe",(a.title?a.title+"\n":"")+r.confirmation,a.citations);
+ }else{
+  log("SCRIBE","Owner asked: “"+q+"” → "+a.intent+" answer, "+a.citations.length+" citation(s).");
+  chatMsg("scribe",(a.title?a.title+"\n":"")+a.text,a.citations);
+  renderJournal();}
+ $("askInput").value="";}
+function renderMaster(){
+ var grid=$("masterGrid");if(!grid)return;grid.innerHTML="";
+ SYSTEMS.forEach(function(s){
+  var c=D.collection[s.id],paused=!!manage.disabled[s.id];
+  var recs=D.records.filter(function(r){return r.system===s.id;}).length;
+  var relA=anomalies.filter(function(a){return a.evidence.some(function(id){return id.indexOf(s.id+":")===0;});}).length;
+  var relF=findings.filter(function(f){return f.systems.indexOf(s.id)>-1;}).length;
+  var card=document.createElement("div");card.className="syscard"+(paused?" paused":"");
+  card.innerHTML="<b>"+s.n+" · "+esc(s.name)+"</b><br>"+
+   (paused?'<span class="pill warn">paused by owner</span>'
+     :c&&c.status==="collected"?'<span class="pill">reporting</span>':'<span class="pill grey">silent</span>')+
+   ' <span class="small">'+recs+" record(s)"+(relA?" · "+relA+" flag(s)":"")+(relF?" · "+relF+" finding(s)":"")+"</span>"+
+   '<div class="small">'+esc((D.metrics[s.id]||(c&&c.headline)||"no headline collected"))+"</div>";
+  var ask=document.createElement("button");ask.className="small orange";ask.textContent="Ask";
+  ask.addEventListener("click",function(){askQuestion("What's happening in "+s.name+"?");});
+  var det=document.createElement("button");det.className="small ghost";det.textContent="Detail";
+  det.addEventListener("click",function(){renderSystemDetail(s.id);});
+  card.appendChild(ask);card.appendChild(det);grid.appendChild(card);});}
+function renderSystemDetail(id){
+ var s=sysById(id),recs=D.records.filter(function(r){return r.system===id;});
+ $("systemDetail").innerHTML='<div class="finding"><b>'+s.n+" · "+esc(s.name)+"</b> — status: "+
+  esc(systemStatus(D,manage,id))+", "+recs.length+" record(s). Headline (SAMPLE): "+
+  esc((D.metrics[id]||"no headline collected"))+
+  recs.slice(0,10).map(function(r){return '<div><span class="ev">'+esc(r.id)+"</span> "+esc(r.summary)+
+   ' <span class="small">— '+esc(r.source)+"</span></div>";}).join("")+
+  (recs.length>10?'<div class="small">…and '+(recs.length-10)+" more in Collection → Record explorer.</div>":"")+"</div>";
+ $("systemDetail").scrollIntoView({block:"nearest"});}
+function renderChips(){
+ var box=$("askChips");box.innerHTML="";
+ ASK_CHIPS.forEach(function(q){
+  var b=document.createElement("button");b.className="small ghost chip";b.textContent=q;
+  b.addEventListener("click",function(){askQuestion(q);});box.appendChild(b);});}
+$("askBtn").addEventListener("click",function(){askQuestion($("askInput").value);});
+$("askInput").addEventListener("keydown",function(ev){
+ if(ev.key==="Enter")askQuestion($("askInput").value);});
+renderChips();
+chatMsg("scribe","I'm the Scribe — all 22 warehouse systems live inside me, and I'm the one door to them. "+
+ "Ask me what's going on over here or over there, how many errors today and who made them and when, which location is behind — "+
+ "or manage through me: pause a system, set a threshold, approve a recommendation. "+
+ "Today I'm rules + retrieval over a SAMPLE warehouse day ("+D.records.length+" records, sample people labeled) — "+
+ "not trained on Grivet data; that step waits until after hiring. Every answer cites its records.");
+
+renderSeshatIngest();
+log("SCRIBE","Scribe online. SAMPLE warehouse day pre-loaded ("+D.records.length+" records, 22 systems). Kernel slot empty by design — not connected.");
+analyze("initial sample load");
+</script>
+</body></html>

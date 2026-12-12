@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preorder &amp; Backorder Manager — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+</head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 35 · Preorder &amp; Backorder Manager<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: preorders and backorders queue oldest-first against incoming units, every customer gets a promise date computed from the inbound ETA plus receiving time, and a guard stops the preorder book from overselling what is actually coming. Update drafts are built for a human to approve — nothing sends from this page.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Preorder book at a glance (SAMPLE)</h2>
+<p class="sub">Sample preorders across Shopify, Amazon seller-fulfilled, eBay, Walmart and store orders, against sample inbound shipments. Allocation is FIFO per model/size/width; a partial allocation keeps the remainder queued.</p>
+<div class="cards" id="cards"></div>
+<div id="guardNote"></div>
+</section>
+<section>
+<h2>Allocation queue &amp; promise dates</h2>
+<div class="controls">
+<label>Receiving + processing (days)<input type="number" id="procDays" min="0" max="14" step="1"></label>
+<label>Preorder cap (% of inbound)<input type="number" id="capPct" min="50" max="150" step="5"></label>
+<button id="applyCfg" class="secondary">Apply</button>
+<button id="exportCsv" class="ghost">Export allocations (.csv)</button>
+<button id="exportMd" class="ghost">Export update drafts (.md)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg">Settings and added preorders save in this browser. Promise date = inbound ETA + receiving/processing days.</p>
+<div id="queue"></div>
+<h3>Customer update drafts — review before anything sends</h3>
+<textarea id="drafts" readonly aria-label="Customer update drafts"></textarea>
+</section>
+<section>
+<h2>Inbound shipments (SAMPLE ETAs)</h2>
+<p class="sub">What the promises stand on. If an ETA slips, every promise date behind it moves — the drafts above are how customers hear about it before they ask.</p>
+<div id="inbound"></div>
+</section>
+<section>
+<h2>Add a preorder (guard-checked)</h2>
+<div class="controls">
+<label>Customer label<input id="newCustomer" placeholder="e.g. J. Sample"></label>
+<label>Model<select id="newModel"></select></label>
+<label>Size<select id="newSize"></select></label>
+<label>Width<select id="newWidth"></select></label>
+<label>Qty<input type="number" id="newQty" value="1" min="1" max="6"></label>
+<label>Channel<select id="newChannel"></select></label>
+<button id="addOrder">Check guard &amp; add</button>
+</div>
+<p class="small">The guard compares total preordered units for that exact size/width against inbound units and the cap above. Over the cap, the preorder is refused with the reason — that is the oversell this system exists to prevent.</p>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every customer, model, ETA and count is invented and labeled SAMPLE; no revenue figure appears anywhere. Nothing is connected, nothing sends, nobody has been contacted. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var MODELS=["Velocity Road 2 (SAMPLE)","Trail Ridge GTX (SAMPLE)","Marathon Elite Racer (SAMPLE)","Court Flex Knit (SAMPLE)"];
+var SIZES=["7","7.5","8","8.5","9","9.5","10","10.5","11","11.5","12","13","14"];
+var WIDTHS=["B","D","2E","4E"];
+var CHANNELS=["Shopify","Amazon (seller-fulfilled)","eBay","Walmart Marketplace","Store order"];
+/* orderedDaysAgo / etaInDays keep the sample evergreen; real data carries dates. */
+var PREORDERS=[
+ {id:"PO-C101",customer:"A. Sample",model:2,size:"10",width:"D",qty:1,orderedDaysAgo:34,channel:0,kind:"preorder"},
+ {id:"PO-C102",customer:"B. Sample",model:2,size:"10",width:"D",qty:1,orderedDaysAgo:31,channel:0,kind:"preorder"},
+ {id:"PO-C103",customer:"C. Sample",model:2,size:"10",width:"D",qty:2,orderedDaysAgo:18,channel:1,kind:"preorder"},
+ {id:"PO-C104",customer:"D. Sample",model:2,size:"10",width:"D",qty:1,orderedDaysAgo:6,channel:0,kind:"preorder"},
+ {id:"PO-C105",customer:"E. Sample",model:2,size:"11",width:"D",qty:1,orderedDaysAgo:27,channel:2,kind:"preorder"},
+ {id:"PO-C106",customer:"F. Sample",model:2,size:"11",width:"D",qty:1,orderedDaysAgo:9,channel:0,kind:"preorder"},
+ {id:"PO-C107",customer:"G. Sample",model:0,size:"11",width:"2E",qty:1,orderedDaysAgo:45,channel:4,kind:"backorder"},
+ {id:"PO-C108",customer:"H. Sample",model:0,size:"11",width:"2E",qty:1,orderedDaysAgo:39,channel:0,kind:"backorder"},
+ {id:"PO-C109",customer:"I. Sample",model:0,size:"11",width:"2E",qty:1,orderedDaysAgo:21,channel:3,kind:"backorder"},
+ {id:"PO-C110",customer:"J. Sample",model:0,size:"11",width:"2E",qty:2,orderedDaysAgo:12,channel:0,kind:"backorder"},
+ {id:"PO-C111",customer:"K. Sample",model:0,size:"12",width:"2E",qty:1,orderedDaysAgo:52,channel:4,kind:"backorder"},
+ {id:"PO-C112",customer:"L. Sample",model:1,size:"10",width:"2E",qty:1,orderedDaysAgo:16,channel:0,kind:"preorder"},
+ {id:"PO-C113",customer:"M. Sample",model:1,size:"10",width:"2E",qty:1,orderedDaysAgo:14,channel:1,kind:"preorder"},
+ {id:"PO-C114",customer:"N. Sample",model:1,size:"9.5",width:"D",qty:1,orderedDaysAgo:11,channel:0,kind:"preorder"},
+ {id:"PO-C115",customer:"O. Sample",model:3,size:"9.5",width:"D",qty:1,orderedDaysAgo:23,channel:2,kind:"backorder"},
+ {id:"PO-C116",customer:"P. Sample",model:3,size:"9.5",width:"D",qty:3,orderedDaysAgo:8,channel:0,kind:"backorder"},
+ {id:"PO-C117",customer:"Q. Sample",model:1,size:"13",width:"4E",qty:1,orderedDaysAgo:61,channel:4,kind:"backorder"},
+ {id:"PO-C118",customer:"R. Sample",model:2,size:"9",width:"D",qty:1,orderedDaysAgo:15,channel:0,kind:"preorder"}
+];
+var INBOUND=[
+ {id:"IN-1",model:2,size:"10",width:"D",qty:4,etaInDays:9,source:"Vendor shipment (SAMPLE)"},
+ {id:"IN-2",model:2,size:"10",width:"D",qty:6,etaInDays:24,source:"Vendor shipment (SAMPLE)"},
+ {id:"IN-3",model:2,size:"11",width:"D",qty:2,etaInDays:9,source:"Vendor shipment (SAMPLE)"},
+ {id:"IN-4",model:0,size:"11",width:"2E",qty:3,etaInDays:5,source:"Vendor shipment (SAMPLE)"},
+ {id:"IN-5",model:0,size:"12",width:"2E",qty:1,source:"Store transfer (SAMPLE)",etaInDays:3},
+ {id:"IN-6",model:1,size:"10",width:"2E",qty:2,etaInDays:14,source:"Vendor shipment (SAMPLE)"},
+ {id:"IN-7",model:1,size:"9.5",width:"D",qty:4,etaInDays:14,source:"Vendor shipment (SAMPLE)"},
+ {id:"IN-8",model:3,size:"9.5",width:"D",qty:2,etaInDays:7,source:"Vendor shipment (SAMPLE)"},
+ {id:"IN-9",model:2,size:"9",width:"D",qty:3,etaInDays:9,source:"Vendor shipment (SAMPLE)"}
+];
+function keyOf(model,size,width){return model+"|"+size+"|"+width;}
+function addDays(base,days){var d=new Date(base.getTime());d.setDate(d.getDate()+days);return d;}
+function fmtDate(d){return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
+/* FIFO allocation per exact model/size/width against inbound sorted by ETA.
+   Promise date = last allocated shipment's ETA + processing days.
+   Partial: some units allocated, remainder stays queued with no promise yet
+   (or a later promise if a second shipment covers it — handled naturally). */
+function allocate(preorders,inbound,procDays,today){
+  procDays=procDays==null?2:procDays;today=today||new Date();
+  var queue=(preorders||[]).slice().sort(function(a,b){
+    return b.orderedDaysAgo-a.orderedDaysAgo||String(a.id).localeCompare(String(b.id));});
+  var stock={};
+  (inbound||[]).slice().sort(function(a,b){return a.etaInDays-b.etaInDays;}).forEach(function(s){
+    var k=keyOf(s.model,s.size,s.width);
+    if(!stock[k])stock[k]=[];
+    stock[k].push({id:s.id,qtyLeft:s.qty,etaInDays:s.etaInDays,source:s.source});
+  });
+  var rows=queue.map(function(o){
+    var need=o.qty,allocations=[],lastEta=null;
+    var lots=stock[keyOf(o.model,o.size,o.width)]||[];
+    lots.forEach(function(lot){
+      if(need<=0||lot.qtyLeft<=0)return;
+      var give=Math.min(need,lot.qtyLeft);
+      lot.qtyLeft-=give;need-=give;lastEta=lot.etaInDays;
+      allocations.push({inboundId:lot.id,qty:give,etaInDays:lot.etaInDays});
+    });
+    var allocated=o.qty-need;
+    var status=need===0?"promised":allocated>0?"partial":"unallocated";
+    return {orderId:o.id,customer:o.customer,model:o.model,size:o.size,width:o.width,
+      qty:o.qty,allocated:allocated,unallocated:need,status:status,allocations:allocations,
+      channel:o.channel,kind:o.kind,orderedDaysAgo:o.orderedDaysAgo,
+      promiseDate:lastEta==null?null:fmtDate(addDays(today,lastEta+procDays)),
+      promiseInDays:lastEta==null?null:lastEta+procDays};
+  });
+  var leftover=[];
+  Object.keys(stock).forEach(function(k){stock[k].forEach(function(lot){
+    if(lot.qtyLeft>0)leftover.push({inboundId:lot.id,key:k,qtyLeft:lot.qtyLeft,etaInDays:lot.etaInDays});});});
+  return {rows:rows,leftover:leftover,
+    promised:rows.filter(function(r){return r.status==="promised";}).length,
+    partial:rows.filter(function(r){return r.status==="partial";}).length,
+    unallocated:rows.filter(function(r){return r.status==="unallocated";}).length,
+    unitsOrdered:rows.reduce(function(s,r){return s+r.qty;},0),
+    unitsAllocated:rows.reduce(function(s,r){return s+r.allocated;},0)};
+}
+/* Oversell guard: total preordered for the exact size/width (including the
+   new one) must stay at or under capPct of inbound units. cap 100 = never
+   promise more than is coming; below 100 keeps a safety cushion. */
+function guardCheck(preorders,inbound,candidate,capPct){
+  capPct=capPct==null?100:capPct;
+  var k=keyOf(candidate.model,candidate.size,candidate.width);
+  var ordered=(preorders||[]).filter(function(o){return keyOf(o.model,o.size,o.width)===k;})
+    .reduce(function(s,o){return s+o.qty;},0);
+  var coming=(inbound||[]).filter(function(s){return keyOf(s.model,s.size,s.width)===k;})
+    .reduce(function(s,x){return s+x.qty;},0);
+  var capUnits=Math.floor(coming*capPct/100);
+  var after=ordered+candidate.qty;
+  if(coming===0)return {ok:false,ordered:ordered,coming:coming,capUnits:0,after:after,
+    reason:"No inbound units for that model/size/width — taking this preorder would promise stock that is not coming. Offer the waitlist instead."};
+  if(after>capUnits)return {ok:false,ordered:ordered,coming:coming,capUnits:capUnits,after:after,
+    reason:"Guard blocked it: "+ordered+" already preordered + "+candidate.qty+" new = "+after+
+      ", over the cap of "+capUnits+" ("+capPct+"% of "+coming+" inbound). Offer the waitlist or a later shipment."};
+  return {ok:true,ordered:ordered,coming:coming,capUnits:capUnits,after:after,
+    reason:"Within guard: "+after+" of "+capUnits+" cap units ("+coming+" inbound)."};
+}
+/* Coverage per size/width — where the book is already over-committed. */
+function coverage(preorders,inbound){
+  var map={};
+  (inbound||[]).forEach(function(s){var k=keyOf(s.model,s.size,s.width);
+    if(!map[k])map[k]={model:s.model,size:s.size,width:s.width,coming:0,ordered:0};
+    map[k].coming+=s.qty;});
+  (preorders||[]).forEach(function(o){var k=keyOf(o.model,o.size,o.width);
+    if(!map[k])map[k]={model:o.model,size:o.size,width:o.width,coming:0,ordered:0};
+    map[k].ordered+=o.qty;});
+  return Object.keys(map).map(function(k){var r=map[k];
+    r.coveragePct=r.coming?+(r.ordered/r.coming*100).toFixed(0):null;
+    r.over=r.ordered>r.coming;return r;})
+    .sort(function(a,b){return (b.coveragePct==null?999:b.coveragePct)-(a.coveragePct==null?999:a.coveragePct);});
+}
+function updateDraft(row){
+  var model=MODELS[row.model].replace(" (SAMPLE)","");
+  var head="Hi "+row.customer.replace(" Sample","")+" — an update on your "+row.kind+" ("+row.orderId+
+    ") for the "+model+", size "+row.size+" "+row.width+": ";
+  if(row.status==="promised")
+    return head+"your "+(row.qty===1?"pair is":"pairs are")+" reserved from the incoming shipment and we expect to have "+
+      (row.qty===1?"it":"them")+" ready by "+row.promiseDate+". We'll message you the moment "+
+      (row.qty===1?"it ships / is ready for pickup":"they ship / are ready for pickup")+
+      ". [DRAFT — SAMPLE DATA, do not send]";
+  if(row.status==="partial")
+    return head+row.allocated+" of your "+row.qty+" pairs are reserved, expected ready by "+row.promiseDate+
+      ". The remaining "+row.unallocated+" "+(row.unallocated===1?"pair is":"pairs are")+
+      " still queued against the next shipment — you keep your place in line and we'll update you as soon as we have a date. "+
+      "Want the reserved pair(s) first, or everything together? Reply and tell us. [DRAFT — SAMPLE DATA, do not send]";
+  return head+"we don't have a firm date yet — the incoming shipment for your size is fully reserved by earlier orders, "+
+    "and you hold your place in line for the next one. We'll update you the moment a shipment is confirmed. "+
+    "If you'd rather cancel or switch sizes, reply and we'll take care of it. [DRAFT — SAMPLE DATA, do not send]";
+}
+function validatePreorder(input){
+  if(!input||!String(input.customer||"").trim())return {ok:false,reason:"Enter a customer label."};
+  if(MODELS[input.model]==null)return {ok:false,reason:"Pick a model."};
+  if(SIZES.indexOf(input.size)<0)return {ok:false,reason:"Pick a size."};
+  if(WIDTHS.indexOf(input.width)<0)return {ok:false,reason:"Pick a width."};
+  var q=Number(input.qty);
+  if(!isFinite(q)||q<1||q>6||Math.floor(q)!==q)return {ok:false,reason:"Quantity must be a whole number from 1 to 6."};
+  if(CHANNELS[input.channel]==null)return {ok:false,reason:"Pick a channel."};
+  return {ok:true,order:{customer:String(input.customer).trim(),model:Number(input.model),size:input.size,
+    width:input.width,qty:q,channel:Number(input.channel),kind:"preorder",orderedDaysAgo:0}};
+}
+function validateConfig(procDays,capPct){
+  procDays=Number(procDays);capPct=Number(capPct);
+  if(!isFinite(procDays)||procDays<0||procDays>14)return {ok:false,reason:"Processing days must be 0–14."};
+  if(!isFinite(capPct)||capPct<50||capPct>150)return {ok:false,reason:"Cap must be 50–150% of inbound."};
+  return {ok:true,procDays:procDays,capPct:capPct};
+}
+function allocationCsv(result){
+  var rows=[["order_id","customer","kind","channel","model","size","width","qty","allocated","unallocated","status","promise_date","ordered_days_ago"]];
+  result.rows.forEach(function(r){rows.push([r.orderId,r.customer,r.kind,CHANNELS[r.channel],MODELS[r.model],
+    r.size,r.width,r.qty,r.allocated,r.unallocated,r.status,r.promiseDate||"",r.orderedDaysAgo]);});
+  return rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={MODELS:MODELS,SIZES:SIZES,WIDTHS:WIDTHS,CHANNELS:CHANNELS,
+ PREORDERS:PREORDERS,INBOUND:INBOUND,keyOf:keyOf,addDays:addDays,fmtDate:fmtDate,allocate:allocate,
+ guardCheck:guardCheck,coverage:coverage,updateDraft:updateDraft,validatePreorder:validatePreorder,
+ validateConfig:validateConfig,allocationCsv:allocationCsv};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-preorder-";
+ var state={added:[],procDays:2,capPct:100,nextId:200};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function orders(){return PREORDERS.concat(state.added);}
+ function download(name,text,type){var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();
+   setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+ function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+ function render(){
+   save();
+   document.getElementById("procDays").value=state.procDays;
+   document.getElementById("capPct").value=state.capPct;
+   var res=allocate(orders(),INBOUND,state.procDays,new Date());
+   var cov=coverage(orders(),INBOUND);
+   var over=cov.filter(function(c){return c.over;});
+   document.getElementById("cards").innerHTML=
+     "<div class='card'><div class='l'>Open preorders/backorders (SAMPLE)</div><div class='v'>"+res.rows.length+"</div><div class='l'>"+res.unitsOrdered+" pairs ordered</div></div>"+
+     "<div class='card good'><div class='l'>Fully promised</div><div class='v'>"+res.promised+"</div><div class='l'>with a computed promise date</div></div>"+
+     "<div class='card warn'><div class='l'>Partially allocated</div><div class='v'>"+res.partial+"</div><div class='l'>remainder keeps queue place</div></div>"+
+     "<div class='card "+(res.unallocated?"bad":"good")+"'><div class='l'>No allocation yet</div><div class='v'>"+res.unallocated+"</div><div class='l'>honest no-date update drafted</div></div>"+
+     "<div class='card'><div class='l'>Units allocated</div><div class='v'>"+res.unitsAllocated+"/"+res.unitsOrdered+"</div><div class='l'>against sample inbound</div></div>";
+   document.getElementById("guardNote").innerHTML=over.length?
+     "<div class='note'><strong>Oversell guard — already over-committed:</strong> "+over.map(function(c){
+       return esc(MODELS[c.model])+" "+esc(c.size)+" "+esc(c.width)+": "+c.ordered+" ordered vs "+c.coming+
+       " inbound ("+(c.coveragePct==null?"no inbound":c.coveragePct+"%")+")";}).join(" · ")+
+     ". New preorders in these sizes are blocked at the "+state.capPct+"% cap until more inbound is confirmed.</div>":"";
+   document.getElementById("queue").innerHTML=
+     "<div class='tblwrap'><table><tr><th>Queue</th><th>Customer</th><th>Model / size / width</th><th class='n'>Qty</th><th class='n'>Allocated</th><th>Status</th><th>Promise date</th><th>Channel</th></tr>"+
+     res.rows.map(function(r,i){
+       var st=r.status==="promised"?pill("PROMISED","green"):r.status==="partial"?pill("PARTIAL","amber"):pill("QUEUED","red");
+       return "<tr><td>#"+(i+1)+"<br><span class='small'>"+esc(r.orderId)+"</span></td><td>"+esc(r.customer)+
+        "<br><span class='small'>"+esc(r.kind)+" · "+r.orderedDaysAgo+"d ago</span></td><td>"+esc(MODELS[r.model])+
+        "<br>"+esc(r.size)+" "+esc(r.width)+"</td><td class='n'>"+r.qty+"</td><td class='n'>"+r.allocated+
+        (r.unallocated?" <span class='small'>(+"+r.unallocated+" queued)</span>":"")+"</td><td>"+st+"</td><td>"+
+        (r.promiseDate?esc(r.promiseDate)+"<br><span class='small'>in "+r.promiseInDays+"d</span>":"— no date yet")+
+        "</td><td>"+esc(CHANNELS[r.channel])+"</td></tr>";}).join("")+"</table></div>";
+   document.getElementById("drafts").value=res.rows.map(function(r){
+     return "["+r.orderId+" · "+r.status+" · DRAFT]\n"+updateDraft(r);}).join("\n\n");
+   document.getElementById("inbound").innerHTML=
+     "<div class='tblwrap'><table><tr><th>Shipment</th><th>Model / size / width</th><th class='n'>Units</th><th>ETA (SAMPLE)</th><th class='n'>Ordered vs inbound</th><th>Coverage</th></tr>"+
+     INBOUND.map(function(s){
+       var c=cov.filter(function(x){return x.model===s.model&&x.size===s.size&&x.width===s.width;})[0];
+       return "<tr><td>"+esc(s.id)+"<br><span class='small'>"+esc(s.source)+"</span></td><td>"+esc(MODELS[s.model])+
+        "<br>"+esc(s.size)+" "+esc(s.width)+"</td><td class='n'>"+s.qty+"</td><td>"+
+        esc(fmtDate(addDays(new Date(),s.etaInDays)))+"<br><span class='small'>in "+s.etaInDays+"d</span></td>"+
+        "<td class='n'>"+(c?c.ordered+" / "+c.coming:"—")+"</td><td>"+
+        (c&&c.over?pill((c.coveragePct==null?"NO INBOUND":c.coveragePct+"% OVER"),"red")
+          :pill((c?c.coveragePct:0)+"%","green"))+"</td></tr>";}).join("")+"</table></div>"+
+     (res.leftover.length?"<p class='small'><strong>Inbound left after allocation:</strong> "+res.leftover.map(function(l){
+       var p=l.key.split("|");return esc(MODELS[Number(p[0])])+" "+esc(p[1])+" "+esc(p[2])+" × "+l.qtyLeft+" ("+esc(l.inboundId)+")";
+       }).join(" · ")+"</p>":"");
+ }
+ function fill(id,items,values){document.getElementById(id).innerHTML=items.map(function(t,i){
+   return "<option value='"+esc(values?values[i]:i)+"'>"+esc(t)+"</option>";}).join("");}
+ fill("newModel",MODELS);fill("newSize",SIZES,SIZES);fill("newWidth",WIDTHS,WIDTHS);fill("newChannel",CHANNELS);
+ document.getElementById("applyCfg").onclick=function(){
+   var r=validateConfig(document.getElementById("procDays").value,document.getElementById("capPct").value);
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   state.procDays=r.procDays;state.capPct=r.capPct;
+   document.getElementById("msg").textContent="Applied: +"+r.procDays+" processing days, cap "+r.capPct+"% (saved locally).";render();};
+ document.getElementById("addOrder").onclick=function(){
+   var v=validatePreorder({customer:document.getElementById("newCustomer").value,
+     model:document.getElementById("newModel").value,size:document.getElementById("newSize").value,
+     width:document.getElementById("newWidth").value,qty:document.getElementById("newQty").value,
+     channel:document.getElementById("newChannel").value});
+   if(!v.ok){document.getElementById("msg").textContent=v.reason;return;}
+   var g=guardCheck(orders(),INBOUND,v.order,state.capPct);
+   if(!g.ok){document.getElementById("msg").textContent=g.reason;return;}
+   v.order.id="PO-C"+(state.nextId++);state.added.push(v.order);
+   document.getElementById("newCustomer").value="";
+   document.getElementById("msg").textContent="Added "+v.order.id+". "+g.reason;render();};
+ document.getElementById("exportCsv").onclick=function(){
+   download("preorder-allocations-SAMPLE.csv",allocationCsv(allocate(orders(),INBOUND,state.procDays,new Date())),"text/csv");};
+ document.getElementById("exportMd").onclick=function(){
+   var res=allocate(orders(),INBOUND,state.procDays,new Date());
+   download("preorder-update-drafts-SAMPLE.md","# Preorder update drafts (SAMPLE — do not send)\n\n"+
+     res.rows.map(function(r){return "## "+r.orderId+" · "+r.status+"\n\n"+updateDraft(r);}).join("\n\n"),"text/markdown");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={added:[],procDays:2,capPct:100,nextId:200};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+</script></body></html>

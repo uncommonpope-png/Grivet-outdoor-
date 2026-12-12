@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FBA Prep QC Station — Grivet Outdoors Warehouse Systems (SAMPLE)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:.2em 0;font-size:1.7rem}h2{font-size:1.3rem}h3{font-size:1.1rem}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.05em}
+main{max-width:1080px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea{width:100%;min-height:52px;font:inherit;padding:10px;border:2px solid #9aa79f;border-radius:10px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+button{min-height:54px;font:inherit;font-weight:750;padding:12px 20px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#14342B}button.orange{background:#E86A2C;border-color:#E86A2C}
+button.pass{background:#1E7A46;border-color:#1E7A46}button.fail{background:#B3261E;border-color:#B3261E}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.tabs button[aria-selected=true]{background:#E86A2C;border-color:#E86A2C}
+.step{border:2px solid #ddd6c9;border-radius:14px;padding:16px;margin:14px 0}
+.step.is-pass{border-color:#1E7A46;background:#EAF6EF}.step.is-fail{border-color:#B3261E;background:#FDECEA}
+.step.is-na{border-color:#9aa79f;background:#f1efe9}
+.crit{color:#B3261E;font-weight:850}.minor{color:#B7791F;font-weight:850}
+.warn{border-left:8px solid #B7791F;background:#FFF6E0;padding:12px 16px;border-radius:8px}
+.bad{border-left:8px solid #B3261E;background:#FDECEA;padding:12px 16px;border-radius:8px}
+.good{border-left:8px solid #1E7A46;background:#EAF6EF;padding:12px 16px;border-radius:8px}
+.verdict{font-size:1.6rem;font-weight:900}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.photo{border:2px dashed #9aa79f;border-radius:12px;padding:12px}.photo img{max-width:100%;max-height:220px;border-radius:8px;display:block;margin-top:8px}
+small{color:#4c5a52}footer{padding:24px;text-align:center;color:#4c5a52}
+@media print{header .noprint,.tabs,.noprint,footer{display:none!important}body{background:#fff}.card{border:none}}
+
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}td,th{padding:8px 6px;font-size:15px}}
+</style></head><body>
+<header>
+<div class="noprint"><a href="../index.html">← All systems</a></div>
+<div>GRIVET OUTDOORS — Warehouse Systems</div>
+<h1>FBA Prep QC Station</h1>
+<span class="badge">SAMPLE DATA</span>
+<p>Cartons roll up into shipments; every carton carries a box-content checklist, a label checklist, and a prep time/cost record. Amazon ended US FBA prep &amp; labeling on Jan 1, 2026 — the seller now does all prep. This station makes every carton prove it: checklist, photo evidence, corrective action on any fail, sign-off that a critical fail physically blocks.</p>
+</header>
+<main>
+<div class="card warn"><strong>Verify the exact limits in Seller Central before go-live.</strong>
+<p>Carton limits encoded here (≤ 50 lb, longest side ≤ 25 in unless a single oversize unit) and the prep steps below follow standard FBA requirements as reported after the Jan 2026 change. Amazon's rules change; Grivet's Seller Central account is the authority. Unprepped units can lose reimbursement eligibility and draw inbound defect fees — that is the cost this station exists to prevent.</p></div>
+
+<div class="card"><label>SAMPLE labor rate for prep costing ($ / hour) — SAMPLE ONLY, not a Grivet wage or price</label>
+<input id="labor-rate" type="number" min="0" step="0.25" value="18" onchange="setSampleRate(this.value)">
+<small>Used only to turn prep minutes into a SAMPLE cost per unit / carton / shipment so the team can see where prep time goes. Replace with Grivet's real loaded rate before any live use.</small></div>
+
+<nav class="tabs noprint" aria-label="Views">
+<button id="tab-station" aria-selected="true" onclick="showView('station')">QC station</button>
+<button id="tab-shipments" aria-selected="false" onclick="showView('shipments')">Shipment builder</button>
+<button id="tab-log" aria-selected="false" onclick="showView('log')">Prep log</button>
+<button id="tab-defects" aria-selected="false" onclick="showView('defects')">Defects &amp; inbound planner</button>
+</nav>
+
+<section id="view-station" class="card">
+<h2>1 · Start a carton session</h2>
+<div class="grid">
+<div><label>SKU (SAMPLE)</label><input id="s-sku" value="GRV-HOKA-CLIF10-M105-BLK"></div>
+<div><label>ASIN (SAMPLE)</label><input id="s-asin" value="B0SAMPLE01"></div>
+<div><label>Product (SAMPLE)</label><input id="s-product" value="Hoka Clifton 10 — Men's 10.5 M — Black/White"></div>
+<div><label>Units in carton</label><input id="s-units" type="number" min="1" step="1" value="12"></div>
+<div><label>Destination FC (SAMPLE)</label><select id="s-fc"><option>MEM1 (SAMPLE)</option><option>BNA2 (SAMPLE)</option><option>ATL6 (SAMPLE)</option><option>DFW7 (SAMPLE)</option></select></div>
+<div><label>Carton ID</label><input id="s-carton" value=""></div>
+</div>
+<button class="orange" onclick="startSession()">Start carton session</button>
+<div id="session"></div>
+</section>
+
+<section id="view-shipments" class="card" hidden>
+<h2>Shipment builder — group cartons into one FBA shipment</h2>
+<p>Assign signed-off cartons from the prep log. A carton can sit in only one shipment (assigning moves it). The shipment verdict is computed from every carton's status: any FAIL blocks the shipment, any unsigned / in-progress carton holds it, minor warnings carry through. Verify shipment, box-content, and label requirements in Seller Central before go-live.</p>
+<div class="grid">
+<div><label>Shipment ID (SAMPLE)</label><input id="sh-id" value=""></div>
+<div><label>Shipment name (SAMPLE)</label><input id="sh-name" value="SAMPLE FBA shipment"></div>
+<div><label>Destination FC (SAMPLE)</label><select id="sh-fc"><option>MEM1 (SAMPLE)</option><option>BNA2 (SAMPLE)</option><option>ATL6 (SAMPLE)</option><option>DFW7 (SAMPLE)</option></select></div>
+<div><label>Carrier (SAMPLE)</label><input id="sh-carrier" value="SAMPLE carrier"></div>
+</div>
+<button class="orange" onclick="createShipment()">Create shipment</button>
+<button class="alt" onclick="exportShipments()">⬇ Export shipments (JSON)</button>
+<div id="shipments"></div>
+</section>
+
+<section id="view-log" class="card" hidden>
+<h2>Prep log</h2>
+<label for="f-verdict">Filter by verdict</label>
+<select id="f-verdict" onchange="renderLog()"><option value="">All</option><option value="PASS">PASS</option><option value="PASS_WITH_WARNINGS">PASS WITH WARNINGS</option><option value="FAIL">FAIL / BLOCKED</option><option value="IN_PROGRESS">In progress</option></select>
+<div id="log"></div>
+<button class="alt noprint" onclick="exportLog()">⬇ Export prep log (JSON)</button>
+<button class="alt noprint" onclick="window.print()">🖨 Print summary</button>
+<button class="alt noprint" onclick="resetSamples()">Reset to seeded SAMPLE sessions</button>
+</section>
+
+<section id="view-defects" class="card" hidden>
+<h2>Prep defect Pareto — what actually fails</h2>
+<p>Counted from the prep log: every failed checklist step, failed label check, and box-content mismatch. Fix the top bar first — it is where defect fees and rework concentrate. SAMPLE log until real sessions accumulate.</p>
+<div id="pareto"></div>
+<h2>Inbound shipment planner</h2>
+<p>Plan the shipment before building it: how many cartons, how many pallets, and where Amazon-style split rules (SAMPLE limits — verify in Seller Central) force the shipment to break into pieces.</p>
+<div class="grid">
+<div><label>Total units to ship</label><input id="ip-units" type="number" min="1" step="1" value="480" onchange="renderDefects()"></div>
+<div><label>Units per carton</label><input id="ip-percarton" type="number" min="1" step="1" value="12" onchange="renderDefects()"></div>
+<div><label>Carton weight (lb, measured SAMPLE)</label><input id="ip-weight" type="number" min="0" step="0.5" value="28" onchange="renderDefects()"></div>
+<div><label>Carton longest side (in)</label><input id="ip-side" type="number" min="0" step="0.5" value="24" onchange="renderDefects()"></div>
+<div><label>Cartons per pallet (SAMPLE)</label><input id="ip-perpallet" type="number" min="1" step="1" value="20" onchange="renderDefects()"></div>
+<div><label>Max cartons per shipment (SAMPLE split rule)</label><input id="ip-maxcartons" type="number" min="1" step="1" value="30" onchange="renderDefects()"></div>
+</div>
+<div id="inboundPlan"></div>
+</section>
+</main>
+<footer>Prototype with SAMPLE data only. Not connected to Amazon Seller Central or any Grivet system. Nothing is shipped or labeled from this page.</footer>
+
+<script>
+"use strict";
+/*PURE-START*/
+/* ===== Pure QC logic — no DOM, no storage. Tested in Node. ===== */
+const CARTON_MAX_WEIGHT_LB = 50;   // standard FBA carton limit — verify in Seller Central
+const CARTON_MAX_SIDE_IN = 25;     // standard FBA longest-side limit — verify in Seller Central
+const STEPS = [
+  { id:"count_match",    critical:true,  allowNA:false, label:"Unit count matches the shipment plan",
+    help:"Count every pair. A short/over carton creates stranded inventory and reimbursement fights." },
+  { id:"packaging",      critical:true,  allowNA:false, label:"Shoebox intact (or poly-bagged) — nothing exposed",
+    help:"Footwear must be boxed or poly-bagged with no exposed product. Crushed/wet shoeboxes fail." },
+  { id:"fnsku_applied",  critical:true,  allowNA:false, label:"FNSKU label applied to every unit",
+    help:"Since Jan 1, 2026 Amazon no longer labels for US sellers — reseller FNSKU is on Grivet. One label per unit, correct size/color/condition." },
+  { id:"fnsku_scannable",critical:true,  allowNA:false, label:"FNSKU scans cleanly (test-scan one unit per size)",
+    help:"Smudged, curved-over-edge, or low-contrast labels fail at the FC and draw defect fees." },
+  { id:"mfr_barcode_covered", critical:true, allowNA:false, label:"Manufacturer barcode fully covered",
+    help:"The FNSKU must cover the UPC/EAN so Amazon never scans the wrong identity." },
+  { id:"suffocation",    critical:true,  allowNA:true,  label:"Suffocation warning on poly-bags (if poly-bagged)",
+    help:"Required on poly-bags that can fit over a head. Mark N/A only when units are in shoeboxes with no poly-bag." },
+  { id:"carton_limits",  critical:true,  allowNA:false, label:"Carton weight & dimensions within limits",
+    help:"Enter the measured weight and longest side below — the station checks them against the limits." },
+  { id:"box_label",      critical:true,  allowNA:false, label:"FBA box label applied, flat, scannable, not on a seam",
+    help:"One box label per carton, matching this carton ID in the shipment." },
+  { id:"pallet",         critical:false, allowNA:true,  label:"Pallet requirements (if palletized)",
+    help:"Standard pallet, no overhang, stretch-wrapped, pallet labels on the sides Amazon requires. N/A for parcel cartons." },
+  { id:"sealed_fill",    critical:false, allowNA:false, label:"Carton sealed properly with void fill — no crush, no rattle",
+    help:"H-tape the seams; shoeboxes should not shift or crush in transit." }
+];
+function cartonCheck(weightLb, longestSideIn){
+  const problems = [];
+  const w = Number(weightLb), d = Number(longestSideIn);
+  if (!(w > 0)) problems.push("Enter the measured carton weight.");
+  else if (w > CARTON_MAX_WEIGHT_LB) problems.push("Carton is " + w + " lb — over the " + CARTON_MAX_WEIGHT_LB + " lb limit. Split the carton.");
+  if (!(d > 0)) problems.push("Enter the longest carton side.");
+  else if (d > CARTON_MAX_SIDE_IN) problems.push("Longest side is " + d + " in — over the " + CARTON_MAX_SIDE_IN + " in limit (single-oversize-unit exception aside). Use a smaller carton.");
+  return { ok: problems.length === 0, problems };
+}
+/* stepStates: {stepId: "pass"|"fail"|"na"|undefined}
+   verdict: IN_PROGRESS | FAIL | PASS_WITH_WARNINGS | PASS */
+function computeVerdict(stepStates){
+  const unanswered = [], criticalFails = [], minorFails = [];
+  for (const s of STEPS){
+    const v = stepStates[s.id];
+    if (!v) unanswered.push(s.id);
+    else if (v === "fail") (s.critical ? criticalFails : minorFails).push(s.id);
+    else if (v === "na" && !s.allowNA) criticalFails.push(s.id); // N/A where not allowed counts as a critical fail
+  }
+  let verdict;
+  if (criticalFails.length) verdict = "FAIL";
+  else if (unanswered.length) verdict = "IN_PROGRESS";
+  else if (minorFails.length) verdict = "PASS_WITH_WARNINGS";
+  else verdict = "PASS";
+  return { verdict, unanswered, criticalFails, minorFails,
+           canSignOff: verdict === "PASS" || verdict === "PASS_WITH_WARNINGS" };
+}
+const VERDICT_LABELS = { PASS:"PASS", PASS_WITH_WARNINGS:"PASS WITH WARNINGS",
+  FAIL:"FAIL — BLOCKED", IN_PROGRESS:"IN PROGRESS" };
+
+/* ===== Box contents, labels, prep cost, shipment rollup (pure) ===== */
+const LABEL_CHECKS = [
+  { id:"fnsku", allowNA:false, label:"FNSKU label on every unit",
+    help:"One scannable FNSKU per unit, matching exact size/color/condition; manufacturer barcode covered. Verify label specs in Seller Central." },
+  { id:"carton_label", allowNA:false, label:"FBA carton (box) label",
+    help:"One FBA box label per carton, flat, scannable, not on a seam, matching this carton in the shipment plan. Verify in Seller Central." },
+  { id:"carrier_label", allowNA:false, label:"Carrier shipping label",
+    help:"Carrier label applied and scannable, not covering the FBA carton label. Verify carrier/FC routing in Seller Central." },
+  { id:"suffocation_warning", allowNA:true, label:"Suffocation warning on poly-bags",
+    help:"Required where units are poly-bagged in bags that can fit over a head. N/A only when nothing is poly-bagged. Verify wording/size in Seller Central." }
+];
+function checkLabels(labels, opts){
+  labels = labels || {};
+  const polybagged = !!(opts && opts.polybagged);
+  const blockers = [], incomplete = [];
+  for (const c of LABEL_CHECKS){
+    const v = labels[c.id];
+    if (!v) incomplete.push(c.id);
+    else if (v === "fail") blockers.push(c.id);
+    else if (v === "na"){
+      if (c.id === "suffocation_warning"){ if (polybagged) blockers.push(c.id); }
+      else blockers.push(c.id);           // N/A on a required label is a blocker
+    }
+    else if (v !== "pass") incomplete.push(c.id);
+  }
+  const status = blockers.length ? "blocked" : incomplete.length ? "incomplete" : "ok";
+  return { ok: status === "ok", status, blockers, incomplete, polybagged };
+}
+function checkBoxContents(lines, declaredUnits){
+  const problems = [], mismatches = [], incompleteSet = new Set();
+  let totalExpected = 0, totalCounted = 0;
+  if (!Array.isArray(lines) || !lines.length){
+    return { ok:false, status:"incomplete", totalExpected:0, totalCounted:0,
+             mismatches, incomplete:[0], problems:["Add at least one box-content line."] };
+  }
+  lines.forEach((l, i) => {
+    const exp = Number(l && l.expectedQty);
+    const raw = l ? l.countedQty : "";
+    const cnt = (raw === "" || raw === null || raw === undefined) ? NaN : Number(raw);
+    if (!String((l && l.sku) || "").trim()){ incompleteSet.add(i); problems.push("Line " + (i+1) + ": enter the SKU."); }
+    if (!(Number.isInteger(exp) && exp > 0)){ incompleteSet.add(i); problems.push("Line " + (i+1) + ": expected quantity must be a positive whole number."); }
+    else totalExpected += exp;
+    if (Number.isNaN(cnt)){ incompleteSet.add(i); problems.push("Line " + (i+1) + ": enter the counted quantity."); }
+    else if (!(Number.isInteger(cnt) && cnt >= 0)){ incompleteSet.add(i); problems.push("Line " + (i+1) + ": counted quantity must be a whole number, 0 or more."); }
+    else {
+      totalCounted += cnt;
+      if (Number.isInteger(exp) && exp > 0 && cnt !== exp)
+        mismatches.push({ index:i, sku:String(l.sku || ""), expectedQty:exp, countedQty:cnt, diff:cnt - exp });
+    }
+  });
+  const declared = Number(declaredUnits);
+  if (declared > 0 && totalExpected > 0 && totalExpected !== declared)
+    mismatches.push({ index:-1, sku:"(contents total vs declared units)", expectedQty:declared,
+                      countedQty:totalExpected, diff:totalExpected - declared });
+  const incomplete = [...incompleteSet];
+  const status = mismatches.length ? "mismatch" : (incomplete.length || problems.length) ? "incomplete" : "ok";
+  return { ok: status === "ok", status, totalExpected, totalCounted, mismatches, incomplete, problems };
+}
+function round2(x){ return Math.round(Number(x) * 100) / 100; }
+function prepCost(input){
+  input = input || {};
+  const minutes = Number(input.minutes), units = Number(input.units), rate = Number(input.ratePerHour);
+  const problems = [];
+  if (!(minutes > 0)) problems.push("Enter prep minutes for this carton.");
+  if (!(units > 0)) problems.push("Units must be more than 0.");
+  if (!(rate >= 0)) problems.push("Enter the SAMPLE labor rate ($/hour).");
+  const laborCost = problems.length ? null : round2(minutes / 60 * rate);
+  return { ok: !problems.length, minutes, units, ratePerHour:rate, laborCost,
+           costPerUnit: laborCost === null ? null : round2(laborCost / units), problems };
+}
+function shipmentCost(cartons, ratePerHour){
+  cartons = Array.isArray(cartons) ? cartons : [];
+  let totalMinutes = 0, totalUnits = 0; const missingTime = [];
+  for (const c of cartons){
+    totalUnits += Number(c.units) || 0;
+    if (Number(c.prepMinutes) > 0) totalMinutes += Number(c.prepMinutes);
+    else missingTime.push(c.id);
+  }
+  const rate = Number(ratePerHour);
+  const laborCost = (rate >= 0 && totalMinutes > 0) ? round2(totalMinutes / 60 * rate) : (rate >= 0 ? 0 : null);
+  return { cartonCount:cartons.length, totalMinutes, totalUnits, missingTime, ratePerHour:rate,
+           laborCost,
+           costPerCarton: laborCost === null || !cartons.length ? null : round2(laborCost / cartons.length),
+           costPerUnit: laborCost === null || !totalUnits ? null : round2(laborCost / totalUnits) };
+}
+/* Overall carton verdict: steps + box contents + labels all gate sign-off. */
+function computeCartonVerdict(session){
+  session = session || {};
+  const step = computeVerdict(session.steps || {});
+  const contents = checkBoxContents(session.contents, session.units);
+  const labels = checkLabels(session.labels, { polybagged: session.polybagged });
+  let verdict;
+  if (step.criticalFails.length || contents.status === "mismatch" || labels.status === "blocked") verdict = "FAIL";
+  else if (step.unanswered.length || contents.status !== "ok" || labels.status !== "ok") verdict = "IN_PROGRESS";
+  else if (step.minorFails.length) verdict = "PASS_WITH_WARNINGS";
+  else verdict = "PASS";
+  return { verdict, step, contents, labels,
+           canSignOff: verdict === "PASS" || verdict === "PASS_WITH_WARNINGS" };
+}
+/* A passing-but-unsigned carton still holds its shipment. */
+function cartonShipmentStatus(session){
+  const r = computeCartonVerdict(session);
+  if ((r.verdict === "PASS" || r.verdict === "PASS_WITH_WARNINGS") && !session.signedOff) return "IN_PROGRESS";
+  return r.verdict;
+}
+function shipmentVerdict(cartons){
+  cartons = Array.isArray(cartons) ? cartons : [];
+  const statuses = cartons.map(c => ({ id:c.id, status:cartonShipmentStatus(c) }));
+  const counts = { PASS:0, PASS_WITH_WARNINGS:0, FAIL:0, IN_PROGRESS:0 };
+  statuses.forEach(x => { counts[x.status] = (counts[x.status] || 0) + 1; });
+  let verdict;
+  if (!cartons.length) verdict = "IN_PROGRESS";
+  else if (counts.FAIL) verdict = "FAIL";
+  else if (counts.IN_PROGRESS) verdict = "IN_PROGRESS";
+  else if (counts.PASS_WITH_WARNINGS) verdict = "PASS_WITH_WARNINGS";
+  else verdict = "PASS";
+  return { verdict, statuses, counts, cartonCount:cartons.length,
+           totalUnits: cartons.reduce((a,c) => a + (Number(c.units) || 0), 0),
+           totalWeightLb: round2(cartons.reduce((a,c) => a + (Number(c.weightLb) || 0), 0)),
+           canShip: verdict === "PASS" || verdict === "PASS_WITH_WARNINGS" };
+}
+/* Pure assignment: a carton lives in at most one shipment; assigning moves it. */
+function assignCartonToShipment(shipments, shipmentId, cartonId){
+  const list = (Array.isArray(shipments) ? shipments : []).map(sh =>
+    Object.assign({}, sh, { cartonIds:(sh.cartonIds || []).filter(id => id !== cartonId) }));
+  const target = list.find(sh => sh.id === shipmentId);
+  if (target) target.cartonIds = target.cartonIds.concat([cartonId]);
+  return list;
+}
+
+/* ===== Defect Pareto + inbound shipment planner (pure) ===== */
+function defectPareto(sessions){
+  var counts={}, totalDefects=0, sessionsWithDefects=0;
+  (sessions||[]).forEach(function(s){
+    var mine=0;
+    STEPS.forEach(function(step){
+      if(s.steps&&s.steps[step.id]==="fail"){
+        counts[step.id]=(counts[step.id]||0)+1; mine++; }
+      else if(s.steps&&s.steps[step.id]==="na"&&!step.allowNA){
+        counts[step.id+" (illegal N/A)"]=(counts[step.id+" (illegal N/A)"]||0)+1; mine++; }
+    });
+    LABEL_CHECKS.forEach(function(c){
+      if(s.labels&&s.labels[c.id]==="fail"){
+        counts["label:"+c.id]=(counts["label:"+c.id]||0)+1; mine++; }
+    });
+    var contents=checkBoxContents(s.contents||[],s.units);
+    if(contents.status==="mismatch"){
+      counts["box_contents_mismatch"]=(counts["box_contents_mismatch"]||0)+1; mine++; }
+    if(mine)sessionsWithDefects++;
+    totalDefects+=mine;
+  });
+  var labels={};
+  STEPS.forEach(function(s){labels[s.id]=s.label;labels[s.id+" (illegal N/A)"]=s.label+" (marked N/A where not allowed)";});
+  LABEL_CHECKS.forEach(function(c){labels["label:"+c.id]="Label: "+c.label;});
+  labels["box_contents_mismatch"]="Box contents mismatch vs declared units";
+  var cumulative=0;
+  var rows=Object.keys(counts).map(function(id){
+    return{id:id,label:labels[id]||id,count:counts[id]};})
+    .sort(function(a,b){return b.count-a.count;})
+    .map(function(r){
+      var share=totalDefects?r.count/totalDefects*100:0;
+      cumulative+=share;
+      return{id:r.id,label:r.label,count:r.count,
+        sharePct:Math.round(share*10)/10,
+        cumulativePct:Math.round(cumulative*10)/10};});
+  var total=(sessions||[]).length;
+  return{rows:rows,totalDefects:totalDefects,totalSessions:total,
+    sessionsWithDefects:sessionsWithDefects,
+    defectSessionPct:total?Math.round(sessionsWithDefects/total*1000)/10:0,
+    topDefect:rows.length?rows[0]:null};
+}
+/* Inbound plan: cartons -> pallets -> shipment splits. Limits are SAMPLE
+   planning defaults; carton weight/side reuse the station's FBA limits. */
+function inboundPlan(opts){
+  opts=opts||{};
+  var units=Math.floor(Number(opts.units)||0);
+  var perCarton=Math.floor(Number(opts.unitsPerCarton)||0);
+  var perPallet=Math.max(1,Math.floor(Number(opts.cartonsPerPallet)||20));
+  var maxCartons=Math.max(1,Math.floor(Number(opts.maxCartonsPerShipment)||30));
+  var problems=[];
+  if(!(units>0))problems.push("Enter total units to ship.");
+  if(!(perCarton>0))problems.push("Enter units per carton.");
+  var carton=cartonCheck(opts.cartonWeightLb,opts.cartonLongestSideIn);
+  if(!carton.ok)problems=problems.concat(carton.problems);
+  if(problems.length)return{ok:false,problems:problems};
+  var cartons=Math.ceil(units/perCarton);
+  var lastCartonUnits=units-(cartons-1)*perCarton;
+  var pallets=Math.ceil(cartons/perPallet);
+  var shipments=[];
+  var remainingCartons=cartons, remainingUnits=units, n=1;
+  while(remainingCartons>0){
+    var c=Math.min(maxCartons,remainingCartons);
+    var u=n===Math.ceil(cartons/maxCartons)?remainingUnits:Math.min(remainingUnits,c*perCarton);
+    shipments.push({shipment:n,cartons:c,units:u,
+      pallets:Math.ceil(c/perPallet),
+      estWeightLb:round2(c*(Number(opts.cartonWeightLb)||0))});
+    remainingCartons-=c; remainingUnits-=u; n++;
+  }
+  var warnings=[];
+  if(lastCartonUnits<perCarton)
+    warnings.push("Last carton is partial ("+lastCartonUnits+" of "+perCarton+" units) — box-content info must say so, or rebalance units across cartons.");
+  if(shipments.length>1)
+    warnings.push("SAMPLE split rule ("+maxCartons+" cartons/shipment) breaks this into "+shipments.length+" shipments — each needs its own labels, box-content, and carrier pickup. Verify the real split rules in Seller Central.");
+  if(pallets>1)
+    warnings.push(pallets+" pallets at "+perPallet+" cartons/pallet (SAMPLE) — confirm pallet height/weight/label rules per destination FC in Seller Central.");
+  return{ok:true,units:units,unitsPerCarton:perCarton,cartons:cartons,
+    lastCartonUnits:lastCartonUnits,pallets:pallets,shipments:shipments,
+    totalWeightLb:round2(cartons*(Number(opts.cartonWeightLb)||0)),
+    warnings:warnings};
+}
+/*PURE-END*/
+
+/* ===== App state / UI ===== */
+const LS_KEY = "grivet-fba-prep-qc-log";
+const LS_SHIP = "grivet-fba-prep-qc-shipments";
+let sampleRate = 18; // SAMPLE labor rate $/hour — demo costing only
+const PHOTO_SLOTS = ["Carton exterior + box label","FNSKU close-up","Units inside carton","Sealed carton on scale"];
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function seedLog(){
+  const allPass = {}; STEPS.forEach(s => allPass[s.id] = "pass"); allPass.suffocation = "na"; allPass.pallet = "na";
+  const warn = Object.assign({}, allPass, { sealed_fill:"fail" });
+  const blocked = Object.assign({}, allPass, { fnsku_scannable:"fail" });
+  const okLabels = { fnsku:"pass", carton_label:"pass", carrier_label:"pass", suffocation_warning:"na" };
+  const mk = (id, over) => Object.assign({ id, sku:"GRV-SAMPLE", asin:"B0SAMPLE", product:"SAMPLE product",
+    units:12, fc:"MEM1 (SAMPLE)", operator:"SAMPLE operator", signedOff:true, polybagged:false,
+    labels:Object.assign({}, okLabels), prepMinutes:24, startedAt:"2026-12-11T08:30:00",
+    at:"2026-12-11T09:00:00", photos:[], notes:{}, corrective:{}, attempts:{} }, over);
+  const s1 = mk("SAMPLE-CARTON-001",{sku:"GRV-HOKA-CLIF10-M105-BLK",product:"Hoka Clifton 10 — Men's 10.5 M — Black/White",steps:allPass,weightLb:28,longestSideIn:24,prepMinutes:24,contents:[{sku:"GRV-HOKA-CLIF10-M105-BLK",description:"Hoka Clifton 10 — Men's 10.5 M — Black/White (SAMPLE)",expectedQty:12,countedQty:12}]});
+  const s2 = mk("SAMPLE-CARTON-002",{sku:"GRV-BRKS-GHOST16-W09-GRY",product:"Brooks Ghost 16 — Women's 9 W — Grey/Blue",units:10,steps:warn,weightLb:24,longestSideIn:23,prepMinutes:20,
+    contents:[{sku:"GRV-BRKS-GHOST16-W09-GRY",description:"Brooks Ghost 16 — Women's 9 W — Grey/Blue (SAMPLE)",expectedQty:10,countedQty:10}],
+    notes:{sealed_fill:"Void fill light on one side — noted, carton still rigid."}});
+  const s3 = mk("SAMPLE-CARTON-003",{sku:"GRV-ON-CLOUD-M085-WHT",product:"On Cloudsurfer — Men's 8.5 M — White/Sand",units:14,steps:blocked,weightLb:31,longestSideIn:24,signedOff:false,prepMinutes:35,
+    labels:{fnsku:"fail",carton_label:"pass",carrier_label:"pass",suffocation_warning:"na"},
+    contents:[{sku:"GRV-ON-CLOUD-M085-WHT",description:"On Cloudsurfer — Men's 8.5 M — White/Sand (SAMPLE)",expectedQty:14,countedQty:14}],
+    notes:{fnsku_scannable:"Labels printed light — test scan failed on 3 units."},
+    corrective:{fnsku_scannable:"Reprint FNSKU labels at higher contrast, re-label all 14 units, test-scan again."}});
+  [s1,s2,s3].forEach(s => s.verdict = computeCartonVerdict(s).verdict);
+  return [s3, s2, s1];
+}
+function normalizeSession(s){
+  if (!Array.isArray(s.contents) || !s.contents.length)
+    s.contents = [{ sku:s.sku || "", description:s.product || "", expectedQty:Number(s.units) || 0,
+                    countedQty: s.signedOff ? (Number(s.units) || 0) : "" }];
+  if (!s.labels) s.labels = { fnsku:(s.steps||{}).fnsku_applied || "", carton_label:(s.steps||{}).box_label || "",
+                              carrier_label: s.signedOff ? "pass" : "", suffocation_warning:(s.steps||{}).suffocation || "" };
+  if (s.polybagged === undefined) s.polybagged = false;
+  if (s.prepMinutes === undefined) s.prepMinutes = "";
+  s.verdict = computeCartonVerdict(s).verdict;
+  return s;
+}
+function loadLog(){ try{ const q = JSON.parse(localStorage.getItem(LS_KEY)); if (Array.isArray(q) && q.length) return q.map(normalizeSession); }catch(e){} return seedLog(); }
+function seedShipments(){ return [{ id:"SAMPLE-SHIP-001", name:"SAMPLE FBA shipment — Hoka + Brooks", fc:"MEM1 (SAMPLE)",
+  carrier:"SAMPLE carrier", cartonIds:["SAMPLE-CARTON-001","SAMPLE-CARTON-002"], createdAt:"2026-12-11T09:15:00" }]; }
+function loadShipments(){ try{ const q = JSON.parse(localStorage.getItem(LS_SHIP)); if (Array.isArray(q)) return q; }catch(e){} return seedShipments(); }
+function saveShipments(){ try{ localStorage.setItem(LS_SHIP, JSON.stringify(shipments)); }catch(e){ alert("Could not save shipments: " + e.message); } }
+function saveLog(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(log)); }catch(e){ alert("Could not save to localStorage: " + e.message); } }
+let log = loadLog(); saveLog();
+let shipments = loadShipments(); saveShipments();
+let active = null;             // session being worked
+const photoURLs = {};          // slot -> object URL (session only, never stored)
+
+document.getElementById("s-carton").value = "SAMPLE-CARTON-" + String(log.length + 1).padStart(3,"0");
+document.getElementById("sh-id").value = "SAMPLE-SHIP-" + String(shipments.length + 1).padStart(3,"0");
+
+function setSampleRate(v){ sampleRate = Number(v); if (!(sampleRate >= 0)) sampleRate = 0; renderSession(); renderShipments(); renderLog(); }
+function money(x){ return x === null || x === undefined || Number.isNaN(Number(x)) ? "—" : "$" + Number(x).toFixed(2); }
+function showView(name){
+  ["station","shipments","log","defects"].forEach(n => {
+    document.getElementById("view-"+n).hidden = n !== name;
+    document.getElementById("tab-"+n).setAttribute("aria-selected", n === name);
+  });
+  if (name === "log") renderLog();
+  if (name === "shipments") renderShipments();
+  if (name === "defects") renderDefects();
+}
+function startSession(){
+  const v = id => document.getElementById(id).value.trim();
+  if (!v("s-sku") || !v("s-asin") || !v("s-carton")){ alert("Enter SKU, ASIN, and carton ID (SAMPLE values are fine)."); return; }
+  if (!(Number(v("s-units")) > 0)){ alert("Enter the number of units in the carton."); return; }
+  if (log.some(s => s.id === v("s-carton"))){ alert("That carton ID is already in the prep log — use a new one."); return; }
+  active = { id:v("s-carton"), sku:v("s-sku"), asin:v("s-asin"), product:v("s-product"),
+    units:Number(v("s-units")), fc:v("s-fc"), steps:{}, notes:{}, corrective:{}, attempts:{},
+    photos:[], weightLb:"", longestSideIn:"", operator:"", signedOff:false, polybagged:false,
+    labels:{}, prepMinutes:"", startedAt:new Date().toISOString(),
+    contents:[{ sku:v("s-sku"), description:v("s-product"), expectedQty:Number(v("s-units")), countedQty:"" }],
+    at:new Date().toISOString(), verdict:"IN_PROGRESS" };
+  Object.keys(photoURLs).forEach(k => { URL.revokeObjectURL(photoURLs[k]); delete photoURLs[k]; });
+  renderSession();
+  document.getElementById("session").scrollIntoView({behavior:"smooth"});
+}
+function setStep(id, value){
+  if (id === "carton_limits" && value === "pass"){
+    const check = cartonCheck(active.weightLb, active.longestSideIn);
+    if (!check.ok){ alert("Cannot pass carton limits:\n" + check.problems.join("\n")); return; }
+  }
+  active.steps[id] = value;
+  if (value === "fail" && !active.corrective[id]) active.corrective[id] = "";
+  renderSession();
+}
+function recheck(id){
+  const fix = (document.getElementById("fix-"+id)?.value || "").trim();
+  if (!fix){ alert("Write the corrective action first — what was fixed, then re-check."); return; }
+  active.corrective[id] = fix;
+  active.attempts[id] = (active.attempts[id] || 1) + 1;
+  delete active.steps[id];               // back to unanswered: must be judged again
+  renderSession();
+}
+function photoPicked(slot, input){
+  const f = input.files && input.files[0]; if (!f || !active) return;
+  if (photoURLs[slot]) URL.revokeObjectURL(photoURLs[slot]);
+  photoURLs[slot] = URL.createObjectURL(f);
+  active.photos = active.photos.filter(p => p.slot !== slot).concat([{slot, name:f.name}]);
+  renderSession();
+}
+
+function setLabel(id, value){ active.labels[id] = value; renderSession(); }
+function addContentLine(){ active.contents.push({ sku:"", description:"", expectedQty:"", countedQty:"" }); renderSession(); }
+function removeContentLine(i){ active.contents.splice(i, 1); renderSession(); }
+function updateContent(i, field, value){ active.contents[i][field] = value; renderSession(); }
+function useElapsed(){
+  const mins = Math.max(0, Math.round((Date.now() - new Date(active.startedAt).getTime()) / 6000) / 10);
+  active.prepMinutes = mins; renderSession();
+}
+function renderSession(){
+  const el = document.getElementById("session");
+  if (!active){ el.innerHTML = ""; return; }
+  const overall = computeCartonVerdict(active);
+  const res = overall.step;
+  active.verdict = overall.verdict;
+  const cost = prepCost({ minutes:active.prepMinutes, units:active.units, ratePerHour:sampleRate });
+  const elapsedMin = active.startedAt ? Math.max(0, Math.round((Date.now() - new Date(active.startedAt).getTime()) / 6000) / 10) : 0;
+  const check = cartonCheck(active.weightLb, active.longestSideIn);
+  el.innerHTML = `
+  <h2>2 · QC checklist — ${esc(active.id)} <span class="badge">SAMPLE</span></h2>
+  <p><strong>${esc(active.product)}</strong><br>SKU ${esc(active.sku)} · ASIN ${esc(active.asin)} ·
+  ${active.units} units · → ${esc(active.fc)}</p>
+  ${STEPS.map(s => { const v = active.steps[s.id]; return `
+  <div class="step ${v==="pass"?"is-pass":v==="fail"?"is-fail":v==="na"?"is-na":""}">
+    <div><span class="${s.critical?"crit":"minor"}">${s.critical?"CRITICAL":"MINOR"}</span>
+    <strong>${esc(s.label)}</strong> ${v?`— <strong>${v.toUpperCase()}</strong>`:"— not checked"}
+    ${active.attempts[s.id]?`<small>(attempt ${active.attempts[s.id]})</small>`:""}</div>
+    <p><small>${esc(s.help)}</small></p>
+    ${s.id==="carton_limits"?`<div class="grid">
+      <div><label>Measured weight (lb)</label><input type="number" min="0" step="0.1" value="${esc(active.weightLb)}"
+        onchange="active.weightLb=this.value;renderSession()"></div>
+      <div><label>Longest side (in)</label><input type="number" min="0" step="0.1" value="${esc(active.longestSideIn)}"
+        onchange="active.longestSideIn=this.value;renderSession()"></div></div>
+      ${active.weightLb||active.longestSideIn
+        ? (check.ok?`<p class="good">Within limits (≤ ${CARTON_MAX_WEIGHT_LB} lb, ≤ ${CARTON_MAX_SIDE_IN} in).</p>`
+                   :`<p class="bad">${check.problems.map(esc).join("<br>")}</p>`) : ""}`:""}
+    <div class="noprint">
+      <button class="pass" onclick="setStep('${s.id}','pass')">✓ Pass</button>
+      <button class="fail" onclick="setStep('${s.id}','fail')">✗ Fail</button>
+      ${s.allowNA?`<button class="alt" onclick="setStep('${s.id}','na')">N/A</button>`:""}
+    </div>
+    <label>Note (optional)</label>
+    <input value="${esc(active.notes[s.id]||"")}" placeholder="What did you see?"
+      onchange="active.notes['${s.id}']=this.value">
+    ${v==="fail"?`<div class="bad"><strong>Corrective action required before re-check.</strong>
+      <label>What will be / was fixed?</label>
+      <input id="fix-${s.id}" value="${esc(active.corrective[s.id]||"")}" placeholder="e.g. Reprinted FNSKU labels, re-labeled all units">
+      <button class="orange noprint" onclick="recheck('${s.id}')">Fixed — re-check this step</button></div>`:""}
+    ${active.corrective[s.id] && v!=="fail"?`<p><small>Corrective action logged: ${esc(active.corrective[s.id])}</small></p>`:""}
+  </div>`; }).join("")}
+  <h2>3 · Box-content checklist — what is actually in this carton</h2>
+  <p><small>One line per SKU/size. Counted must equal expected on every line, and the contents total must equal the declared ${active.units} units. A mismatch blocks sign-off — box-content errors are an inbound defect at Amazon. Verify box-content requirements in Seller Central.</small></p>
+  <table><tr><th>SKU</th><th>Description</th><th>Expected qty</th><th>Counted qty</th><th></th></tr>
+  ${active.contents.map((l,i)=>`<tr>
+    <td><input value="${esc(l.sku)}" onchange="updateContent(${i},'sku',this.value)"></td>
+    <td><input value="${esc(l.description)}" onchange="updateContent(${i},'description',this.value)"></td>
+    <td><input type="number" min="0" step="1" value="${esc(l.expectedQty)}" onchange="updateContent(${i},'expectedQty',this.value)"></td>
+    <td><input type="number" min="0" step="1" value="${esc(l.countedQty)}" onchange="updateContent(${i},'countedQty',this.value)"></td>
+    <td><button class="alt noprint" onclick="removeContentLine(${i})">Remove</button></td></tr>`).join("")}
+  </table>
+  <button class="alt noprint" onclick="addContentLine()">+ Add content line (mixed carton)</button>
+  ${overall.contents.status==="ok"
+    ? `<p class="good">Box contents match: ${overall.contents.totalCounted} counted = ${overall.contents.totalExpected} expected.</p>`
+    : overall.contents.status==="mismatch"
+    ? `<p class="bad"><strong>BOX-CONTENT MISMATCH:</strong> ${overall.contents.mismatches.map(m=>esc(m.sku||"(line "+(m.index+1)+")")+" expected "+m.expectedQty+", counted "+m.countedQty+" ("+(m.diff>0?"+":"")+m.diff+")").join("; ")}. Recount or correct the carton before sign-off.</p>`
+    : `<p class="warn">Box contents incomplete: ${overall.contents.problems.map(esc).join(" ")}</p>`}
+  <h2>4 · Label checklist</h2>
+  <label><input type="checkbox" style="width:28px;height:28px" ${active.polybagged?"checked":""}
+    onchange="active.polybagged=this.checked;renderSession()"> Units in this carton are poly-bagged (suffocation warning then required)</label>
+  ${LABEL_CHECKS.map(c=>{ const v = active.labels[c.id]; return `
+  <div class="step ${v==="pass"?"is-pass":v==="fail"?"is-fail":v==="na"?"is-na":""}">
+    <div><strong>${esc(c.label)}</strong> ${v?`— <strong>${v.toUpperCase()}</strong>`:"— not checked"}</div>
+    <p><small>${esc(c.help)}</small></p>
+    <div class="noprint">
+      <button class="pass" onclick="setLabel('${c.id}','pass')">✓ Pass</button>
+      <button class="fail" onclick="setLabel('${c.id}','fail')">✗ Fail</button>
+      ${c.allowNA?`<button class="alt" onclick="setLabel('${c.id}','na')">N/A</button>`:""}
+    </div>
+  </div>`; }).join("")}
+  ${overall.labels.status==="ok"?`<p class="good">All required labels pass.</p>`
+    : overall.labels.status==="blocked"?`<p class="bad"><strong>LABEL BLOCKER:</strong> ${overall.labels.blockers.map(id=>esc(LABEL_CHECKS.find(c=>c.id===id).label)).join("; ")}${active.polybagged?" (polybagged — suffocation warning cannot be N/A)":""}. Fix and re-check before sign-off.</p>`
+    : `<p class="warn">Labels still to check: ${overall.labels.incomplete.map(id=>esc(LABEL_CHECKS.find(c=>c.id===id).label)).join("; ")}.</p>`}
+  <h2>5 · Prep time &amp; SAMPLE cost</h2>
+  <div class="grid">
+    <div><label>Prep minutes for this carton</label><input type="number" min="0" step="0.5" value="${esc(active.prepMinutes)}"
+      onchange="active.prepMinutes=this.value;renderSession()"></div>
+    <div><label>Session elapsed (minutes)</label><input value="${elapsedMin}" disabled></div>
+  </div>
+  <button class="alt noprint" onclick="useElapsed()">Use elapsed time as prep minutes</button>
+  ${cost.ok?`<p class="good">SAMPLE cost at ${money(sampleRate)}/hour: <strong>${money(cost.laborCost)} per carton</strong> · <strong>${money(cost.costPerUnit)} per unit</strong> (${cost.minutes} min ÷ ${cost.units} units).</p>`
+           :`<p class="warn">${cost.problems.map(esc).join(" ")} Cost uses the SAMPLE labor rate above — not a Grivet wage.</p>`}
+  <h2>6 · Photo evidence for this carton</h2>
+  <div class="grid">${PHOTO_SLOTS.map(s=>`<div class="photo"><label>${s}</label>
+    <input type="file" accept="image/*" onchange="photoPicked('${s}',this)">
+    ${photoURLs[s]?`<img src="${photoURLs[s]}" alt="${s} preview">`:""}
+    <small>${esc((active.photos.find(p=>p.slot===s)||{}).name||"No photo yet")}</small></div>`).join("")}</div>
+  <p><small>Previews live only in this tab (object URLs); only file names are saved. A live version must upload photos to real storage.</small></p>
+  <h2>7 · Verdict &amp; sign-off</h2>
+  <div class="${overall.verdict==="PASS"?"good":overall.verdict==="PASS_WITH_WARNINGS"?"warn":overall.verdict==="FAIL"?"bad":"warn"}">
+    <div class="verdict">${VERDICT_LABELS[overall.verdict]}</div>
+    ${overall.contents.status==="mismatch"?`<p>Blocked by box-content mismatch (see section 3).</p>`:""}
+    ${overall.labels.status==="blocked"?`<p>Blocked by label checklist (see section 4).</p>`:""}
+    ${overall.contents.status==="incomplete"||overall.labels.status==="incomplete"?`<p>Box contents and/or labels are incomplete — finish sections 3–4.</p>`:""}
+    ${res.criticalFails.length?`<p>Critical fail(s) blocking sign-off: ${res.criticalFails.map(id=>esc(STEPS.find(s=>s.id===id).label)).join("; ")}. Fix, log the corrective action, and re-check.</p>`:""}
+    ${res.unanswered.length?`<p>Still to check: ${res.unanswered.length} step(s).</p>`:""}
+    ${res.minorFails.length?`<p>Minor fail(s) noted: ${res.minorFails.map(id=>esc(STEPS.find(s=>s.id===id).label)).join("; ")}.</p>`:""}
+  </div>
+  <label>Operator name (required to sign off)</label>
+  <input id="op-name" value="${esc(active.operator)}" placeholder="Who prepped and checked this carton?"
+    onchange="active.operator=this.value">
+  <div class="noprint">
+    <button class="orange" ${overall.canSignOff?"":"disabled"} onclick="signOff()">Sign off carton</button>
+    <button class="alt" onclick="saveBlocked()">Save to log without sign-off (blocked / in progress)</button>
+  </div>
+  ${overall.canSignOff?"":`<p><small>Sign-off is disabled until every step is checked, box contents match, required labels pass, and no critical step is failing. That is deliberate — a critical fail cannot be signed away.</small></p>`}`;
+}
+function finishSession(signed){
+  const name = (document.getElementById("op-name")?.value || "").trim();
+  if (signed && !name){ alert("Enter the operator name to sign off."); return; }
+  active.operator = name || active.operator || "SAMPLE operator";
+  active.signedOff = signed;
+  active.verdict = computeCartonVerdict(active).verdict;
+  active.at = new Date().toISOString();
+  log.unshift(JSON.parse(JSON.stringify(active))); saveLog();
+  alert((signed ? "Signed off" : "Saved without sign-off") + ": " + active.id + " — " + VERDICT_LABELS[active.verdict]);
+  active = null; renderSession();
+  document.getElementById("s-carton").value = "SAMPLE-CARTON-" + String(log.length + 1).padStart(3,"0");
+  showView("log");
+}
+function signOff(){
+  const res = computeCartonVerdict(active);
+  if (!res.canSignOff){ alert("Blocked: " + VERDICT_LABELS[res.verdict] + ". Critical fails, box-content mismatches, and label blockers must be fixed and re-checked."); return; }
+  finishSession(true);
+}
+function saveBlocked(){ finishSession(false); }
+
+function shipmentOf(cartonId){ const sh = shipments.find(x => (x.cartonIds||[]).includes(cartonId)); return sh ? sh.id : ""; }
+function createShipment(){
+  const v = id => document.getElementById(id).value.trim();
+  if (!v("sh-id")){ alert("Enter a shipment ID (SAMPLE is fine)."); return; }
+  if (shipments.some(sh => sh.id === v("sh-id"))){ alert("That shipment ID already exists."); return; }
+  shipments.unshift({ id:v("sh-id"), name:v("sh-name") || "SAMPLE FBA shipment", fc:v("sh-fc"),
+    carrier:v("sh-carrier"), cartonIds:[], createdAt:new Date().toISOString() });
+  saveShipments();
+  document.getElementById("sh-id").value = "SAMPLE-SHIP-" + String(shipments.length + 1).padStart(3,"0");
+  renderShipments();
+}
+function assignCarton(shipmentId){
+  const sel = document.getElementById("assign-" + shipmentId);
+  const cartonId = sel && sel.value;
+  if (!cartonId){ alert("Pick a carton to assign."); return; }
+  shipments = assignCartonToShipment(shipments, shipmentId, cartonId);
+  saveShipments(); renderShipments(); renderLog();
+}
+function unassignCarton(shipmentId, cartonId){
+  shipments = shipments.map(sh => sh.id === shipmentId
+    ? Object.assign({}, sh, { cartonIds:(sh.cartonIds||[]).filter(id => id !== cartonId) }) : sh);
+  saveShipments(); renderShipments(); renderLog();
+}
+function deleteShipment(shipmentId){
+  if (!confirm("Delete shipment " + shipmentId + "? Its cartons stay in the prep log, unassigned.")) return;
+  shipments = shipments.filter(sh => sh.id !== shipmentId);
+  saveShipments(); renderShipments(); renderLog();
+}
+function renderShipments(){
+  const el = document.getElementById("shipments"); if (!el) return;
+  if (!shipments.length){ el.innerHTML = "<p>No shipments yet — create one above.</p>"; return; }
+  el.innerHTML = shipments.map(sh => {
+    const cartons = (sh.cartonIds||[]).map(id => log.find(c => c.id === id)).filter(Boolean);
+    const missing = (sh.cartonIds||[]).filter(id => !log.some(c => c.id === id));
+    const roll = shipmentVerdict(cartons);
+    const cost = shipmentCost(cartons, sampleRate);
+    const assignable = log.filter(c => shipmentOf(c.id) !== sh.id);
+    return `<div class="card">
+    <h3>${esc(sh.id)} — ${esc(sh.name)} <span class="badge">SAMPLE</span></h3>
+    <p>→ ${esc(sh.fc)} · carrier ${esc(sh.carrier)} · created ${esc(String(sh.createdAt||"").slice(0,16).replace("T"," "))}</p>
+    <div class="${roll.verdict==="PASS"?"good":roll.verdict==="PASS_WITH_WARNINGS"?"warn":roll.verdict==="FAIL"?"bad":"warn"}">
+      <div class="verdict">Shipment: ${VERDICT_LABELS[roll.verdict]}</div>
+      <p>${roll.cartonCount} carton(s) · ${roll.totalUnits} units · ${roll.totalWeightLb} lb total ·
+      PASS ${roll.counts.PASS} · warnings ${roll.counts.PASS_WITH_WARNINGS} · blocked ${roll.counts.FAIL} · in progress/unsigned ${roll.counts.IN_PROGRESS}
+      ${roll.canShip?"· ready to ship (SAMPLE)":"· NOT ready to ship"}</p>
+      <p>SAMPLE prep cost at ${money(sampleRate)}/hour: ${cost.totalMinutes} prep minutes ·
+      <strong>${money(cost.laborCost)} per shipment</strong> · ${money(cost.costPerCarton)} per carton · ${money(cost.costPerUnit)} per unit
+      ${cost.missingTime.length?`· no prep time recorded for: ${cost.missingTime.map(esc).join(", ")}`:""}</p>
+    </div>
+    ${missing.length?`<p class="bad">Carton IDs in this shipment but missing from the prep log: ${missing.map(esc).join(", ")}</p>`:""}
+    ${cartons.length?`<table><tr><th>Carton</th><th>Product (SAMPLE)</th><th>Units</th><th>Carton status</th><th>Prep</th><th></th></tr>
+      ${cartons.map(c=>{ const st = cartonShipmentStatus(c); const cc = prepCost({minutes:c.prepMinutes,units:c.units,ratePerHour:sampleRate});
+        return `<tr><td>${esc(c.id)}</td><td>${esc(c.product)}</td><td>${c.units}</td>
+        <td><strong>${VERDICT_LABELS[st]}</strong><br><small>${c.signedOff?"signed off":"NOT signed off"}</small></td>
+        <td>${esc(c.prepMinutes||"—")} min<br><small>${cc.ok?money(cc.laborCost)+" / carton · "+money(cc.costPerUnit)+" / unit":"no SAMPLE cost yet"}</small></td>
+        <td><button class="alt noprint" onclick="unassignCarton('${esc(sh.id)}','${esc(c.id)}')">Remove</button></td></tr>`; }).join("")}</table>`
+      : "<p>No cartons assigned yet.</p>"}
+    <label>Add a carton from the prep log (assigning moves it out of any other shipment)</label>
+    <select id="assign-${esc(sh.id)}"><option value="">— pick carton —</option>
+      ${assignable.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.product)} — ${VERDICT_LABELS[cartonShipmentStatus(c)]}${shipmentOf(c.id)?" (now in "+esc(shipmentOf(c.id))+")":""}</option>`).join("")}
+    </select>
+    <button class="orange noprint" onclick="assignCarton('${esc(sh.id)}')">Assign carton</button>
+    <button class="alt noprint" onclick="deleteShipment('${esc(sh.id)}')">Delete shipment</button>
+    </div>`;
+  }).join("");
+}
+function exportShipments(){
+  const payload = shipments.map(sh => Object.assign({}, sh, {
+    rollup: shipmentVerdict((sh.cartonIds||[]).map(id => log.find(c => c.id === id)).filter(Boolean)),
+    sampleCost: shipmentCost((sh.cartonIds||[]).map(id => log.find(c => c.id === id)).filter(Boolean), sampleRate),
+    sampleLaborRatePerHour: sampleRate }));
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "grivet-fba-shipments-SAMPLE.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function renderLog(){
+  const f = document.getElementById("f-verdict").value;
+  const rows = log.filter(s => !f || s.verdict === f);
+  document.getElementById("log").innerHTML = rows.length ? `<table>
+    <tr><th>Carton</th><th>Product (SAMPLE)</th><th>Units → FC</th><th>Verdict</th><th>Contents / labels / shipment</th><th>SAMPLE prep cost</th><th>Operator</th><th>Notes / corrective actions</th></tr>
+    ${rows.map(s=>`<tr><td>${esc(s.id)}<br><small>${esc(s.sku)} · ${esc(s.asin)}<br>${esc(String(s.at).slice(0,16).replace("T"," "))}</small></td>
+      <td>${esc(s.product)}</td><td>${s.units} → ${esc(s.fc)}<br><small>${esc(s.weightLb)} lb · ${esc(s.longestSideIn)} in</small></td>
+      <td><strong>${VERDICT_LABELS[s.verdict]||esc(s.verdict)}</strong><br><small>${s.signedOff?"signed off":"NOT signed off"}</small></td>
+      <td><small>Contents: ${esc(checkBoxContents(s.contents, s.units).status)} (${checkBoxContents(s.contents, s.units).totalCounted}/${checkBoxContents(s.contents, s.units).totalExpected})<br>
+          Labels: ${esc(checkLabels(s.labels, {polybagged:s.polybagged}).status)}${s.polybagged?" (polybagged)":""}<br>
+          Shipment: ${esc(shipmentOf(s.id) || "unassigned")}</small></td>
+      <td><small>${esc(s.prepMinutes||"—")} min<br>${(()=>{const cc=prepCost({minutes:s.prepMinutes,units:s.units,ratePerHour:sampleRate});return cc.ok?money(cc.laborCost)+" / carton<br>"+money(cc.costPerUnit)+" / unit":"no SAMPLE cost";})()}</small></td>
+      <td>${esc(s.operator)}</td>
+      <td>${Object.entries(s.notes||{}).filter(([,v])=>v).map(([k,v])=>`<small>${esc(k)}: ${esc(v)}</small>`).join("<br>")}
+          ${Object.entries(s.corrective||{}).filter(([,v])=>v).map(([k,v])=>`<br><small>Fix (${esc(k)}): ${esc(v)}</small>`).join("")}
+          ${s.photos&&s.photos.length?`<br><small>Photos: ${s.photos.map(p=>esc(p.slot)).join(", ")}</small>`:""}</td></tr>`).join("")}</table>`
+    : "<p>No sessions match that filter.</p>";
+}
+
+function renderDefects(){
+  var pareto=defectPareto(log);
+  document.getElementById("pareto").innerHTML=
+    "<p><strong>"+pareto.totalDefects+" defect(s)</strong> across "+pareto.totalSessions+
+    " logged carton(s); "+pareto.sessionsWithDefects+" carton(s) ("+pareto.defectSessionPct+
+    "%) had at least one defect (SAMPLE log).</p>"+
+    (pareto.rows.length?pareto.rows.map(function(r){
+      return "<p><strong>"+esc(r.label)+"</strong> — "+r.count+" ("+r.sharePct+
+        "%, cumulative "+r.cumulativePct+'%)</p><div class="bar" style="height:16px;background:#e8e2d4;border-radius:999px;overflow:hidden"><i style="display:block;height:100%;background:#B3261E;width:'+
+        r.sharePct+'%"></i></div>';}).join("")+
+      (pareto.topDefect?'<div class="warn">Top defect: <strong>'+esc(pareto.topDefect.label)+
+        "</strong> at "+pareto.topDefect.sharePct+"% of all defects. Retrain/retool that step first; "+
+        "the Pareto cumulative line shows when you have covered ~80% of defects.</div>":"")
+     :'<div class="good">No defects in the current log — every logged carton passed every step.</div>');
+  var v=function(id){return document.getElementById(id).value;};
+  var plan=inboundPlan({units:v("ip-units"),unitsPerCarton:v("ip-percarton"),
+    cartonWeightLb:v("ip-weight"),cartonLongestSideIn:v("ip-side"),
+    cartonsPerPallet:v("ip-perpallet"),maxCartonsPerShipment:v("ip-maxcartons")});
+  document.getElementById("inboundPlan").innerHTML=!plan.ok?
+    '<div class="bad"><strong>Cannot plan yet:</strong><br>'+plan.problems.map(esc).join("<br>")+"</div>":
+    '<div class="good"><strong>'+plan.units+" units → "+plan.cartons+" carton(s) → "+
+      plan.pallets+" pallet(s) → "+plan.shipments.length+" shipment(s)</strong> · est. total "+
+      plan.totalWeightLb+" lb (SAMPLE carton weight).</div>"+
+    '<div style="overflow-x:auto"><table><thead><tr><th>Shipment</th><th>Cartons</th><th>Units</th><th>Pallets</th><th>Est. weight</th></tr></thead><tbody>'+
+    plan.shipments.map(function(s){
+      return "<tr><td>"+s.shipment+"</td><td>"+s.cartons+"</td><td>"+s.units+
+        "</td><td>"+s.pallets+"</td><td>"+s.estWeightLb+" lb</td></tr>";}).join("")+
+    "</tbody></table></div>"+
+    plan.warnings.map(function(w){return '<div class="warn">'+esc(w)+"</div>";}).join("");
+}
+function exportLog(){
+  const blob = new Blob([JSON.stringify(log, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "grivet-fba-prep-log-SAMPLE.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function resetSamples(){ if(confirm("Reset the prep log and shipments to the seeded SAMPLE data? Your SAMPLE sessions will be cleared.")){ log = seedLog(); saveLog(); shipments = seedShipments(); saveShipments(); renderLog(); renderShipments(); } }
+</script></body></html>

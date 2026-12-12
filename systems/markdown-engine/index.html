@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Engine — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card.accent{border-top-color:#E86A2C}
+.card .v{font-size:27px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:680px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel{background:#FBF3EA}tr.clickable{cursor:pointer}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:150px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 17 · Markdown Engine<span class="badge">SAMPLE DATA</span></h1>
+<p>Aging + sell-through rules decide <em>whether</em> to mark down; the MAP floor decides <em>how far an advertised price may go</em>. When the floor blocks the price the stock needs, the engine routes it — outlet / eBay open-box where the brand permits, in-store clearance where it doesn't — instead of quietly breaking MAP.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Rules of the engine</h2>
+<p class="sub">Every style below is invented SAMPLE data (prices, MAP floors, sample unit costs, stock, sales). Nothing here changes a real price anywhere.</p>
+<div class="note"><strong>MAP law, encoded:</strong> an <em>advertised</em> price (Shopify, Amazon, Walmart, store signage that advertises) is <strong>never</strong> set below that style's MAP floor. If the markdown the aging math wants is deeper than MAP allows, the advertised price stops at MAP and the surplus is routed to outlet / eBay open-box <em>only where the sample brand flag permits that channel</em> — otherwise it stays at MAP and the recommendation is in-store (non-advertised) clearance, bundle, or vendor return. MAP terms vary by brand and season; verify each brand's current policy before acting.</div>
+<div class="controls">
+<label>Price elasticity (SAMPLE assumption)<input type="number" id="elasticity" min="0" step="0.1" value="1.6"></label>
+<label>Cadence: step every (weeks)<input type="number" id="cadence" min="1" max="8" step="1" value="2"></label>
+<label>Step size (% off MSRP)<input type="number" id="stepPct" min="1" max="50" step="1" value="10"></label>
+<label>Max discount (% off MSRP)<input type="number" id="maxPct" min="0" max="90" step="5" value="50"></label>
+<label>Simulator horizon (weeks)<input type="number" id="horizon" min="2" max="26" step="1" value="10"></label>
+<label>Show<select id="filter"><option value="all">All styles</option><option value="act">Needs action</option><option value="blocked">MAP-blocked</option><option value="hold">Hold / watch</option></select></label>
+</div>
+<p class="small">Elasticity is a planning assumption, not a measured Grivet figure: weekly demand scales by (MSRP ÷ price)<sup>elasticity</sup>. Change it and the simulator reprices every path. Settings and your approve/hold decisions save in this browser.</p>
+<div class="cards" id="cards"></div>
+</section>
+<section><h2>Style-by-style verdicts</h2>
+<p class="sub">Score = aging + weeks-of-cover + sell-through + broken size run. Tap a row to simulate that style. “Wanted” is the price the aging math asks for; “Advertised” is what MAP actually permits.</p>
+<div id="table"></div></section>
+<section><h2>Cadence simulator</h2><div id="sim"></div></section>
+<section><h2>Margin impact (sample costs)</h2><div id="margin"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> All styles, prices, MAP floors, costs, stock and sales are invented and labeled SAMPLE. No price is changed, published, or sent anywhere. MAP floors and outlet permissions must be verified against each brand's current policy before any real markdown. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var ADVERTISED_CHANNELS=["Shopify","Amazon","Walmart","Store (advertised)"];
+function r2(v){return Math.round(v*100)/100;}
+function clamp(v,lo,hi){return Math.min(hi,Math.max(lo,v));}
+/* item: {sku,style,msrp,price,map,cost,onHand,ageDays,sold28,brokenRun,outletPermitted,condition}
+   cost is a SAMPLE unit cost wherever it appears. map<=0 means "no MAP on file" (flag, don't assume). */
+function sellThrough(it){
+  var denom=(it.sold28||0)+(it.onHand||0);
+  return denom>0?+(it.sold28/denom*100).toFixed(1):0;
+}
+function weeksOfCover(it){
+  var weekly=(it.sold28||0)/4;
+  if(it.onHand<=0)return 0;
+  if(weekly<=0)return Infinity;
+  return +(it.onHand/weekly).toFixed(1);
+}
+/* Aging/sell-through score 0..100. Each component is capped so one signal can't
+   stampede the verdict; reasons are returned so the UI can show its work. */
+function markdownScore(it){
+  var reasons=[],score=0;
+  var age=it.ageDays||0;
+  var agePts=age>=270?40:age>=180?32:age>=120?24:age>=90?16:age>=60?8:0;
+  score+=agePts; if(agePts)reasons.push(age+"d on hand (+"+agePts+")");
+  var cover=weeksOfCover(it);
+  var coverPts=cover===Infinity?30:cover>26?26:cover>16?20:cover>10?13:cover>6?6:0;
+  score+=coverPts;
+  if(coverPts)reasons.push((cover===Infinity?"no sales in 28d — cover is unbounded":cover+" wks of cover")+" (+"+coverPts+")");
+  var st=sellThrough(it);
+  var stPts=(it.sold28+it.onHand)>0?(st<10?20:st<20?15:st<35?9:st<50?4:0):0;
+  score+=stPts; if(stPts)reasons.push(st+"% sell-through (28d) (+"+stPts+")");
+  if(it.brokenRun){score+=10;reasons.push("broken size run (+10)");}
+  return {score:Math.min(100,score),reasons:reasons,coverWeeks:cover,sellThroughPct:st};
+}
+/* Score -> desired discount off MSRP. Deliberately stepwise: buyers think in
+   price points, and a cadence of steps beats one cliff. */
+function desiredDiscountPct(score){
+  return score>=75?50:score>=60?40:score>=45?30:score>=30?20:score>=18?10:0;
+}
+/* The MAP gate. Returns the deepest lawful advertised price and, when the
+   wanted price is below MAP, the routing decision. NEVER returns an
+   advertised price below a positive MAP floor. */
+function applyMapFloor(it,wantedPrice){
+  var map=Number(it.map)||0;
+  var flags=[];
+  if(map<=0)flags.push("no MAP floor on file — verify brand policy before advertising any markdown");
+  if(map>0&&map>it.msrp)flags.push("MAP floor is above MSRP — data error, verify before acting");
+  if(it.price>0&&map>0&&it.price<map)flags.push("current advertised price is already below MAP — fix or delist first");
+  var blocked=map>0&&wantedPrice<map-0.004;
+  var advertised=blocked?map:r2(wantedPrice);
+  var route="advertised";
+  if(blocked){
+    route=it.outletPermitted?"outlet-ebay-openbox":"hold-at-map";
+  }
+  return {advertisedPrice:r2(advertised),mapFloor:map,blocked:blocked,route:route,flags:flags,
+    blockedBy:r2(blocked?map-wantedPrice:0)};
+}
+function verdictFor(it){
+  var s=markdownScore(it);
+  if(it.onHand<=0)return Object.assign({},s,{action:"no-stock",desiredPct:0,wantedPrice:it.price,
+    advertisedPrice:it.price,blocked:false,route:"none",flags:[],label:"No stock — nothing to mark down"});
+  var pct=desiredDiscountPct(s.score);
+  var wanted=r2(it.msrp*(1-pct/100));
+  /* A markdown must actually move the price down; if already deeper, hold. */
+  if(pct>0&&wanted>=it.price){wanted=it.price;}
+  var gate=applyMapFloor(it,wanted);
+  var action, label;
+  if(pct===0){action=s.score>=10?"watch":"hold";label=action==="watch"?"Watch — aging, no markdown yet":"Hold price — selling through";}
+  else if(gate.blocked&&gate.route==="outlet-ebay-openbox"){action="route-outlet";
+    label="MAP blocks "+pct+"% off — hold advertised at MAP, route surplus to outlet / eBay open-box (brand permits)";}
+  else if(gate.blocked){action="hold-at-map";
+    label="MAP blocks "+pct+"% off and outlet is not permitted — hold at MAP; in-store clearance / bundle / vendor return only";}
+  else{action="markdown";label="Mark down to "+pct+"% off MSRP (MAP-safe)";}
+  return Object.assign({},s,{action:action,label:label,desiredPct:pct,wantedPrice:wanted,
+    advertisedPrice:gate.advertisedPrice,blocked:gate.blocked,blockedBy:gate.blockedBy,
+    route:gate.route,flags:gate.flags});
+}
+/* Margin with SAMPLE cost. Negative margin is flagged, never hidden. */
+function marginImpact(it,price){
+  var units=Math.max(0,it.onHand||0);
+  var perUnit=r2(price-(it.cost||0));
+  return {price:r2(price),sampleCost:it.cost||0,perUnit:perUnit,
+    marginPct:price>0?+(perUnit/price*100).toFixed(1):0,
+    totalIfSellAll:r2(perUnit*units),units:units,
+    markdownDollarsVsMsrp:r2(Math.max(0,it.msrp-price)*units),
+    belowCost:perUnit<0};
+}
+/* Cadence simulator: price steps down every `cadenceWeeks` by `stepPct` points
+   of MSRP, capped at maxPct, advertised price clamped at MAP every week.
+   Demand: baseWeekly * (msrp/price)^elasticity, capped by remaining stock.
+   Outlet route (when permitted + blocked) prices at the wanted ladder instead,
+   modeled as its own path so the two can be compared honestly. */
+function simulateCadence(it,opts){
+  opts=opts||{};
+  var horizon=clamp(Math.round(opts.horizonWeeks||10),1,52);
+  var cadence=clamp(Math.round(opts.cadenceWeeks||2),1,26);
+  var step=clamp(Number(opts.stepPct)||10,0,90);
+  var maxPct=clamp(Number(opts.maxPct)==null?50:Number(opts.maxPct),0,95);
+  var elasticity=clamp(Number(opts.elasticity)==null?1.6:Number(opts.elasticity),0,6);
+  var startPct=it.msrp>0?clamp((1-it.price/it.msrp)*100,0,95):0;
+  function run(mode){ /* mode: hold | advertised | outlet */
+    var remaining=Math.max(0,it.onHand||0),rows=[],soldTotal=0,marginTotal=0,grossTotal=0;
+    var baseWeekly=(it.sold28||0)/4;
+    for(var w=0;w<horizon;w++){
+      /* Ladder: first step lands week 1, then one more step per cadence
+         period; never shallower than the current discount, capped at maxPct. */
+      var pct=mode==="hold"?startPct:Math.min(maxPct,Math.max(startPct,step*(1+Math.floor(w/cadence))));
+      var wanted=r2(it.msrp*(1-pct/100));
+      var price=mode==="outlet"?wanted:applyMapFloor(it,wanted).advertisedPrice;
+      if(mode==="hold")price=it.price;
+      var demand=baseWeekly<=0?(price<it.msrp?0.5:0):baseWeekly*Math.pow(it.msrp/Math.max(price,0.01),elasticity);
+      /* Dead stock with zero recent sales still trickles at deep discount in
+         outlet mode only — labeled assumption, kept small. */
+      if(baseWeekly<=0&&mode==="outlet"&&pct>=40)demand=1;
+      var sold=Math.min(remaining,Math.round(demand*10)/10);
+      remaining=r2(remaining-sold);soldTotal=r2(soldTotal+sold);
+      var margin=r2((price-(it.cost||0))*sold);
+      marginTotal=r2(marginTotal+margin);grossTotal=r2(grossTotal+price*sold);
+      rows.push({week:w+1,discountPct:+pct.toFixed(1),wantedPrice:wanted,price:price,
+        mapClamped:mode==="advertised"&&price>wanted+0.004,
+        unitsSold:sold,remaining:remaining,margin:margin});
+      if(remaining<=0&&w<horizon-1){/* keep rows so the ladder is fully visible */}
+    }
+    return {mode:mode,rows:rows,soldTotal:soldTotal,remaining:remaining,
+      marginTotal:marginTotal,grossTotal:grossTotal,
+      clearedWeek:(function(){for(var i=0;i<rows.length;i++)if(rows[i].remaining<=0)return rows[i].week;return null;})()};
+  }
+  var v=verdictFor(it);
+  var paths={hold:run("hold"),advertised:run("advertised")};
+  if(v.blocked&&it.outletPermitted)paths.outlet=run("outlet");
+  return {paths:paths,verdict:v,assumptions:{horizonWeeks:horizon,cadenceWeeks:cadence,
+    stepPct:step,maxPct:maxPct,elasticity:elasticity,baseWeekly:+((it.sold28||0)/4).toFixed(2)}};
+}
+function summarize(items){
+  var vs=items.map(function(it){return {item:it,verdict:verdictFor(it)};});
+  var byAction={};vs.forEach(function(x){byAction[x.verdict.action]=(byAction[x.verdict.action]||0)+1;});
+  var blocked=vs.filter(function(x){return x.verdict.blocked;});
+  var unitsAtRisk=vs.filter(function(x){return x.verdict.score>=45;})
+    .reduce(function(s,x){return s+(x.item.onHand||0);},0);
+  var sampleCostAtRisk=r2(vs.filter(function(x){return x.verdict.score>=45;})
+    .reduce(function(s,x){return s+(x.item.onHand||0)*(x.item.cost||0);},0));
+  return {rows:vs,byAction:byAction,blockedCount:blocked.length,
+    blockedUnits:blocked.reduce(function(s,x){return s+(x.item.onHand||0);},0),
+    unitsAtRisk:unitsAtRisk,sampleCostAtRisk:sampleCostAtRisk};
+}
+var SAMPLE_ITEMS=[
+ {sku:"SAMPLE-MD-01",style:"Hoka Clifton 9 (sample)",msrp:145,price:145,map:116,cost:82,onHand:214,ageDays:286,sold28:18,brokenRun:true,outletPermitted:true,condition:"new"},
+ {sku:"SAMPLE-MD-02",style:"Brooks Ghost 15 (sample)",msrp:140,price:119.95,map:112,cost:78,onHand:96,ageDays:203,sold28:22,brokenRun:false,outletPermitted:false,condition:"new"},
+ {sku:"SAMPLE-MD-03",style:"On Cloudsurfer (sample)",msrp:160,price:160,map:128,cost:92,onHand:41,ageDays:74,sold28:38,brokenRun:false,outletPermitted:true,condition:"new"},
+ {sku:"SAMPLE-MD-04",style:"ASICS Gel-Kayano 30 (sample)",msrp:160,price:129.95,map:120,cost:90,onHand:158,ageDays:244,sold28:9,brokenRun:true,outletPermitted:false,condition:"new"},
+ {sku:"SAMPLE-MD-05",style:"New Balance 1080v13 (sample)",msrp:165,price:165,map:132,cost:94,onHand:63,ageDays:118,sold28:14,brokenRun:false,outletPermitted:true,condition:"new"},
+ {sku:"SAMPLE-MD-06",style:"Altra Torin 7 (sample)",msrp:150,price:112.5,map:105,cost:84,onHand:187,ageDays:331,sold28:4,brokenRun:true,outletPermitted:true,condition:"new"},
+ {sku:"SAMPLE-MD-07",style:"Saucony Ride 17 (sample)",msrp:140,price:140,map:140,cost:76,onHand:52,ageDays:41,sold28:31,brokenRun:false,outletPermitted:false,condition:"new"},
+ {sku:"SAMPLE-MD-08",style:"Merrell Agility Peak 5 (sample)",msrp:150,price:119.95,map:0,cost:83,onHand:88,ageDays:176,sold28:11,brokenRun:false,outletPermitted:true,condition:"new"},
+ {sku:"SAMPLE-MD-09",style:"Salomon XT-6 (sample)",msrp:180,price:180,map:162,cost:104,onHand:27,ageDays:96,sold28:6,brokenRun:true,outletPermitted:false,condition:"new"},
+ {sku:"SAMPLE-MD-10",style:"Keen Newport H2 (sample)",msrp:130,price:97.5,map:91,cost:71,onHand:143,ageDays:264,sold28:7,brokenRun:true,outletPermitted:true,condition:"new"},
+ {sku:"SAMPLE-MD-11",style:"Brooks Adrenaline GTS 23 (sample)",msrp:140,price:140,map:126,cost:79,onHand:0,ageDays:210,sold28:0,brokenRun:false,outletPermitted:false,condition:"new"},
+ {sku:"SAMPLE-MD-12",style:"Hoka Bondi 8 wide (sample)",msrp:165,price:148.5,map:132,cost:95,onHand:119,ageDays:158,sold28:5,brokenRun:true,outletPermitted:false,condition:"new"},
+ {sku:"SAMPLE-MD-13",style:"Smartwool sock 3-pack (sample)",msrp:42,price:42,map:33.6,cost:19,onHand:420,ageDays:132,sold28:96,brokenRun:false,outletPermitted:true,condition:"new"},
+ {sku:"SAMPLE-MD-14",style:"Goodr OG sunglasses (sample)",msrp:25,price:25,map:25,cost:11,onHand:230,ageDays:305,sold28:3,brokenRun:false,outletPermitted:false,condition:"new"}
+];
+if(typeof module!=="undefined"&&module.exports){module.exports={sellThrough:sellThrough,weeksOfCover:weeksOfCover,
+ markdownScore:markdownScore,desiredDiscountPct:desiredDiscountPct,applyMapFloor:applyMapFloor,
+ verdictFor:verdictFor,marginImpact:marginImpact,simulateCadence:simulateCadence,summarize:summarize,
+ SAMPLE_ITEMS:SAMPLE_ITEMS,ADVERTISED_CHANNELS:ADVERTISED_CHANNELS};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("table")){
+ var LS="grivet-markdown-engine-";
+ var state={settings:{elasticity:1.6,cadence:2,stepPct:10,maxPct:50,horizon:10,filter:"all"},
+   selected:"SAMPLE-MD-01",decisions:{}};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved&&saved.settings)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function money(v){return (v<0?"-$":"$")+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+ function pillFor(a){return {"markdown":"orange","route-outlet":"red","hold-at-map":"red","watch":"amber","hold":"green","no-stock":"grey"}[a]||"grey";}
+ function opts(){return {elasticity:+document.getElementById("elasticity").value,
+   cadenceWeeks:+document.getElementById("cadence").value,stepPct:+document.getElementById("stepPct").value,
+   maxPct:+document.getElementById("maxPct").value,horizonWeeks:+document.getElementById("horizon").value};}
+ function syncInputs(){var s=state.settings;
+   document.getElementById("elasticity").value=s.elasticity;document.getElementById("cadence").value=s.cadence;
+   document.getElementById("stepPct").value=s.stepPct;document.getElementById("maxPct").value=s.maxPct;
+   document.getElementById("horizon").value=s.horizon;document.getElementById("filter").value=s.filter;}
+ function render(){
+   state.settings={elasticity:+document.getElementById("elasticity").value||0,
+     cadence:+document.getElementById("cadence").value||2,stepPct:+document.getElementById("stepPct").value||10,
+     maxPct:+document.getElementById("maxPct").value||0,horizon:+document.getElementById("horizon").value||10,
+     filter:document.getElementById("filter").value};
+   save();
+   var sum=summarize(SAMPLE_ITEMS);
+   document.getElementById("cards").innerHTML=[
+     [SAMPLE_ITEMS.length+" styles","sample catalog in the engine",""],
+     [(sum.byAction.markdown||0)+" markdowns","MAP-safe advertised cuts ready","accent"],
+     [sum.blockedCount+" MAP-blocked",sum.blockedUnits+" units the floor won't let you advertise deeper","bad"],
+     [sum.unitsAtRisk+" units at risk","score ≥45 · "+money(sum.sampleCostAtRisk)+" at SAMPLE cost","warn"],
+     [((sum.byAction.hold||0)+(sum.byAction.watch||0))+" hold / watch","selling through or only aging","good"]
+   ].map(function(c){return "<div class='card "+c[2]+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");
+   var f=state.settings.filter;
+   var rows=sum.rows.filter(function(x){
+     if(f==="act")return ["markdown","route-outlet","hold-at-map"].indexOf(x.verdict.action)>-1;
+     if(f==="blocked")return x.verdict.blocked;
+     if(f==="hold")return ["hold","watch","no-stock"].indexOf(x.verdict.action)>-1;
+     return true;});
+   document.getElementById("table").innerHTML="<div class='tblwrap'><table><tr><th>Style (SAMPLE)</th><th class='n'>Score</th>"+
+    "<th class='n'>Age / cover / sell-thru</th><th class='n'>MSRP → now</th><th class='n'>MAP floor</th><th class='n'>Wanted</th>"+
+    "<th class='n'>Advertised (lawful)</th><th>Verdict</th><th>Your call</th></tr>"+
+    rows.map(function(x){var it=x.item,v=x.verdict,dec=state.decisions[it.sku]||"";
+     return "<tr class='clickable"+(state.selected===it.sku?" sel":"")+"' data-sku='"+esc(it.sku)+"'>"+
+     "<td><strong>"+esc(it.style)+"</strong><br><span class='small'>"+esc(it.sku)+" · "+it.onHand+" on hand"+(it.brokenRun?" · broken run":"")+
+     (it.outletPermitted?" · outlet permitted (sample flag)":" · outlet NOT permitted (sample flag)")+"</span>"+
+     (v.flags.length?"<br><span class='small' style='color:#B3261E'>⚠ "+esc(v.flags.join("; "))+"</span>":"")+"</td>"+
+     "<td class='n'><strong>"+v.score+"</strong><br><span class='small'>"+esc(v.reasons.join(" · ")||"no pressure signals")+"</span></td>"+
+     "<td class='n'>"+it.ageDays+"d<br>"+(v.coverWeeks===Infinity?"∞":v.coverWeeks)+" wks<br>"+v.sellThroughPct+"%</td>"+
+     "<td class='n'>"+money(it.msrp)+"<br>"+money(it.price)+"</td>"+
+     "<td class='n'>"+(it.map>0?money(it.map):"none on file ⚠")+"</td>"+
+     "<td class='n'>"+money(v.wantedPrice)+(v.desiredPct?"<br><span class='small'>"+v.desiredPct+"% off</span>":"")+"</td>"+
+     "<td class='n'><strong>"+money(v.advertisedPrice)+"</strong>"+(v.blocked?"<br><span class='small' style='color:#B3261E'>floor blocks "+money(v.blockedBy)+" more</span>":"")+"</td>"+
+     "<td><span class='pill "+pillFor(v.action)+"'>"+esc(v.action)+"</span><br><span class='small'>"+esc(v.label)+"</span></td>"+
+     "<td>"+(dec?"<span class='pill pine'>"+esc(dec)+"</span><br>":"")+
+     "<button class='smallbtn' data-dec='approved' data-sku='"+esc(it.sku)+"'>Approve</button> "+
+     "<button class='smallbtn ghost' data-dec='held' data-sku='"+esc(it.sku)+"'>Hold</button></td></tr>";}).join("")+
+    "</table></div><p class='small'>Approving here records a local decision only — it publishes nothing and changes no real price. A human still makes the change in each channel, after verifying that brand's MAP policy.</p>";
+   Array.prototype.forEach.call(document.querySelectorAll("#table tr[data-sku]"),function(tr){
+     tr.onclick=function(ev){if(ev.target.tagName==="BUTTON")return;state.selected=tr.getAttribute("data-sku");render();};});
+   Array.prototype.forEach.call(document.querySelectorAll("[data-dec]"),function(b){
+     b.onclick=function(){state.decisions[b.getAttribute("data-sku")]=b.getAttribute("data-dec");
+       state.selected=b.getAttribute("data-sku");render();};});
+   renderSim();renderMargin(sum);
+ }
+ function selectedItem(){var it=null;SAMPLE_ITEMS.forEach(function(x){if(x.sku===state.selected)it=x;});return it||SAMPLE_ITEMS[0];}
+ function renderSim(){
+   var it=selectedItem(),sim=simulateCadence(it,opts()),a=sim.assumptions;
+   function pathTable(p,title){
+     return "<h3>"+esc(title)+"</h3><p class='small'>Sells <strong>"+p.soldTotal+"</strong> of "+it.onHand+
+      " units in "+a.horizonWeeks+" wks · "+p.remaining+" left · sample margin "+money(p.marginTotal)+
+      (p.clearedWeek?" · clears in week "+p.clearedWeek:" · does not clear in horizon")+"</p>"+
+      "<div class='tblwrap'><table><tr><th class='n'>Week</th><th class='n'>Discount</th><th class='n'>Wanted</th><th class='n'>Price</th>"+
+      "<th class='n'>Units</th><th class='n'>Remaining</th><th class='n'>Sample margin</th></tr>"+
+      p.rows.map(function(r){return "<tr><td class='n'>"+r.week+"</td><td class='n'>"+r.discountPct+"%</td><td class='n'>"+money(r.wantedPrice)+
+       "</td><td class='n'><strong>"+money(r.price)+"</strong>"+(r.mapClamped?" <span class='pill red'>MAP clamp</span>":"")+
+       "</td><td class='n'>"+r.unitsSold+"</td><td class='n'>"+r.remaining+"</td><td class='n'>"+money(r.margin)+"</td></tr>";}).join("")+"</table></div>";
+   }
+   var html="<p><strong>"+esc(it.style)+"</strong> — "+esc(sim.verdict.label)+". Base demand "+a.baseWeekly+
+     " units/wk (sample 28-day sales ÷ 4), elasticity "+a.elasticity+" (SAMPLE assumption), step "+a.stepPct+
+     "% every "+a.cadenceWeeks+" wk(s), max "+a.maxPct+"% off. Advertised path is clamped at the MAP floor "+
+     (it.map>0?money(it.map):"(none on file ⚠)")+" every single week — watch for the red clamp tags.</p>";
+   html+=pathTable(sim.paths.hold,"Path A — hold current price "+money(it.price));
+   html+=pathTable(sim.paths.advertised,"Path B — advertised ladder (MAP-safe)");
+   if(sim.paths.outlet)html+=pathTable(sim.paths.outlet,"Path C — outlet / eBay open-box route (brand permits; not an advertised new-goods price)");
+   else if(sim.verdict.blocked)html+="<div class='note'><strong>No Path C:</strong> this sample brand does not permit the outlet/open-box route, so the wanted price below MAP is simply not available. Options that don't advertise below MAP: in-store clearance, bundle with a full-price item, vendor return/allowance negotiation, or hold at MAP and accept the cover.</div>";
+   document.getElementById("sim").innerHTML=html;
+ }
+ function renderMargin(sum){
+   var rows=sum.rows.filter(function(x){return x.item.onHand>0;}).map(function(x){
+     var now=marginImpact(x.item,x.item.price),next=marginImpact(x.item,x.verdict.advertisedPrice);
+     return {x:x,now:now,next:next};});
+   document.getElementById("margin").innerHTML=
+    "<p class='sub'>Sample unit costs only — replace with real landed cost before any decision. “If sell all” assumes every unit moves at that price, which the simulator above tests more honestly.</p>"+
+    "<div class='tblwrap'><table><tr><th>Style (SAMPLE)</th><th class='n'>Sample cost</th><th class='n'>Margin now</th>"+
+    "<th class='n'>Margin at lawful price</th><th class='n'>Total if sell all (lawful)</th><th class='n'>Markdown $ vs MSRP</th></tr>"+
+    rows.map(function(r){return "<tr><td>"+esc(r.x.item.style)+"</td><td class='n'>"+money(r.next.sampleCost)+"</td>"+
+     "<td class='n'>"+money(r.now.perUnit)+" ("+r.now.marginPct+"%)</td>"+
+     "<td class='n'>"+money(r.next.perUnit)+" ("+r.next.marginPct+"%)"+(r.next.belowCost?" <span class='pill red'>below sample cost</span>":"")+"</td>"+
+     "<td class='n'>"+money(r.next.totalIfSellAll)+"</td><td class='n'>"+money(r.next.markdownDollarsVsMsrp)+"</td></tr>";}).join("")+
+    "</table></div>";
+ }
+ ["elasticity","cadence","stepPct","maxPct","horizon","filter"].forEach(function(id){
+   document.getElementById(id).addEventListener("input",render);});
+ syncInputs();render();
+}
+</script></body></html>

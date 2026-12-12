@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store Transfer Planner — Grivet Outdoors Warehouse Systems (SAMPLE)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:.2em 0;font-size:1.7rem}h2{font-size:1.3rem;color:#14342B}h3{font-size:1.1rem}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.05em;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea{width:100%;min-height:52px;font:inherit;padding:10px;border:2px solid #9aa79f;border-radius:10px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+button{min-height:54px;font:inherit;font-weight:750;padding:12px 20px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#14342B}button.orange{background:#E86A2C;border-color:#E86A2C}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.tabs button[aria-selected=true]{background:#E86A2C;border-color:#E86A2C}
+.warn{border-left:8px solid #B7791F;background:#FFF6E0;padding:12px 16px;border-radius:8px}
+.bad{border-left:8px solid #B3261E;background:#FDECEA;padding:12px 16px;border-radius:8px}
+.good{border-left:8px solid #1E7A46;background:#EAF6EF;padding:12px 16px;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+td.zero{background:#FDECEA;font-weight:850}td.low{background:#FFF6E0}td.ok{background:#EAF6EF}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800}
+.pill.bad{background:#F9E1DF;color:#B3261E}.pill.warn{background:#FBF0D3;color:#8A4B12}.pill.good{background:#E3F2E8;color:#1E7A46}
+small{color:#4c5a52}footer{padding:24px;text-align:center;color:#4c5a52}
+.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 ui-monospace,monospace}
+.pick{display:flex;gap:12px;align-items:flex-start;border:2px solid #ddd6c9;border-radius:14px;padding:14px;margin:12px 0}
+.pick input[type=checkbox]{width:30px;height:30px;flex:none;margin-top:4px}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px;min-width:680px}td,th{padding:7px 6px}}
+@media print{header .noprint,.tabs,.noprint,footer{display:none!important}body{background:#fff}.card{border:none}}
+</style></head><body>
+<header>
+<div class="noprint"><a href="../index.html">← All systems</a></div>
+<div>GRIVET OUTDOORS — Warehouse Systems</div>
+<h1>Store Transfer Planner</h1>
+<span class="badge">SAMPLE DATA</span>
+<p>Eight stores, one warehouse, one outlet flow. This planner spots the store about to stock out of a core size while pairs sit in the warehouse, consolidates broken size runs to the outlet instead of letting them die one pair at a time, and turns accepted moves into a pickable transfer manifest.</p>
+</header>
+<main>
+<div class="card warn"><strong>Prototype only.</strong> Store names, stock counts, and sales rates are SAMPLE. Nothing moves stock, prints a real manifest, or touches any POS/inventory system. A human approves every transfer.</div>
+
+<nav class="tabs noprint" aria-label="Views">
+<button id="tab-matrix" aria-selected="true" onclick="showView('matrix')">Stock matrix</button>
+<button id="tab-plan" aria-selected="false" onclick="showView('plan')">Transfer plan</button>
+<button id="tab-outlet" aria-selected="false" onclick="showView('outlet')">Outlet flow</button>
+<button id="tab-manifest" aria-selected="false" onclick="showView('manifest')">Manifest</button>
+</nav>
+
+<section class="card">
+<h2>Planner settings (SAMPLE defaults)</h2>
+<div class="grid">
+<div><label for="targetCover">Target store cover (weeks)</label><input id="targetCover" type="number" min="1" max="12" step="0.5" value="3" onchange="renderAll()"></div>
+<div><label for="reserveWeeks">Warehouse reserve to protect (weeks of online demand)</label><input id="reserveWeeks" type="number" min="0" max="8" step="0.5" value="2" onchange="renderAll()"></div>
+<div><label for="agedWeeks">Outlet: aged-stock threshold (weeks since receipt)</label><input id="agedWeeks" type="number" min="4" max="104" step="1" value="26" onchange="renderAll()"></div>
+</div>
+<p><small>Warehouse surplus = warehouse pairs − reserve. The planner never suggests shipping the reserve out from under the online channels.</small></p>
+</section>
+
+<section id="view-matrix" class="card">
+<h2>Store × warehouse stock matrix (SAMPLE)</h2>
+<p>Cell = pairs on hand. <span class="pill bad">red</span> stockout at a selling store · <span class="pill warn">amber</span> under one week of cover · <span class="pill good">green</span> healthy. Cover uses each store's SAMPLE weekly sales rate for that variant.</p>
+<div class="tblwrap"><table id="matrixTable"></table></div>
+<div id="matrixSummary"></div>
+</section>
+
+<section id="view-plan" class="card" hidden>
+<h2>Suggested transfers — warehouse → store</h2>
+<p>Ranked by urgency: stockouts first, then thinnest cover. Tick the moves to accept; the manifest and the projected cover update from your ticks. Suggestions are capped at warehouse surplus and at what the store needs to reach target cover — no dumping.</p>
+<div id="suggestions"></div>
+<div id="unfillable"></div>
+</section>
+
+<section id="view-outlet" class="card" hidden>
+<h2>Outlet flow — broken runs, singletons, aged stock</h2>
+<p>A style whose size run has collapsed to a couple of fringe sizes will not sell through at full price in a regular store. Consolidating those pairs at the outlet gives them one honest chance instead of eight slow deaths. Tick lines to add them to the manifest.</p>
+<div id="outletList"></div>
+</section>
+
+<section id="view-manifest" class="card" hidden>
+<h2>Transfer manifest (SAMPLE)</h2>
+<div id="manifestBox"></div>
+<button class="orange noprint" onclick="exportManifest()">⬇ Export manifest (.txt)</button>
+<button class="alt noprint" onclick="window.print()">🖨 Print manifest</button>
+<button class="alt noprint" onclick="resetPicks()">Clear all ticks</button>
+</section>
+</main>
+<footer>Prototype with SAMPLE data only. Not connected to any POS, inventory, or shipping system. No stock moves from this page.</footer>
+
+<script>
+"use strict";
+/*PURE-START*/
+/* ===== Pure transfer-planning logic — no DOM, no storage. Tested in Node. =====
+   Variant: {sku,label,style,size,warehouse,onlineWeeklyRate,agedWeeks,
+             discontinued, stores:{storeId:{qty,weeklyRate}}}
+   Store:   {id,label,outlet:boolean} */
+function round2(x){return Math.round(Number(x)*100)/100;}
+function weeksCover(qty,weeklyRate){
+  var r=Number(weeklyRate)||0,q=Number(qty)||0;
+  if(r<=0)return q>0?Infinity:0;
+  return round2(q/r);
+}
+function warehouseReserve(variant,reserveWeeks){
+  return Math.ceil((Number(variant.onlineWeeklyRate)||0)*(Number(reserveWeeks)||0));
+}
+function warehouseSurplus(variant,reserveWeeks){
+  return Math.max(0,(Number(variant.warehouse)||0)-warehouseReserve(variant,reserveWeeks));
+}
+/* Suggestions: store below target cover + warehouse surplus above reserve.
+   Qty = min(need to reach target cover, surplus still unallocated).
+   Allocation is in urgency order so two hungry stores split fairly by need. */
+function suggestTransfers(variants,stores,opts){
+  opts=opts||{};
+  var targetCover=Number(opts.targetCoverWeeks)>0?Number(opts.targetCoverWeeks):3;
+  var reserveWeeks=Number(opts.reserveWeeks)>=0?Number(opts.reserveWeeks):2;
+  var regular=stores.filter(function(s){return !s.outlet;});
+  var candidates=[];
+  variants.forEach(function(v){
+    if(v.discontinued)return; /* discontinued routes to outlet, not stores */
+    regular.forEach(function(store){
+      var cell=(v.stores||{})[store.id]||{qty:0,weeklyRate:0};
+      var rate=Number(cell.weeklyRate)||0, qty=Number(cell.qty)||0;
+      if(rate<=0)return; /* no demand signal — never push stock blind */
+      var cover=weeksCover(qty,rate);
+      if(cover>=targetCover)return;
+      var need=Math.ceil(rate*targetCover)-qty;
+      if(need<=0)return;
+      candidates.push({sku:v.sku,label:v.label,style:v.style,size:v.size,
+        from:"WAREHOUSE",to:store.id,toLabel:store.label,
+        storeQty:qty,weeklyRate:rate,coverWeeks:cover,need:need,
+        stockout:qty===0,
+        urgency:round2((qty===0?100:0)+(targetCover-cover)*10+rate)});
+    });
+  });
+  candidates.sort(function(a,b){return b.urgency-a.urgency;});
+  var surplusLeft={};
+  variants.forEach(function(v){surplusLeft[v.sku]=warehouseSurplus(v,reserveWeeks);});
+  var suggestions=[],unfillable=[];
+  candidates.forEach(function(c){
+    var avail=surplusLeft[c.sku]||0;
+    var qty=Math.min(c.need,avail);
+    if(qty>0){
+      surplusLeft[c.sku]=avail-qty;
+      suggestions.push(Object.assign({},c,{qty:qty,
+        projectedQty:c.storeQty+qty,
+        projectedCoverWeeks:weeksCover(c.storeQty+qty,c.weeklyRate),
+        warehouseLeftAfter:avail-qty,
+        reason:(c.stockout?"STOCKOUT":"Low cover ("+c.coverWeeks+" wk)")+
+          " at "+c.toLabel+"; warehouse surplus above reserve covers "+
+          (qty>=c.need?"the full need":"part of the need ("+qty+" of "+c.need+")")+"."}));
+    }else{
+      unfillable.push(Object.assign({},c,{qty:0,
+        reason:"Needs "+c.need+" but warehouse surplus above the "+reserveWeeks+
+          "-week online reserve is exhausted — reorder or rebalance store-to-store."}));
+    }
+  });
+  return{suggestions:suggestions,unfillable:unfillable,
+    surplusLeft:surplusLeft,targetCoverWeeks:targetCover,reserveWeeks:reserveWeeks};
+}
+/* Broken size run at a location: few sizes left, no core sizes, low units. */
+var CORE_SIZES=[8,8.5,9,9.5,10,10.5];
+function brokenRun(sizeQty){
+  var sizes=Object.keys(sizeQty||{}).map(Number)
+    .filter(function(s){return (Number(sizeQty[s])||0)>0;}).sort(function(a,b){return a-b;});
+  var units=sizes.reduce(function(a,s){return a+(Number(sizeQty[s])||0);},0);
+  var corePresent=sizes.filter(function(s){return CORE_SIZES.indexOf(s)>=0;});
+  var broken=sizes.length>0&&sizes.length<=3&&corePresent.length<=1&&units<=5;
+  return{broken:broken,sizesPresent:sizes,units:units,corePresent:corePresent,
+    reason:broken?"Only size(s) "+sizes.join(", ")+" left ("+units+" pair(s)), core run gone — consolidate to outlet.":
+      sizes.length===0?"No stock at this location.":"Run still viable ("+sizes.length+" sizes, "+units+" pairs)."};
+}
+/* Outlet routing: broken runs per store, warehouse singletons/fringe,
+   aged stock, discontinued styles. One line per sku per source. */
+function outletRouting(variants,stores,opts){
+  opts=opts||{};
+  var agedWeeks=Number(opts.agedWeeks)>0?Number(opts.agedWeeks):26;
+  var outlet=stores.filter(function(s){return s.outlet;})[0];
+  var outletId=outlet?outlet.id:"OUTLET";
+  var lines=[];
+  /* style -> location -> sizeQty, for broken-run detection */
+  var byStyleLoc={};
+  variants.forEach(function(v){
+    stores.filter(function(s){return !s.outlet;}).forEach(function(store){
+      var cell=(v.stores||{})[store.id];
+      if(cell&&(Number(cell.qty)||0)>0){
+        var k=v.style+"|"+store.id;
+        byStyleLoc[k]=byStyleLoc[k]||{style:v.style,loc:store.id,locLabel:store.label,sizeQty:{},members:[]};
+        byStyleLoc[k].sizeQty[v.size]=(byStyleLoc[k].sizeQty[v.size]||0)+(Number(cell.qty)||0);
+        byStyleLoc[k].members.push(v);
+      }
+    });
+  });
+  var routed={}; /* sku|from -> true, avoid double-routing a pair */
+  Object.keys(byStyleLoc).forEach(function(k){
+    var g=byStyleLoc[k], verdict=brokenRun(g.sizeQty);
+    if(!verdict.broken)return;
+    g.members.forEach(function(v){
+      var qty=Number(((v.stores||{})[g.loc]||{}).qty)||0;
+      if(qty<=0)return;
+      routed[v.sku+"|"+g.loc]=true;
+      lines.push({sku:v.sku,label:v.label,from:g.loc,fromLabel:g.locLabel,
+        to:outletId,toLabel:outlet?outlet.label:"Outlet (SAMPLE)",qty:qty,
+        route:"broken-run",reason:g.style+" at "+g.locLabel+": "+verdict.reason});
+    });
+  });
+  variants.forEach(function(v){
+    var wh=Number(v.warehouse)||0;
+    var reasons=[];
+    if(v.discontinued&&wh>0)reasons.push("Discontinued style — clear through outlet, do not replenish stores.");
+    if(wh>0&&(Number(v.agedWeeks)||0)>=agedWeeks)
+      reasons.push("Aged "+v.agedWeeks+" weeks since receipt (threshold "+agedWeeks+") — outlet before markdown depth grows.");
+    if(wh===1&&CORE_SIZES.indexOf(Number(v.size))<0)
+      reasons.push("Warehouse singleton in fringe size "+v.size+" — outlet consolidation beats a lone online listing.");
+    if(reasons.length&&!routed[v.sku+"|WAREHOUSE"]){
+      lines.push({sku:v.sku,label:v.label,from:"WAREHOUSE",fromLabel:"Warehouse",
+        to:outletId,toLabel:outlet?outlet.label:"Outlet (SAMPLE)",qty:wh,
+        route:v.discontinued?"discontinued":(Number(v.agedWeeks)||0)>=agedWeeks?"aged":"singleton",
+        reason:reasons.join(" ")});
+    }
+  });
+  lines.sort(function(a,b){return b.qty-a.qty;});
+  return{lines:lines,totalUnits:lines.reduce(function(a,l){return a+l.qty;},0),agedWeeks:agedWeeks};
+}
+/* Manifest: group accepted lines by destination; carton/weight estimate. */
+var PAIRS_PER_CARTON=12, LB_PER_PAIR=2.6; /* SAMPLE packing assumptions */
+function buildManifest(lines,opts){
+  opts=opts||{};
+  var clean=(lines||[]).filter(function(l){return (Number(l.qty)||0)>0;});
+  var groups={};
+  clean.forEach(function(l){
+    var k=l.from+"→"+l.to;
+    groups[k]=groups[k]||{from:l.from,fromLabel:l.fromLabel||l.from,
+      to:l.to,toLabel:l.toLabel||l.to,lines:[],units:0};
+    groups[k].lines.push(l); groups[k].units+=Number(l.qty)||0;
+  });
+  var groupList=Object.keys(groups).sort().map(function(k){
+    var g=groups[k];
+    g.cartons=Math.ceil(g.units/PAIRS_PER_CARTON);
+    g.estWeightLb=round2(g.units*LB_PER_PAIR+g.cartons*1.1);
+    return g;
+  });
+  var totalUnits=groupList.reduce(function(a,g){return a+g.units;},0);
+  return{id:opts.id||"SAMPLE-MANIFEST",groups:groupList,totalUnits:totalUnits,
+    totalCartons:groupList.reduce(function(a,g){return a+g.cartons;},0),
+    estWeightLb:round2(groupList.reduce(function(a,g){return a+g.estWeightLb;},0))};
+}
+function manifestText(manifest,when){
+  var out=["TRANSFER MANIFEST "+manifest.id+" (SAMPLE DATA)",
+    "Generated: "+(when||"")+" — nothing has moved; human approval required.",""];
+  if(!manifest.groups.length)out.push("No accepted transfer lines.");
+  manifest.groups.forEach(function(g){
+    out.push(g.fromLabel+" → "+g.toLabel+"  ("+g.units+" pairs, ~"+g.cartons+
+      " carton(s), ~"+g.estWeightLb+" lb SAMPLE estimate)");
+    g.lines.forEach(function(l){
+      out.push("  [ ] "+l.qty+" × "+l.sku+" — "+l.label);
+      if(l.reason)out.push("      why: "+l.reason);
+    });
+    out.push("");
+  });
+  out.push("TOTAL: "+manifest.totalUnits+" pairs · ~"+manifest.totalCartons+
+    " cartons · ~"+manifest.estWeightLb+" lb (SAMPLE packing assumptions: "+
+    PAIRS_PER_CARTON+" pairs/carton, "+LB_PER_PAIR+" lb/pair).");
+  out.push("Receiver: count pairs against this manifest on arrival and report variance same day.");
+  return out.join("\n");
+}
+/* Projected matrix after accepted moves (for the what-if check). */
+function projectStock(variants,accepted){
+  var map={};
+  variants.forEach(function(v){
+    map[v.sku]={warehouse:Number(v.warehouse)||0,stores:{}};
+    Object.keys(v.stores||{}).forEach(function(id){
+      map[v.sku].stores[id]=Number(v.stores[id].qty)||0;});
+  });
+  var problems=[];
+  (accepted||[]).forEach(function(l){
+    var cell=map[l.sku];
+    if(!cell){problems.push("Unknown SKU "+l.sku);return;}
+    var qty=Number(l.qty)||0;
+    if(l.from==="WAREHOUSE"){
+      if(cell.warehouse<qty)problems.push(l.sku+": warehouse has "+cell.warehouse+", manifest wants "+qty);
+      cell.warehouse-=qty;
+    }else{
+      cell.stores[l.from]=(cell.stores[l.from]||0)-qty;
+      if(cell.stores[l.from]<0)problems.push(l.sku+": "+l.from+" goes negative");
+    }
+    if(l.to!=="WAREHOUSE")cell.stores[l.to]=(cell.stores[l.to]||0)+qty;
+  });
+  return{projected:map,problems:problems};
+}
+/*PURE-END*/
+
+/* ===== SAMPLE data: 8 stores + outlet, running-shoe variants ===== */
+var STORES=[
+ {id:"S1",label:"Store 1 — Memphis (SAMPLE)"},{id:"S2",label:"Store 2 (SAMPLE)"},
+ {id:"S3",label:"Store 3 (SAMPLE)"},{id:"S4",label:"Store 4 (SAMPLE)"},
+ {id:"S5",label:"Store 5 (SAMPLE)"},{id:"S6",label:"Store 6 (SAMPLE)"},
+ {id:"S7",label:"Store 7 (SAMPLE)"},{id:"S8",label:"Store 8 (SAMPLE)"},
+ {id:"OUT",label:"Outlet (SAMPLE)",outlet:true}
+];
+function V(sku,label,style,size,warehouse,onlineWeeklyRate,agedWeeks,discontinued,cells){
+  var stores={};
+  cells.forEach(function(c,i){stores["S"+(i+1)]={qty:c[0],weeklyRate:c[1]};});
+  return{sku:sku,label:label,style:style,size:size,warehouse:warehouse,
+    onlineWeeklyRate:onlineWeeklyRate,agedWeeks:agedWeeks,
+    discontinued:!!discontinued,stores:stores};
+}
+/* cells: [qty, weeklyRate] for S1..S8 */
+var VARIANTS=[
+ V("GRV-BRKS-GHOST16-W-080-B-BLK","Brooks Ghost 16 W 8.0 B Black (SAMPLE)","Brooks Ghost 16 W",8,14,2.0,6,false,[[4,1.2],[3,1.0],[0,1.4],[2,0.8],[5,1.1],[1,0.9],[3,0.7],[2,0.6]]),
+ V("GRV-BRKS-GHOST16-W-085-B-BLK","Brooks Ghost 16 W 8.5 B Black (SAMPLE)","Brooks Ghost 16 W",8.5,22,2.6,6,false,[[5,1.6],[4,1.4],[1,1.9],[3,1.1],[6,1.5],[0,1.3],[4,1.0],[3,0.9]]),
+ V("GRV-BRKS-GHOST16-W-090-B-BLK","Brooks Ghost 16 W 9.0 B Black (SAMPLE)","Brooks Ghost 16 W",9,26,3.0,6,false,[[6,1.9],[5,1.7],[2,2.2],[4,1.3],[7,1.8],[3,1.5],[0,1.2],[4,1.0]]),
+ V("GRV-BRKS-GHOST16-W-095-B-BLK","Brooks Ghost 16 W 9.5 B Black (SAMPLE)","Brooks Ghost 16 W",9.5,18,2.2,6,false,[[4,1.4],[0,1.2],[3,1.6],[2,0.9],[5,1.3],[2,1.1],[3,0.8],[1,0.7]]),
+ V("GRV-BRKS-GHOST16-W-060-B-BLK","Brooks Ghost 16 W 6.0 B Black (SAMPLE)","Brooks Ghost 16 W",6,1,0.1,30,false,[[0,0.1],[1,0.1],[0,0.1],[0,0.1],[0,0.1],[0,0.1],[0,0.1],[0,0.1]]),
+ V("GRV-HOKA-CLIF10-M-100-D-BLK","Hoka Clifton 10 M 10.0 D Black (SAMPLE)","Hoka Clifton 10 M",10,20,2.8,4,false,[[5,1.8],[4,1.5],[0,2.0],[3,1.2],[6,1.7],[2,1.4],[4,1.1],[3,0.9]]),
+ V("GRV-HOKA-CLIF10-M-105-D-BLK","Hoka Clifton 10 M 10.5 D Black (SAMPLE)","Hoka Clifton 10 M",10.5,16,2.4,4,false,[[4,1.6],[3,1.3],[1,1.8],[0,1.1],[5,1.5],[2,1.2],[3,1.0],[2,0.8]]),
+ V("GRV-HOKA-CLIF10-M-110-D-BLK","Hoka Clifton 10 M 11.0 D Black (SAMPLE)","Hoka Clifton 10 M",11,12,1.8,4,false,[[3,1.2],[2,1.0],[2,1.4],[2,0.9],[4,1.1],[0,0.9],[2,0.7],[1,0.6]]),
+ V("GRV-HOKA-CLIF9-M-090-D-GRY","Hoka Clifton 9 M 9.0 D Grey (SAMPLE)","Hoka Clifton 9 M",9,7,0.4,34,true,[[1,0.2],[0,0.2],[1,0.2],[0,0.1],[0,0.2],[1,0.1],[0,0.1],[0,0.1]]),
+ V("GRV-HOKA-CLIF9-M-130-D-GRY","Hoka Clifton 9 M 13.0 D Grey (SAMPLE)","Hoka Clifton 9 M",13,2,0.1,34,true,[[1,0.1],[0,0.1],[0,0.1],[0,0.1],[1,0.1],[0,0.1],[0,0.1],[0,0.1]]),
+ V("GRV-ON-CLOUDSURF-W-085-B-WHT","On Cloudsurfer W 8.5 B White (SAMPLE)","On Cloudsurfer W",8.5,9,1.6,10,false,[[2,1.1],[3,1.0],[0,1.3],[2,0.8],[3,1.0],[1,0.9],[2,0.7],[1,0.5]]),
+ V("GRV-NB-1080V13-M-105-W2E-GRY","New Balance 1080v13 M 10.5 2E Grey (SAMPLE)","NB 1080v13 M",10.5,8,1.2,12,false,[[2,0.9],[1,0.8],[2,1.0],[1,0.6],[0,0.8],[2,0.7],[1,0.5],[1,0.4]]),
+ V("GRV-SAUC-RIDE17-W-075-B-ALY","Saucony Ride 17 W 7.5 B Alloy (SAMPLE)","Saucony Ride 17 W",7.5,3,0.5,28,false,[[1,0.3],[0,0.2],[1,0.3],[0,0.2],[1,0.3],[0,0.2],[0,0.1],[0,0.1]]),
+ V("GRV-ALTR-TORIN7-W-100-B-NVY","Altra Torin 7 W 10.0 B Navy (SAMPLE)","Altra Torin 7 W",10,6,0.9,16,false,[[1,0.6],[2,0.5],[1,0.7],[1,0.4],[2,0.6],[0,0.5],[1,0.4],[1,0.3]])
+];
+
+/* ===== Browser UI ===== */
+var LS="grivet-store-transfer-planner-picks";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var picks; try{picks=JSON.parse(localStorage.getItem(LS))||{};}catch(e){picks={};}
+function savePicks(){try{localStorage.setItem(LS,JSON.stringify(picks));}catch(e){}}
+function pickKey(l){return l.sku+"|"+l.from+"→"+l.to;}
+function settings(){
+  return{targetCoverWeeks:Number(document.getElementById("targetCover").value)||3,
+    reserveWeeks:Number(document.getElementById("reserveWeeks").value)||0,
+    agedWeeks:Number(document.getElementById("agedWeeks").value)||26};
+}
+function showView(name){
+  ["matrix","plan","outlet","manifest"].forEach(function(n){
+    document.getElementById("view-"+n).hidden=n!==name;
+    document.getElementById("tab-"+n).setAttribute("aria-selected",n===name);
+  });
+  renderAll();
+}
+function plan(){return suggestTransfers(VARIANTS,STORES,settings());}
+function outlet(){return outletRouting(VARIANTS,STORES,settings());}
+function acceptedLines(){
+  var lines=[];
+  plan().suggestions.forEach(function(s){
+    if(picks[pickKey(s)])lines.push({sku:s.sku,label:s.label,from:s.from,
+      fromLabel:"Warehouse",to:s.to,toLabel:s.toLabel,qty:s.qty,reason:s.reason});});
+  outlet().lines.forEach(function(s){
+    if(picks[pickKey(s)])lines.push({sku:s.sku,label:s.label,from:s.from,
+      fromLabel:s.fromLabel,to:s.to,toLabel:s.toLabel,qty:s.qty,reason:s.reason});});
+  return lines;
+}
+function renderMatrix(){
+  var head="<thead><tr><th>Variant (SAMPLE)</th><th>Warehouse</th>"+
+    STORES.filter(function(s){return !s.outlet;}).map(function(s){
+      return "<th>"+esc(s.label.replace(" (SAMPLE)",""))+"</th>";}).join("")+"</tr></thead>";
+  var stockouts=0,low=0;
+  var body=VARIANTS.map(function(v){
+    var cells=STORES.filter(function(s){return !s.outlet;}).map(function(s){
+      var c=v.stores[s.id]||{qty:0,weeklyRate:0};
+      var cover=weeksCover(c.qty,c.weeklyRate);
+      var cls=c.qty===0&&c.weeklyRate>0?"zero":cover<1?"low":"ok";
+      if(cls==="zero")stockouts++; if(cls==="low")low++;
+      return '<td class="'+cls+'">'+c.qty+"<br><small>"+(cover===Infinity?"—":cover+" wk")+"</small></td>";
+    }).join("");
+    return "<tr><td><strong>"+esc(v.label)+'</strong><br><span class="mono"><small>'+esc(v.sku)+"</small></span>"+
+      (v.discontinued?' <span class="pill bad">discontinued</span>':"")+
+      "<br><small>aged "+v.agedWeeks+" wk · online "+v.onlineWeeklyRate+"/wk</small></td>"+
+      "<td><strong>"+v.warehouse+"</strong><br><small>surplus "+warehouseSurplus(v,settings().reserveWeeks)+"</small></td>"+cells+"</tr>";
+  }).join("");
+  document.getElementById("matrixTable").innerHTML=head+"<tbody>"+body+"</tbody>";
+  var p=plan(),o=outlet();
+  document.getElementById("matrixSummary").innerHTML=
+    '<div class="'+(stockouts?"bad":"good")+'"><strong>'+stockouts+" stockout cell(s)</strong> and "+low+
+    " low-cover cell(s) in the SAMPLE matrix. The planner suggests <strong>"+p.suggestions.length+
+    " warehouse→store transfer(s)</strong> ("+p.suggestions.reduce(function(a,s){return a+s.qty;},0)+
+    " pairs), flags <strong>"+p.unfillable.length+" need(s)</strong> the warehouse cannot fill above reserve, and routes <strong>"+
+    o.totalUnits+" pair(s)</strong> to the outlet flow.</div>";
+}
+function pickRow(l,extra){
+  var k=pickKey(l);
+  return '<div class="pick"><input type="checkbox" '+(picks[k]?"checked":"")+
+    ' onchange="togglePick(\''+k.replace(/'/g,"\\'")+'\',this.checked)" aria-label="Accept '+esc(l.sku)+'">'+
+    "<div><strong>"+l.qty+" × "+esc(l.label)+"</strong>"+
+    (extra||"")+"<br>"+esc(l.fromLabel||l.from)+" → "+esc(l.toLabel)+
+    '<br><span class="mono"><small>'+esc(l.sku)+"</small></span><br><small>"+esc(l.reason)+"</small></div></div>";
+}
+function renderPlan(){
+  var p=plan();
+  document.getElementById("suggestions").innerHTML=p.suggestions.length?
+    p.suggestions.map(function(s){
+      return pickRow(s,' <span class="pill '+(s.stockout?"bad":"warn")+'">'+
+        (s.stockout?"STOCKOUT":"cover "+s.coverWeeks+" wk")+"</span>"+
+        "<br><small>Store goes "+s.storeQty+" → "+s.projectedQty+" pairs ("+s.projectedCoverWeeks+
+        " wk cover); warehouse surplus left after: "+s.warehouseLeftAfter+".</small>");
+    }).join("")
+    :"<p>No transfers suggested at these settings — every selling store is at target cover or the warehouse has no surplus.</p>";
+  document.getElementById("unfillable").innerHTML=p.unfillable.length?
+    '<div class="bad"><h3>Needs the warehouse cannot fill above reserve ('+p.unfillable.length+")</h3>"+
+    p.unfillable.map(function(u){
+      return "<p><strong>"+esc(u.label)+"</strong> → "+esc(u.toLabel)+": "+esc(u.reason)+"</p>";
+    }).join("")+"</div>":"";
+}
+function renderOutlet(){
+  var o=outlet();
+  document.getElementById("outletList").innerHTML=o.lines.length?
+    "<p><strong>"+o.totalUnits+" pair(s)</strong> across "+o.lines.length+" line(s) routed to outlet (SAMPLE).</p>"+
+    o.lines.map(function(l){
+      return pickRow(l,' <span class="pill warn">'+esc(l.route)+"</span>");
+    }).join("")
+    :"<p>Nothing routes to the outlet at these thresholds.</p>";
+}
+function renderManifest(){
+  var lines=acceptedLines();
+  var m=buildManifest(lines,{id:"SAMPLE-MANIFEST-001"});
+  var proj=projectStock(VARIANTS,lines);
+  document.getElementById("manifestBox").innerHTML=
+    (lines.length?"":"<p>No lines ticked yet — tick suggestions in Transfer plan / Outlet flow.</p>")+
+    "<pre>"+esc(manifestText(m,new Date().toLocaleString()))+"</pre>"+
+    (proj.problems.length?'<div class="bad"><strong>Projection problems:</strong><br>'+
+      proj.problems.map(esc).join("<br>")+"</div>"
+      :lines.length?'<div class="good">Projection check passes: no location goes negative and the warehouse reserve logic held for every accepted line.</div>':"");
+}
+function togglePick(key,on){picks[key]=!!on;savePicks();renderManifest();}
+function renderAll(){renderMatrix();renderPlan();renderOutlet();renderManifest();}
+function exportManifest(){
+  var m=buildManifest(acceptedLines(),{id:"SAMPLE-MANIFEST-001"});
+  var blob=new Blob([manifestText(m,new Date().toLocaleString())],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="grivet-transfer-manifest-SAMPLE.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function resetPicks(){
+  if(confirm("Clear all ticked transfer/outlet lines?")){picks={};savePicks();renderAll();}
+}
+renderAll();
+</script></body></html>

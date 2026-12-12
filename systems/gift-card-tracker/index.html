@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Card &amp; Store Credit Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:180px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 51 · Gift Card &amp; Store Credit Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>Every gift card and store-credit slip across 8 stores and Shopify is money Grivet owes a runner until it's redeemed. This ledger tracks that liability by age, reconciles it against POS totals, flags fraud patterns — and is blunt about breakage: unredeemed balances are <strong>not</strong> profit until the rules say so.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Outstanding liability (SAMPLE)</h2>
+<p class="sub">Sample ledger of gift cards + store credit. Liability = sum of open balances. Aging is by issue date — the older the bucket, the more likely it's forgotten in a drawer, and the more carefully it must be handled (see breakage honesty below).</p>
+<div class="cards" id="cards"></div>
+<div id="aging"></div>
+</section>
+<section>
+<h2>Breakage honesty</h2>
+<div class="note"><strong>Never book breakage early.</strong> A gift card balance is a liability — money owed to the holder — not revenue. It only leaves the books when the card is redeemed, expires where state law actually allows expiry (many states restrict or ban it), or is remitted to the state as unclaimed property (escheat) after the dormancy period. Booking "expected breakage" as profit before then overstates the business and can create a real liability to the state. <strong>Verify dormancy, expiry and escheat rules with Grivet's accountant</strong> — this tracker only ages the balances and flags what's old enough to ask about.</div>
+<div id="breakage"></div>
+</section>
+<section>
+<h2>Ledger</h2>
+<p class="sub">Sample cards, oldest first. Flags mark fraud patterns: rapid drain, duplicate numbers, balance above issue value. Add a card or record a redemption — validated, saved in this browser.</p>
+<div id="ledger"></div>
+<div class="controls">
+<label>New card number<input type="text" id="newNum" placeholder="GC-9001"></label>
+<label>Type<select id="newType"><option value="gift">Gift card</option><option value="credit">Store credit</option></select></label>
+<label>Amount (SAMPLE $)<input type="number" id="newAmt" min="1" max="1000" step="1" placeholder="50"></label>
+<button id="addBtn">Issue card</button>
+</div>
+<div class="controls">
+<label>Redeem from card #<input type="text" id="redeemNum" placeholder="GC-1001"></label>
+<label>Amount (SAMPLE $)<input type="number" id="redeemAmt" min="0.01" step="0.01" placeholder="25"></label>
+<button id="redeemBtn" class="secondary">Record redemption</button>
+<button id="resetBtn" class="ghost">Reset sample ledger</button>
+<button id="csvBtn" class="ghost">Download ledger (.csv)</button>
+</div>
+<p class="small" id="msg"></p>
+</section>
+<section>
+<h2>Reconciliation vs POS (SAMPLE)</h2>
+<p class="sub">The ledger liability must tie to what the POS/Shopify says is outstanding. A variance is investigated, never plugged.</p>
+<div class="controls">
+<label>POS outstanding total (SAMPLE $)<input type="number" id="posTotal" min="0" step="0.01"></label>
+<button id="reconBtn" class="secondary">Reconcile</button>
+</div>
+<div id="recon"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every card, balance and POS total is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Breakage/escheat notes are educational — verify with Grivet's accountant. Nothing is connected, deployed or sent. Built Dec 2026 as a working prototype for discussion — an AI layer extending the owner's own systems; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* issuedDaysAgo / lastActivityDaysAgo keep the sample timeless. */
+/* txns: [{daysAgo, amount}] redemptions, newest last. */
+var SAMPLE_CARDS=[
+ {num:"GC-1001",type:"gift",issuedDaysAgo:12,initial:100,balance:100,txns:[]},
+ {num:"GC-1002",type:"gift",issuedDaysAgo:40,initial:50,balance:18.50,txns:[{daysAgo:9,amount:31.50}]},
+ {num:"SC-2001",type:"credit",issuedDaysAgo:65,initial:142,balance:142,txns:[]},
+ {num:"GC-1003",type:"gift",issuedDaysAgo:130,initial:75,balance:75,txns:[]},
+ {num:"GC-1004",type:"gift",issuedDaysAgo:210,initial:200,balance:64,txns:[{daysAgo:180,amount:136}]},
+ {num:"SC-2002",type:"credit",issuedDaysAgo:300,initial:89,balance:12,txns:[{daysAgo:250,amount:77}]},
+ {num:"GC-1005",type:"gift",issuedDaysAgo:420,initial:50,balance:50,txns:[]},
+ {num:"GC-1006",type:"gift",issuedDaysAgo:560,initial:100,balance:37.25,txns:[{daysAgo:400,amount:62.75}]},
+ {num:"GC-1007",type:"gift",issuedDaysAgo:800,initial:25,balance:25,txns:[]},
+ {num:"SC-2003",type:"credit",issuedDaysAgo:950,initial:118,balance:118,txns:[]},
+ {num:"GC-1008",type:"gift",issuedDaysAgo:1250,initial:50,balance:50,txns:[]},
+ {num:"GC-1009",type:"gift",issuedDaysAgo:1500,initial:100,balance:8.40,txns:[{daysAgo:1400,amount:91.60}]},
+ {num:"GC-1010",type:"gift",issuedDaysAgo:6,initial:150,balance:6,txns:[{daysAgo:1,amount:60},{daysAgo:1,amount:55},{daysAgo:0,amount:29}]},
+ {num:"GC-1011",type:"gift",issuedDaysAgo:90,initial:50,balance:50,txns:[]},
+ {num:"GC-1011",type:"gift",issuedDaysAgo:88,initial:50,balance:50,txns:[]},
+ {num:"GC-1012",type:"gift",issuedDaysAgo:30,initial:40,balance:65,txns:[]},
+ {num:"GC-1013",type:"gift",issuedDaysAgo:180,initial:100,balance:0,txns:[{daysAgo:150,amount:100}]},
+ {num:"SC-2004",type:"credit",issuedDaysAgo:20,initial:76,balance:76,txns:[]}
+];
+var AGING_BUCKETS=[
+ {id:"0-90",label:"0–90 days",min:0,max:90},
+ {id:"91-180",label:"91–180 days",min:91,max:180},
+ {id:"181-365",label:"181–365 days",min:181,max:365},
+ {id:"1-2y",label:"1–2 years",min:366,max:730},
+ {id:"2y+",label:"Over 2 years",min:731,max:Infinity}
+];
+function round2(n){return Math.round(n*100)/100;}
+function liability(cards){
+ var open=cards.filter(function(c){return c.balance>0;});
+ return {total:round2(open.reduce(function(a,c){return a+c.balance;},0)),
+  openCount:open.length,
+  gift:round2(open.filter(function(c){return c.type==="gift";}).reduce(function(a,c){return a+c.balance;},0)),
+  credit:round2(open.filter(function(c){return c.type==="credit";}).reduce(function(a,c){return a+c.balance;},0))};
+}
+function aging(cards){
+ return AGING_BUCKETS.map(function(b){
+  var inBucket=cards.filter(function(c){return c.balance>0&&c.issuedDaysAgo>=b.min&&c.issuedDaysAgo<=b.max;});
+  return {id:b.id,label:b.label,count:inBucket.length,
+   amount:round2(inBucket.reduce(function(a,c){return a+c.balance;},0))};
+ });
+}
+/* Old enough to ASK the accountant about dormancy/escheat — never auto-booked. */
+function breakageReview(cards,dormancyDays){
+ dormancyDays=dormancyDays||1095; /* sample 3y flag; real rule = accountant */
+ var old=cards.filter(function(c){return c.balance>0&&c.issuedDaysAgo>=dormancyDays;});
+ return {dormancyDays:dormancyDays,count:old.length,
+  amount:round2(old.reduce(function(a,c){return a+c.balance;},0)),
+  note:"Flagged for accountant review only — still a liability until redeemed, lawfully expired, or remitted to the state. Never booked as profit early."};
+}
+function fraudFlags(cards){
+ var seen={},flags=[];
+ cards.forEach(function(c){
+  if(seen[c.num])flags.push({num:c.num,flag:"duplicate-number",detail:"Card number "+c.num+" appears more than once in the ledger."});
+  seen[c.num]=true;
+  if(c.balance>c.initial)flags.push({num:c.num,flag:"balance-exceeds-issue",detail:"Balance $"+c.balance.toFixed(2)+" exceeds issued $"+c.initial.toFixed(2)+" — reload error or tampering."});
+  if(c.balance<0)flags.push({num:c.num,flag:"negative-balance",detail:"Negative balance — redemption recorded twice or against the wrong card."});
+  /* rapid drain: >=3 redemptions within any 2-day window, or >85% within 2 days of issue */
+  var recent=c.txns.filter(function(t){return t.daysAgo<=1;});
+  var recentSum=recent.reduce(function(a,t){return a+t.amount;},0);
+  if(recent.length>=3||(c.initial>0&&recentSum/c.initial>0.85&&c.issuedDaysAgo<=7)){
+   flags.push({num:c.num,flag:"rapid-drain",detail:recent.length+" redemption(s) totaling $"+recentSum.toFixed(2)+" in ~24h on a $"+c.initial.toFixed(2)+" card — classic stolen-number pattern; freeze and check."});
+  }
+ });
+ return flags;
+}
+function reconcileLedger(cards,posTotal){
+ if(!(posTotal>=0)||!isFinite(posTotal))throw new Error("POS total must be zero or more");
+ var liab=liability(cards).total;
+ var variance=round2(liab-posTotal);
+ return {ledger:liab,pos:round2(posTotal),variance:variance,tied:variance===0,
+  note:variance===0?"Ledger ties to POS exactly.":
+   "Variance of $"+Math.abs(variance).toFixed(2)+" ("+(variance>0?"ledger higher — unrecorded redemption or duplicate card":"POS higher — unrecorded issuance")+") — investigate, never plug."};
+}
+function issueCard(cards,num,type,amount){
+ num=String(num||"").trim().toUpperCase();
+ if(!/^[A-Z]{2}-\d{3,}$/.test(num))throw new Error("Card number must look like GC-9001 or SC-9001.");
+ if(cards.some(function(c){return c.num===num;}))throw new Error("Card "+num+" already exists — duplicate numbers are a fraud flag, not a shortcut.");
+ if(type!=="gift"&&type!=="credit")throw new Error("Type must be gift card or store credit.");
+ if(!(amount>0)||amount>1000)throw new Error("Amount must be between $1 and $1,000 (sample cap).");
+ return cards.concat([{num:num,type:type,issuedDaysAgo:0,initial:round2(amount),balance:round2(amount),txns:[]}]);
+}
+function redeem(cards,num,amount){
+ num=String(num||"").trim().toUpperCase();
+ var idx=-1;cards.forEach(function(c,i){if(c.num===num&&idx<0)idx=i;});
+ if(idx<0)throw new Error("No card "+num+" in the ledger.");
+ if(!(amount>0))throw new Error("Redemption must be more than $0.");
+ if(amount>cards[idx].balance)throw new Error("Redemption $"+amount.toFixed(2)+" exceeds balance $"+cards[idx].balance.toFixed(2)+" on "+num+".");
+ return cards.map(function(c,i){
+  if(i!==idx)return c;
+  return {num:c.num,type:c.type,issuedDaysAgo:c.issuedDaysAgo,initial:c.initial,
+   balance:round2(c.balance-amount),txns:c.txns.concat([{daysAgo:0,amount:round2(amount)}])};
+ });
+}
+function ledgerCsv(cards){
+ var lines=["card_number,type,issued_days_ago,initial_sample_usd,balance_sample_usd,redemptions,note"];
+ cards.forEach(function(c){
+  lines.push([c.num,c.type,c.issuedDaysAgo,c.initial.toFixed(2),c.balance.toFixed(2),c.txns.length,"SAMPLE ledger"].join(","));
+ });
+ return lines.join("\n");
+}
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-giftcards-v1";
+var cards=JSON.parse(JSON.stringify(SAMPLE_CARDS));
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&saved.length)cards=saved;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cards));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function render(){
+ var liab=liability(cards),buckets=aging(cards),flags=fraudFlags(cards),review=breakageReview(cards);
+ var maxAmt=Math.max.apply(null,buckets.map(function(b){return b.amount;}).concat([1]));
+ $("cards").innerHTML=
+  "<div class='card warn'><div class='v'>"+money(liab.total)+"</div><div class='l'>SAMPLE outstanding liability · "+liab.openCount+" open cards</div></div>"+
+  "<div class='card'><div class='v'>"+money(liab.gift)+"</div><div class='l'>gift cards (SAMPLE)</div></div>"+
+  "<div class='card'><div class='v'>"+money(liab.credit)+"</div><div class='l'>store credit (SAMPLE)</div></div>"+
+  "<div class='card "+(flags.length?"bad":"good")+"'><div class='v'>"+flags.length+"</div><div class='l'>fraud-pattern flags</div></div>";
+ $("aging").innerHTML="<h3>Liability aging</h3><div class='tblwrap'><table><tr><th>Age bucket</th><th class='n'>Open cards</th><th class='n'>SAMPLE $</th><th>Share</th></tr>"+
+  buckets.map(function(b){
+   var pct=liab.total?Math.round(100*b.amount/liab.total):0;
+   return "<tr><td>"+b.label+"</td><td class='n'>"+b.count+"</td><td class='n'>"+money(b.amount)+"</td><td><div class='bar' style='width:"+Math.round(100*b.amount/maxAmt)+"%'></div><span class='small'>"+pct+"% of liability</span></td></tr>";
+  }).join("")+"</table></div>";
+ $("breakage").innerHTML="<p><span class='pill amber'>"+review.count+" sample cards · "+money(review.amount)+"</span> issued over "+Math.round(review.dormancyDays/365)+" years ago (sample dormancy flag). "+esc(review.note)+"</p>";
+ var flagByNum={};flags.forEach(function(f){(flagByNum[f.num]=flagByNum[f.num]||[]).push(f);});
+ var sorted=cards.slice().sort(function(a,b){return b.issuedDaysAgo-a.issuedDaysAgo;});
+ $("ledger").innerHTML="<div class='tblwrap'><table><tr><th>Card</th><th>Type</th><th class='n'>Issued</th><th class='n'>Initial</th><th class='n'>Balance</th><th>Flags</th></tr>"+
+  sorted.map(function(c){
+   var f=(flagByNum[c.num]||[]).map(function(x){return "<span class='pill red'>"+esc(x.flag)+"</span>";}).join(" ");
+   return "<tr><td><strong>"+esc(c.num)+"</strong></td><td>"+(c.type==="gift"?"Gift card":"Store credit")+"</td><td class='n'>"+c.issuedDaysAgo+"d ago</td><td class='n'>"+money(c.initial)+"</td><td class='n'><strong>"+money(c.balance)+"</strong></td><td>"+(f||"<span class='small'>—</span>")+"</td></tr>";
+  }).join("")+"</table></div>"+
+  (flags.length?"<div class='note'>"+flags.map(function(f){return "<strong>"+esc(f.num)+"</strong> — "+esc(f.detail);}).join("<br>")+"</div>":"");
+ if(document.activeElement!==$("posTotal")&&!$("posTotal").value)$("posTotal").value=(liab.total-50).toFixed(2);
+}
+$("addBtn").addEventListener("click",function(){
+ try{cards=issueCard(cards,$("newNum").value,$("newType").value,Number($("newAmt").value));save();render();
+  $("msg").textContent="Card issued (sample) and saved in this browser.";}
+ catch(err){$("msg").textContent=err.message;}
+});
+$("redeemBtn").addEventListener("click",function(){
+ try{cards=redeem(cards,$("redeemNum").value,Number($("redeemAmt").value));save();render();
+  $("msg").textContent="Redemption recorded (sample). Liability updated.";}
+ catch(err){$("msg").textContent=err.message;}
+});
+$("resetBtn").addEventListener("click",function(){cards=JSON.parse(JSON.stringify(SAMPLE_CARDS));save();$("posTotal").value="";render();$("recon").innerHTML="";$("msg").textContent="Sample ledger reset.";});
+$("csvBtn").addEventListener("click",function(){
+ var blob=new Blob([ledgerCsv(cards)],{type:"text/csv"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gift-card-ledger-sample.csv";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+});
+$("reconBtn").addEventListener("click",function(){
+ try{var r=reconcileLedger(cards,Number($("posTotal").value));
+  $("recon").innerHTML="<div class='note'>Ledger "+money(r.ledger)+" vs POS "+money(r.pos)+" — "+esc(r.note)+"</div>";}
+ catch(err){$("recon").innerHTML="<div class='note'>"+esc(err.message)+"</div>";}
+});
+render();
+</script></body></html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walmart Listing Health Checker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:720px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E9E4D8;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:#E86A2C}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 32 · Walmart Listing Health Checker<span class="badge">SAMPLE DATA</span></h1>
+<p>Walmart unpublishes first and explains later: missing identifiers, missing primary images, and prices far above the reference price quietly take offers off the site. This checker scores attribute completeness and content quality, flags suppression risk before Walmart does, and ranks the fix queue by impact. An AI layer over the catalog feed the owner's own systems already produce.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Catalog health (sample)</h2>
+<p class="sub">Fourteen invented workwear listings in the Walmart channel's observed shape (waist×inseam matrices, seller-fulfilled + WFS). Unpublished-reason names follow Walmart Marketplace Learn's troubleshooting guide — <strong>verify each item's real status in Seller Center (Unpublished Items dashboard)</strong>. The price-parity flag below uses this tool's editable internal threshold against a sample reference price; Walmart's actual Pricing Rule reference price is only visible in the account.</p>
+<div class="cards" id="cards"></div>
+<div class="controls">
+<label>Internal price-parity flag: % above reference<input type="number" id="parityPct" min="1" max="200" step="1" value="15"></label>
+<button id="applyParity" class="secondary">Re-flag</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg"></p>
+</section>
+<section>
+<h2>Fix queue — ranked by impact</h2>
+<p class="sub">Impact = flag severity × sample weekly views, so an unpublished best-seller outranks a thin-content slow mover. Marking a fix done saves in this browser and re-ranks the queue.</p>
+<div id="queue"></div>
+<div class="controls"><button id="dlCsv">Download fix queue (.csv)</button></div>
+</section>
+<section>
+<h2>Listing detail / repair</h2>
+<div class="controls">
+<label>Listing<select id="selListing"></select></label>
+<label>Price $ (sample)<input type="number" id="fPrice" min="0" step="0.01"></label>
+<label>GTIN/UPC (blank = missing)<input type="text" id="fGtin" placeholder="12–14 digits"></label>
+<label>Image count<input type="number" id="fImages" min="0" max="20" step="1"></label>
+<button id="saveBtn" class="secondary">Save repair</button>
+</div>
+<div id="detail"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every listing, price, reference price, and view count is invented and labeled SAMPLE; no revenue figure appears anywhere. Suppression rules summarized from Walmart Marketplace Learn — verify in Seller Center. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors or Walmart.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   Unpublished reasons per Walmart Marketplace Learn (verify in Seller Center):
+   primary image missing, price missing, egregious shipping cost,
+   reasonable price not satisfied (Pricing Rule), pricing error (too low). */
+var ATTRS=["brand","gtin","title","description","keyFeatures","size","color","material","care","weight","dimensions","variantGroup"];
+/* SAMPLE listings (invented): attrs present of ATTRS, descWords, features count,
+   images, price, refPrice (sample reference), shipFee, views/wk, mode. */
+var SAMPLE_LISTINGS=[
+ {id:"WM-701",name:"Men's work pants 34×32, khaki",mode:"Seller-fulfilled",attrs:12,descWords:210,features:6,images:6,price:27.98,refPrice:27.50,shipFee:0,views:1840,gtin:"012345678905"},
+ {id:"WM-702",name:"Men's work pants 36×30, black",mode:"WFS",attrs:11,descWords:180,features:5,images:5,price:27.98,refPrice:26.98,shipFee:0,views:1620,gtin:"012345678912"},
+ {id:"WM-703",name:"Women's work pants 10, navy",mode:"Seller-fulfilled",attrs:9,descWords:95,features:3,images:4,price:24.98,refPrice:24.98,shipFee:4.99,views:1210,gtin:"012345678929"},
+ {id:"WM-704",name:"Men's bib overalls 38×32",mode:"Seller-fulfilled",attrs:10,descWords:150,features:4,images:0,price:44.98,refPrice:42.98,shipFee:0,views:980,gtin:"012345678936"},
+ {id:"WM-705",name:"Men's coveralls L, charcoal",mode:"WFS",attrs:8,descWords:80,features:2,images:3,price:52.98,refPrice:39.98,shipFee:0,views:860,gtin:"012345678943"},
+ {id:"WM-706",name:"Women's skinny work pants 8",mode:"Seller-fulfilled",attrs:7,descWords:60,features:2,images:2,price:22.98,refPrice:22.50,shipFee:5.99,views:1430,gtin:""},
+ {id:"WM-707",name:"Men's relaxed work pants 40×34",mode:"Seller-fulfilled",attrs:11,descWords:190,features:6,images:7,price:29.98,refPrice:29.98,shipFee:0,views:720,gtin:"012345678950"},
+ {id:"WM-708",name:"Men's work shorts 34",mode:"WFS",attrs:6,descWords:45,features:1,images:2,price:19.98,refPrice:18.98,shipFee:6.99,views:640,gtin:"012345678967"},
+ {id:"WM-709",name:"Women's coveralls M",mode:"Seller-fulfilled",attrs:9,descWords:120,features:4,images:4,price:0,refPrice:41.98,shipFee:0,views:410,gtin:"012345678974"},
+ {id:"WM-710",name:"Men's cargo work pants 32×30",mode:"Seller-fulfilled",attrs:10,descWords:165,features:5,images:5,price:31.98,refPrice:30.48,shipFee:0,views:1050,gtin:"012345678981"},
+ {id:"WM-711",name:"Men's work pants 30×30, olive",mode:"WFS",attrs:5,descWords:38,features:1,images:1,price:26.98,refPrice:25.98,shipFee:0,views:520,gtin:"12345"},
+ {id:"WM-712",name:"Women's bib overalls S",mode:"Seller-fulfilled",attrs:11,descWords:205,features:6,images:6,price:39.98,refPrice:39.98,shipFee:0,views:690,gtin:"012345678998"},
+ {id:"WM-713",name:"Men's double-knee pants 36×34",mode:"Seller-fulfilled",attrs:8,descWords:110,features:3,images:3,price:34.98,refPrice:27.98,shipFee:7.99,views:910,gtin:"012345679001"},
+ {id:"WM-714",name:"Men's work jacket L",mode:"WFS",attrs:12,descWords:230,features:7,images:8,price:49.98,refPrice:48.98,shipFee:0,views:780,gtin:"012345679018"}
+];
+function gtinValid(g){return /^\d{12,14}$/.test(String(g||"").trim());}
+function attrScore(l){return Math.round(100*l.attrs/ATTRS.length);}
+/* Content quality: description depth (150+ words full), key features (5+ full),
+   images (5+ full). Internal scoring — Walmart's Listing Quality weighting
+   is not published; verify the real score in Seller Center. */
+function contentScore(l){
+ var d=Math.min(1,l.descWords/150),f=Math.min(1,l.features/5),i=Math.min(1,l.images/5);
+ return Math.round(100*(0.4*d+0.3*f+0.3*i));
+}
+function flags(l,parityPct){
+ var out=[];
+ if(!l.gtin)out.push({code:"GTIN_MISSING",sev:5,label:"Missing GTIN/UPC identifier — item setup / suppression risk (verify in Seller Center)"});
+ else if(!gtinValid(l.gtin))out.push({code:"GTIN_INVALID",sev:5,label:"GTIN “"+l.gtin+"” is not 12–14 digits — invalid identifier length (verify in Seller Center)"});
+ if(l.images===0)out.push({code:"IMAGE_MISSING",sev:5,label:"Primary image missing — unpublished reason per Marketplace Learn"});
+ else if(l.images<3)out.push({code:"IMAGE_THIN",sev:2,label:"Only "+l.images+" image(s) — thin gallery drags Listing Quality"});
+ if(!l.price||l.price<=0)out.push({code:"PRICE_MISSING",sev:5,label:"Price missing — unpublished reason per Marketplace Learn"});
+ else if(l.refPrice>0){
+  var over=100*(l.price-l.refPrice)/l.refPrice;
+  if(over>parityPct)out.push({code:"PRICE_PARITY",sev:4,
+   label:"Priced "+over.toFixed(1)+"% above sample reference ($"+l.refPrice.toFixed(2)+") — Pricing Rule / “reasonable price not satisfied” risk; verify reference price in Seller Center"});
+  if(over<-60)out.push({code:"PRICE_ERROR",sev:4,label:"Priced "+Math.abs(over).toFixed(1)+"% below sample reference — “pricing error” unpublish risk"});
+ }
+ if(l.price>0&&l.shipFee/l.price>0.25)out.push({code:"SHIP_EGREGIOUS",sev:3,
+  label:"Shipping fee is "+Math.round(100*l.shipFee/l.price)+"% of item price — “egregious shipping cost” risk (verify in Seller Center)"});
+ if(attrScore(l)<70)out.push({code:"ATTRS_THIN",sev:2,label:"Attribute completeness "+attrScore(l)+"% ("+l.attrs+"/"+ATTRS.length+") — missing attributes drop it from buyer filters"});
+ if(l.descWords<150)out.push({code:"DESC_THIN",sev:1,label:"Description "+l.descWords+" words (150+ is this tool's full-marks bar; category minimums vary — verify)"});
+ return out;
+}
+function health(l,parityPct){
+ var fl=flags(l,parityPct);
+ var worst=fl.reduce(function(a,f){return Math.max(a,f.sev);},0);
+ var status=worst>=5?"suppression risk":worst>=3?"at risk":worst>=1?"needs work":"healthy";
+ return {attr:attrScore(l),content:contentScore(l),flags:fl,worst:worst,status:status,
+  overall:Math.round(0.5*attrScore(l)+0.5*contentScore(l))};
+}
+function fixQueue(listings,parityPct,done){
+ var rows=[];
+ listings.forEach(function(l){
+  flags(l,parityPct).forEach(function(f){
+   var key=l.id+":"+f.code;
+   if(done&&done[key])return;
+   rows.push({id:l.id,name:l.name,code:f.code,sev:f.sev,label:f.label,
+    views:l.views,impact:f.sev*l.views,key:key});
+  });
+ });
+ return rows.sort(function(a,b){return b.impact-a.impact;});
+}
+function catalogSummary(listings,parityPct){
+ var hs=listings.map(function(l){return health(l,parityPct);});
+ return {n:listings.length,
+  suppression:hs.filter(function(h){return h.status==="suppression risk";}).length,
+  atRisk:hs.filter(function(h){return h.status==="at risk";}).length,
+  healthy:hs.filter(function(h){return h.status==="healthy";}).length,
+  avgOverall:Math.round(hs.reduce(function(a,h){return a+h.overall;},0)/hs.length),
+  avgAttr:Math.round(hs.reduce(function(a,h){return a+h.attr;},0)/hs.length),
+  avgContent:Math.round(hs.reduce(function(a,h){return a+h.content;},0)/hs.length)};
+}
+function validateRepair(price,gtin,images){
+ if(!isFinite(price)||price<0)return "Price must be $0 or more (use 0 only to model a missing price).";
+ if(price>1000)return "Price over $1,000 for workwear looks like a typo — check it.";
+ if(gtin&&!gtinValid(gtin))return "GTIN must be 12–14 digits, or blank to model it missing. “"+gtin+"” would fail item setup.";
+ if(!isFinite(images)||images<0||images>20||Math.floor(images)!==images)return "Image count must be a whole number 0–20.";
+ return null;
+}
+function queueCSV(rows){
+ function q(v){return '"'+String(v).replace(/"/g,'""')+'"';}
+ return [["rank","listing","name","flag","severity","sample_views_wk","impact","fix"].join(",")]
+  .concat(rows.map(function(r,i){return [i+1,r.id,q(r.name),r.code,r.sev,r.views,r.impact,q(r.label)].join(",");}))
+  .join("\n");
+}
+/*LOGIC_END*/
+var KEY="grivet-s32-v1",state=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+function load(){try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){state=null;}
+ if(!state||!state.listings)state={listings:JSON.parse(JSON.stringify(SAMPLE_LISTINGS)),parity:15,done:{}};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function render(){
+ $("parityPct").value=state.parity;
+ var s=catalogSummary(state.listings,state.parity);
+ $("cards").innerHTML=
+  '<div class="card bad"><div class="l">Suppression risk (sample)</div><div class="v">'+s.suppression+" / "+s.n+'</div><div class="l">missing/invalid GTIN, no primary image, or no price</div></div>'
+  +'<div class="card warn"><div class="l">At risk</div><div class="v">'+s.atRisk+'</div><div class="l">price-parity or shipping-fee flags</div></div>'
+  +'<div class="card good"><div class="l">Healthy</div><div class="v">'+s.healthy+'</div><div class="l">no flags at current thresholds</div></div>'
+  +'<div class="card"><div class="l">Avg attribute completeness</div><div class="v">'+s.avgAttr+'%</div><div class="l">of '+ATTRS.length+" tracked attributes</div></div>"
+  +'<div class="card"><div class="l">Avg content quality (internal)</div><div class="v">'+s.avgContent+'/100</div><div class="l">description + features + images; verify real Listing Quality in Seller Center</div></div>';
+ var q=fixQueue(state.listings,state.parity,state.done);
+ $("queue").innerHTML=q.length
+  ?'<div class="tblwrap"><table><tr><th>#</th><th>Listing</th><th>Flag</th><th class="n">Sev</th><th class="n">Views/wk (sample)</th><th class="n">Impact</th><th>Fix</th><th></th></tr>'
+   +q.map(function(r,i){return "<tr><td>"+(i+1)+"</td><td><strong>"+esc(r.id)+"</strong><br>"+esc(r.name)+"</td><td>"
+     +'<span class="pill '+(r.sev>=5?"red":r.sev>=3?"amber":"grey")+'">'+esc(r.code)+"</span></td>"
+     +'<td class="n">'+r.sev+'</td><td class="n">'+r.views.toLocaleString()+'</td><td class="n">'+r.impact.toLocaleString()
+     +"</td><td>"+esc(r.label)+'</td><td><button class="ghost" data-done="'+esc(r.key)+'">Done</button></td></tr>';}).join("")
+   +"</table></div>"
+  :'<p class="sub">Queue clear at current thresholds. </p>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-done]"),function(b){
+  b.addEventListener("click",function(){state.done[b.getAttribute("data-done")]=1;save();
+   $("msg").textContent="Marked done — saved in this browser. (Fix the real listing in Seller Center; this only tracks the queue.)";render();});});
+ var sel=$("selListing");
+ if(!sel.options.length)sel.innerHTML=state.listings.map(function(l){
+  return '<option value="'+l.id+'">'+esc(l.id+" — "+l.name)+"</option>";}).join("");
+ var l=state.listings.filter(function(x){return x.id===sel.value;})[0]||state.listings[0];
+ if(document.activeElement!==$("fPrice"))$("fPrice").value=l.price;
+ if(document.activeElement!==$("fGtin"))$("fGtin").value=l.gtin;
+ if(document.activeElement!==$("fImages"))$("fImages").value=l.images;
+ var h=health(l,state.parity);
+ $("detail").innerHTML="<h3>"+esc(l.id)+" — "+esc(l.name)+" ("+esc(l.mode)+")</h3>"
+  +'<p class="sub">Overall '+h.overall+"/100 · attributes "+h.attr+"% · content "+h.content
+  +'/100 · status <span class="pill '+(h.status==="healthy"?"green":h.status==="suppression risk"?"red":"amber")+'">'+h.status+"</span></p>"
+  +'<div class="bar"><i style="width:'+h.overall+'%"></i></div>'
+  +(h.flags.length?"<ul>"+h.flags.map(function(f){return "<li><strong>"+esc(f.code)+"</strong> (sev "+f.sev+") — "+esc(f.label)+"</li>";}).join("")+"</ul>"
+    :'<p class="small">No flags. Price $'+l.price.toFixed(2)+" vs sample reference $"+l.refPrice.toFixed(2)+".</p>");
+}
+function download(name,text){var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+$("applyParity").addEventListener("click",function(){
+ var v=+$("parityPct").value;
+ if(!isFinite(v)||v<1||v>200){$("msg").textContent="Refused: parity threshold must be 1–200%.";return;}
+ state.parity=v;save();$("msg").textContent="Re-flagged at "+v+"% above sample reference. Internal threshold only — verify Walmart's reference price in Seller Center.";render();});
+$("saveBtn").addEventListener("click",function(){
+ var price=+$("fPrice").value,gtin=$("fGtin").value.trim(),images=+$("fImages").value;
+ var err=validateRepair(price,gtin,images);
+ if(err){$("msg").textContent="Refused: "+err;return;}
+ var l=state.listings.filter(function(x){return x.id===$("selListing").value;})[0];
+ l.price=price;l.gtin=gtin;l.images=images;
+ if(gtin&&l.attrs<ATTRS.length)l.attrs=Math.min(ATTRS.length,l.attrs+1);
+ save();$("msg").textContent="Repair saved for "+l.id+" in this browser and re-scored.";render();});
+$("selListing").addEventListener("change",render);
+$("resetBtn").addEventListener("click",function(){
+ state={listings:JSON.parse(JSON.stringify(SAMPLE_LISTINGS)),parity:15,done:{}};save();
+ $("selListing").innerHTML="";$("msg").textContent="Sample data reset.";render();});
+$("dlCsv").addEventListener("click",function(){
+ download("walmart-fix-queue-sample.csv",queueCSV(fixQueue(state.listings,state.parity,state.done)));});
+load();render();
+</script></body></html>

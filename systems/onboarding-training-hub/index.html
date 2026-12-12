@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onboarding Training Hub — Grivet Outdoors (Prototype)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:18px;background:#F7F5F0;color:#1C2420;line-height:1.45}
+header{background:#14342B;color:#fff;padding:18px 20px}header a{color:#FFD9C4}header h1{margin:4px 0;font-size:26px}.brand{letter-spacing:.08em;font-weight:700;font-size:14px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:18px}button{font:inherit;cursor:pointer;border:2px solid #14342B;background:#fff;border-radius:12px;padding:12px 16px;min-height:52px}
+button.primary{background:#E86A2C;border-color:#E86A2C;color:#fff;font-weight:700}button.on{background:#14342B;color:#fff}
+.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:16px;margin:12px 0}
+input,select{font:inherit;padding:12px;border:2px solid #999;border-radius:12px;min-height:52px}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #e3ddd0}.step input[type=checkbox]{width:30px;height:30px;flex:none;margin-top:4px}
+.why{color:#1E7A46}.mistake{color:#B3261E}.bar{height:18px;background:#e8e2d4;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:#1E7A46}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #e3ddd0;text-align:left;vertical-align:top}
+.ok{color:#1E7A46;font-weight:700}.warn{color:#B7791F;font-weight:700}.bad{color:#B3261E;font-weight:700}
+footer{max-width:920px;margin:0 auto;padding:18px;color:#555;font-size:15px}.hidden{display:none}.tabs{display:flex;gap:8px;flex-wrap:wrap}
+label.choice{display:block;padding:12px;border:1px solid #ddd6c9;border-radius:10px;margin:6px 0}
+input,select{max-width:100%}select{width:100%}input:not([type=checkbox]):not([type=radio]){width:100%}
+label.choice input[type=radio],label.choice input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;vertical-align:-5px;margin:0 8px 0 0}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px;min-width:640px}td,th{padding:6px}}
+</style></head><body>
+<header><div class="brand">GRIVET OUTDOORS — Warehouse Systems</div><h1>Onboarding Training Hub <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All systems</a></header>
+<main>
+<p>Seven role modules — Picker, Returns Grader, FBA Prep, eBay Lister, Receiving, Cycle Counting, Customer Service. Role training that survives turnover: check off each station step, get a lead sign-off per module, and pass the 25-scenario calibration quiz (grading + receiving/counting/customer-service/pick/FBA/lister calls). Managers get a sign-off matrix with overdue/unsigned flags below. Progress saves on this device per trainee. <strong>Prototype</strong> with sample SOP content from the Dec 11, 2026 study — live version uses Grivet's real SOPs and floor photos.</p>
+
+<div class="card"><label>Trainee name <input id="name" placeholder="e.g. Jordan Lee (SAMPLE)"></label>
+<button class="primary" onclick="startTrainee()">Start / load my progress</button>
+<p id="who"></p><div class="bar"><i id="overallbar" style="width:0%"></i></div><p id="overall"></p></div>
+
+<nav class="tabs" id="roletabs"></nav>
+<section id="module"></section>
+
+<section class="card" id="quizcard"><h2>🎯 Grading calibration quiz</h2>
+<p>25 scenarios across roles. Grading scenarios: pick the grade (A/B/C/D) <em>and</em> the route. Other roles: pick the call <em>and</em> the next action. 2 points per scenario (50 max). Pass = 80% or better (40/50). This is the same judgment call that decides restock vs eBay vs write-off — calibrate here before touching live returns.</p>
+<div id="quiz"></div>
+<button class="primary" onclick="submitQuiz()">Score my quiz</button>
+<button onclick="renderQuiz()">Retake / reset answers</button>
+<div id="quizresult"></div></section>
+
+<section class="card"><h2>🧭 Manager dashboard — sign-off matrix</h2>
+<p>Who is signed off on what, who is still unsigned, and who is overdue. Overdue = started more than the threshold below and still has unsigned modules. Seeded rows are <span class="badge">SAMPLE</span>.</p>
+<label>Overdue threshold (days since start) <input id="overdue-days" type="number" min="1" step="1" value="14" onchange="renderDashboard()"></label>
+<div id="dashboard"></div></section>
+
+
+<section class="card"><h2>📅 Scenario of the day — daily drill</h2>
+<p>One calibration scenario per day, same for everyone, picked deterministically from the date. Answer both halves; streaks save per trainee on this device. Two minutes a day beats a yearly retrain nobody remembers.</p>
+<div id="drill"></div></section>
+
+<section class="card"><h2>♻️ Refresher / recertification schedule</h2>
+<p>A sign-off is not forever: SOPs change and judgment drifts. Each signed module comes due again after the interval below; overdue recerts are flagged like overdue onboarding.</p>
+<label>Recertification interval (days) <input id="recert-days" type="number" min="30" step="1" value="180" onchange="renderRecert()"></label>
+<div id="recert"></div></section>
+
+<section class="card"><h2>📋 Roster — who is trained on what</h2>
+<p>Seeded rows are labeled <span class="badge">SAMPLE</span>. Real trainees you add appear here with completion %.</p>
+<div id="roster"></div></section>
+</main>
+<footer>Prototype with SAMPLE data for demonstration only — not connected to Grivet systems. Training content is study-derived sample SOP material; a lead must still watch a trainee's first live shift. This hub does not replace safety certification.</footer>
+
+<script>
+/*PURE-BEGIN*/
+function moduleProgress(mod,checkedIds){const done=mod.steps.filter(s=>checkedIds.includes(s.id)).length;
+ return{done,total:mod.steps.length,pct:mod.steps.length?Math.round(100*done/mod.steps.length):0};}
+function overallProgress(modules,trainee){let done=0,total=0,signoffs=0;
+ for(const m of modules){const p=moduleProgress(m,(trainee.checked&&trainee.checked[m.id])||[]);done+=p.done;total+=p.total;
+  if(trainee.signoffs&&trainee.signoffs[m.id])signoffs++;}
+ return{done,total,pct:total?Math.round(100*done/total):0,signoffs,modules:modules.length,
+  fullyTrained:done===total&&signoffs===modules.length};}
+const PASS_PCT=80;
+function quizCorrect(q){return{a:q.correctA!==undefined?q.correctA:q.grade,
+ b:q.correctB!==undefined?q.correctB:q.route};}
+function scoreQuiz(quiz,answers){ // answers: [{a,b}] or legacy [{grade,route}]; 1 pt each half
+ let points=0;const max=quiz.length*2;const detail=quiz.map((q,i)=>{const a=answers[i]||{};
+  const c=quizCorrect(q);
+  const aOk=(a.a!==undefined?a.a:a.grade)===c.a,bOk=(a.b!==undefined?a.b:a.route)===c.b;
+  points+=(aOk?1:0)+(bOk?1:0);
+  return{id:q.id,role:q.role||'grading',aOk,bOk,gradeOk:aOk,routeOk:bOk,
+   correctA:c.a,correctB:c.b,correctGrade:c.a,correctRoute:c.b,explain:q.explain};});
+ const pct=max?Math.round(100*points/max):0;
+ // Pass on the exact fraction, not the rounded display pct: 40/50 passes, 39/50 does not.
+ return{points,max,pct,pass:max>0&&(points/max)>=(PASS_PCT/100),detail};}
+function managerDashboard(modules,trainees,todayISO,overdueDays){
+ trainees=trainees||{};const names=Object.keys(trainees);
+ const today=todayISO?new Date(todayISO+'T00:00:00Z'):new Date();
+ const threshold=Number(overdueDays)>0?Number(overdueDays):14;
+ const rows=names.map(name=>{const t=trainees[name]||{};
+  const cells=modules.map(m=>{const p=moduleProgress(m,(t.checked&&t.checked[m.id])||[]);
+   return{moduleId:m.id,name:m.name,pct:p.pct,done:p.done,total:p.total,
+    signed:!!(t.signoffs&&t.signoffs[m.id])};});
+  const unsigned=cells.filter(c=>!c.signed).map(c=>c.name);
+  const started=t.started||null;
+  const daysSinceStart=started?Math.floor((today-new Date(started+'T00:00:00Z'))/86400000):null;
+  const quizPass=!!(t.quiz&&t.quiz.pass);
+  return{name,sample:!!t.sample,started,daysSinceStart,cells,
+   signedCount:cells.filter(c=>c.signed).length,unsigned,
+   overdue:daysSinceStart!==null&&daysSinceStart>threshold&&unsigned.length>0,
+   quizPass,quizTaken:!!t.quiz,fullyTrained:unsigned.length===0};});
+ const moduleStats=modules.map(m=>{const signed=rows.filter(r=>
+   r.cells.find(c=>c.moduleId===m.id).signed).length;
+  const avgStepPct=rows.length?Math.round(rows.reduce((a,r)=>
+   a+r.cells.find(c=>c.moduleId===m.id).pct,0)/rows.length):0;
+  return{moduleId:m.id,name:m.name,signed,total:rows.length,
+   pctSigned:rows.length?Math.round(100*signed/rows.length):0,avgStepPct};});
+ return{rows,moduleStats,totalTrainees:rows.length,overdueDays:threshold,
+  overdueCount:rows.filter(r=>r.overdue).length,
+  unsignedCount:rows.filter(r=>r.unsigned.length>0).length,
+  fullyTrainedCount:rows.filter(r=>r.fullyTrained).length};}
+
+function addDaysISO(iso,days){const d=new Date(iso+'T00:00:00Z');
+ d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
+function isISODate(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))&&
+ !isNaN(new Date(s+'T00:00:00Z'));}
+/* Recertification: signed modules come due intervalDays after sign-off.
+   Status: unsigned | unknown-date | current | due-soon (<=14d) | overdue. */
+function recertStatus(modules,trainees,todayISO,intervalDays){
+ const interval=Number(intervalDays)>0?Number(intervalDays):180;
+ const today=isISODate(todayISO)?todayISO:new Date().toISOString().slice(0,10);
+ const rows=Object.keys(trainees||{}).map(name=>{
+  const tr=trainees[name]||{};
+  const cells=modules.map(m=>{
+   const so=tr.signoffs&&tr.signoffs[m.id];
+   if(!so)return{moduleId:m.id,name:m.name,status:'unsigned',dueDate:null,daysLeft:null};
+   if(!isISODate(so.date))return{moduleId:m.id,name:m.name,status:'unknown-date',
+     signedDate:so.date||null,dueDate:null,daysLeft:null};
+   const dueDate=addDaysISO(so.date,interval);
+   const daysLeft=Math.round((new Date(dueDate+'T00:00:00Z')-
+     new Date(today+'T00:00:00Z'))/86400000);
+   return{moduleId:m.id,name:m.name,signedDate:so.date,dueDate,daysLeft,
+     status:daysLeft<0?'overdue':daysLeft<=14?'due-soon':'current'};});
+  const dated=cells.filter(c=>c.dueDate).sort((a,b)=>a.dueDate<b.dueDate?-1:1);
+  return{name,sample:!!tr.sample,cells,
+   overdue:cells.filter(c=>c.status==='overdue').map(c=>c.name),
+   dueSoon:cells.filter(c=>c.status==='due-soon').map(c=>c.name),
+   nextDue:dated.length?dated[0]:null};});
+ return{rows,intervalDays:interval,today,
+  overdueCount:rows.filter(r=>r.overdue.length).length,
+  dueSoonCount:rows.filter(r=>r.dueSoon.length).length};
+}
+/* Deterministic scenario-of-the-day: same date -> same scenario for everyone. */
+function scenarioOfDay(quiz,dateISO){
+ if(!quiz||!quiz.length)return null;
+ const s=String(dateISO||new Date().toISOString().slice(0,10));
+ let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+ const index=h%quiz.length;
+ return{index,question:quiz[index],date:s};}
+/* Streaks: correct on consecutive calendar days extends; a gap resets to 1;
+   same-day repeat never double-counts; wrong answer resets current streak. */
+function streakUpdate(prev,dateISO,correct){
+ const p=prev||{streak:0,best:0,lastDate:null,total:0,correct:0};
+ if(p.lastDate===dateISO)return Object.assign({},p,{alreadyToday:true});
+ let streak;
+ if(!correct)streak=0;
+ else if(p.lastDate&&addDaysISO(p.lastDate,1)===dateISO)streak=(p.streak||0)+1;
+ else streak=1;
+ return{streak,best:Math.max(p.best||0,streak),lastDate:dateISO,
+  total:(p.total||0)+1,correct:(p.correct||0)+(correct?1:0),alreadyToday:false};}
+/*PURE-END*/
+
+const MODULES=[
+{id:'picker',name:'Picker',icon:'🛒',steps:[
+ {id:'p1',t:'Read the full size label: size, width, colorway',why:'9 vs 9.5 and medium vs wide are the classic mispicks; wrong size is the #1 complaint.',mistake:'Grabbing by style name/box color from a look-alike slot.'},
+ {id:'p2',t:'Scan-verify at pick',why:'A mispick caught at scan costs cents; one reaching the customer costs freight + a possible marketplace defect.',mistake:'Visual check only because "it looks right."'},
+ {id:'p3',t:'Check the pair: left+right, same size/width/color',why:'Mismatched pairs create returns and angry reviews.',mistake:'Assuming the box contents match the box label.'},
+ {id:'p4',t:'Check pack quantity on multi-pack SKUs',why:'A 4-pack shipped as 1 is a known error pattern.',mistake:'Trusting the barcode when contents disagree — quarantine and tell a lead.'},
+ {id:'p5',t:'Scan-verify again at pack',why:'Pack is the last gate before the customer; 8-ordered/10-shipped is a pack-check failure.',mistake:'Skipping pack scan when busy or near cutoff.'},
+ {id:'p6',t:'Right-size the carton, protect the shoebox',why:'Oversize cartons bill on dimensional weight; the shoebox is part of the product.',mistake:'Crushing the shoebox into a too-small carton, or defaulting to the biggest box.'},
+ {id:'p7',t:'Can\'t-find procedure: check neighbor slots, then report',why:'Phantom stock becomes cancellations/account-health damage; a can\'t-find triggers a location count.',mistake:'Substituting a close size, or silently cancelling.'},
+ {id:'p8',t:'Protect carrier cutoff; never mark shipped early',why:'Late-shipment metrics damage Amazon/Walmart account health.',mistake:'Printing a label to "make" cutoff before the parcel is ready.'}]},
+{id:'grader',name:'Returns Grader',icon:'↩️',steps:[
+ {id:'g1',t:'Match item to order/authorization first',why:'Grading an unmatched item creates refund errors and fraud openings.',mistake:'Grading the shoe before verifying it is what was claimed.'},
+ {id:'g2',t:'Inspect: outsole, insole, odor, pet hair, creasing, box, size label',why:'These are the boundary points between grades A/B/C.',mistake:'Judging from the upper only — outsoles tell the truth.'},
+ {id:'g3',t:'Apply A/B/C/D boundaries; when A-vs-B is doubtful, choose B',why:'B sold as A returns angrier and can become an Amazon defect; A dumped to liquidation loses margin.',mistake:'Cherry-picking clean returns and leaving dirty/heavy ones.'},
+ {id:'g4',t:'Separate brand defect from wear',why:'Defects are a brand claim with photos; wear is policy grading. Mixing them means Grivet eats brand defects.',mistake:'Restocking a defective pair, or charging restocking on a defect.'},
+ {id:'g5',t:'Apply written money rules: 15% restocking, $8.95 label — no invented deductions',why:'Unexplained refund variance is a top complaint and trust killer.',mistake:'Adding a personal "wear deduction" beyond policy without lead approval.'},
+ {id:'g6',t:'Wrong-item/defective = our cost: no restocking, no label charge',why:'Customers should not pay for our mispick; fast, clean recovery saves the review.',mistake:'Charging $8.95 on a return we caused.'},
+ {id:'g7',t:'Photograph condition + size label + box for every non-A grade',why:'Photos are the evidence for refunds, fraud, and brand claims — and the eBay listing.',mistake:'Grading first, photographing never.'},
+ {id:'g8',t:'Route immediately: A restock, B open-box/eBay GENTLY_USED, C eBay USED/liquidation, D donate/write-off',why:'Slow grading turns A into B into C as the season passes; graded stock must never re-mix with new.',mistake:'Letting graded pairs drift back toward new-stock shelves.'}]},
+{id:'fba',name:'FBA Prep',icon:'📦',steps:[
+ {id:'f1',t:'Know the 2026 rule: Amazon no longer preps — we prep everything',why:'Since Jan 1, 2026 unprepped units risk defect fees and lost reimbursement.',mistake:'Assuming Amazon will label/fix it on arrival.'},
+ {id:'f2',t:'FNSKU label per exact size/color/condition',why:'A 9.5 label on a 9 shoe is a wrong-size defect at Amazon.',mistake:'Batch-labeling from the carton label instead of the shoe label.'},
+ {id:'f3',t:'Cover manufacturer barcodes — only FNSKU scannable',why:'Two scannable barcodes = mis-received inventory.',mistake:'Checking one face of the box only.'},
+ {id:'f4',t:'Footwear boxed or poly-bagged with suffocation warning',why:'Nothing exposed, no loose pairs; crushed boxes become damaged-unit defects.',mistake:'Sending a flimsy retail box that cannot survive Amazon handling.'},
+ {id:'f5',t:'Only Grade A/new to FBA as new',why:'Used-as-new on Amazon damages the biggest channel\'s account health.',mistake:'Sending open-box returns to FBA to "clear them."'},
+ {id:'f6',t:'Scan-verify label vs shoe size before sealing carton',why:'Last chance to catch variant mix-ups cheaply.',mistake:'Sealing first, checking never.'},
+ {id:'f7',t:'Carton contents match the shipment plan; photograph sealed carton',why:'Photo evidence wins inbound disputes.',mistake:'Substituting sizes to fill a carton.'}]},
+{id:'ebay',name:'eBay Lister',icon:'🏷️',steps:[
+ {id:'e1',t:'Grade first, list second — USED vs GENTLY_USED honestly',why:'Conservative grading earns "better than described" and protects the 99%+ feedback standard.',mistake:'Upgrading condition to chase price; it returns as a defect.'},
+ {id:'e2',t:'Title: Brand + Gender + Model, Color, Size (+ width) + condition',why:'Buyers search size/width; a wrong size in the title is a guaranteed return.',mistake:'Copying a title and forgetting to change the size.'},
+ {id:'e3',t:'Photograph the actual pair: both shoes, outsole, insole, size label, flaw close-up',why:'Stock photos on used shoes guarantee a second return.',mistake:'Hiding wear with angles/filters.'},
+ {id:'e4',t:'Write specific defect notes (what, where, how bad)',why:'Specific notes are why buyers say "better than described."',mistake:'Vague "see photos" with no notes.'},
+ {id:'e5',t:'Verify size in title = size label photo = shoe in hand',why:'Three-way match kills the most common listing error.',mistake:'Listing from the box when the pair inside differs.'},
+ {id:'e6',t:'Route check: is this pair really eBay, or Grade A restock / Grade D write-off?',why:'Listing a Grade A on eBay wastes margin; listing D wastes fees and feedback.',mistake:'Listing everything that lands on the bench.'},
+ {id:'e7',t:'Stage listed pairs separately, labeled with listing ID',why:'A sold pair nobody can find becomes a cancellation.',mistake:'Returning listed stock to general shelves unlabeled.'}]},
+{id:'receiving',name:'Receiving',icon:'🚚',steps:[
+ {id:'r1',t:'Know what is coming: PO / packing list before the truck',why:'No advance notice means dock surprises, overtime, and product physically present but invisible to every channel.',mistake:'Treating every truck as a surprise and receiving from memory.'},
+ {id:'r2',t:'Count cases against the packing list at the dock',why:'Short/over cases found at the dock are a vendor claim; found later they are phantom stock and cancellations.',mistake:'Signing the delivery clean before counting.'},
+ {id:'r3',t:'Spot-open cartons: verify style, size run, color, width inside',why:'The classic footwear trap is the right style with the wrong size run in the carton — the label lies, the shoes do not.',mistake:'Trusting the carton label and putting away a full size run unchecked.'},
+ {id:'r4',t:'Inbound QC: crushed/wet shoeboxes, mismatched pairs, defects → quarantine + photo',why:'Damaged or defective units put into stock become used-as-new complaints and Amazon defects; photos build the vendor-claim packet.',mistake:'Shelving a crushed box because the shoe "looks fine," with no photo and no exception log.'},
+ {id:'r5',t:'Label anything without a scannable per-variant barcode — at receiving, never later',why:'Unlabeled variants force visual picking on look-alike boxes, which is exactly how size 8 orders ship as size 10.',mistake:'"We will label it when we pick it" — later never comes.'},
+ {id:'r6',t:'Scan-verified putaway: scan unit, scan location, every time',why:'Putaway without a scan corrupts two SKUs at once — a 9.5 in the 9 slot is a permanent mispick and a phantom stockout.',mistake:'Putting away from memory near the right bay.'},
+ {id:'r7',t:'Slot by the rules: sizes in order, label facing aisle, look-alike colorways separated, fast sizes waist-high',why:'Disciplined size-run bays beat chaos without a proven WMS; separated colorways stop eyes grabbing the wrong box.',mistake:'Parking a new colorway right beside its look-alike twin.'},
+ {id:'r8',t:'Log every exception (short, over, damaged, wrong run) before stock goes live',why:'The exception log is the vendor-claim evidence and stops invisible/wrong stock being promised to Shopify, Amazon, Walmart, and stores.',mistake:'Fixing it quietly in your head so nobody else knows the count is wrong.'}]},
+{id:'counting',name:'Cycle Counting',icon:'🔢',steps:[
+ {id:'c1',t:'Count on the ABC cadence: fast sizes often, slow tails on schedule',why:'One stock pool feeds every channel — whoever owns inventory truth owns the oversell rate.',mistake:'Counting only when a picker finds air.'},
+ {id:'c2',t:'Blind count: count the shelf before seeing the system number',why:'Seeing the expected number first turns counting into agreeing; blind counts find the truth.',mistake:'Glancing at on-hand, then "finding" that many.'},
+ {id:'c3',t:'Count the location properly: every pair, size/width/color, check neighbor slots',why:'Misplaced pairs in the next slot are a variance with a simple cause — find them before adjusting anything.',mistake:'Counting box spines without checking sizes inside the location.'},
+ {id:'c4',t:'Variance? Recount, ideally second person, before any adjustment',why:'A wrong adjustment manufactures the next mispick and the next cancellation.',mistake:'Adjusting to the first count to clear the task fast.'},
+ {id:'c5',t:'Root-cause every variance with a reason code (putaway, mispick, damage, theft/shrink, receiving)',why:'Counts without causes just re-measure the same leak every cycle.',mistake:'Writing "adjusted" with no cause, so the pattern never gets fixed.'},
+ {id:'c6',t:'Adjustments need lead approval — never approve your own variance',why:'Separation of duties keeps honest mistakes honest and shrink visible.',mistake:'Self-approving a big write-down at the shelf.'},
+ {id:'c7',t:'Trigger counts on can\'t-find, negative on-hand, and zero-pick events',why:'Those events are the system telling you the record and the shelf have already divorced.',mistake:'Cancelling the order and moving on with the record still wrong.'},
+ {id:'c8',t:'Report accuracy by size run, and flag broken runs (only tails left)',why:'A run with only 7 and 13 left needs a decision — consolidate, mark down, move channel — not another count.',mistake:'Reporting style-level totals that hide dead sizes blocking the slot.'}]},
+{id:'cs',name:'Customer Service',icon:'🎧',steps:[
+ {id:'s1',t:'WISMO first: look up the order and tracking before answering',why:'"Where is my order" is the biggest ticket type everywhere; a real tracking answer deflects the call, a guess creates another.',mistake:'Answering from memory or promising a delivery date tracking does not support.'},
+ {id:'s2',t:'Know which channel owns the order (Shopify vs Amazon vs eBay vs Walmart)',why:'Marketplace orders have their own messaging/refund rules; answering in the wrong channel breaks policy and account health.',mistake:'Refunding an Amazon order through the website because it feels faster.'},
+ {id:'s3',t:'Wrong item/size we shipped: apologize, prepaid return, reship or refund — our cost, no fees',why:'Fast, clean recovery saves the review; charging the customer for our mispick converts a warehouse error into a public defect.',mistake:'Applying the 15% restocking fee or $8.95 label to a return we caused.'},
+ {id:'s4',t:'Log every wrong-item case for the warehouse (SKU, size ordered vs shipped)',why:'CS is pick-error telemetry — the log is how size-pair confusions and bad locations get found.',mistake:'Fixing the customer and throwing away the evidence.'},
+ {id:'s5',t:'Quote the written returns policy exactly: lifetime, unworn other than try-on, box required, 15% restocking, $8.95 label, after 30 days store credit; defective/mispicked excepted; no exchanges — return and re-order',why:'Customers already meet one promise on the FAQ and another in the policy; invented answers widen that gap and fuel refund-variance anger.',mistake:'Promising a full refund on worn shoes, or inventing a wear deduction beyond policy.'},
+ {id:'s6',t:'Show the refund math itemized, every time',why:'Unexplained refund variance is a top complaint; an itemized number ends the argument.',mistake:'"That is just what the system refunded."'},
+ {id:'s7',t:'Sizing help: use per-model fit notes (runs narrow/wide, between sizes, width options), never guarantee fit',why:'Size/fit drives a huge share of footwear returns; honest fit guidance prevents the return instead of processing it.',mistake:'Guaranteeing "your usual size will be perfect" on a model known to run narrow.'},
+ {id:'s8',t:'No dead ends: callback log, named owner, promised time — never a full voicemail',why:'A small team in a weekday window cannot answer everything live, but every contact can get a logged, owned next step.',mistake:'Letting a message sit unowned until the customer escalates publicly.'}]},
+];
+const ROUTES=['Restock as new','eBay GENTLY_USED / outlet','eBay USED','Donate / write-off','Brand defect claim'];
+const QUIZ=[
+{id:1,scenario:'SAMPLE: Unworn, tried on indoors, no outsole marks, box perfect, matching pair.',grade:'A',route:'Restock as new',explain:'Like-new + intact box = Grade A, full-price restock.'},
+{id:2,scenario:'SAMPLE: Light try-on creasing, clean outsoles, box corner dented.',grade:'B',route:'eBay GENTLY_USED / outlet',explain:'Opened/light try-on with box damage = B. Never back into new stock.'},
+{id:3,scenario:'SAMPLE: Visible outsole wear, odor, no box, uppers scuffed but solid.',grade:'C',route:'eBay USED',explain:'Visible wear + incomplete = C, disclosed USED resale if sellable.'},
+{id:4,scenario:'SAMPLE: Single left shoe only, mate missing, heavy contamination.',grade:'D',route:'Donate / write-off',explain:'Unsellable as a pair = D. Log it, lead sign-off.'},
+{id:5,scenario:'SAMPLE: Unworn, but sole bonding is separating at the toe — manufacturing fault, box intact.',grade:'B',route:'Brand defect claim',explain:'Defect, not wear: photograph and claim with the brand; no restocking fee to customer. (Not Grade A — it cannot restock as new.)'},
+{id:6,scenario:'SAMPLE: Looks new, but pet hair inside and faint odor; box good.',grade:'B',route:'eBay GENTLY_USED / outlet',explain:'Hair/odor fails Grade A. When A-vs-B is doubtful, choose B.'},
+{id:7,scenario:'SAMPLE: Run in for a month, tread worn smooth at heel, insoles compressed.',grade:'C',route:'eBay USED',explain:'Clear wear = C at best; policy is unworn-other-than-try-on, lead handles the refund side.'},
+{id:8,scenario:'SAMPLE: Pristine shoes, but left is size 9 and right is size 9.5.',grade:'D',route:'Donate / write-off',explain:'Mismatched pair is not sellable as a pair — quarantine/log; do not split a good pair without lead approval. (Route per lead; D is the safe calibration answer.)'},
+{id:9,scenario:'SAMPLE: Unworn, tags on, box perfect — but it is the wrong colorway vs the order (we mispicked).',grade:'A',route:'Restock as new',explain:'Grade A product; the money side is our cost — no restocking fee, no $8.95 label charge.'},
+{id:10,scenario:'SAMPLE: Moderate wear, missing insoles, box crushed, still structurally sound.',grade:'C',route:'eBay USED',explain:'Wear + incomplete = C with honest defect notes and flaw photos.'},
+{id:11,role:'receiving',scenario:'SAMPLE · Receiving: Carton label says sizes 9–11. Spot-open: every pair inside is 10.5.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Put away as labeled (9–11)','Hold / quarantine — do not put away as labeled','Put away as 10.5 without telling anyone'],correctA:'Hold / quarantine — do not put away as labeled',
+ bOptions:['Photo + exception log + tell lead (vendor claim packet)','Fix it quietly in your head','Sell the extra 10.5s first'],correctB:'Photo + exception log + tell lead (vendor claim packet)',
+ explain:'Right style, wrong size run is the classic receiving trap. Quarantine, photograph, log the exception — putaway as labeled manufactures mispicks in three sizes at once.'},
+{id:12,role:'receiving',scenario:'SAMPLE · Receiving: Bottom cases are wet, shoeboxes crushed, shoes inside look dry.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Accept into stock — shoes look fine','Quarantine for QC before any putaway','Put away and discount later'],correctA:'Quarantine for QC before any putaway',
+ bOptions:['Photo damage, exception log, lead decides vendor claim','Throw the boxes away and shelve pairs loose','Sign the delivery clean'],correctB:'Photo damage, exception log, lead decides vendor claim',
+ explain:'The shoebox is part of the product. Crushed/wet boxes in stock become damaged-as-new complaints. Photo evidence at the dock is the vendor claim.'},
+{id:13,role:'receiving',scenario:'SAMPLE · Receiving: New style arrives with no per-variant barcode on the boxes.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Put away now, label at pick time','Label every variant at receiving before putaway','Pick visually — boxes look distinct'],correctA:'Label every variant at receiving before putaway',
+ bOptions:['Scan-verify label vs size label, then scanned putaway to location','Stack by the door for later','Label only the top box of each size'],correctB:'Scan-verify label vs size label, then scanned putaway to location',
+ explain:'Unlabeled variants force visual picking on look-alike boxes — the exact wrong-size error. Label at receiving, never later, then scan putaway.'},
+{id:14,role:'counting',scenario:'SAMPLE · Cycle counting: Blind count finds 7 pairs; system says 10.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Adjust system to 7 immediately','Recount + check neighbor slots before adjusting','Adjust to 10 by moving stock in'],correctA:'Recount + check neighbor slots before adjusting',
+ bOptions:['Second-person recount, root-cause code, lead-approved adjustment','Self-approve the write-down','Skip it — variance is small'],correctB:'Second-person recount, root-cause code, lead-approved adjustment',
+ explain:'Blind count did its job. Now recount, check neighbors for misplaced pairs, root-cause it, and get lead approval — never self-approve your own variance.'},
+{id:15,role:'counting',scenario:'SAMPLE · Cycle counting: Picker reports can\'t-find; location is empty, neighbor slot has extra pairs.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Cancel the order silently','Trigger a count of both locations','Substitute a close size'],correctA:'Trigger a count of both locations',
+ bOptions:['Verify sizes, correct both locations by scan, log the cause','Move extras back without scanning','Tell the picker to look harder next time'],correctB:'Verify sizes, correct both locations by scan, log the cause',
+ explain:'Can\'t-find is a count trigger, not a cancellation. The extra pairs next door are probably the missing stock — verify, scan-correct, and log why.'},
+{id:16,role:'counting',scenario:'SAMPLE · Cycle counting: Quantity matches exactly, but the size-9 slot holds a mix of 9 and 9.5.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Pass — quantity is right','Variance: variant mix, both SKUs are wrong','Average it out'],correctA:'Variance: variant mix, both SKUs are wrong',
+ bOptions:['Separate, recount both sizes, root-cause the putaway','Leave it — pickers will sort it out','Relabel the slot 9/9.5'],correctB:'Separate, recount both sizes, root-cause the putaway',
+ explain:'A matching total with mixed sizes corrupts two SKUs and guarantees a wrong-size shipment. Separate, recount both, root-cause the putaway.'},
+{id:17,role:'cs',scenario:'SAMPLE · Customer service: WISMO — tracking shows "delivered," customer says nothing arrived.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Tell them to wait a few more days','Verify address + tracking, open carrier trace','Refund immediately with no checks'],correctA:'Verify address + tracking, open carrier trace',
+ bOptions:['Named owner + callback time; reship/refund per lead policy if unresolved','Close the ticket as delivered','Blame the carrier and end the call'],correctB:'Named owner + callback time; reship/refund per lead policy if unresolved',
+ explain:'Check the address and tracking first, trace with the carrier, and give the customer a named owner and a callback time — no dead ends.'},
+{id:18,role:'cs',scenario:'SAMPLE · Customer service: Customer ordered women\'s 8, received women\'s 10 — our mispick.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Standard return: 15% restocking + $8.95 label','Our cost: no restocking, no label charge','Ask them to keep the 10 at a discount'],correctA:'Our cost: no restocking, no label charge',
+ bOptions:['Apologize, prepaid return, reship/refund, log the pick error','Tell them to re-order and pay again','Wait for the return before doing anything'],correctB:'Apologize, prepaid return, reship/refund, log the pick error',
+ explain:'Wrong item we shipped = our cost, fast and clean. Log size-ordered vs size-shipped — CS is pick-error telemetry.'},
+{id:19,role:'cs',scenario:'SAMPLE · Customer service: Customer between sizes asks about a model known to run narrow.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Guarantee their usual size','Give fit guidance: runs narrow, consider width/size options','Say all running shoes fit the same'],correctA:'Give fit guidance: runs narrow, consider width/size options',
+ bOptions:['Explain try-on return terms accurately, no fit guarantee','Promise a free exchange (there are no exchanges)','Push the size in stock'],correctB:'Explain try-on return terms accurately, no fit guarantee',
+ explain:'Per-model fit notes prevent returns; guarantees create them. And there are no exchanges — return and re-order, stated up front.'},
+{id:20,role:'cs',scenario:'SAMPLE · Customer service: Shoes run in for 45 days; customer demands full refund citing the FAQ.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Promise the full refund','Quote the written policy and escalate the FAQ/policy gap to a lead','Invent a wear deduction on the spot'],correctA:'Quote the written policy and escalate the FAQ/policy gap to a lead',
+ bOptions:['Itemize any math, log the contact with a named owner','Refuse with no explanation','Offer store credit plus cash to end it'],correctB:'Itemize any math, log the contact with a named owner',
+ explain:'Written policy: unworn other than try-on, box required, fees, after 30 days store credit. Do not invent deductions or promises — escalate the FAQ-vs-policy disagreement.'},
+{id:21,role:'picker',scenario:'SAMPLE · Picker: Pack scan says size 10, order says size 8.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Ship it — close enough','Stop: do not ship, re-pick the correct size','Relabel the box as 8'],correctA:'Stop: do not ship, re-pick the correct size',
+ bOptions:['Quarantine the wrong pair, check the neighbor slot, log it','Put the 10 back anywhere','Mark shipped to make cutoff'],correctB:'Quarantine the wrong pair, check the neighbor slot, log it',
+ explain:'Pack scan is the last gate. 8-ordered/10-shipped is exactly the complaint this check exists to kill. Never mark shipped early for cutoff.'},
+{id:22,role:'picker',scenario:'SAMPLE · Picker: Last pair of a scarce size, promised on multiple channels, location empty.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Cancel silently','Can\'t-find procedure: neighbors, then report','Ship a different colorway'],correctA:'Can\'t-find procedure: neighbors, then report',
+ bOptions:['Report triggers a location count + lead/channel update before any cancellation','Wait and hope it turns up','Borrow a pair from a return'],correctB:'Report triggers a location count + lead/channel update before any cancellation',
+ explain:'Phantom stock becomes cancellations and account-health damage. A reported can\'t-find triggers a count and a channel update — silence does not.'},
+{id:23,role:'fba',scenario:'SAMPLE · FBA prep: Units poly-bagged, no suffocation warning on the bags.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Ship — Amazon will fix it','Hold: prep is seller-side since Jan 1, 2026','Turn the bags inside out'],correctA:'Hold: prep is seller-side since Jan 1, 2026',
+ bOptions:['Add warning / re-bag, re-check, verify requirements in Seller Central','Note it on the carton only','Ship half now, fix half later'],correctB:'Add warning / re-bag, re-check, verify requirements in Seller Central',
+ explain:'Amazon no longer preps for US sellers. Unprepped units risk defect fees and lost reimbursement. Fix, re-check, verify in Seller Central.'},
+{id:24,role:'fba',scenario:'SAMPLE · FBA prep: FNSKU label reads size 9; the shoe inside is 9.5.',aLabel:'Call',bLabel:'Next action',
+ aOptions:['Ship — one half size is minor','Hold and relabel with the correct FNSKU','Cover it with the carton label'],correctA:'Hold and relabel with the correct FNSKU',
+ bOptions:['Correct FNSKU per size, cover manufacturer barcode, test-scan','Hand-write 9.5 on the label','Send it seller-fulfilled instead'],correctB:'Correct FNSKU per size, cover manufacturer barcode, test-scan',
+ explain:'A 9 label on a 9.5 shoe is a wrong-size defect at Amazon. Relabel exact size/color/condition, cover the manufacturer barcode, test-scan.'},
+{id:25,role:'ebay',scenario:'SAMPLE · eBay lister: Light try-on creasing, dented box; draft title says "New."',aLabel:'Call',bLabel:'Next action',
+ aOptions:['List as New — barely worn','List honestly as GENTLY_USED / open-box','Send it to FBA as new'],correctA:'List honestly as GENTLY_USED / open-box',
+ bOptions:['Actual-pair photos + specific defect notes + size three-way match','Stock photos only','Hide the creasing with angles'],correctB:'Actual-pair photos + specific defect notes + size three-way match',
+ explain:'Conservative grading earns "better than described" and protects feedback. Used-as-new anywhere — eBay or FBA — is the leak that creates defects.'},
+];
+
+const LS='grivet-onboarding-training-hub-trainees';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let current=null,currentRole='picker';
+function load(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
+function save(d){localStorage.setItem(LS,JSON.stringify(d))}
+function seedIfEmpty(){const d=load();if(Object.keys(d).length)return;
+ d['SAMPLE — Maya R.']={sample:true,started:'2026-11-20',checked:{picker:MODULES[0].steps.map(s=>s.id),grader:['g1','g2','g3']},signoffs:{picker:{lead:'SAMPLE Lead',date:'2026-06-20'}},quiz:{pct:90,pass:true}};
+ d['SAMPLE — Devon T.']={sample:true,started:'2026-12-09',checked:{ebay:['e1','e2']},signoffs:{},quiz:null};
+ const recv=MODULES.find(m=>m.id==='receiving'),count=MODULES.find(m=>m.id==='counting');
+ d['SAMPLE — Priya S.']={sample:true,started:'2026-11-25',
+  checked:{receiving:recv.steps.map(s=>s.id),counting:count.steps.map(s=>s.id),cs:['s1','s3','s5']},
+  signoffs:{receiving:{lead:'SAMPLE Lead',date:'2026-05-15'},counting:{lead:'SAMPLE Lead',date:'2026-11-25'}},
+  quiz:{pct:84,pass:true}};save(d);}
+function trainee(){const d=load();return d[current]||{checked:{},signoffs:{},quiz:null}}
+function update(fn){const d=load();d[current]=d[current]||{checked:{},signoffs:{},quiz:null};fn(d[current]);save(d);render();}
+function startTrainee(){const n=$('name').value.trim();if(!n){alert('Enter a trainee name first.');return}
+ current=n;const d=load();if(!d[n]){d[n]={started:new Date().toISOString().slice(0,10),checked:{},signoffs:{},quiz:null};save(d)}render();}
+function renderTabs(){$('roletabs').innerHTML=MODULES.map(m=>{const p=current?moduleProgress(m,(trainee().checked[m.id]||[])):{pct:0};
+ const signed=current&&trainee().signoffs[m.id];
+ return '<button class="'+(currentRole===m.id?'on':'')+'" onclick="currentRole=\''+m.id+'\';render()">'+m.icon+' '+m.name+' — '+p.pct+'%'+(signed?' ✓ signed':'')+'</button>'}).join('');}
+function renderModule(){const m=MODULES.find(x=>x.id===currentRole);const t=current?trainee():{checked:{},signoffs:{}};
+ const checked=t.checked[m.id]||[];const p=moduleProgress(m,checked);const so=t.signoffs[m.id];
+ $('module').innerHTML='<div class="card"><h2>'+m.icon+' '+m.name+' module — '+p.done+'/'+p.total+' steps ('+p.pct+'%)</h2><div class="bar"><i style="width:'+p.pct+'%"></i></div>'+
+ m.steps.map(s=>'<div class="step"><input type="checkbox" '+(checked.includes(s.id)?'checked':'')+' '+(current?'':'disabled')+' onchange="toggleStep(\''+m.id+'\',\''+s.id+'\',this.checked)"><div><strong>'+s.t+'</strong><div class="why">Why it matters: '+s.why+'</div><div class="mistake">Common mistake: '+s.mistake+'</div></div></div>').join('')+
+ '<h3>Station sign-off</h3>'+(so?'<p class="ok">✓ Signed off by '+so.lead+' ('+so.date+')</p>':
+ '<label>Lead name <input id="leadname" placeholder="Lead who watched the station work"></label> <label><input type="checkbox" id="leadconfirm" style="width:26px;height:26px"> Lead confirms trainee can run this station</label> <button class="primary" onclick="signOff(\''+m.id+'\')">Sign off module</button>'+
+ (p.pct<100?'<p class="warn">Note: steps are '+p.pct+'% checked — sign-off before 100% is allowed here for demo, but a lead should normally require all steps.</p>':''))+'</div>';}
+function toggleStep(mid,sid,on){if(!current)return;update(t=>{t.checked[mid]=t.checked[mid]||[];
+ t.checked[mid]=on?[...new Set([...t.checked[mid],sid])]:t.checked[mid].filter(x=>x!==sid)});}
+function signOff(mid){if(!current){alert('Enter trainee name first.');return}
+ const lead=$('leadname').value.trim();if(!lead||!$('leadconfirm').checked){alert('Lead name + confirmation checkbox required.');return}
+ update(t=>{t.signoffs[mid]={lead,date:new Date().toISOString().slice(0,10)}});}
+function renderQuiz(){$('quiz').innerHTML=QUIZ.map((q,i)=>{
+ const aOpts=q.aOptions||['A','B','C','D'],bOpts=q.bOptions||ROUTES;
+ return '<div class="card"><strong>Q'+(i+1)+'.</strong> '+esc(q.scenario)+
+ '<div>'+esc(q.aLabel||'Grade')+': '+aOpts.map(g=>'<label class="choice" style="display:block"><input type="radio" name="a'+i+'" value="'+esc(g)+'"> '+esc(g)+'</label>').join('')+'</div>'+
+ '<div>'+esc(q.bLabel||'Route')+': <select id="b'+i+'"><option value="">— pick —</option>'+bOpts.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></div>'+
+ '<div id="fb'+i+'"></div></div>'}).join('');$('quizresult').innerHTML='';}
+function submitQuiz(){const answers=QUIZ.map((q,i)=>{const g=document.querySelector('input[name=a'+i+']:checked');
+ return{a:g?g.value:null,b:$('b'+i).value||null}});
+ const r=scoreQuiz(QUIZ,answers);
+ r.detail.forEach((d,i)=>{const q=QUIZ[i];
+  $('fb'+i).innerHTML='<p class="'+(d.aOk&&d.bOk?'ok':'bad')+'">'+(d.aOk?'✓ '+esc(q.aLabel||'Grade'):'✗ '+esc(q.aLabel||'Grade')+': '+esc(d.correctA))+' · '+(d.bOk?'✓ '+esc(q.bLabel||'Route'):'✗ '+esc(q.bLabel||'Route')+': '+esc(d.correctB))+'</p><p>'+esc(d.explain)+'</p>'});
+ $('quizresult').innerHTML='<div class="card"><h3 class="'+(r.pass?'ok':'bad')+'">'+(r.pass?'✓ PASS':'✗ Not yet — retake after reviewing explanations')+' — '+r.points+'/'+r.max+' points ('+r.pct+'%, pass = '+PASS_PCT+'%)</h3></div>';
+ if(current)update(t=>{t.quiz={pct:r.pct,pass:r.pass,date:new Date().toISOString().slice(0,10)}});}
+function renderRoster(){const d=load();const names=Object.keys(d);
+ $('roster').innerHTML=names.length?'<div class="tblwrap"><table><tr><th>Trainee</th>'+MODULES.map(m=>'<th>'+m.name+'</th>').join('')+'<th>Quiz</th><th>Overall</th></tr>'+
+ names.map(n=>{const t=d[n];const o=overallProgress(MODULES,t);
+  return '<tr><td><strong>'+esc(n)+'</strong>'+(t.sample?' <span class="badge">SAMPLE</span>':'')+'</td>'+
+  MODULES.map(m=>{const p=moduleProgress(m,(t.checked&&t.checked[m.id])||[]);
+   return '<td>'+p.pct+'%'+(t.signoffs&&t.signoffs[m.id]?' <span class="ok">✓ signed</span>':'')+'</td>'}).join('')+
+  '<td>'+(t.quiz?(t.quiz.pct+'% '+(t.quiz.pass?'<span class="ok">PASS</span>':'<span class="bad">retake</span>')):'—')+'</td>'+
+  '<td><strong>'+o.pct+'%</strong> ('+o.done+'/'+o.total+' steps, '+o.signoffs+'/'+o.modules+' sign-offs)'+(o.fullyTrained?' <span class="ok">FULLY TRAINED</span>':'')+'</td></tr>'}).join('')+'</table></div>':'<p>No trainees yet.</p>';}
+
+function renderDashboard(){const el=$('dashboard');if(!el)return;
+ const days=Number(($('overdue-days')||{}).value)||14;
+ const dash=managerDashboard(MODULES,load(),new Date().toISOString().slice(0,10),days);
+ if(!dash.rows.length){el.innerHTML='<p>No trainees yet.</p>';return;}
+ el.innerHTML='<p><strong>'+dash.totalTrainees+' trainee(s)</strong> · '+dash.fullyTrainedCount+
+  ' fully signed off · <span class="'+(dash.overdueCount?'bad':'ok')+'">'+dash.overdueCount+' overdue</span> (started &gt;'+
+  dash.overdueDays+' days ago, still unsigned) · '+dash.unsignedCount+' with unsigned modules</p>'+
+  '<h3>Per-module completion</h3>'+dash.moduleStats.map(m=>'<div><strong>'+esc(m.name)+'</strong> — '+
+   m.signed+'/'+m.total+' signed off ('+m.pctSigned+'%) · average steps checked '+m.avgStepPct+
+   '%<div class="bar"><i style="width:'+m.pctSigned+'%"></i></div></div>').join('')+
+  '<h3>Sign-off matrix</h3><div class="tblwrap"><table><tr><th>Trainee</th>'+
+  MODULES.map(m=>'<th>'+esc(m.name)+'</th>').join('')+'<th>Flags</th></tr>'+
+  dash.rows.map(r=>'<tr><td><strong>'+esc(r.name)+'</strong>'+(r.sample?' <span class="badge">SAMPLE</span>':'')+
+   '<br><small>started '+(r.started?esc(r.started)+(r.daysSinceStart!==null?' ('+r.daysSinceStart+'d ago)':''):'unknown')+'</small></td>'+
+   r.cells.map(c=>'<td>'+(c.signed?'<span class="ok">✓ signed</span>':'<span class="warn">'+c.pct+'% unsigned</span>')+'</td>').join('')+
+   '<td>'+(r.overdue?'<span class="bad">⚠ OVERDUE</span><br>':'')+
+   (r.unsigned.length?'<small>Unsigned: '+r.unsigned.map(esc).join(', ')+'</small><br>':'<span class="ok">All modules signed</span><br>')+
+   '<small>Quiz: '+(r.quizTaken?(r.quizPass?'PASS':'retake needed'):'not taken')+'</small></td></tr>').join('')+
+  '</table></div>';}
+
+function renderDrill(){
+ const el=$('drill');if(!el)return;
+ const today=new Date().toISOString().slice(0,10);
+ const pick=scenarioOfDay(QUIZ,today),q=pick.question;
+ const aOpts=q.aOptions||['A','B','C','D'],bOpts=q.bOptions||ROUTES;
+ const drill=current?(trainee().drill||null):null;
+ const doneToday=drill&&drill.lastDate===today;
+ el.innerHTML='<p><strong>'+esc(today)+'</strong> · '+(q.role?esc(q.role)+' · ':'grading · ')+
+  esc(q.scenario)+'</p>'+
+  '<div>'+esc(q.aLabel||'Grade')+': '+aOpts.map(g=>'<label class="choice"><input type="radio" name="drill-a" value="'+esc(g)+'"'+(doneToday?' disabled':'')+'> '+esc(g)+'</label>').join('')+'</div>'+
+  '<div>'+esc(q.bLabel||'Route')+': <select id="drill-b"'+(doneToday?' disabled':'')+'><option value="">— pick —</option>'+bOpts.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></div>'+
+  (current?'<button class="primary" onclick="submitDrill()"'+(doneToday?' disabled':'')+'>Check today\'s drill</button>'+
+    '<p>Streak: <strong>'+(drill?drill.streak:0)+' day(s)</strong> · best '+(drill?drill.best:0)+
+    ' · answered '+(drill?drill.total:0)+' · correct '+(drill?drill.correct:0)+
+    (doneToday?' · <span class="ok">done for today — come back tomorrow</span>':'')+'</p>'
+   :'<p class="warn">Enter your trainee name above to record a streak.</p>')+
+  '<div id="drill-fb"></div>';
+}
+function submitDrill(){
+ if(!current){alert('Enter trainee name first.');return}
+ const today=new Date().toISOString().slice(0,10);
+ const q=scenarioOfDay(QUIZ,today).question;
+ const a=document.querySelector('input[name=drill-a]:checked');
+ const b=$('drill-b').value;
+ if(!a||!b){alert('Pick both halves first.');return}
+ const c=quizCorrect(q),correct=a.value===c.a&&b===c.b;
+ const before=trainee().drill||null;
+ update(t=>{t.drill=streakUpdate(t.drill,today,correct);});
+ const fb=$('drill-fb');
+ if(fb)fb.innerHTML='<div class="card"><h3 class="'+(correct?'ok':'bad')+'">'+
+  (correct?'✓ Correct — streak alive':'✗ Not quite — streak resets, explanation below')+
+  '</h3><p>'+esc(q.aLabel||'Grade')+': '+esc(c.a)+' · '+esc(q.bLabel||'Route')+': '+esc(c.b)+
+  '</p><p>'+esc(q.explain)+'</p></div>';
+}
+function renderRecert(){
+ const el=$('recert');if(!el)return;
+ const days=Number(($('recert-days')||{}).value)||180;
+ const r=recertStatus(MODULES,load(),new Date().toISOString().slice(0,10),days);
+ if(!r.rows.length){el.innerHTML='<p>No trainees yet.</p>';return}
+ const badge=s=>s==='overdue'?'<span class="bad">⚠ RECERT OVERDUE</span>':
+  s==='due-soon'?'<span class="warn">due soon</span>':
+  s==='current'?'<span class="ok">current</span>':
+  s==='unknown-date'?'<span class="warn">sign-off date unknown</span>':'unsigned';
+ el.innerHTML='<p><strong>'+r.overdueCount+' trainee(s) with overdue recert</strong> · '+
+  r.dueSoonCount+' due within 14 days · interval '+r.intervalDays+' days.</p>'+
+  '<div class="tblwrap"><table><tr><th>Trainee</th>'+MODULES.map(m=>'<th>'+esc(m.name)+'</th>').join('')+'<th>Next due</th></tr>'+
+  r.rows.map(row=>'<tr><td><strong>'+esc(row.name)+'</strong>'+(row.sample?' <span class="badge">SAMPLE</span>':'')+'</td>'+
+   row.cells.map(c=>'<td>'+badge(c.status)+(c.dueDate?'<br><small>due '+esc(c.dueDate)+
+     (c.daysLeft!==null?' ('+(c.daysLeft<0?Math.abs(c.daysLeft)+'d ago':'in '+c.daysLeft+'d')+')':'')+'</small>':'')+'</td>').join('')+
+   '<td>'+(row.nextDue?esc(row.nextDue.name)+' — '+esc(row.nextDue.dueDate):'—')+'</td></tr>').join('')+
+  '</table></div>';
+}
+function render(){renderTabs();renderModule();renderRoster();renderDashboard();renderDrill();renderRecert();
+ if(current){const o=overallProgress(MODULES,trainee());
+  $('who').innerHTML='Training as <strong>'+esc(current)+'</strong>'+(trainee().sample?' <span class="badge">SAMPLE</span>':'');
+  $('overallbar').style.width=o.pct+'%';
+  $('overall').textContent='Overall: '+o.done+'/'+o.total+' steps ('+o.pct+'%) · '+o.signoffs+'/'+o.modules+' module sign-offs'+(o.fullyTrained?' · FULLY TRAINED ✓':'');
+ }else{$('who').textContent='Enter a name to start checking off steps. You can still read modules and take the quiz.';$('overall').textContent='';$('overallbar').style.width='0%';}}
+seedIfEmpty();renderQuiz();render();
+</script></body></html>

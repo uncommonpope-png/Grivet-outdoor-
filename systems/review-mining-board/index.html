@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Mining Board — Grivet Outdoors Warehouse Systems</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:80px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.tabs button[aria-selected=true]{background:#E86A2C}.stars{color:#E86A2C;letter-spacing:2px}
+.bar{height:14px;background:#E9E2D2;border-radius:6px}.bar i{display:block;height:14px;background:#E86A2C;border-radius:6px}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}
+</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Review Mining Board <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Every sample review across channels, classified by theme with transparent keyword rules, trended over time, queued by severity, and linked to an editable response draft. Themes: fit · shipping · wrong item · returns · service · praise. Nothing is posted from this page — a human edits and approves every reply. All reviews are SAMPLE DATA.</p>
+<div class="tabs" id="tabs">
+<button data-tab="board" aria-selected="true">1 · Theme board &amp; trends</button>
+<button data-tab="queue" aria-selected="false">2 · Severity queue + drafts</button>
+<button data-tab="add" aria-selected="false">3 · Add / classify a review</button>
+<button data-tab="digest" aria-selected="false">4 · Export digest</button>
+</div>
+
+<section class="card" id="tab-board"><h2>Theme board (sample reviews)</h2>
+<div id="boardStats"></div>
+<div class="tblwrap"><table id="themeTable"><thead><tr><th>Theme</th><th>Reviews</th><th>Share</th><th>Avg stars</th><th>Last 14d</th><th>Prior 14d</th><th>Trend flag</th></tr></thead><tbody></tbody></table></div>
+<h3>By channel</h3><div id="channelStats"></div>
+<p class="small">Trend rule (sample thresholds): a theme is <b>RISING</b> when the last 14 days beat the prior 14 by ≥3 reviews <i>and</i> ≥50%; <b>FALLING</b> is the mirror; anything smaller is “steady” — small counts shouldn't trigger a panic. Classification is keyword rules you can read in the code; mixed reviews carry every theme they mention, and the primary theme is the highest-weight match.</p>
+</section>
+
+<section class="card" id="tab-queue" hidden><h2>Severity queue — worst first, draft attached</h2>
+<div class="grid">
+<div><label>Show</label><select id="qFilter"><option value="open">Open only</option><option value="all">All</option><option value="done">Responded</option></select></div>
+<div><label>Theme</label><select id="qTheme"><option value="all">All themes</option></select></div>
+<div><label>Channel</label><select id="qChannel"><option value="all">All channels</option></select></div>
+</div>
+<div id="queueList"></div>
+</section>
+
+<section class="card" id="tab-add" hidden><h2>Add / classify a review</h2>
+<p class="small">Paste a review to see the classifier work live, then add it to the board. Duplicate text is flagged instead of double-counted.</p>
+<div class="grid">
+<div><label>Channel</label><select id="aChannel"><option>Google</option><option>Trustpilot</option><option>Amazon</option><option>eBay</option><option>Walmart</option><option>Shopify</option></select></div>
+<div><label>Stars</label><select id="aStars"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
+<div><label>Days ago</label><input id="aDays" type="number" value="0" min="0" max="365"></div>
+</div>
+<label>Review text</label><textarea id="aText" placeholder="e.g. Ordered a wide 10, got a regular 9. Wrong size and shipping took two weeks."></textarea>
+<div id="aPreview" class="small"></div>
+<p><button class="orange" id="aAdd">Add to board</button> <span id="aMsg" class="small"></span></p>
+</section>
+
+<section class="card" id="tab-digest" hidden><h2>Export digest</h2>
+<p class="small">A plain-text weekly digest: theme counts, trend flags, the open severity queue, and praise worth reusing (with permission). Sample data is labeled inside the export itself.</p>
+<pre id="digestPreview"></pre>
+<p><button class="orange" id="digestDownload">Download digest (.txt)</button>
+<button class="ghost" id="digestCopy">Copy digest</button> <span id="digestMsg" class="small"></span></p>
+</section>
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample reviews, no real customers. Keyword classification; sarcasm and mixed reviews need the human editor. Nothing is posted from this page.</footer>
+
+<script>
+"use strict";
+/* ---------- Pure logic (tested in Node) ---------- */
+var THEMES=["fit","shipping","wrong-item","returns","service","praise"];
+var THEME_LABEL={fit:"Fit / sizing",shipping:"Shipping", "wrong-item":"Wrong item",returns:"Returns / refund",service:"Service / unreachable",praise:"Praise"};
+/* Keyword rules, ordered by operational weight. A review can match several
+   themes; the first (highest-weight) match is primary. */
+var THEME_RULES=[
+ {theme:"wrong-item",weight:30,patterns:[/wrong (size|item|shoe|color|colour|pair)/,/received (a |the )?(size|hoodie|shirt|different)/,/not what i ordered/,/sent (me )?(the )?wrong/,/ordered .{0,30}received/,/two left/,/mismatched/]},
+ {theme:"returns",weight:25,patterns:[/restocking/,/refund/,/return (label|fee|process|shipping)/,/pay to return/,/exchange/,/money back/,/dirty|worn soles|used shoes|sold as new|foot odor|filthy/]},
+ {theme:"fit",weight:20,patterns:[/runs? (a (little|bit) )?(small|large|narrow|wide)/,/too (small|large|narrow|wide|tight|loose)/,/sizing/,/size (up|down)/,/pinch/,/heel slip/,/wide width/,/hard-to-find size/,/true to size/]},
+ {theme:"shipping",weight:18,patterns:[/shipping/,/delivered late|arrived late|late delivery/,/tracking/,/took (two|three|\d+) weeks/,/slow (delivery|shipping)/,/never arrived/,/lost (package|parcel)/,/where is my (order|package)/]},
+ {theme:"service",weight:15,patterns:[/voicemail/,/nobody answers|no one answers|never answers/,/no reply|never replied|unreachable/,/rude/,/ignored/,/customer service/,/helpful staff|great staff|staff (was|were) (great|helpful|kind)/,/fitted me/]},
+ {theme:"praise",weight:10,patterns:[/great (store|shoes|service|selection)/,/love (them|these|this)/,/perfect fit/,/would buy again/,/honest (photos|description)/,/fast shipping/,/shipped fast/,/my feet thank you/,/excellent/,/amazing/]}
+];
+/* Strip simple negations so "no problem with shipping" doesn't mine as a
+   shipping complaint. Deliberately narrow — human editor still rules. */
+function stripNegations(t){
+ return t.replace(/\b(no|not|never|without)\s+(problem|issue|trouble|complaint)s?\s+(with\s+)?(the\s+)?(shipping|delivery|sizing|fit|returns?|service)\b/g," ")
+         .replace(/\bshipping was (fast|quick|great)\b/g,"fast shipping");
+}
+function classifyThemes(text,stars){
+ var t=stripNegations(String(text||"").toLowerCase());
+ var hits=[];
+ THEME_RULES.forEach(function(rule){
+  var matched=rule.patterns.some(function(p){return p.test(t);});
+  if(matched)hits.push({theme:rule.theme,weight:rule.weight});
+ });
+ /* A 4–5★ review with no complaint theme is praise even without keywords;
+    a 1–2★ review is never filed as praise on a stray kind word. */
+ var complaint=hits.some(function(h){return h.theme!=="praise";});
+ if(Number(stars)>=4&&!complaint&&!hits.length)hits.push({theme:"praise",weight:10});
+ if(Number(stars)<=2)hits=hits.filter(function(h){return h.theme!=="praise";});
+ hits.sort(function(a,b){return b.weight-a.weight;});
+ return{themes:hits.map(function(h){return h.theme;}),primary:hits.length?hits[0].theme:"unclassified"};
+}
+function severityScore(review){
+ var c=classifyThemes(review.text,review.stars);
+ var score=(5-Number(review.stars||3))*20;
+ var weights={"wrong-item":30,returns:25,fit:15,shipping:15,service:18,praise:-40,unclassified:5};
+ c.themes.forEach(function(t){score+=weights[t]||0;});
+ score+=Math.max(0,14-(Number(review.daysAgo)||0)); /* newer = more urgent */
+ if(review.responded)score-=1000;
+ return{score:score,primary:c.primary,themes:c.themes,
+  level:review.responded?"DONE":(score>=95?"CRITICAL":score>=65?"HIGH":score>=35?"MEDIUM":"LOW")};
+}
+function themeBoard(reviews){
+ reviews=reviews||[];
+ var rows=THEMES.map(function(theme){
+  var mine=reviews.filter(function(r){return classifyThemes(r.text,r.stars).themes.indexOf(theme)!==-1;});
+  var last14=mine.filter(function(r){return Number(r.daysAgo)<=14;}).length;
+  var prior14=mine.filter(function(r){var d=Number(r.daysAgo);return d>14&&d<=28;}).length;
+  var avg=mine.length?Math.round(mine.reduce(function(a,r){return a+Number(r.stars);},0)/mine.length*10)/10:0;
+  var trend="steady";
+  if(last14-prior14>=3&&last14>=Math.ceil(prior14*1.5))trend="RISING";
+  else if(prior14-last14>=3&&prior14>=Math.ceil(last14*1.5))trend="FALLING";
+  return{theme:theme,label:THEME_LABEL[theme],count:mine.length,
+   share:reviews.length?Math.round(mine.length/reviews.length*100):0,
+   avgStars:avg,last14:last14,prior14:prior14,trend:trend};
+ });
+ var unclassified=reviews.filter(function(r){return classifyThemes(r.text,r.stars).primary==="unclassified";}).length;
+ return{rows:rows,total:reviews.length,unclassified:unclassified,
+  avgStars:reviews.length?Math.round(reviews.reduce(function(a,r){return a+Number(r.stars);},0)/reviews.length*10)/10:0,
+  open:reviews.filter(function(r){return !r.responded;}).length,
+  criticalOpen:reviews.filter(function(r){return !r.responded&&severityScore(r).level==="CRITICAL";}).length};
+}
+function channelBoard(reviews){
+ var by={};
+ (reviews||[]).forEach(function(r){
+  if(!by[r.channel])by[r.channel]={channel:r.channel,count:0,stars:0,open:0};
+  by[r.channel].count++;by[r.channel].stars+=Number(r.stars);if(!r.responded)by[r.channel].open++;});
+ return Object.keys(by).map(function(k){var c=by[k];
+  return{channel:c.channel,count:c.count,open:c.open,avgStars:Math.round(c.stars/c.count*10)/10};})
+  .sort(function(a,b){return b.count-a.count;});
+}
+function severityQueue(reviews){
+ return (reviews||[]).map(function(r){return{review:r,severity:severityScore(r)};})
+  .sort(function(a,b){return b.severity.score-a.severity.score;});
+}
+var RESPONSE_TEMPLATES={
+ "wrong-item":"We're sorry — shipping the wrong size/item is our mistake, full stop. Please message us with your order number: we'll email a FREE return label (no restocking fee, no label charge) and ship the correct pair or refund you in full — your choice. You should never pay for our error. — Grivet Outdoors",
+ "returns":"We're sorry the return felt like a surprise. Our policy (15% restocking fee, $8.95 label, unworn in the original box) should be clear before you buy, and we're working on that. If your refund doesn't match the policy, message us your order number and we'll re-check it line by line. Wrong item or defective? That label is free and there's no restocking fee. — Grivet Outdoors",
+ "fit":"Thanks for the fit feedback — it genuinely helps the next runner. Some models run small/narrow, and our product-page fit notes now call that out with the evidence. Message us your current shoe and size and we'll sanity-check the next pair before you order, including wide widths. — Grivet Outdoors",
+ "shipping":"We're sorry your order ran late — you shouldn't have to chase us for news. Message us your order number and we'll reply with a real status and the updated delivery estimate. We're adding proactive delay messages so we tell you first next time. — Grivet Outdoors",
+ "service":"You should be able to reach a human, and we're sorry you couldn't. Phone hours are limited, so please message us here or by email with your order number and we'll reply with a real answer — not a form letter. — Grivet Outdoors",
+ "praise":"Thank you so much for the kind words! Hard-to-find sizes, wide widths and honest descriptions are exactly what we work for. Hope the shoes treat you well — see you next pair. — Grivet Outdoors",
+ "unclassified":"Thank you for telling us — we're sorry this fell short. Please message us your order number so we can look at exactly what happened and make it right. — Grivet Outdoors"
+};
+function draftFor(review){
+ var primary=classifyThemes(review.text,review.stars).primary;
+ if(Number(review.stars)>=4&&primary!=="wrong-item"&&primary!=="returns")return RESPONSE_TEMPLATES.praise;
+ return RESPONSE_TEMPLATES[primary]||RESPONSE_TEMPLATES.unclassified;
+}
+function normalizeText(t){return String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
+function findDuplicate(reviews,text){
+ var n=normalizeText(text);if(!n)return null;
+ var found=null;(reviews||[]).forEach(function(r){if(normalizeText(r.text)===n)found=r;});
+ return found;
+}
+function digestText(reviews,dateStr){
+ var board=themeBoard(reviews),queue=severityQueue(reviews).filter(function(q){return !q.review.responded;});
+ var lines=["GRIVET OUTDOORS — Warehouse Systems",
+  "REVIEW MINING DIGEST (SAMPLE DATA — sample reviews, nothing posted from this tool)",
+  "Generated: "+(dateStr||""),"",
+  "== BOARD ==",
+  reviews.length+" sample reviews · avg "+board.avgStars+" stars · "+board.open+" open · "+board.criticalOpen+" critical open · "+board.unclassified+" unclassified"];
+ board.rows.forEach(function(r){
+  lines.push(r.label+": "+r.count+" ("+r.share+"% of reviews, avg "+r.avgStars+" stars) · last 14d "+r.last14+" vs prior 14d "+r.prior14+" · "+r.trend);});
+ lines.push("","== BY CHANNEL ==");
+ channelBoard(reviews).forEach(function(c){lines.push(c.channel+": "+c.count+" reviews, avg "+c.avgStars+" stars, "+c.open+" open");});
+ lines.push("","== OPEN SEVERITY QUEUE (worst first) ==");
+ if(!queue.length)lines.push("(nothing open)");
+ queue.forEach(function(q){
+  lines.push("["+q.severity.level+" "+q.severity.score+"] "+q.review.stars+" stars · "+q.review.channel+" · "+q.review.daysAgo+"d ago · themes: "+(q.severity.themes.join(", ")||"unclassified"));
+  lines.push("  \""+q.review.text+"\"");
+  lines.push("  Draft: "+(q.review.draft||draftFor(q.review)));});
+ lines.push("","Keyword classification — a human edits and approves every reply before anything is posted.");
+ return lines.join("\n");
+}
+/* Sample reviews: invented, labeled SAMPLE in UI. daysAgo spreads across
+   two 14-day windows so trend flags demonstrate. */
+function R(id,stars,daysAgo,channel,text){return{id:id,stars:stars,daysAgo:daysAgo,channel:channel,text:text,responded:false,draft:""};}
+var SAMPLE_REVIEWS=[
+ R("s1",1,1,"Amazon","Ordered a women's 8 wide, received a size 10 regular. Wrong size shipped and now they want me to pay to return them."),
+ R("s2",1,2,"Trustpilot","Shoes arrived dirty with worn soles and foot odor. Sold as new, clearly used."),
+ R("s3",2,3,"Google","Cliftons run small, had to size up. Restocking fee on the return was a surprise."),
+ R("s4",5,1,"Google","Found my hard-to-find size 14 wide, shipped fast. Great store!"),
+ R("s5",1,2,"Trustpilot","Voicemail full, nobody answers the phone. Where is my order??"),
+ R("s6",4,4,"eBay","Gently used pair was better than described, honest photos. Would buy again."),
+ R("s7",1,5,"Amazon","Ordered shoes, received hoodies. Wrong item entirely."),
+ R("s8",5,6,"Google","Staff fitted me properly, wide widths in stock. My feet thank you."),
+ R("s9",2,7,"Walmart","Shipping took three weeks and tracking never updated. Shoes themselves fit fine."),
+ R("s10",1,8,"Amazon","Wrong color sent, and the refund took forever after I returned them."),
+ R("s11",3,9,"Shopify","Shoes run narrow for a wide width. Exchanged, but return shipping cost me."),
+ R("s12",5,10,"Google","Perfect fit in a 4E, hard to find anywhere else. Love these."),
+ R("s13",2,11,"Trustpilot","No reply to two emails about my refund. Customer service is unreachable."),
+ R("s14",1,12,"eBay","Sent the wrong shoe, left one only — two left shoes in the box."),
+ R("s15",4,13,"Amazon","No problem with shipping, arrived in two days. Runs a little small, size up."),
+ R("s16",5,14,"Shopify","Great selection of extended sizes and honest description. Excellent."),
+ R("s17",2,16,"Google","Too tight across the toes, heel slip at the same time. Sizing is odd."),
+ R("s18",1,18,"Trustpilot","Refund minus restocking fee and label — barely half my money back."),
+ R("s19",5,19,"Google","Helpful staff, fitted me for my first marathon. Amazing store."),
+ R("s20",3,20,"Amazon","Delivery was late but the shoes are true to size and comfortable."),
+ R("s21",2,21,"Walmart","Ordered a 9, received a size 11. Return process was slow."),
+ R("s22",5,22,"eBay","Honest photos, fast shipping, exactly as described. Would buy again."),
+ R("s23",4,23,"Google","Wide width actually in stock. Runs large though, went half size down."),
+ R("s24",1,24,"Trustpilot","Never arrived and nobody answers. Lost package, lost money?"),
+ R("s25",2,25,"Amazon","Too narrow even in 2E, toes pinch. Had to return them."),
+ R("s26",5,26,"Shopify","Love them — perfect fit, great shoes, shipped fast."),
+ R("s27",3,27,"Google","Service was fine in store, online sizing help could be better."),
+ R("s28",2,28,"eBay","Used shoes listed as new again. Dirty insoles. Refund please."),
+ R("s29",1,4,"Walmart","Wrong item again this month — ordered trail shoes, got road shoes. Shipping back on my dime?"),
+ R("s30",2,6,"Amazon","Another wrong size in the box. Quality control on picking needs work."),
+ R("s31",1,9,"Google","Third order, second wrong pair. And the return label costs $8.95."),
+ R("s32",5,3,"Google","Great store for wide feet. Staff were great."),
+ R("s33",4,15,"Shopify","Comfortable, true to size, delivery a day late."),
+ R("s34",3,17,"Trustpilot","Okay shoes, sizing chart was confusing, exchanged once."),
+ R("s35",5,21,"Google","My feet thank you — size 15 in stock when nobody else had it."),
+ R("s36",2,26,"Amazon","Slow delivery and the box was crushed, shoes okay.")
+];
+if(typeof module!=="undefined"&&module.exports){module.exports={THEMES:THEMES,THEME_LABEL:THEME_LABEL,
+ classifyThemes:classifyThemes,severityScore:severityScore,themeBoard:themeBoard,channelBoard:channelBoard,
+ severityQueue:severityQueue,draftFor:draftFor,findDuplicate:findDuplicate,digestText:digestText,
+ SAMPLE_REVIEWS:SAMPLE_REVIEWS,RESPONSE_TEMPLATES:RESPONSE_TEMPLATES};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("tabs")){
+ var KEY="grivet-review-mining-board-state-v1";
+ function fresh(){return{reviews:JSON.parse(JSON.stringify(SAMPLE_REVIEWS))};}
+ var state;try{state=JSON.parse(localStorage.getItem(KEY))||null;}catch(e){state=null;}
+ if(!state||!state.reviews)state=fresh();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.onclick=function(){
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+  ["board","queue","add","digest"].forEach(function(t){document.getElementById("tab-"+t).hidden=t!==b.dataset.tab;});
+  if(b.dataset.tab==="digest")renderDigest();};});
+ function renderBoard(){
+  var b=themeBoard(state.reviews);
+  document.getElementById("boardStats").innerHTML="<p><b>"+b.total+"</b> sample reviews · avg <b>"+b.avgStars+"★</b> · <b>"+b.open+"</b> open · <span class='fail'>"+b.criticalOpen+" critical open</span> · "+b.unclassified+" unclassified</p>";
+  document.querySelector("#themeTable tbody").innerHTML=b.rows.map(function(r){
+   var flag=r.trend==="RISING"?"<span class='pill fail'>▲ RISING</span>":r.trend==="FALLING"?"<span class='pill'>▼ FALLING</span>":"<span class='pill warn'>steady</span>";
+   return "<tr><td><b>"+esc(r.label)+"</b></td><td>"+r.count+"</td><td>"+r.share+"%<div class='bar'><i style='width:"+r.share+"%'></i></div></td><td>"+r.avgStars+"★</td><td>"+r.last14+"</td><td>"+r.prior14+"</td><td>"+flag+"</td></tr>";}).join("");
+  document.getElementById("channelStats").innerHTML=channelBoard(state.reviews).map(function(c){
+   return "<p><b>"+esc(c.channel)+"</b> — "+c.count+" reviews · avg "+c.avgStars+"★ · "+c.open+" open</p>";}).join("");
+ }
+ function renderQueue(){
+  var filter=document.getElementById("qFilter").value,theme=document.getElementById("qTheme").value,channel=document.getElementById("qChannel").value;
+  var list=severityQueue(state.reviews).filter(function(q){
+   var r=q.review;
+   if(filter==="open"&&r.responded)return false;
+   if(filter==="done"&&!r.responded)return false;
+   if(theme!=="all"&&q.severity.themes.indexOf(theme)===-1)return false;
+   if(channel!=="all"&&r.channel!==channel)return false;
+   return true;});
+  document.getElementById("queueList").innerHTML=list.length?list.map(function(q){
+   var r=q.review,s=q.severity;
+   var pill=s.level==="CRITICAL"||s.level==="HIGH"?"fail":s.level==="MEDIUM"?"warn":"";
+   return "<div class='card' style='margin:10px 0'><div><span class='stars'>"+"★".repeat(r.stars)+"☆".repeat(5-r.stars)+"</span> <b>"+r.stars+"★</b> · "+esc(r.channel)+" (sample) · "+r.daysAgo+"d ago · "+
+    "<span class='pill "+pill+"'>"+s.level+" ("+s.score+")</span> themes: <b>"+esc(s.themes.map(function(t){return THEME_LABEL[t];}).join(", ")||"Unclassified")+"</b>"+
+    (r.responded?" <span class='pass'>✓ responded</span>":"")+"</div>"+
+    "<p>“"+esc(r.text)+"”</p>"+
+    "<label>Response draft — template: "+esc(THEME_LABEL[s.primary]||"General")+" (editable, nothing auto-posts)</label>"+
+    "<textarea data-draft='"+esc(r.id)+"'>"+esc(r.draft||draftFor(r))+"</textarea>"+
+    (r.responded?"":"<button data-respond='"+esc(r.id)+"'>Mark responded</button>")+"</div>";}).join("")
+   :"<p class='small'>Nothing in this view.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-draft]"),function(ta){ta.addEventListener("input",function(){
+   state.reviews.forEach(function(r){if(r.id===ta.dataset.draft)r.draft=ta.value;});save();});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-respond]"),function(btn){btn.onclick=function(){
+   state.reviews.forEach(function(r){if(r.id===btn.dataset.respond){r.responded=true;if(!r.draft)r.draft=draftFor(r);}});
+   save();renderAll();};});
+ }
+ function renderDigest(){document.getElementById("digestPreview").textContent=
+  digestText(state.reviews,new Date().toISOString().slice(0,10));}
+ function renderFilters(){
+  var th=document.getElementById("qTheme"),keepT=th.value;
+  th.innerHTML="<option value='all'>All themes</option>"+THEMES.map(function(t){return "<option value='"+t+"'>"+esc(THEME_LABEL[t])+"</option>";}).join("");
+  th.value=keepT||"all";
+  var ch=document.getElementById("qChannel"),keepC=ch.value;
+  var channels=[];state.reviews.forEach(function(r){if(channels.indexOf(r.channel)===-1)channels.push(r.channel);});
+  ch.innerHTML="<option value='all'>All channels</option>"+channels.map(function(c){return "<option>"+esc(c)+"</option>";}).join("");
+  ch.value=keepC||"all";
+ }
+ ["qFilter","qTheme","qChannel"].forEach(function(id){document.getElementById(id).onchange=renderQueue;});
+ function previewAdd(){
+  var text=document.getElementById("aText").value,stars=Number(document.getElementById("aStars").value);
+  if(!text.trim()){document.getElementById("aPreview").textContent="";return;}
+  var c=classifyThemes(text,stars),dup=findDuplicate(state.reviews,text);
+  document.getElementById("aPreview").innerHTML="<p>Themes: <b>"+esc(c.themes.map(function(t){return THEME_LABEL[t];}).join(", ")||"Unclassified")+"</b> · primary: <b>"+esc(THEME_LABEL[c.primary]||"Unclassified")+"</b>"+
+   (dup?" · <span class='fail'>⚠ duplicate of an existing review — adding is blocked</span>":"")+"</p>"+
+   "<p>Draft that would attach: “"+esc(draftFor({text:text,stars:stars}))+"”</p>";
+ }
+ ["aText","aStars"].forEach(function(id){document.getElementById(id).addEventListener("input",previewAdd);});
+ document.getElementById("aAdd").onclick=function(){
+  var text=document.getElementById("aText").value.trim(),msg=document.getElementById("aMsg");
+  if(!text){msg.textContent="Paste the review text first.";return;}
+  if(findDuplicate(state.reviews,text)){msg.textContent="Blocked: duplicate of a review already on the board.";return;}
+  state.reviews.unshift({id:"u"+Date.now(),stars:Number(document.getElementById("aStars").value),
+   daysAgo:Math.max(0,Number(document.getElementById("aDays").value)||0),
+   channel:document.getElementById("aChannel").value,text:text,responded:false,draft:""});
+  save();renderAll();document.getElementById("aText").value="";previewAdd();
+  msg.textContent="Added and classified. See it in the severity queue.";};
+ document.getElementById("digestDownload").onclick=function(){
+  var blob=new Blob([digestText(state.reviews,new Date().toISOString().slice(0,10))],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="grivet-review-digest-sample.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);};
+ document.getElementById("digestCopy").onclick=function(){
+  var t=digestText(state.reviews,new Date().toISOString().slice(0,10));
+  function done(){document.getElementById("digestMsg").textContent="Copied.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){document.getElementById("digestMsg").textContent="Copy failed — select the preview text.";});
+  else document.getElementById("digestMsg").textContent="Copy unavailable — select the preview text.";};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();save();renderAll();};
+ function renderAll(){renderFilters();renderBoard();renderQueue();renderDigest();}
+ renderAll();
+}
+</script></body></html>

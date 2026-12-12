@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store Replenishment Min/Max Engine — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 48 · Store Replenishment Min/Max Engine<span class="badge">SAMPLE DATA</span></h1>
+<p>Par levels by model/size per store across 8 stores, replenishment suggestions from sell-through, transfer-vs-warehouse-order logic, broken size-run prevention, and an approval queue — nothing moves without a human yes.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Replenishment suggestions — SAMPLE</h2>
+<p class="sub">8 stores × 4 models × 6 core sizes (192 store-SKU rows). Par levels come from sample sell-through: <strong>min</strong> covers the 3-day warehouse lead time plus safety stock, <strong>max</strong> adds a 4-day review cycle. When a store's position falls below min, the engine orders up to max — from the warehouse if it holds the pairs, from a donor store sitting over its own max if not, and says so plainly when neither can fill it.</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>Broken size runs</h2><p class="sub">Core sizes (9–10.5) out of stock while the rest of the run sits on the shelf. A broken run loses the sale and strands the tails — these stores get replenishment priority.</p><div id="broken"></div></section>
+<section><h2>Approval queue</h2><p class="sub">Nothing moves on a suggestion alone: approve or reject each line. Decisions save in this browser and ride along in the CSV export.</p>
+<div class="controls"><label>Store<select id="fStore"><option value="">All stores</option></select></label>
+<label>Source<select id="fSource"><option value="">All sources</option><option>warehouse</option><option>transfer</option><option>split</option><option>backorder</option></select></label>
+<button id="approveAll" class="secondary">Approve all shown</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset decisions</button></div>
+<div class="tblwrap" id="queue"></div><p class="small" id="msg"></p></section>
+<section><h2>Par-level calculator</h2><p class="sub">Try the math: enter a weekly sell-through and see the min/max it produces at the sample lead/review values.</p>
+<div class="controls"><label>Pairs/week<input type="number" id="calcWeekly" value="7" min="0" step="0.5"></label>
+<button id="calcBtn" class="ghost">Calculate</button><span id="calcOut" class="small"></span></div></section>
+<section><h2>Why this layer</h2><p class="sub">Eight stores drawing on one warehouse is where min/max discipline pays: too little and core sizes break, too much and pairs strand in the wrong store while another store stocks out. This engine extends the owner's inventory records with par math, transfer-vs-order logic, and a human approval gate — suggestions, never silent moves.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every asset, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var STORES=["Store 1 — Cooper-Young","Store 2","Store 3","Store 4","Store 5","Store 6","Store 7","Store 8"];
+var MODELS=["Velocity Runner","Trail Beast GTX","Tempo Racer","Cloud Walker"];
+var SIZES=["8","9","9.5","10","10.5","11"]; /* core size run tracked per store (SAMPLE) */
+var CORE_SIZES=["9","9.5","10","10.5"];
+var LEAD_DAYS=3,REVIEW_DAYS=4; /* warehouse→store lead + review cycle (SAMPLE planning values) */
+/* Deterministic sample: per store/model/size sell-through, on-hand, on-order, warehouse stock. */
+function makeData(){
+  var seed=48048;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+  var rows=[],warehouse={};
+  MODELS.forEach(function(m){SIZES.forEach(function(s){
+    warehouse[m+"|"+s+"|D"]=Math.floor(rnd()*60);
+  })});
+  warehouse["Velocity Runner|10|D"]=0; /* planted: warehouse dry on a core size -> transfer logic must fire */
+  STORES.forEach(function(store,si){MODELS.forEach(function(m,mi){SIZES.forEach(function(s){
+    var core=CORE_SIZES.indexOf(s)>=0;
+    var weekly=Math.round((core?3.5:1.2)*(0.5+rnd())*(si===0?1.5:1)*10)/10; /* Cooper-Young sells faster (sample) */
+    var par=parLevels(weekly,LEAD_DAYS,REVIEW_DAYS);
+    var r=rnd(),onHand;
+    if(r<0.22)onHand=Math.floor(rnd()*Math.max(1,par.min));          /* below min */
+    else if(r<0.32)onHand=par.max+Math.floor(rnd()*8);               /* overstocked: transfer donor */
+    else onHand=par.min+Math.floor(rnd()*Math.max(1,par.max-par.min));
+    rows.push({store:store,model:m,size:s,width:"D",weeklySellThrough:weekly,
+      onHand:onHand,onOrder:rnd()<0.15?Math.floor(1+rnd()*5):0});
+  })})});
+  return{rows:rows,warehouse:warehouse};
+}
+/* Par math: min covers lead-time demand + safety (50% of lead demand, min 1);
+   max adds one review cycle of demand. Zero sell-through -> min 0 (delist candidate, no auto-order). */
+function parLevels(weekly,leadDays,reviewDays){
+  if(!(weekly>0))return{min:0,max:0};
+  var daily=weekly/7;
+  var min=Math.ceil(daily*leadDays+Math.max(1,daily*leadDays*0.5));
+  var max=min+Math.ceil(daily*reviewDays);
+  return{min:min,max:max};
+}
+function skuKey(r){return r.model+"|"+r.size+"|"+r.width}
+/* Suggestion per row: order up to max when position (onHand+onOrder) < min.
+   Source: warehouse if it holds enough; else best donor store (surplus above its own max);
+   else partial warehouse + shortfall flagged. Donors never drop below their own max. */
+function suggest(rows,warehouse){
+  var bySku={};
+  rows.forEach(function(r){(bySku[skuKey(r)]=bySku[skuKey(r)]||[]).push(r)});
+  var out=[];
+  rows.forEach(function(r){
+    var par=parLevels(r.weeklySellThrough,LEAD_DAYS,REVIEW_DAYS);
+    var position=r.onHand+r.onOrder;
+    if(par.min===0||position>=par.min)return;
+    var need=par.max-position,wh=warehouse[skuKey(r)]||0;
+    var donors=bySku[skuKey(r)].filter(function(d){return d.store!==r.store})
+      .map(function(d){var dp=parLevels(d.weeklySellThrough,LEAD_DAYS,REVIEW_DAYS);
+        return{store:d.store,surplus:Math.max(0,d.onHand-dp.max)}})
+      .filter(function(d){return d.surplus>0})
+      .sort(function(a,b){return b.surplus-a.surplus});
+    var source,sourceDetail,filled;
+    if(wh>=need){source="warehouse";filled=need;sourceDetail="Warehouse holds "+wh}
+    else if(donors.length&&donors[0].surplus>=need){source="transfer";filled=need;
+      sourceDetail=donors[0].store+" is "+donors[0].surplus+" over its max"}
+    else if(wh>0||donors.length){source="split";filled=Math.min(need,wh+(donors.length?donors[0].surplus:0));
+      sourceDetail="Warehouse "+wh+(donors.length?" + "+donors[0].store+" surplus "+donors[0].surplus:"")}
+    else{source="backorder";filled=0;sourceDetail="No warehouse stock, no donor surplus"}
+    out.push({id:r.store+"|"+skuKey(r),store:r.store,model:r.model,size:r.size,width:r.width,
+      weekly:r.weeklySellThrough,onHand:r.onHand,onOrder:r.onOrder,min:par.min,max:par.max,
+      need:need,filled:filled,short:need-filled,source:source,sourceDetail:sourceDetail,
+      core:CORE_SIZES.indexOf(r.size)>=0,
+      urgency:position===0?"out":position<par.min/2?"critical":"low"});
+  });
+  var rank={out:0,critical:1,low:2};
+  return out.sort(function(a,b){return rank[a.urgency]-rank[b.urgency]||b.weekly-a.weekly});
+}
+/* Broken-run prevention: a store/model whose core sizes are partly out while tails sit stocked. */
+function brokenRuns(rows){
+  var out=[];
+  STORES.forEach(function(store){MODELS.forEach(function(m){
+    var core=rows.filter(function(r){return r.store===store&&r.model===m&&CORE_SIZES.indexOf(r.size)>=0});
+    var outCore=core.filter(function(r){return r.onHand+r.onOrder===0});
+    var stocked=core.filter(function(r){return r.onHand+r.onOrder>0});
+    if(outCore.length&&stocked.length)out.push({store:store,model:m,
+      missing:outCore.map(function(r){return r.size}),present:stocked.map(function(r){return r.size})});
+  })});
+  return out;
+}
+function summarize(rows,warehouse,suggestions){
+  return{rows:rows.length,suggestions:suggestions.length,
+    pairs:suggestions.reduce(function(n,s){return n+s.filled},0),
+    shortPairs:suggestions.reduce(function(n,s){return n+s.short},0),
+    transfers:suggestions.filter(function(s){return s.source==="transfer"||s.source==="split"}).length,
+    backorders:suggestions.filter(function(s){return s.source==="backorder"}).length,
+    broken:brokenRuns(rows).length};
+}
+function validateSellThrough(w){return (typeof w==="number"&&isFinite(w)&&w>=0&&w<=500)?null:"Sell-through must be 0–500 pairs/week."}
+function csvEscape(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function suggestionsCSV(suggestions,decisions){
+  var rows=[["store","model","size","width","weekly_sell_through","on_hand","on_order","min","max","need","filled","short","source","detail","decision"].join(",")];
+  suggestions.forEach(function(s){rows.push([s.store,s.model,s.size,s.width,s.weekly,s.onHand,s.onOrder,s.min,s.max,
+    s.need,s.filled,s.short,s.source,s.sourceDetail,(decisions&&decisions[s.id])||"pending"].map(csvEscape).join(","))});
+  return rows.join("\n");
+}
+var SAMPLE=makeData();var ROWS=SAMPLE.rows;var WAREHOUSE=SAMPLE.warehouse;
+
+/*LOGIC_END*/
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function download(name,text){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+
+var KEY="grivet48";var state=load(KEY,null)||{decisions:{}};function save(){store(KEY,state)}
+var suggestions=suggest(ROWS,WAREHOUSE);
+function urgPill(u){return pill(u,{"out":"red","critical":"orange","low":"amber"}[u])}
+function srcPill(s){return pill(s,{"warehouse":"pine","transfer":"orange","split":"amber","backorder":"red"}[s])}
+function render(){
+ var s=summarize(ROWS,WAREHOUSE,suggestions);
+ var approved=suggestions.filter(function(x){return state.decisions[x.id]==="approved"}).length;
+ document.getElementById("cards").innerHTML=
+  '<div class="card"><div class="v">'+s.rows+'</div><div class="l">store-SKU rows, 8 stores</div></div>'+
+  '<div class="card warn"><div class="v">'+s.suggestions+'</div><div class="l">below-min suggestions</div></div>'+
+  '<div class="card"><div class="v">'+s.pairs+'</div><div class="l">pairs to move</div></div>'+
+  '<div class="card warn"><div class="v">'+s.transfers+'</div><div class="l">filled by store transfer</div></div>'+
+  '<div class="card bad"><div class="v">'+s.broken+'</div><div class="l">broken core size runs</div></div>'+
+  '<div class="card good"><div class="v">'+approved+'</div><div class="l">approved so far</div></div>';
+ var br=brokenRuns(ROWS);
+ document.getElementById("broken").innerHTML=br.length?br.slice(0,12).map(function(b){
+  return '<div class="note"><strong>'+esc(b.store)+"</strong> · "+esc(b.model)+" — core sizes out: "+esc(b.missing.join(", "))+" · still stocked: "+esc(b.present.join(", "))+"</div>"}).join("")+
+  (br.length>12?"<p class='small'>…and "+(br.length-12)+" more broken runs in the sample.</p>":""):"<p>No broken runs.</p>";
+ var fs=document.getElementById("fStore").value,fsrc=document.getElementById("fSource").value;
+ var rows=suggestions.filter(function(x){return(!fs||x.store===fs)&&(!fsrc||x.source===fsrc)});
+ document.getElementById("queue").innerHTML=rows.length?"<table><tr><th>Store</th><th>Model / size</th><th class='n'>Sell/wk</th><th class='n'>On hand</th><th class='n'>Min–Max</th><th class='n'>Move</th><th>Source</th><th>Urgency</th><th>Decision</th></tr>"+
+  rows.slice(0,80).map(function(x){var d=state.decisions[x.id]||"pending";
+   return "<tr><td>"+esc(x.store)+"</td><td><strong>"+esc(x.model)+" "+esc(x.size)+esc(x.width)+"</strong>"+(x.core?" "+pill("core","pine"):"")+"</td><td class='n'>"+x.weekly+"</td><td class='n'>"+x.onHand+(x.onOrder?" (+"+x.onOrder+" on order)":"")+"</td><td class='n'>"+x.min+"–"+x.max+"</td><td class='n'><strong>"+x.filled+"</strong>"+(x.short?"<br><span class='small'>short "+x.short+"</span>":"")+"</td><td>"+srcPill(x.source)+"<br><span class='small'>"+esc(x.sourceDetail)+"</span></td><td>"+urgPill(x.urgency)+"</td>"+
+   "<td>"+(d==="pending"?'<button class="small-btn secondary" data-approve="'+esc(x.id)+'">Approve</button> <button class="small-btn ghost" data-reject="'+esc(x.id)+'">Reject</button>':pill(d,d==="approved"?"green":"grey"))+"</td></tr>"}).join("")+"</table>"+
+  (rows.length>80?"<p class='small'>Showing 80 of "+rows.length+" — filter by store to see the rest.</p>":"")
+  :"<p>No suggestions match the filter.</p>";
+ document.querySelectorAll("[data-approve]").forEach(function(b){b.onclick=function(){state.decisions[b.dataset.approve]="approved";save();render()}});
+ document.querySelectorAll("[data-reject]").forEach(function(b){b.onclick=function(){state.decisions[b.dataset.reject]="rejected";save();render()}});
+}
+var fs=document.getElementById("fStore");STORES.forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;fs.appendChild(o)});
+fs.onchange=render;document.getElementById("fSource").onchange=render;
+document.getElementById("approveAll").onclick=function(){var fsv=fs.value,fsrc=document.getElementById("fSource").value,n=0;
+ suggestions.forEach(function(x){if((!fsv||x.store===fsv)&&(!fsrc||x.source===fsrc)&&!state.decisions[x.id]){state.decisions[x.id]="approved";n++}});
+ save();render();document.getElementById("msg").textContent=n+" suggestion(s) approved."};
+document.getElementById("csvBtn").onclick=function(){download("replenishment-suggestions-SAMPLE.csv",suggestionsCSV(suggestions,state.decisions))};
+document.getElementById("resetBtn").onclick=function(){state={decisions:{}};save();render()};
+document.getElementById("calcBtn").onclick=function(){var w=parseFloat(document.getElementById("calcWeekly").value);
+ var e=validateSellThrough(w);var out=document.getElementById("calcOut");
+ if(e){out.textContent=e;return}var p=parLevels(w,LEAD_DAYS,REVIEW_DAYS);
+ out.textContent=w+" pairs/week → min "+p.min+", max "+p.max+" (lead "+LEAD_DAYS+"d + safety, review "+REVIEW_DAYS+"d)."};
+render();
+
+</script></body></html>

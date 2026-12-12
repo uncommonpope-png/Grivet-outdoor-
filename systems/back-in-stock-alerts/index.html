@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back-in-Stock &amp; Size Alerts — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 34 · Back-in-Stock &amp; Size Alerts<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer on top of the systems Grivet already runs: when a size comes back, the waitlist is matched oldest-first — exact model, size <em>and width</em> — and alert drafts are built for a human to approve. Nothing sends from this page. At 8 locations plus Shopify, Amazon, eBay and Walmart, a size-11 wide restock should find the people already waiting for it before it sells out again.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Waitlist at a glance (SAMPLE)</h2>
+<p class="sub">Sample waitlist across online and store pickup preferences. Matching is strictly FIFO per model/size/width — nobody jumps the queue, and a 2E restock never alerts a 4E waiter.</p>
+<div class="cards" id="cards"></div>
+<div id="staleNote"></div>
+</section>
+<section>
+<h2>Restock matching — who gets alerted</h2>
+<p class="sub">Sample restock events (receiving / store transfers) matched against the waitlist. Partial fills keep the waiter's place for the remainder.</p>
+<div class="controls">
+<label>Hold window (hours)<input type="number" id="holdHours" min="1" max="168" step="1"></label>
+<label>Stale after (days)<input type="number" id="staleDays" min="7" max="365" step="1"></label>
+<button id="applyCfg" class="secondary">Apply</button>
+<button id="exportCsv" class="ghost">Export alert batch (.csv)</button>
+<button id="exportMd" class="ghost">Export drafts (.md)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg">Settings and added waiters save in this browser.</p>
+<div id="matches"></div>
+<h3>Alert drafts — review before anything sends</h3>
+<p class="small">Drafts only. This prototype has no sending connection; a human copies approved text into the real email/SMS tool.</p>
+<textarea id="drafts" readonly aria-label="Alert message drafts"></textarea>
+</section>
+<section>
+<h2>Demand signal by size</h2>
+<p class="sub">What the waitlist is asking for — a buying signal, especially in wide widths where a stockout hides real demand. Sample data.</p>
+<div id="demand"></div>
+</section>
+<section>
+<h2>Waitlist</h2>
+<div class="controls">
+<label>Filter model<select id="filterModel"><option value="">All models</option></select></label>
+<label>Show<select id="filterState"><option value="">Everyone</option><option value="matched">Matched to restock</option><option value="waiting">Still waiting</option><option value="stale">Stale flags</option></select></label>
+</div>
+<div id="waitlist"></div>
+<h3>Add a waiter (sample entry)</h3>
+<div class="controls">
+<label>Customer label<input id="newCustomer" placeholder="e.g. J. Sample"></label>
+<label>Model<select id="newModel"></select></label>
+<label>Size<select id="newSize"></select></label>
+<label>Width<select id="newWidth"></select></label>
+<label>Qty<input type="number" id="newQty" value="1" min="1" max="4"></label>
+<label>Preference<select id="newPref"></select></label>
+<button id="addWaiter">Add to waitlist</button>
+</div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every customer, model, restock and count is invented and labeled SAMPLE; no revenue figure appears anywhere. Nothing is connected, nothing sends, nobody has been contacted. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var MODELS=["Velocity Road 2 (SAMPLE)","Trail Ridge GTX (SAMPLE)","Court Flex Knit (SAMPLE)","Marathon Elite Racer (SAMPLE)"];
+var SIZES=["7","7.5","8","8.5","9","9.5","10","10.5","11","11.5","12","13","14"];
+var WIDTHS=["B","D","2E","4E"];
+var PREFS=["Online (Shopify)","Memphis store pickup","Germantown store pickup","Collierville store pickup","Any store / ship"];
+/* joinedDaysAgo keeps the sample evergreen; real data would carry timestamps. */
+var WAITLIST=[
+ {id:"W-101",customer:"A. Sample",model:0,size:"11",width:"2E",qty:1,joinedDaysAgo:96,pref:1,contact:"email"},
+ {id:"W-102",customer:"B. Sample",model:0,size:"11",width:"2E",qty:1,joinedDaysAgo:88,pref:0,contact:"sms"},
+ {id:"W-103",customer:"C. Sample",model:0,size:"11",width:"2E",qty:2,joinedDaysAgo:41,pref:0,contact:"email"},
+ {id:"W-104",customer:"D. Sample",model:0,size:"11",width:"4E",qty:1,joinedDaysAgo:73,pref:2,contact:"email"},
+ {id:"W-105",customer:"E. Sample",model:0,size:"10.5",width:"D",qty:1,joinedDaysAgo:12,pref:0,contact:"sms"},
+ {id:"W-106",customer:"F. Sample",model:0,size:"12",width:"2E",qty:1,joinedDaysAgo:64,pref:4,contact:"email"},
+ {id:"W-107",customer:"G. Sample",model:0,size:"9",width:"B",qty:1,joinedDaysAgo:8,pref:0,contact:"email"},
+ {id:"W-108",customer:"H. Sample",model:0,size:"13",width:"2E",qty:1,joinedDaysAgo:121,pref:1,contact:"email"},
+ {id:"W-109",customer:"I. Sample",model:1,size:"10",width:"D",qty:1,joinedDaysAgo:22,pref:3,contact:"sms"},
+ {id:"W-110",customer:"J. Sample",model:1,size:"10",width:"2E",qty:1,joinedDaysAgo:55,pref:0,contact:"email"},
+ {id:"W-111",customer:"K. Sample",model:1,size:"10",width:"2E",qty:1,joinedDaysAgo:19,pref:1,contact:"email"},
+ {id:"W-112",customer:"L. Sample",model:1,size:"11.5",width:"D",qty:1,joinedDaysAgo:104,pref:0,contact:"email"},
+ {id:"W-113",customer:"M. Sample",model:1,size:"8.5",width:"B",qty:1,joinedDaysAgo:6,pref:0,contact:"sms"},
+ {id:"W-114",customer:"N. Sample",model:1,size:"12",width:"4E",qty:1,joinedDaysAgo:81,pref:4,contact:"email"},
+ {id:"W-115",customer:"O. Sample",model:2,size:"9.5",width:"D",qty:1,joinedDaysAgo:15,pref:2,contact:"email"},
+ {id:"W-116",customer:"P. Sample",model:2,size:"9.5",width:"D",qty:1,joinedDaysAgo:9,pref:0,contact:"sms"},
+ {id:"W-117",customer:"Q. Sample",model:2,size:"10",width:"D",qty:2,joinedDaysAgo:33,pref:0,contact:"email"},
+ {id:"W-118",customer:"R. Sample",model:2,size:"7.5",width:"B",qty:1,joinedDaysAgo:47,pref:1,contact:"email"},
+ {id:"W-119",customer:"S. Sample",model:3,size:"10",width:"D",qty:1,joinedDaysAgo:28,pref:0,contact:"email"},
+ {id:"W-120",customer:"T. Sample",model:3,size:"10",width:"D",qty:1,joinedDaysAgo:26,pref:0,contact:"sms"},
+ {id:"W-121",customer:"U. Sample",model:3,size:"10",width:"D",qty:1,joinedDaysAgo:3,pref:0,contact:"email"},
+ {id:"W-122",customer:"V. Sample",model:3,size:"11",width:"D",qty:1,joinedDaysAgo:92,pref:4,contact:"email"},
+ {id:"W-123",customer:"W. Sample",model:3,size:"9",width:"D",qty:1,joinedDaysAgo:58,pref:0,contact:"email"},
+ {id:"W-124",customer:"X. Sample",model:0,size:"11",width:"2E",qty:1,joinedDaysAgo:2,pref:0,contact:"sms"},
+ {id:"W-125",customer:"Y. Sample",model:1,size:"10",width:"2E",qty:2,joinedDaysAgo:70,pref:0,contact:"email"},
+ {id:"W-126",customer:"Z. Sample",model:2,size:"11",width:"2E",qty:1,joinedDaysAgo:99,pref:3,contact:"email"}
+];
+var RESTOCKS=[
+ {id:"R-1",model:0,size:"11",width:"2E",qty:3,source:"Warehouse receiving (SAMPLE)",daysAgo:0},
+ {id:"R-2",model:1,size:"10",width:"2E",qty:2,source:"Store transfer in (SAMPLE)",daysAgo:0},
+ {id:"R-3",model:3,size:"10",width:"D",qty:2,source:"Warehouse receiving (SAMPLE)",daysAgo:1},
+ {id:"R-4",model:2,size:"9.5",width:"D",qty:4,source:"Warehouse receiving (SAMPLE)",daysAgo:1},
+ {id:"R-5",model:0,size:"10.5",width:"D",qty:1,source:"Return to stock, Grade A (SAMPLE)",daysAgo:0}
+];
+function keyOf(model,size,width){return model+"|"+size+"|"+width;}
+/* FIFO match: oldest waiter first per exact model/size/width.
+   A waiter may be partially filled; the remainder keeps queue position.
+   Restock units beyond the waitlist are reported as open stock. */
+function matchRestocks(waitlist,restocks){
+  var queue=(waitlist||[]).slice().sort(function(a,b){return b.joinedDaysAgo-a.joinedDaysAgo||String(a.id).localeCompare(String(b.id));});
+  var remaining={};queue.forEach(function(w){remaining[w.id]=w.qty;});
+  var matches=[],openStock=[];
+  (restocks||[]).forEach(function(r){
+    var units=r.qty;
+    queue.forEach(function(w){
+      if(units<=0)return;
+      if(keyOf(w.model,w.size,w.width)!==keyOf(r.model,r.size,r.width))return;
+      if(remaining[w.id]<=0)return;
+      var give=Math.min(units,remaining[w.id]);
+      remaining[w.id]-=give;units-=give;
+      matches.push({waiterId:w.id,customer:w.customer,model:w.model,size:w.size,width:w.width,
+        qtyAlerted:give,qtyStillWaiting:remaining[w.id],restockId:r.id,source:r.source,
+        pref:w.pref,contact:w.contact,waitedDays:w.joinedDaysAgo});
+    });
+    if(units>0)openStock.push({restockId:r.id,model:r.model,size:r.size,width:r.width,qtyOpen:units,source:r.source});
+  });
+  var stillWaiting=queue.filter(function(w){return remaining[w.id]>0;}).map(function(w){
+    return {waiterId:w.id,customer:w.customer,model:w.model,size:w.size,width:w.width,
+      qtyWaiting:remaining[w.id],waitedDays:w.joinedDaysAgo,pref:w.pref};});
+  return {matches:matches,openStock:openStock,stillWaiting:stillWaiting,
+    unitsAlerted:matches.reduce(function(s,m){return s+m.qtyAlerted;},0),
+    unitsOpen:openStock.reduce(function(s,o){return s+o.qtyOpen;},0)};
+}
+/* Stale flags only — never auto-delete. "confirm" = ask if still wanted,
+   "stale" = candidate for cleanup after a human reviews. */
+function staleFlag(waiter,staleDays){
+  staleDays=staleDays==null?90:staleDays;
+  if(waiter.joinedDaysAgo>=staleDays)return "stale";
+  if(waiter.joinedDaysAgo>=Math.round(staleDays*2/3))return "confirm";
+  return "fresh";
+}
+function demandSignal(waitlist){
+  var byKey={},bySize={},byWidth={},totalQty=0,wideQty=0;
+  (waitlist||[]).forEach(function(w){
+    var k=keyOf(w.model,w.size,w.width);
+    if(!byKey[k])byKey[k]={model:w.model,size:w.size,width:w.width,waiters:0,qty:0,oldestDays:0};
+    byKey[k].waiters++;byKey[k].qty+=w.qty;
+    byKey[k].oldestDays=Math.max(byKey[k].oldestDays,w.joinedDaysAgo);
+    bySize[w.size]=(bySize[w.size]||0)+w.qty;
+    byWidth[w.width]=(byWidth[w.width]||0)+w.qty;
+    totalQty+=w.qty;if(w.width==="2E"||w.width==="4E")wideQty+=w.qty;
+  });
+  var top=Object.keys(byKey).map(function(k){return byKey[k];})
+    .sort(function(a,b){return b.qty-a.qty||b.oldestDays-a.oldestDays;});
+  return {top:top,bySize:bySize,byWidth:byWidth,totalQty:totalQty,
+    wideQty:wideQty,wideShare:totalQty?+(wideQty/totalQty*100).toFixed(1):0};
+}
+function alertDraft(match,holdHours){
+  holdHours=holdHours==null?48:holdHours;
+  var model=MODELS[match.model].replace(" (SAMPLE)","");
+  var where=PREFS[match.pref];
+  var partial=match.qtyStillWaiting>0
+    ?" We could only set aside "+match.qtyAlerted+" of the "+(match.qtyAlerted+match.qtyStillWaiting)+
+     " you asked for; you keep your place in line for the rest.":"";
+  return "Hi "+match.customer.replace(" Sample","")+" — good news from Grivet Outdoors: the "+model+
+    " in size "+match.size+" "+match.width+" is back. We've set "+match.qtyAlerted+
+    (match.qtyAlerted===1?" pair":" pairs")+" aside for you ("+where+") for the next "+holdHours+
+    " hours."+partial+" Reply to this message or stop by and we'll have them ready. [DRAFT — SAMPLE DATA, do not send]";
+}
+function validateWaiter(input){
+  if(!input||!String(input.customer||"").trim())return {ok:false,reason:"Enter a customer label."};
+  if(MODELS[input.model]==null)return {ok:false,reason:"Pick a model."};
+  if(SIZES.indexOf(input.size)<0)return {ok:false,reason:"Pick a size."};
+  if(WIDTHS.indexOf(input.width)<0)return {ok:false,reason:"Pick a width."};
+  var q=Number(input.qty);
+  if(!isFinite(q)||q<1||q>4||Math.floor(q)!==q)return {ok:false,reason:"Quantity must be a whole number from 1 to 4."};
+  if(PREFS[input.pref]==null)return {ok:false,reason:"Pick a pickup/ship preference."};
+  return {ok:true,waiter:{customer:String(input.customer).trim(),model:Number(input.model),
+    size:input.size,width:input.width,qty:q,pref:Number(input.pref),contact:"email",joinedDaysAgo:0}};
+}
+function validateConfig(holdHours,staleDays){
+  holdHours=Number(holdHours);staleDays=Number(staleDays);
+  if(!isFinite(holdHours)||holdHours<1||holdHours>168)return {ok:false,reason:"Hold window must be 1–168 hours."};
+  if(!isFinite(staleDays)||staleDays<7||staleDays>365)return {ok:false,reason:"Stale threshold must be 7–365 days."};
+  return {ok:true,holdHours:holdHours,staleDays:staleDays};
+}
+function batchCsv(result){
+  var rows=[["waiter_id","customer","model","size","width","qty_alerted","qty_still_waiting","waited_days","preference","contact","restock_id"]];
+  result.matches.forEach(function(m){rows.push([m.waiterId,m.customer,MODELS[m.model],m.size,m.width,
+    m.qtyAlerted,m.qtyStillWaiting,m.waitedDays,PREFS[m.pref],m.contact,m.restockId]);});
+  return rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={MODELS:MODELS,SIZES:SIZES,WIDTHS:WIDTHS,PREFS:PREFS,
+ WAITLIST:WAITLIST,RESTOCKS:RESTOCKS,keyOf:keyOf,matchRestocks:matchRestocks,staleFlag:staleFlag,
+ demandSignal:demandSignal,alertDraft:alertDraft,validateWaiter:validateWaiter,validateConfig:validateConfig,batchCsv:batchCsv};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-back-in-stock-";
+ var state={added:[],holdHours:48,staleDays:90,nextId:200};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function waitlist(){return WAITLIST.concat(state.added);}
+ function download(name,text,type){var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();
+   setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+ function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+ function render(){
+   save();
+   document.getElementById("holdHours").value=state.holdHours;
+   document.getElementById("staleDays").value=state.staleDays;
+   var wl=waitlist(),res=matchRestocks(wl,RESTOCKS),dem=demandSignal(wl);
+   var stale=wl.filter(function(w){return staleFlag(w,state.staleDays)==="stale";});
+   var confirm=wl.filter(function(w){return staleFlag(w,state.staleDays)==="confirm";});
+   document.getElementById("cards").innerHTML=
+     "<div class='card'><div class='l'>Waiters (SAMPLE)</div><div class='v'>"+wl.length+"</div><div class='l'>"+dem.totalQty+" pairs wanted</div></div>"+
+     "<div class='card good'><div class='l'>Alerted by sample restocks</div><div class='v'>"+res.matches.length+"</div><div class='l'>"+res.unitsAlerted+" pairs set aside, FIFO</div></div>"+
+     "<div class='card warn'><div class='l'>Still waiting</div><div class='v'>"+res.stillWaiting.length+"</div><div class='l'>no exact size/width restock yet</div></div>"+
+     "<div class='card "+(stale.length?"bad":"good")+"'><div class='l'>Stale flags (≥"+state.staleDays+"d)</div><div class='v'>"+stale.length+"</div><div class='l'>"+confirm.length+" more to confirm</div></div>"+
+     "<div class='card'><div class='l'>Wide-width demand</div><div class='v'>"+dem.wideShare+"%</div><div class='l'>of waitlisted pairs are 2E/4E</div></div>";
+   document.getElementById("staleNote").innerHTML=stale.length?
+     "<div class='note'><strong>Cleanup review:</strong> "+stale.length+" waiter(s) past "+state.staleDays+
+     " days ("+stale.map(function(w){return esc(w.id)+" "+w.joinedDaysAgo+"d";}).join(", ")+
+     "). Flags only — nobody is auto-removed; send a 'still want these?' check first.</div>":"";
+   document.getElementById("matches").innerHTML=
+     "<div class='tblwrap'><table><tr><th>Queue</th><th>Customer</th><th>Model / size / width</th><th class='n'>Alerted</th><th class='n'>Still waiting</th><th class='n'>Waited</th><th>Preference</th><th>Restock</th></tr>"+
+     res.matches.map(function(m,i){return "<tr><td>#"+(i+1)+"</td><td>"+esc(m.customer)+"<br><span class='small'>"+esc(m.waiterId)+" · "+esc(m.contact)+"</span></td><td>"+
+       esc(MODELS[m.model])+"<br>"+esc(m.size)+" "+esc(m.width)+"</td><td class='n'>"+m.qtyAlerted+"</td><td class='n'>"+
+       (m.qtyStillWaiting?pill(m.qtyStillWaiting+" partial","amber"):"0")+"</td><td class='n'>"+m.waitedDays+"d</td><td>"+
+       esc(PREFS[m.pref])+"</td><td>"+esc(m.restockId)+"<br><span class='small'>"+esc(m.source)+"</span></td></tr>";}).join("")+
+     "</table></div>"+
+     (res.openStock.length?"<p class='small'><strong>Open stock after waitlist:</strong> "+res.openStock.map(function(o){
+       return esc(MODELS[o.model])+" "+esc(o.size)+" "+esc(o.width)+" × "+o.qtyOpen;}).join(" · ")+
+       " — free to list across channels.</p>":"<p class='small'>Every restocked pair went to a waiter.</p>");
+   document.getElementById("drafts").value=res.matches.map(function(m){
+     return "["+m.waiterId+" · "+m.contact+" · DRAFT]\n"+alertDraft(m,state.holdHours);}).join("\n\n");
+   var maxQ=dem.top.length?dem.top[0].qty:1;
+   document.getElementById("demand").innerHTML=
+     "<div class='tblwrap'><table><tr><th>Model / size / width</th><th class='n'>Waiters</th><th class='n'>Pairs wanted</th><th class='n'>Oldest wait</th><th></th></tr>"+
+     dem.top.slice(0,10).map(function(d){return "<tr><td>"+esc(MODELS[d.model])+"<br>"+esc(d.size)+" "+esc(d.width)+
+       "</td><td class='n'>"+d.waiters+"</td><td class='n'>"+d.qty+"</td><td class='n'>"+d.oldestDays+"d</td>"+
+       "<td><div class='bar' style='width:"+Math.max(4,d.qty/maxQ*100)+"%'></div></td></tr>";}).join("")+
+     "</table></div><p class='small'>By width: "+WIDTHS.map(function(w){return w+" "+(dem.byWidth[w]||0);}).join(" · ")+
+     " pairs. Top size demand: "+Object.keys(dem.bySize).sort(function(a,b){return dem.bySize[b]-dem.bySize[a];}).slice(0,4)
+       .map(function(s){return s+" ("+dem.bySize[s]+")";}).join(", ")+".</p>";
+   renderWaitlist(res);
+ }
+ function renderWaitlist(res){
+   var fm=document.getElementById("filterModel").value,fs=document.getElementById("filterState").value;
+   var matchedIds={};res.matches.forEach(function(m){matchedIds[m.waiterId]=m;});
+   var rows=waitlist().slice().sort(function(a,b){return b.joinedDaysAgo-a.joinedDaysAgo;})
+     .filter(function(w){return fm===""||String(w.model)===fm;})
+     .filter(function(w){
+       if(fs==="matched")return !!matchedIds[w.id];
+       if(fs==="waiting")return !matchedIds[w.id]||matchedIds[w.id].qtyStillWaiting>0;
+       if(fs==="stale")return staleFlag(w,state.staleDays)!=="fresh";
+       return true;});
+   document.getElementById("waitlist").innerHTML=rows.length?
+     "<div class='tblwrap'><table><tr><th>ID</th><th>Customer</th><th>Model / size / width</th><th class='n'>Qty</th><th class='n'>Waiting</th><th>State</th><th>Preference</th></tr>"+
+     rows.map(function(w){var m=matchedIds[w.id],st=staleFlag(w,state.staleDays);
+       var statePill=m?(m.qtyStillWaiting?pill("PARTIAL","amber"):pill("ALERTED","green")):pill("WAITING","grey");
+       var stalePill=st==="stale"?" "+pill("STALE","red"):st==="confirm"?" "+pill("CONFIRM?","amber"):"";
+       return "<tr><td>"+esc(w.id)+"</td><td>"+esc(w.customer)+"</td><td>"+esc(MODELS[w.model])+"<br>"+esc(w.size)+" "+esc(w.width)+
+        "</td><td class='n'>"+w.qty+"</td><td class='n'>"+w.joinedDaysAgo+"d</td><td>"+statePill+stalePill+"</td><td>"+esc(PREFS[w.pref])+"</td></tr>";}).join("")+
+     "</table></div>":"<p class='sub'>No waiters match that filter.</p>";
+ }
+ function fillSelect(id,items,values){document.getElementById(id).innerHTML=items.map(function(t,i){
+   return "<option value='"+esc(values?values[i]:i)+"'>"+esc(t)+"</option>";}).join("");}
+ fillSelect("newModel",MODELS);fillSelect("newSize",SIZES,SIZES);fillSelect("newWidth",WIDTHS,WIDTHS);fillSelect("newPref",PREFS);
+ document.getElementById("filterModel").innerHTML="<option value=''>All models</option>"+MODELS.map(function(m,i){
+   return "<option value='"+i+"'>"+esc(m)+"</option>";}).join("");
+ document.getElementById("filterModel").onchange=render;
+ document.getElementById("filterState").onchange=render;
+ document.getElementById("applyCfg").onclick=function(){
+   var r=validateConfig(document.getElementById("holdHours").value,document.getElementById("staleDays").value);
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   state.holdHours=r.holdHours;state.staleDays=r.staleDays;
+   document.getElementById("msg").textContent="Applied: "+r.holdHours+"h hold, stale at "+r.staleDays+" days (saved locally).";render();};
+ document.getElementById("addWaiter").onclick=function(){
+   var r=validateWaiter({customer:document.getElementById("newCustomer").value,
+     model:document.getElementById("newModel").value,size:document.getElementById("newSize").value,
+     width:document.getElementById("newWidth").value,qty:document.getElementById("newQty").value,
+     pref:document.getElementById("newPref").value});
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   r.waiter.id="W-"+(state.nextId++);state.added.push(r.waiter);
+   document.getElementById("newCustomer").value="";
+   document.getElementById("msg").textContent="Added "+r.waiter.id+" to the waitlist (saved locally).";render();};
+ document.getElementById("exportCsv").onclick=function(){
+   download("back-in-stock-alert-batch-SAMPLE.csv",batchCsv(matchRestocks(waitlist(),RESTOCKS)),"text/csv");};
+ document.getElementById("exportMd").onclick=function(){
+   var res=matchRestocks(waitlist(),RESTOCKS);
+   download("back-in-stock-drafts-SAMPLE.md","# Back-in-stock alert drafts (SAMPLE — do not send)\n\n"+
+     res.matches.map(function(m){return "## "+m.waiterId+" · "+m.contact+"\n\n"+alertDraft(m,state.holdHours);}).join("\n\n"),"text/markdown");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={added:[],holdHours:48,staleDays:90,nextId:200};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+</script></body></html>

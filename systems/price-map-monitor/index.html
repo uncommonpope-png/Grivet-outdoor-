@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price / MAP Monitor — Grivet Outdoors Warehouse Systems</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:80px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.tabs button[aria-selected=true]{background:#E86A2C}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}
+</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Price / MAP Monitor <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Sample catalog checked against sample MAP floors per brand, channel by channel: advertised price below MAP is flagged, approved promo windows excuse it, cross-channel spread is checked for consistency, and every violation lands in a fix queue with the suggested compliant price. MAP governs <b>advertised</b> price — what a customer sees before checkout — not the final in-cart price; each brand's actual policy governs at go-live. All prices are SAMPLE DATA.</p>
+<div class="tabs" id="tabs">
+<button data-tab="board" aria-selected="true">1 · Violation board</button>
+<button data-tab="fix" aria-selected="false">2 · Fix queue</button>
+<button data-tab="catalog" aria-selected="false">3 · Catalog &amp; promo windows</button>
+<button data-tab="observe" aria-selected="false">4 · Record a price</button>
+</div>
+
+<section class="card" id="tab-board"><h2>Violation board</h2>
+<div class="grid">
+<div><label>Check as of date</label><input id="asOf" type="date"></div>
+<div><label>Channel</label><select id="bChannel"><option value="all">All channels</option></select></div>
+<div><label>Show</label><select id="bShow"><option value="violations">Violations only</option><option value="all">Every price check</option><option value="excused">Promo-excused only</option></select></div>
+</div>
+<div id="boardStats"></div>
+<div class="tblwrap"><table id="boardTable"><thead><tr><th>SKU / model</th><th>Brand</th><th>Channel</th><th>Advertised (sample)</th><th>MAP floor (sample)</th><th>Status</th><th>Suggested compliant price</th></tr></thead><tbody></tbody></table></div>
+<h3>Cross-channel consistency (sample)</h3>
+<p class="small">Same shoe, wildly different advertised prices across channels confuses customers and can trip marketplace price-parity checks. Flag rule (sample): spread over 5% of the lowest price.</p>
+<div id="spreadList"></div>
+</section>
+
+<section class="card" id="tab-fix" hidden><h2>Fix queue — worst violation first</h2>
+<p class="small">“Apply suggested price” fixes the sample record locally and logs it — in production this is the worklist a human works in each channel's seller tools. Nothing here changes a real listing.</p>
+<div id="fixList"></div>
+<h3>Fix log (local)</h3><div id="fixLog" class="small">No fixes applied yet.</div>
+<p><button class="orange" id="exportFix">Download fix list (.txt)</button> <span id="exportMsg" class="small"></span></p>
+</section>
+
+<section class="card" id="tab-catalog" hidden><h2>Sample catalog, MAP floors &amp; promo windows</h2>
+<div class="tblwrap"><table id="catalogTable"><thead><tr><th>SKU</th><th>Model</th><th>Brand</th><th>MAP floor (sample)</th><th>Shopify</th><th>Amazon</th><th>eBay</th><th>Walmart</th><th>In-store</th></tr></thead><tbody></tbody></table></div>
+<h3>Approved promo windows (sample)</h3>
+<div id="promoList"></div>
+<p class="small">A promo window excuses below-MAP advertised prices only inside its dates, only for its brand, and only down to its promo floor — below the promo floor is still a violation. Windows here are sample; real windows come from each brand's MAP policy/calendar.</p>
+</section>
+
+<section class="card" id="tab-observe" hidden><h2>Record a price observation</h2>
+<p class="small">Spotted a price in a channel? Log it and the board re-checks instantly. Leave price blank to mark “not listed” — not listed is never a violation.</p>
+<div class="grid">
+<div><label>SKU</label><select id="oSku"></select></div>
+<div><label>Channel</label><select id="oChannel"></select></div>
+<div><label>Advertised price ($) — blank = not listed</label><input id="oPrice" type="number" min="0" step="0.01" placeholder="e.g. 119.99"></div>
+</div>
+<p><button class="orange" id="oSave">Save observation</button> <span id="oMsg" class="small"></span></p>
+<div id="oPreview" class="small"></div>
+</section>
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample catalog, sample MAP floors, sample prices. No real listing is read or changed. Each brand's actual MAP policy governs.</footer>
+
+<script>
+"use strict";
+/* ---------- Pure logic (tested in Node) ---------- */
+var CHANNELS=["Shopify","Amazon","eBay","Walmart","In-store"];
+var SPREAD_FLAG_PCT=5; /* sample consistency threshold */
+function money(x){return "$"+(Math.round(Number(x)*100)/100).toFixed(2);}
+function cents(x){return Math.round(Number(x)*100);}
+/* Sample catalog. map = sample MAP floor; prices = sample advertised price
+   per channel (null = not listed there). */
+var SAMPLE_CATALOG=[
+ {sku:"HOK-CL9-M10",model:"Hoka Clifton 9 M10",brand:"Hoka",map:145,prices:{Shopify:145,Amazon:139.99,eBay:129.99,Walmart:null,"In-store":145}},
+ {sku:"HOK-BON8-W8",model:"Hoka Bondi 8 W8",brand:"Hoka",map:165,prices:{Shopify:165,Amazon:165,eBay:148.50,Walmart:165,"In-store":165}},
+ {sku:"BRO-GH16-M11",model:"Brooks Ghost 16 M11",brand:"Brooks",map:140,prices:{Shopify:140,Amazon:140,eBay:140,Walmart:132.99,"In-store":140}},
+ {sku:"BRO-ADR23-W9",model:"Brooks Adrenaline GTS 23 W9",brand:"Brooks",map:140,prices:{Shopify:119.99,Amazon:140,eBay:140,Walmart:null,"In-store":140}},
+ {sku:"NB-1080-M10",model:"New Balance 1080v13 M10",brand:"New Balance",map:165,prices:{Shopify:165,Amazon:154.99,eBay:165,Walmart:165,"In-store":159.99}},
+ {sku:"ALT-TOR7-M9",model:"Altra Torin 7 M9",brand:"Altra",map:150,prices:{Shopify:150,Amazon:150,eBay:135,Walmart:null,"In-store":150}},
+ {sku:"SAU-RID17-W7",model:"Saucony Ride 17 W7",brand:"Saucony",map:140,prices:{Shopify:140,Amazon:140,eBay:140,Walmart:140,"In-store":140}},
+ {sku:"ASI-KAY30-M10",model:"ASICS Gel-Kayano 30 M10",brand:"ASICS",map:160,prices:{Shopify:160,Amazon:144,eBay:152,Walmart:160,"In-store":160}},
+ {sku:"ASI-NOV4-W8",model:"ASICS Novablast 4 W8",brand:"ASICS",map:140,prices:{Shopify:126,Amazon:140,eBay:null,Walmart:140,"In-store":140}},
+ {sku:"ON-CLD5-M10",model:"On Cloud 5 M10 (sample)",brand:"On",map:null,prices:{Shopify:139.99,Amazon:139.99,eBay:119.99,Walmart:null,"In-store":139.99}},
+ {sku:"HOK-SPD5-M12",model:"Hoka Speedgoat 5 M12",brand:"Hoka",map:155,prices:{Shopify:155,Amazon:155,eBay:155,Walmart:155,"In-store":155}},
+ {sku:"BRO-CAL9-W10",model:"Brooks Caldera 7 W10",brand:"Brooks",map:150,prices:{Shopify:150,Amazon:null,eBay:99.99,Walmart:null,"In-store":150}}
+];
+/* Sample promo windows: brand-wide, date-bounded, with a promo floor as a
+   % of MAP. Dates are sample — brand calendars govern at go-live. */
+var SAMPLE_PROMOS=[
+ {brand:"Brooks",name:"Sample Brooks holiday window",start:"2026-12-01",end:"2026-12-15",floorPctOfMap:85},
+ {brand:"ASICS",name:"Sample ASICS January window",start:"2027-01-05",end:"2027-01-19",floorPctOfMap:90},
+ {brand:"Hoka",name:"Sample Hoka clearance window (expired)",start:"2026-10-01",end:"2026-10-15",floorPctOfMap:80}
+];
+function promoFor(brand,dateStr,promos){
+ var found=null;
+ (promos||[]).forEach(function(p){
+  if(p.brand===brand&&dateStr>=p.start&&dateStr<=p.end)found=p;});
+ return found;
+}
+function checkPrice(item,channel,dateStr,promos){
+ var price=item&&item.prices?item.prices[channel]:null;
+ var base={sku:item?item.sku:"",model:item?item.model:"",brand:item?item.brand:"",channel:channel,
+  price:(price==null?null:Number(price)),map:(item&&item.map!=null?Number(item.map):null)};
+ if(price==null){base.status="not-listed";base.label="Not listed — not a violation";return base;}
+ if(!isFinite(base.price)||base.price<=0){base.status="invalid";base.label="Invalid price recorded — re-check the observation";return base;}
+ if(base.map==null){base.status="no-map";base.label="No MAP floor on file — cannot judge (get the brand policy)";return base;}
+ var promo=promoFor(base.brand,dateStr,promos);
+ var floor=base.map,excused=false;
+ if(promo){
+  var promoFloor=Math.round(base.map*promo.floorPctOfMap)/100;
+  if(cents(base.price)>=cents(promoFloor)&&cents(base.price)<cents(base.map)){
+   excused=true;floor=promoFloor;
+   base.status="promo-excused";
+   base.label="Below MAP but inside "+promo.name+" (promo floor "+money(promoFloor)+") — excused";
+   base.suggested=base.price;base.promo=promo.name;return base;
+  }
+  if(cents(base.price)<cents(promoFloor)){
+   base.status="violation";base.promo=promo.name;
+   base.label="Below even the promo floor "+money(promoFloor)+" during "+promo.name;
+   base.belowBy=Math.round((promoFloor-base.price)*100)/100;
+   base.belowPct=Math.round((promoFloor-base.price)/promoFloor*1000)/10;
+   base.suggested=promoFloor;return base;
+  }
+ }
+ if(cents(base.price)<cents(base.map)){
+  base.status="violation";
+  base.label="Advertised "+money(base.map-base.price)+" below MAP";
+  base.belowBy=Math.round((base.map-base.price)*100)/100;
+  base.belowPct=Math.round((base.map-base.price)/base.map*1000)/10;
+  base.suggested=base.map;return base;
+ }
+ base.status="compliant";base.label=cents(base.price)===cents(base.map)?"At MAP — compliant":"Above MAP — compliant";
+ base.suggested=base.price;return base;
+}
+function checkCatalog(catalog,dateStr,promos){
+ var checks=[];
+ (catalog||[]).forEach(function(item){CHANNELS.forEach(function(ch){
+  checks.push(checkPrice(item,ch,dateStr,promos));});});
+ var violations=checks.filter(function(c){return c.status==="violation";});
+ violations.sort(function(a,b){return b.belowPct-a.belowPct||b.belowBy-a.belowBy;});
+ return{checks:checks,violations:violations,
+  excused:checks.filter(function(c){return c.status==="promo-excused";}),
+  compliant:checks.filter(function(c){return c.status==="compliant";}).length,
+  notListed:checks.filter(function(c){return c.status==="not-listed";}).length,
+  noMap:checks.filter(function(c){return c.status==="no-map";}).length,
+  invalid:checks.filter(function(c){return c.status==="invalid";}).length};
+}
+function channelSpread(item){
+ var listed=CHANNELS.map(function(ch){return{channel:ch,price:item.prices[ch]};})
+  .filter(function(x){return x.price!=null&&Number(x.price)>0;});
+ if(listed.length<2)return{sku:item.sku,model:item.model,listed:listed.length,spread:0,spreadPct:0,flagged:false,label:"Fewer than 2 channels listed — no spread to check"};
+ var prices=listed.map(function(x){return Number(x.price);});
+ var min=Math.min.apply(null,prices),max=Math.max.apply(null,prices);
+ var spread=Math.round((max-min)*100)/100;
+ var spreadPct=Math.round(spread/min*1000)/10;
+ var minCh=listed.filter(function(x){return Number(x.price)===min;})[0].channel;
+ var maxCh=listed.filter(function(x){return Number(x.price)===max;})[0].channel;
+ return{sku:item.sku,model:item.model,listed:listed.length,min:min,max:max,minChannel:minCh,maxChannel:maxCh,
+  spread:spread,spreadPct:spreadPct,flagged:spreadPct>SPREAD_FLAG_PCT,
+  label:spreadPct>SPREAD_FLAG_PCT?
+   "Spread "+money(spread)+" ("+spreadPct+"%): "+minCh+" "+money(min)+" vs "+maxCh+" "+money(max)+" — check parity":
+   "Spread "+money(spread)+" ("+spreadPct+"%) — within sample "+SPREAD_FLAG_PCT+"% band"};
+}
+function brandSummary(catalog,dateStr,promos){
+ var result=checkCatalog(catalog,dateStr,promos),by={};
+ result.checks.forEach(function(c){
+  if(!by[c.brand])by[c.brand]={brand:c.brand,violations:0,excused:0,compliant:0,worstPct:0};
+  if(c.status==="violation"){by[c.brand].violations++;by[c.brand].worstPct=Math.max(by[c.brand].worstPct,c.belowPct);}
+  if(c.status==="promo-excused")by[c.brand].excused++;
+  if(c.status==="compliant")by[c.brand].compliant++;});
+ return Object.keys(by).map(function(k){return by[k];})
+  .sort(function(a,b){return b.violations-a.violations||b.worstPct-a.worstPct;});
+}
+function applyFix(catalog,sku,channel,suggested){
+ var item=null;(catalog||[]).forEach(function(x){if(x.sku===sku)item=x;});
+ if(!item||CHANNELS.indexOf(channel)===-1)return null;
+ var before=item.prices[channel];
+ item.prices[channel]=Math.round(Number(suggested)*100)/100;
+ return{sku:sku,model:item.model,channel:channel,before:before,after:item.prices[channel]};
+}
+function fixListText(catalog,dateStr,promos){
+ var r=checkCatalog(catalog,dateStr,promos);
+ var lines=["GRIVET OUTDOORS — Warehouse Systems",
+  "PRICE / MAP FIX LIST (SAMPLE DATA — sample catalog and MAP floors; brand policies govern)",
+  "As of: "+dateStr,"",
+  r.violations.length+" violation(s) · "+r.excused.length+" promo-excused · "+r.compliant+" compliant · "+r.notListed+" not listed · "+r.noMap+" no-MAP-on-file",""];
+ if(!r.violations.length)lines.push("(no violations — nothing to fix)");
+ r.violations.forEach(function(v,i){
+  lines.push((i+1)+". ["+v.channel+"] "+v.model+" ("+v.sku+", "+v.brand+") advertised "+money(v.price)+
+   " vs MAP "+money(v.map)+" — "+v.belowPct+"% below. Suggested compliant price: "+money(v.suggested)+".");});
+ lines.push("","Cross-channel spread flags (sample "+SPREAD_FLAG_PCT+"% band):");
+ var flagged=(catalog||[]).map(channelSpread).filter(function(s){return s.flagged;});
+ if(!flagged.length)lines.push("(none)");
+ flagged.forEach(function(s){lines.push("- "+s.model+" ("+s.sku+"): "+s.label);});
+ lines.push("","MAP governs advertised price. A human works each fix in that channel's seller tools; this list changes nothing by itself.");
+ return lines.join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={CHANNELS:CHANNELS,SPREAD_FLAG_PCT:SPREAD_FLAG_PCT,
+ SAMPLE_CATALOG:SAMPLE_CATALOG,SAMPLE_PROMOS:SAMPLE_PROMOS,money:money,promoFor:promoFor,checkPrice:checkPrice,
+ checkCatalog:checkCatalog,channelSpread:channelSpread,brandSummary:brandSummary,applyFix:applyFix,fixListText:fixListText};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("tabs")){
+ var KEY="grivet-price-map-monitor-state-v1";
+ function fresh(){return{catalog:JSON.parse(JSON.stringify(SAMPLE_CATALOG)),promos:JSON.parse(JSON.stringify(SAMPLE_PROMOS)),log:[]};}
+ var state;try{state=JSON.parse(localStorage.getItem(KEY))||null;}catch(e){state=null;}
+ if(!state||!state.catalog)state=fresh();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ var asOf=document.getElementById("asOf");
+ asOf.value=new Date().toISOString().slice(0,10);
+ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.onclick=function(){
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+  ["board","fix","catalog","observe"].forEach(function(t){document.getElementById("tab-"+t).hidden=t!==b.dataset.tab;});};});
+ function statusPill(c){
+  if(c.status==="violation")return "<span class='pill fail'>VIOLATION −"+c.belowPct+"%</span><br><span class='small'>"+esc(c.label)+"</span>";
+  if(c.status==="promo-excused")return "<span class='pill warn'>PROMO-EXCUSED</span><br><span class='small'>"+esc(c.label)+"</span>";
+  if(c.status==="compliant")return "<span class='pill'>COMPLIANT</span><br><span class='small'>"+esc(c.label)+"</span>";
+  return "<span class='pill warn'>"+esc(c.status.toUpperCase())+"</span><br><span class='small'>"+esc(c.label)+"</span>";}
+ function renderBoard(){
+  var dateStr=asOf.value||new Date().toISOString().slice(0,10);
+  var r=checkCatalog(state.catalog,dateStr,state.promos);
+  var brands=brandSummary(state.catalog,dateStr,state.promos);
+  document.getElementById("boardStats").innerHTML=
+   "<p>As of <b>"+esc(dateStr)+"</b>: <span class='fail'>"+r.violations.length+" violations</span> · "+
+   "<span class='warn'>"+r.excused.length+" promo-excused</span> · <span class='pass'>"+r.compliant+" compliant</span> · "+
+   r.notListed+" not listed · "+r.noMap+" no-MAP-on-file"+(r.invalid?" · <span class='fail'>"+r.invalid+" invalid</span>":"")+"</p>"+
+   "<p class='small'>By brand: "+brands.map(function(b){return "<b>"+esc(b.brand)+"</b> "+b.violations+" violation(s)"+(b.violations?" (worst −"+b.worstPct+"%)":"")+(b.excused?", "+b.excused+" excused":"");}).join(" · ")+"</p>";
+  var channel=document.getElementById("bChannel").value,show=document.getElementById("bShow").value;
+  var rows=r.checks.filter(function(c){
+   if(channel!=="all"&&c.channel!==channel)return false;
+   if(show==="violations")return c.status==="violation";
+   if(show==="excused")return c.status==="promo-excused";
+   return true;});
+  if(show==="violations")rows=rows.slice().sort(function(a,b){return b.belowPct-a.belowPct;});
+  document.querySelector("#boardTable tbody").innerHTML=rows.length?rows.map(function(c){
+   return "<tr><td><b>"+esc(c.model)+"</b><br><span class='small'>"+esc(c.sku)+"</span></td><td>"+esc(c.brand)+"</td><td>"+esc(c.channel)+"</td>"+
+    "<td>"+(c.price==null?"—":money(c.price))+"</td><td>"+(c.map==null?"—":money(c.map))+"</td><td>"+statusPill(c)+"</td>"+
+    "<td>"+(c.status==="violation"?"<b>"+money(c.suggested)+"</b>":"—")+"</td></tr>";}).join("")
+   :"<tr><td colspan='7'>Nothing in this view.</td></tr>";
+  var spreads=state.catalog.map(channelSpread);
+  document.getElementById("spreadList").innerHTML=spreads.map(function(s){
+   return "<p>"+(s.flagged?"<span class='pill fail'>SPREAD FLAG</span> ":"<span class='pill'>ok</span> ")+
+    "<b>"+esc(s.model)+"</b> — "+esc(s.label)+"</p>";}).join("");
+ }
+ function renderFix(){
+  var dateStr=asOf.value||new Date().toISOString().slice(0,10);
+  var r=checkCatalog(state.catalog,dateStr,state.promos);
+  document.getElementById("fixList").innerHTML=r.violations.length?r.violations.map(function(v,i){
+   return "<div class='card' style='margin:10px 0'><b>"+(i+1)+". "+esc(v.model)+"</b> ("+esc(v.sku)+") on <b>"+esc(v.channel)+"</b><br>"+
+    "Advertised "+money(v.price)+" vs MAP "+money(v.map)+" — <span class='fail'>"+v.belowPct+"% below</span>. "+esc(v.label)+".<br>"+
+    "Suggested compliant price: <b>"+money(v.suggested)+"</b> "+
+    "<button data-fix-sku='"+esc(v.sku)+"' data-fix-ch='"+esc(v.channel)+"' data-fix-price='"+v.suggested+"'>Apply suggested price (sample)</button></div>";}).join("")
+   :"<p class='pass'>No violations as of "+esc(dateStr)+" — fix queue is empty.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fix-sku]"),function(b){b.onclick=function(){
+   var fix=applyFix(state.catalog,b.dataset.fixSku,b.dataset.fixCh,Number(b.dataset.fixPrice));
+   if(fix)state.log.unshift(new Date().toISOString().slice(0,10)+" · "+fix.model+" on "+fix.channel+": "+money(fix.before)+" → "+money(fix.after)+" (sample fix)");
+   save();renderAll();};});
+  document.getElementById("fixLog").innerHTML=state.log.length?state.log.slice(0,12).map(function(x){return "<p>"+esc(x)+"</p>";}).join(""):"No fixes applied yet.";
+ }
+ function renderCatalog(){
+  document.querySelector("#catalogTable tbody").innerHTML=state.catalog.map(function(item){
+   return "<tr><td>"+esc(item.sku)+"</td><td><b>"+esc(item.model)+"</b></td><td>"+esc(item.brand)+"</td>"+
+    "<td>"+(item.map==null?"<span class='warn'>none on file</span>":money(item.map))+"</td>"+
+    CHANNELS.map(function(ch){var p=item.prices[ch];return "<td>"+(p==null?"—":money(p))+"</td>";}).join("")+"</tr>";}).join("");
+  var dateStr=asOf.value||new Date().toISOString().slice(0,10);
+  document.getElementById("promoList").innerHTML=state.promos.map(function(p){
+   var active=dateStr>=p.start&&dateStr<=p.end;
+   return "<p>"+(active?"<span class='pill'>ACTIVE on "+esc(dateStr)+"</span> ":"<span class='pill warn'>not active</span> ")+
+    "<b>"+esc(p.name)+"</b> — "+esc(p.brand)+", "+p.start+" → "+p.end+", promo floor "+p.floorPctOfMap+"% of MAP (sample)</p>";}).join("");
+  var skuSel=document.getElementById("oSku"),keep=skuSel.value;
+  skuSel.innerHTML=state.catalog.map(function(i){return "<option value='"+esc(i.sku)+"'>"+esc(i.sku)+" — "+esc(i.model)+"</option>";}).join("");
+  if(keep)skuSel.value=keep;
+ }
+ function renderObservePreview(){
+  var item=state.catalog.filter(function(i){return i.sku===document.getElementById("oSku").value;})[0];
+  if(!item)return;
+  var ch=document.getElementById("oChannel").value,raw=document.getElementById("oPrice").value;
+  var probe=JSON.parse(JSON.stringify(item));
+  probe.prices[ch]=raw===""?null:Number(raw);
+  var c=checkPrice(probe,ch,asOf.value,state.promos);
+  document.getElementById("oPreview").innerHTML="<p>Preview: "+statusPill(c)+
+   (c.status==="violation"?" Suggested compliant price: <b>"+money(c.suggested)+"</b>.":"")+"</p>";
+ }
+ document.getElementById("bChannel").innerHTML="<option value='all'>All channels</option>"+
+  CHANNELS.map(function(c){return "<option>"+esc(c)+"</option>";}).join("");
+ document.getElementById("oChannel").innerHTML=CHANNELS.map(function(c){return "<option>"+esc(c)+"</option>";}).join("");
+ ["asOf","bChannel","bShow"].forEach(function(id){document.getElementById(id).addEventListener("input",renderAll);});
+ ["oSku","oChannel","oPrice"].forEach(function(id){document.getElementById(id).addEventListener("input",renderObservePreview);});
+ document.getElementById("oSave").onclick=function(){
+  var item=state.catalog.filter(function(i){return i.sku===document.getElementById("oSku").value;})[0];
+  var raw=document.getElementById("oPrice").value,msg=document.getElementById("oMsg");
+  if(!item)return;
+  if(raw!==""&&(!isFinite(Number(raw))||Number(raw)<=0)){msg.textContent="Price must be over $0, or blank for not listed.";return;}
+  item.prices[document.getElementById("oChannel").value]=raw===""?null:Math.round(Number(raw)*100)/100;
+  save();renderAll();
+  msg.textContent="Saved (sample). Board re-checked as of "+asOf.value+".";};
+ document.getElementById("exportFix").onclick=function(){
+  var blob=new Blob([fixListText(state.catalog,asOf.value,state.promos)],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="grivet-map-fix-list-sample.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  document.getElementById("exportMsg").textContent="Downloaded (sample data labeled inside).";};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();save();renderAll();};
+ function renderAll(){renderBoard();renderFix();renderCatalog();renderObservePreview();}
+ renderAll();
+}
+</script></body></html>

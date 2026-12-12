@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freight &amp; Carrier Claims Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+</head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 38 · Freight &amp; Carrier Claims Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: lost, damaged and short shipments tracked against their filing deadlines, with an evidence checklist per claim and a recovery log — so money owed back by carriers stops expiring unfiled. <strong>Deadline windows below are sample placeholders: verify each carrier's actual terms before relying on a date.</strong> All dollars are SAMPLE.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Claims at a glance (SAMPLE $)</h2>
+<p class="sub">Sample claims across inbound vendor freight and outbound channel shipments (Shopify, Amazon, eBay, Walmart, store transfers). A claim not filed by its deadline is usually worth zero — the countdown is the point.</p>
+<div class="cards" id="cards"></div>
+<div id="urgentNote"></div>
+</section>
+<section>
+<h2>Claims &amp; filing deadlines</h2>
+<div class="controls">
+<label>Filter status<select id="filterStatus"><option value="">All statuses</option></select></label>
+<label>Filter type<select id="filterType"><option value="">All types</option></select></label>
+<button id="exportCsv" class="ghost">Export claims (.csv)</button>
+<button id="exportMd" class="ghost">Export recovery log (.md)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg">Evidence checks and status changes save in this browser. Deadline windows are SAMPLE placeholders — verify carrier terms.</p>
+<div id="claims"></div>
+</section>
+<section>
+<h2>Claim detail — evidence checklist</h2>
+<div id="detail"></div>
+</section>
+<section>
+<h2>Aging &amp; recovery</h2>
+<div id="aging"></div>
+</section>
+<section>
+<h2>Add a claim (sample entry)</h2>
+<div class="controls">
+<label>Carrier<select id="newCarrier"></select></label>
+<label>Type<select id="newType"></select></label>
+<label>Shipment ref<input id="newRef" placeholder="e.g. TRK-SAMPLE-1"></label>
+<label>Claim amount (SAMPLE $)<input type="number" id="newAmount" min="1" step="0.01" placeholder="250.00"></label>
+<label>Days since incident<input type="number" id="newDays" value="0" min="0" max="365"></label>
+<button id="addClaim">Add claim</button>
+</div>
+<p class="small">New claims start as drafts with an empty evidence checklist and the sample deadline window for their type — verify the carrier's real window before filing.</p>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every carrier claim, amount and deadline window is invented and labeled SAMPLE — verify actual carrier terms; no Grivet revenue figure appears anywhere. Nothing is connected, nothing is filed, nobody has been contacted. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   ALL dollars and deadline windows are SAMPLE placeholders —
+   verify each carrier's actual filing terms. */
+var CARRIERS=["UPS (SAMPLE)","FedEx (SAMPLE)","USPS (SAMPLE)","Regional LTL (SAMPLE)"];
+var TYPES=["lost","damaged","short"];
+/* SAMPLE filing windows in days from incident — placeholders only. */
+var WINDOW_DAYS={lost:270,damaged:60,short:60};
+var STATUSES=["draft","ready","filed","under-review","paid","denied"];
+var EVIDENCE=["Photos of damage / packaging","Packing list & PO copy","Carrier tracking record","Delivery receipt / exception note","Invoice / value proof (SAMPLE $)","Customer or store report"];
+/* incidentDaysAgo / filedDaysAgo keep the sample evergreen. */
+var CLAIMS=[
+ {id:"CLM-501",carrier:0,type:"damaged",ref:"TRK-SAMPLE-8841",lane:"Inbound vendor freight",
+  incidentDaysAgo:52,filedDaysAgo:null,status:"draft",amount:486.20,recovered:0,
+  evidence:[true,true,true,false,true,false]},
+ {id:"CLM-502",carrier:1,type:"lost",ref:"TRK-SAMPLE-2210",lane:"Amazon seller-fulfilled",
+  incidentDaysAgo:118,filedDaysAgo:96,status:"under-review",amount:312.75,recovered:0,
+  evidence:[false,true,true,true,true,true]},
+ {id:"CLM-503",carrier:0,type:"short",ref:"TRK-SAMPLE-9034",lane:"Inbound vendor freight",
+  incidentDaysAgo:21,filedDaysAgo:null,status:"ready",amount:1290.00,recovered:0,
+  evidence:[true,true,true,true,true,true]},
+ {id:"CLM-504",carrier:2,type:"lost",ref:"TRK-SAMPLE-5517",lane:"eBay",
+  incidentDaysAgo:264,filedDaysAgo:null,status:"draft",amount:148.40,recovered:0,
+  evidence:[false,true,true,false,true,true]},
+ {id:"CLM-505",carrier:1,type:"damaged",ref:"TRK-SAMPLE-7782",lane:"Shopify",
+  incidentDaysAgo:34,filedDaysAgo:20,status:"paid",amount:219.99,recovered:219.99,
+  evidence:[true,true,true,true,true,true]},
+ {id:"CLM-506",carrier:3,type:"short",ref:"TRK-SAMPLE-3305",lane:"Store transfer",
+  incidentDaysAgo:77,filedDaysAgo:40,status:"denied",amount:864.00,recovered:0,
+  evidence:[true,true,true,false,true,true]},
+ {id:"CLM-507",carrier:0,type:"damaged",ref:"TRK-SAMPLE-6619",lane:"Walmart Marketplace",
+  incidentDaysAgo:9,filedDaysAgo:null,status:"draft",amount:356.50,recovered:0,
+  evidence:[true,false,true,false,false,true]},
+ {id:"CLM-508",carrier:1,type:"lost",ref:"TRK-SAMPLE-1128",lane:"Shopify",
+  incidentDaysAgo:190,filedDaysAgo:150,status:"paid",amount:540.00,recovered:432.00,
+  evidence:[false,true,true,true,true,true]},
+ {id:"CLM-509",carrier:3,type:"damaged",ref:"TRK-SAMPLE-4470",lane:"Inbound vendor freight",
+  incidentDaysAgo:58,filedDaysAgo:null,status:"ready",amount:1975.25,recovered:0,
+  evidence:[true,true,true,true,true,false]},
+ {id:"CLM-510",carrier:2,type:"short",ref:"TRK-SAMPLE-9902",lane:"Store transfer",
+  incidentDaysAgo:15,filedDaysAgo:6,status:"filed",amount:96.80,recovered:0,
+  evidence:[true,true,true,true,true,true]}
+];
+function money(n){return "$"+Number(n).toFixed(2);}
+function addDays(base,days){var d=new Date(base.getTime());d.setDate(d.getDate()+days);return d;}
+function fmtDate(d){return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
+/* Deadline math: incident date + sample window. daysLeft negative = passed.
+   Urgency only matters while unfiled (draft/ready); filed claims show
+   their filing margin instead. */
+function deadlineInfo(claim,today){
+  today=today||new Date();
+  var windowDays=WINDOW_DAYS[claim.type];
+  var daysLeft=windowDays-claim.incidentDaysAgo;
+  var filed=claim.filedDaysAgo!=null;
+  var band;
+  if(filed)band="filed";
+  else if(daysLeft<0)band="overdue";
+  else if(daysLeft<=7)band="critical";
+  else if(daysLeft<=30)band="soon";
+  else band="ok";
+  return {windowDays:windowDays,daysLeft:daysLeft,band:band,
+    deadlineDate:fmtDate(addDays(today,daysLeft)),
+    incidentDate:fmtDate(addDays(today,-claim.incidentDaysAgo)),
+    filedMarginDays:filed?windowDays-(claim.incidentDaysAgo-claim.filedDaysAgo):null};
+}
+function evidenceInfo(claim){
+  var done=claim.evidence.filter(Boolean).length;
+  return {done:done,total:EVIDENCE.length,
+    pct:Math.round(done/EVIDENCE.length*100),complete:done===EVIDENCE.length,
+    missing:EVIDENCE.filter(function(_,i){return !claim.evidence[i];})};
+}
+/* A claim can move to "ready" only with complete evidence; "filed"
+   requires ready-or-complete too. Paid/denied are terminal here. */
+function canTransition(claim,next){
+  if(STATUSES.indexOf(next)<0)return {ok:false,reason:"Unknown status."};
+  if(claim.status==="paid"||claim.status==="denied")
+    return {ok:false,reason:"Claim is "+claim.status+" — closed claims don't reopen here."};
+  if((next==="ready"||next==="filed")&&!evidenceInfo(claim).complete)
+    return {ok:false,reason:"Evidence incomplete ("+evidenceInfo(claim).done+"/"+EVIDENCE.length+
+      ") — missing: "+evidenceInfo(claim).missing.join("; ")+"."};
+  if(next==="filed"&&claim.status==="draft"&&evidenceInfo(claim).complete)
+    return {ok:true,reason:"Evidence complete — filing straight from draft is allowed, mark ready first next time."};
+  return {ok:true,reason:"Status updated."};
+}
+function agingBuckets(claims){
+  var buckets={"0–30d":0,"31–60d":0,"61–90d":0,"91–180d":0,"180d+":0};
+  var dollars={"0–30d":0,"31–60d":0,"61–90d":0,"91–180d":0,"180d+":0};
+  (claims||[]).filter(function(c){return c.status!=="paid"&&c.status!=="denied";}).forEach(function(c){
+    var d=c.incidentDaysAgo;
+    var k=d<=30?"0–30d":d<=60?"31–60d":d<=90?"61–90d":d<=180?"91–180d":"180d+";
+    buckets[k]++;dollars[k]=+(dollars[k]+c.amount).toFixed(2);
+  });
+  return {buckets:buckets,dollars:dollars};
+}
+function recoverySummary(claims){
+  var open=(claims||[]).filter(function(c){return c.status!=="paid"&&c.status!=="denied";});
+  var paid=(claims||[]).filter(function(c){return c.status==="paid";});
+  var denied=(claims||[]).filter(function(c){return c.status==="denied";});
+  var claimedClosed=paid.concat(denied).reduce(function(s,c){return s+c.amount;},0);
+  var recovered=paid.reduce(function(s,c){return s+c.recovered;},0);
+  return {open:open.length,paid:paid.length,denied:denied.length,
+    openDollars:+open.reduce(function(s,c){return s+c.amount;},0).toFixed(2),
+    recoveredDollars:+recovered.toFixed(2),
+    recoveryRatePct:claimedClosed?+(recovered/claimedClosed*100).toFixed(1):null,
+    byCarrier:CARRIERS.map(function(name,i){
+      var rows=(claims||[]).filter(function(c){return c.carrier===i;});
+      return {carrier:name,claims:rows.length,
+        openDollars:+rows.filter(function(c){return c.status!=="paid"&&c.status!=="denied";})
+          .reduce(function(s,c){return s+c.amount;},0).toFixed(2),
+        recoveredDollars:+rows.reduce(function(s,c){return s+c.recovered;},0).toFixed(2)};
+    }).filter(function(r){return r.claims>0;})};
+}
+/* Work queue: unfiled first by days left (most urgent), then filed
+   awaiting outcome by age. */
+function workQueue(claims,today){
+  return (claims||[]).filter(function(c){return c.status!=="paid"&&c.status!=="denied";})
+    .map(function(c){return {claim:c,deadline:deadlineInfo(c,today),evidence:evidenceInfo(c)};})
+    .sort(function(a,b){
+      var af=a.claim.filedDaysAgo!=null?1:0,bf=b.claim.filedDaysAgo!=null?1:0;
+      if(af!==bf)return af-bf;
+      return a.deadline.daysLeft-b.deadline.daysLeft;});
+}
+function validateClaim(input){
+  if(CARRIERS[input.carrier]==null)return {ok:false,reason:"Pick a carrier."};
+  if(TYPES.indexOf(input.type)<0)return {ok:false,reason:"Pick a claim type."};
+  if(!String(input.ref||"").trim())return {ok:false,reason:"Enter a shipment reference."};
+  var amt=Number(input.amount);
+  if(!isFinite(amt)||amt<=0||amt>100000)return {ok:false,reason:"Claim amount (SAMPLE $) must be over $0."};
+  var days=Number(input.incidentDaysAgo);
+  if(!isFinite(days)||days<0||days>365||Math.floor(days)!==days)return {ok:false,reason:"Days since incident must be a whole number 0–365."};
+  return {ok:true,claim:{carrier:Number(input.carrier),type:input.type,ref:String(input.ref).trim(),
+    lane:"Manual entry (SAMPLE)",incidentDaysAgo:days,filedDaysAgo:null,status:"draft",
+    amount:+amt.toFixed(2),recovered:0,evidence:EVIDENCE.map(function(){return false;})}};
+}
+function claimsCsv(claims,today){
+  var rows=[["claim_id","carrier","type","ref","lane","status","amount_sample","recovered_sample","incident_days_ago","deadline_days_left_sample_window","evidence_pct"]];
+  (claims||[]).forEach(function(c){var d=deadlineInfo(c,today);
+    rows.push([c.id,CARRIERS[c.carrier],c.type,c.ref,c.lane,c.status,c.amount.toFixed(2),
+      c.recovered.toFixed(2),c.incidentDaysAgo,d.daysLeft,evidenceInfo(c).pct]);});
+  return rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={CARRIERS:CARRIERS,TYPES:TYPES,WINDOW_DAYS:WINDOW_DAYS,
+ STATUSES:STATUSES,EVIDENCE:EVIDENCE,CLAIMS:CLAIMS,money:money,addDays:addDays,fmtDate:fmtDate,
+ deadlineInfo:deadlineInfo,evidenceInfo:evidenceInfo,canTransition:canTransition,agingBuckets:agingBuckets,
+ recoverySummary:recoverySummary,workQueue:workQueue,validateClaim:validateClaim,claimsCsv:claimsCsv};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-freight-claims-";
+ var state={added:[],evidence:{},status:{},selected:"CLM-501",nextId:600};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function claims(){
+   return CLAIMS.concat(state.added).map(function(c){
+     var copy={};Object.keys(c).forEach(function(k){copy[k]=c[k];});
+     if(state.evidence[c.id])copy.evidence=state.evidence[c.id].slice();
+     if(state.status[c.id]){copy.status=state.status[c.id];
+       if(copy.status==="filed"&&copy.filedDaysAgo==null)copy.filedDaysAgo=0;}
+     return copy;});
+ }
+ function download(name,text,type){var a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();
+   setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+ function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+ function bandPill(d){
+   var map={overdue:["DEADLINE PASSED (SAMPLE WINDOW)","red"],critical:["FILE WITHIN "+d.daysLeft+"D","red"],
+     soon:[d.daysLeft+"D TO FILE","amber"],ok:[d.daysLeft+"D TO FILE","green"],
+     filed:["FILED · "+d.filedMarginDays+"D MARGIN","grey"]};
+   var m=map[d.band];return pill(m[0],m[1]);
+ }
+ function render(){
+   save();
+   var all=claims(),today=new Date();
+   var sum=recoverySummary(all),queue=workQueue(all,today);
+   var urgent=queue.filter(function(r){return r.deadline.band==="critical"||r.deadline.band==="overdue";});
+   document.getElementById("cards").innerHTML=
+     "<div class='card'><div class='l'>Open claims (SAMPLE)</div><div class='v'>"+sum.open+"</div><div class='l'>"+money(sum.openDollars)+" claimed (SAMPLE $)</div></div>"+
+     "<div class='card "+(urgent.length?"bad":"good")+"'><div class='l'>Urgent deadlines</div><div class='v'>"+urgent.length+"</div><div class='l'>≤7 days or passed (sample window)</div></div>"+
+     "<div class='card good'><div class='l'>Recovered</div><div class='v'>"+money(sum.recoveredDollars)+"</div><div class='l'>SAMPLE $ · "+sum.paid+" paid claims</div></div>"+
+     "<div class='card'><div class='l'>Recovery rate</div><div class='v'>"+(sum.recoveryRatePct==null?"—":sum.recoveryRatePct+"%")+"</div><div class='l'>of closed-claim sample dollars</div></div>"+
+     "<div class='card warn'><div class='l'>Denied</div><div class='v'>"+sum.denied+"</div><div class='l'>appeal or write off — human call</div></div>";
+   document.getElementById("urgentNote").innerHTML=urgent.length?
+     "<div class='note'><strong>File these first:</strong> "+urgent.map(function(r){
+       return esc(r.claim.id)+" ("+esc(r.claim.type)+", "+money(r.claim.amount)+" SAMPLE) — "+
+       (r.deadline.daysLeft<0?"sample window passed "+(-r.deadline.daysLeft)+"d ago":r.deadline.daysLeft+"d left")+
+       ", evidence "+r.evidence.done+"/"+r.evidence.total;}).join(" · ")+
+     ". Verify each carrier's actual filing terms — windows here are sample placeholders.</div>":"";
+   renderClaims(all,today);renderDetail(all,today);renderAging(all,sum);
+ }
+ function renderClaims(all,today){
+   var fs=document.getElementById("filterStatus").value,ft=document.getElementById("filterType").value;
+   var rows=all.filter(function(c){return fs===""||c.status===fs;})
+     .filter(function(c){return ft===""||c.type===ft;});
+   document.getElementById("claims").innerHTML=rows.length?
+     "<div class='tblwrap'><table><tr><th>Claim</th><th>Carrier / lane</th><th>Type</th><th>Status</th><th class='n'>Amount (SAMPLE $)</th><th>Deadline (verify terms)</th><th class='n'>Evidence</th><th></th></tr>"+
+     rows.map(function(c){var d=deadlineInfo(c,today),e=evidenceInfo(c);
+       return "<tr><td><strong>"+esc(c.id)+"</strong><br><span class='small'>"+esc(c.ref)+"</span></td>"+
+        "<td>"+esc(CARRIERS[c.carrier])+"<br><span class='small'>"+esc(c.lane)+"</span></td>"+
+        "<td>"+pill(c.type.toUpperCase(),c.type==="lost"?"orange":c.type==="damaged"?"amber":"grey")+"</td>"+
+        "<td>"+esc(c.status.replace(/-/g," "))+"</td><td class='n'>"+money(c.amount)+
+        (c.recovered?"<br><span class='small'>recovered "+money(c.recovered)+"</span>":"")+"</td>"+
+        "<td>"+bandPill(d)+"<br><span class='small'>"+esc(d.deadlineDate)+" · "+d.windowDays+"d sample window</span></td>"+
+        "<td class='n'>"+e.done+"/"+e.total+" ("+e.pct+"%)</td>"+
+        "<td><button class='ghost' data-claim='"+esc(c.id)+"'>Detail</button></td></tr>";}).join("")+"</table></div>"
+     :"<p class='sub'>No claims match that filter.</p>";
+   Array.prototype.forEach.call(document.querySelectorAll("[data-claim]"),function(b){
+     b.onclick=function(){state.selected=b.getAttribute("data-claim");render();
+       document.getElementById("detail").scrollIntoView({behavior:"smooth"});};});
+ }
+ function renderDetail(all,today){
+   var c=null;all.forEach(function(x){if(x.id===state.selected)c=x;});
+   if(!c)c=all[0];
+   var d=deadlineInfo(c,today),e=evidenceInfo(c);
+   document.getElementById("detail").innerHTML=
+     "<h3>"+esc(c.id)+" — "+esc(c.type)+" · "+esc(CARRIERS[c.carrier])+" · "+money(c.amount)+" (SAMPLE $) "+bandPill(d)+"</h3>"+
+     "<p class='sub'>Shipment "+esc(c.ref)+" · "+esc(c.lane)+" · incident "+esc(d.incidentDate)+
+     " ("+c.incidentDaysAgo+"d ago) · sample filing window "+d.windowDays+"d → deadline "+esc(d.deadlineDate)+
+     ". <strong>Verify carrier terms.</strong> Status: "+esc(c.status.replace(/-/g," "))+
+     (c.filedDaysAgo!=null?" · filed "+c.filedDaysAgo+"d ago":"")+"</p>"+
+     "<div class='tblwrap'><table><tr><th>Evidence</th><th>Have it?</th></tr>"+
+     EVIDENCE.map(function(item,i){
+       return "<tr><td>"+esc(item)+"</td><td><button class='"+(c.evidence[i]?"secondary":"ghost")+
+        "' data-ev='"+i+"'>"+(c.evidence[i]?"✓ Have it":"Mark have it")+"</button></td></tr>";}).join("")+
+     "</table></div>"+
+     "<div class='controls'>"+["ready","filed","under-review"].map(function(s){
+       return "<button class='ghost' data-status='"+s+"'>Mark "+s.replace(/-/g," ")+"</button>";}).join("")+"</div>"+
+     "<p class='small'>Evidence "+e.done+"/"+e.total+" ("+e.pct+"%)"+(e.complete?" — complete, ready to file.":
+       " — missing: "+esc(e.missing.join("; "))+".")+"</p>";
+   Array.prototype.forEach.call(document.querySelectorAll("[data-ev]"),function(b){
+     b.onclick=function(){
+       var ev=c.evidence.slice();var i=Number(b.getAttribute("data-ev"));ev[i]=!ev[i];
+       state.evidence[c.id]=ev;render();};});
+   Array.prototype.forEach.call(document.querySelectorAll("[data-status]"),function(b){
+     b.onclick=function(){
+       var next=b.getAttribute("data-status");
+       var r=canTransition(c,next);
+       document.getElementById("msg").textContent=c.id+": "+r.reason;
+       if(r.ok){state.status[c.id]=next;render();}};});
+ }
+ function renderAging(all,sum){
+   var ag=agingBuckets(all);
+   var maxB=Math.max.apply(null,Object.keys(ag.buckets).map(function(k){return ag.buckets[k];}).concat([1]));
+   document.getElementById("aging").innerHTML=
+     "<h3>Open-claim aging (by incident age)</h3>"+
+     "<div class='tblwrap'><table><tr><th>Bucket</th><th class='n'>Claims</th><th class='n'>Sample $</th><th></th></tr>"+
+     Object.keys(ag.buckets).map(function(k){
+       return "<tr><td>"+esc(k)+"</td><td class='n'>"+ag.buckets[k]+"</td><td class='n'>"+money(ag.dollars[k])+
+        "</td><td><div class='bar' style='width:"+Math.max(2,ag.buckets[k]/maxB*100)+"%'></div></td></tr>";}).join("")+
+     "</table></div>"+
+     "<h3>Recovery by carrier (SAMPLE $)</h3>"+
+     "<div class='tblwrap'><table><tr><th>Carrier</th><th class='n'>Claims</th><th class='n'>Open sample $</th><th class='n'>Recovered sample $</th></tr>"+
+     sum.byCarrier.map(function(r){
+       return "<tr><td>"+esc(r.carrier)+"</td><td class='n'>"+r.claims+"</td><td class='n'>"+money(r.openDollars)+
+        "</td><td class='n'>"+money(r.recoveredDollars)+"</td></tr>";}).join("")+"</table></div>";
+ }
+ function fill(id,items,values){document.getElementById(id).innerHTML=items.map(function(t,i){
+   return "<option value='"+esc(values?values[i]:i)+"'>"+esc(t)+"</option>";}).join("");}
+ fill("newCarrier",CARRIERS);fill("newType",TYPES,TYPES);
+ document.getElementById("filterStatus").innerHTML="<option value=''>All statuses</option>"+STATUSES.map(function(s){
+   return "<option value='"+s+"'>"+s.replace(/-/g," ")+"</option>";}).join("");
+ document.getElementById("filterType").innerHTML="<option value=''>All types</option>"+TYPES.map(function(t){
+   return "<option value='"+t+"'>"+t+"</option>";}).join("");
+ document.getElementById("filterStatus").onchange=render;
+ document.getElementById("filterType").onchange=render;
+ document.getElementById("addClaim").onclick=function(){
+   var r=validateClaim({carrier:document.getElementById("newCarrier").value,
+     type:document.getElementById("newType").value,ref:document.getElementById("newRef").value,
+     amount:document.getElementById("newAmount").value,incidentDaysAgo:document.getElementById("newDays").value});
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   r.claim.id="CLM-"+(state.nextId++);state.added.push(r.claim);
+   document.getElementById("newRef").value="";document.getElementById("newAmount").value="";
+   document.getElementById("msg").textContent="Added "+r.claim.id+" as a draft (saved locally). Verify the carrier's real filing window.";render();};
+ document.getElementById("exportCsv").onclick=function(){
+   download("freight-claims-SAMPLE.csv",claimsCsv(claims(),new Date()),"text/csv");};
+ document.getElementById("exportMd").onclick=function(){
+   var all=claims(),sum=recoverySummary(all);
+   download("freight-recovery-log-SAMPLE.md","# Freight claims recovery log (SAMPLE $ — verify carrier terms)\n\n"+
+     "Open: "+sum.open+" claims, "+money(sum.openDollars)+" (SAMPLE). Recovered: "+money(sum.recoveredDollars)+
+     " (SAMPLE), recovery rate "+(sum.recoveryRatePct==null?"—":sum.recoveryRatePct+"%")+".\n\n"+
+     all.map(function(c){var d=deadlineInfo(c,new Date());
+       return "- "+c.id+" · "+c.type+" · "+CARRIERS[c.carrier]+" · "+c.ref+" · "+c.status+
+         " · claimed "+money(c.amount)+" (SAMPLE), recovered "+money(c.recovered)+
+         " · sample-window days left "+d.daysLeft;}).join("\n"),"text/markdown");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={added:[],evidence:{},status:{},selected:"CLM-501",nextId:600};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+</script></body></html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-Box Grading Photo Guide — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.pick{background:#fff;color:#14342B;border:2px solid #C9C2B2;min-width:52px}
+button.pick.sel{background:#14342B;color:#fff;border-color:#14342B}
+button.pick.right{background:#1E7A46;color:#fff;border-color:#1E7A46}
+button.pick.wrong{background:#B3261E;color:#fff;border-color:#B3261E}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;max-width:100%;background:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 40 · Open-Box Grading Photo Guide<span class="badge">SAMPLE DATA</span></h1>
+<p>The visual rubric every returns grader grades against: illustrated A/B/C/D boundary examples, a boundary checklist that suggests a grade from what you can see, a calibration set that measures grader agreement, and the photo standard per grade. Consistency here is what makes open-box listings honest and restocks safe.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>The rubric — boundary examples (illustrated, SAMPLE)</h2>
+<p class="sub">Illustrations are drawn in-page (no external images) to show the <em>boundary</em>, not a specific shoe. Grade the worst thing you can see: one C-level flaw makes the pair a C, however clean the rest is.</p>
+<div class="cards" id="rubricCards"></div>
+<div class="note"><strong>Policy note:</strong> Grivet's published returns policy is unworn-only with box required (15% restocking + $8.95 label), and the FAQ wording disagrees with it. Grades B–D below describe what arrives anyway and how to route it — they do not change what the customer was promised. Resolve the policy/FAQ conflict before go-live.</div>
+</section>
+<section>
+<h2>Boundary checklist — suggest a grade</h2>
+<p class="sub">Answer what you can actually see on the pair in front of you. The suggestion applies the rubric rules in order; the grader still makes the final call and can override with a reason in the grading queue (System 1).</p>
+<div id="checklist"></div>
+<div class="controls"><button id="suggestBtn" class="secondary">Suggest grade</button>
+<button id="clearCheck" class="ghost">Clear</button></div>
+<div id="suggestion"></div>
+</section>
+<section>
+<h2>Grader calibration set</h2>
+<p class="sub">Ten sample cases with a known key. Grade each A–D, then score. Agreement ≥80% with no two-grade misses is the suggested bar before grading solo (planning default for Grivet to set). Attempts save in this browser so a lead can track drift over time.</p>
+<div id="calCases"></div>
+<div class="controls"><button id="scoreCal">Score my grading</button>
+<button id="resetCal" class="ghost">Reset calibration</button></div>
+<div id="calResult"></div>
+</section>
+<section>
+<h2>Photo standard per grade</h2>
+<p class="sub">Pick the grade you assigned; shoot every angle on its list before the listing or restock moves. Check them off — completeness is computed, and under 100% means not ready to list.</p>
+<div class="controls"><label>Grade
+<select id="photoGrade"><option>A</option><option selected>B</option><option>C</option><option>D</option></select></label></div>
+<div id="photoList"></div>
+<div id="photoResult"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Rubric boundaries, calibration cases and thresholds are planning defaults labeled SAMPLE, to be replaced with Grivet's own graded-photo library. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var GRADES=["A","B","C","D"];
+var RUBRIC={
+ A:{title:"Grade A — restock as new",route:"Restock / full-price channels",
+   boundary:"Tried on indoors at most. Outsole pristine — no dirt, no scuff, tread edges sharp. Upper uncreased, no odor, tags/box complete.",
+   failsIf:"Any outsole dirt or scuff, any creasing, missing box/tags → B or lower."},
+ B:{title:"Grade B — open-box, like new",route:"Open-box listing (eBay / outlet) with photos",
+   boundary:"Light indoor wear or shop handling: faint outsole dusting, slight toe crease, box damaged or missing. No outdoor wear, no odor, no stains.",
+   failsIf:"Dirt ground into tread, heel drag wear, stains or odor → C."},
+ C:{title:"Grade C — visibly worn, sellable as used",route:"Used/outlet or liquidation, condition disclosed",
+   boundary:"Outdoor wear evident: dirt in tread, heel wear, creasing, minor stains. Structurally sound, cleanable, no damage that affects use.",
+   failsIf:"Torn upper, sole separation, deep odor, broken hardware → D."},
+ D:{title:"Grade D — not sellable as footwear",route:"Donate / recycle / write-off per policy",
+   boundary:"Damage or contamination: torn or separated sole, holes, heavy odor or staining, mismatched pair, hygiene concern.",
+   failsIf:"— (floor grade; route out of sellable stock the same day)."}
+};
+/* Boundary checklist: each item, when true, caps the grade. Worst cap wins. */
+var CHECK_ITEMS=[
+ {id:"structural",label:"Structural damage (torn upper, sole separation, broken hardware)",cap:"D"},
+ {id:"hygiene",label:"Heavy odor, contamination, or hygiene concern",cap:"D"},
+ {id:"mismatch",label:"Mismatched pair (size, width, or left/right)",cap:"D"},
+ {id:"outdoorDirt",label:"Dirt ground into outsole tread (worn outdoors)",cap:"C"},
+ {id:"heelWear",label:"Visible heel-drag wear on outsole",cap:"C"},
+ {id:"stains",label:"Stains on upper that do not brush off",cap:"C"},
+ {id:"creasing",label:"Noticeable toe-box creasing",cap:"B"},
+ {id:"dusting",label:"Faint outsole dusting / light scuffs only",cap:"B"},
+ {id:"boxMissing",label:"Box missing or crushed",cap:"B"},
+ {id:"tagsMissing",label:"Tags missing / insole imprint visible",cap:"B"}
+];
+function gradeRank(g){return GRADES.indexOf(g);}
+function suggestGrade(answers){
+  answers=answers||{};
+  var worst="A",reasons=[];
+  CHECK_ITEMS.forEach(function(item){
+    if(answers[item.id]){
+      reasons.push(item.label+" → caps at "+item.cap);
+      if(gradeRank(item.cap)>gradeRank(worst))worst=item.cap;
+    }});
+  return {grade:worst,route:RUBRIC[worst].route,reasons:reasons,
+    clean:reasons.length===0};
+}
+/* Calibration cases (SAMPLE): facts a grader would see + key grade. */
+var CAL_CASES=[
+ {id:"CAL-01",facts:"Outsole spotless, no creasing, box and tags complete, tissue intact.",key:"A"},
+ {id:"CAL-02",facts:"Faint dust on outsole, one light toe crease, box crushed on one corner.",key:"B"},
+ {id:"CAL-03",facts:"Dirt packed in forefoot tread, heel edges rounded, upper clean.",key:"C"},
+ {id:"CAL-04",facts:"Pristine shoe, but box missing and tags removed.",key:"B"},
+ {id:"CAL-05",facts:"Sole separating at the toe, otherwise lightly worn.",key:"D"},
+ {id:"CAL-06",facts:"No wear signs at all; insole shows a faint foot imprint.",key:"B"},
+ {id:"CAL-07",facts:"Grass stains on mesh, mud in tread, laces frayed but sound.",key:"C"},
+ {id:"CAL-08",facts:"Strong odor after airing, visible wear, no structural damage.",key:"D"},
+ {id:"CAL-09",facts:"Tried-on look only: sharp tread, uncreased upper, full box and tags.",key:"A"},
+ {id:"CAL-10",facts:"Light scuffs on midsole, faint dusting, box intact, tags attached.",key:"B"}
+];
+function scoreCalibration(picks){
+  picks=picks||{};
+  var answered=0,exact=0,offByOne=0,twoPlus=0,rows=[];
+  var confusion={};GRADES.forEach(function(g){confusion[g]={A:0,B:0,C:0,D:0};});
+  CAL_CASES.forEach(function(c){
+    var pick=picks[c.id]||null;
+    var dist=pick==null?null:Math.abs(gradeRank(pick)-gradeRank(c.key));
+    if(pick!=null){answered++;confusion[c.key][pick]++;
+      if(dist===0)exact++;else if(dist===1)offByOne++;else twoPlus++;}
+    rows.push({id:c.id,key:c.key,pick:pick,dist:dist});
+  });
+  var agreement=answered?exact/answered:null;
+  /* Cohen's kappa vs key, over answered cases. */
+  var kappa=null;
+  if(answered){
+    var keyMarg={},pickMarg={};
+    GRADES.forEach(function(g){keyMarg[g]=0;pickMarg[g]=0;});
+    rows.forEach(function(r){if(r.pick){keyMarg[r.key]++;pickMarg[r.pick]++;}});
+    var pe=0;GRADES.forEach(function(g){pe+=(keyMarg[g]/answered)*(pickMarg[g]/answered);});
+    kappa=pe>=1?1:+(((agreement-pe)/(1-pe))).toFixed(3);
+  }
+  return {answered:answered,total:CAL_CASES.length,exact:exact,offByOne:offByOne,
+    twoPlus:twoPlus,agreement:agreement==null?null:+agreement.toFixed(3),kappa:kappa,
+    confusion:confusion,rows:rows,
+    pass:answered===CAL_CASES.length&&agreement>=0.8&&twoPlus===0};
+}
+var PHOTO_STANDARD={
+ A:["Box label + size sticker","Both shoes, lateral side","Outsoles (prove pristine)","Size tag inside shoe"],
+ B:["Both shoes, lateral + medial","Outsoles","Toe box close-up (creasing)","Heel counter close-up","Box condition (or 'no box' card)","Size tag inside shoe"],
+ C:["Both shoes, lateral + medial","Outsoles (tread + heel wear)","Every stain/flaw close-up","Toe box + heel close-ups","Insole condition","Size tag inside shoe","Condition card in frame"],
+ D:["Pair as received","Damage close-up (reason for D)","Size tag if legible","Disposition tag (donate/recycle/write-off)"]
+};
+function photoCompleteness(grade,checked){
+  var list=PHOTO_STANDARD[grade]||[];
+  checked=checked||{};
+  var done=list.filter(function(_,i){return checked[i];}).length;
+  return {grade:grade,required:list.length,done:done,
+    pct:list.length?Math.round(done/list.length*100):100,
+    ready:list.length>0&&done===list.length,
+    missing:list.filter(function(_,i){return !checked[i];})};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={GRADES:GRADES,RUBRIC:RUBRIC,
+ CHECK_ITEMS:CHECK_ITEMS,suggestGrade:suggestGrade,CAL_CASES:CAL_CASES,
+ scoreCalibration:scoreCalibration,PHOTO_STANDARD:PHOTO_STANDARD,
+ photoCompleteness:photoCompleteness};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("rubricCards")){
+ var LS="grivet-open-box-guide-";
+ var state={answers:{},picks:{},scored:false,attempts:[],photoGrade:"B",photoChecked:{}};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ /* Illustrated boundary shoe (inline SVG, no external images). Wear marks
+    accumulate by grade: dusting (B), tread dirt + heel wear + stains (C),
+    sole separation + tear (D). */
+ function shoeSVG(grade){
+   var upper={A:"#2E7D5B",B:"#3E8E6E",C:"#7A8B6F",D:"#8A7F72"}[grade];
+   var marks="";
+   if(grade!=="A")marks+="<ellipse cx='70' cy='96' rx='26' ry='4' fill='#C9B48A' opacity='.8'/>";
+   if(grade==="C"||grade==="D")marks+=
+     "<circle cx='52' cy='94' r='5' fill='#6B4F2A'/><circle cx='86' cy='95' r='4' fill='#6B4F2A'/>"+
+     "<path d='M18 92 l14 6 l-16 2 z' fill='#5C4326'/>"+
+     "<ellipse cx='120' cy='58' rx='12' ry='6' fill='#8A6D3B' opacity='.55'/>";
+   if(grade==="D")marks+=
+     "<path d='M150 84 q22 10 34 2 l-4 10 q-18 4 -32 -4 z' fill='#B3261E'/>"+
+     "<path d='M96 40 l10 14 l-14 2 z' fill='#4A4238'/>";
+   return "<svg viewBox='0 0 220 112' width='100%' style='max-width:260px' role='img' aria-label='Illustrated grade "+grade+" boundary example'>"+
+    "<path d='M18 88 L18 44 Q18 34 30 34 L52 36 Q66 37 74 30 Q84 22 94 30 L128 52 Q160 66 188 72 Q206 76 206 88 Z' fill='"+upper+"'/>"+
+    "<path d='M30 34 L52 36 Q66 37 74 30 L70 44 Q48 46 32 44 Z' fill='#14342B' opacity='.45'/>"+
+    "<path d='M92 34 L122 52 M104 42 L132 58 M118 50 L144 64' stroke='#F2EDE3' stroke-width='3' stroke-linecap='round'/>"+
+    "<path d='M18 60 Q34 62 40 88 L18 88 Z' fill='#14342B' opacity='.25'/>"+
+    "<rect x='12' y='88' width='198' height='10' rx='4' fill='#F2EDE3' stroke='#C9C2B2'/>"+
+    "<path d='M14 98 h194' stroke='#E86A2C' stroke-width='3'/>"+marks+
+    "<text x='14' y='18' font-size='15' font-weight='800' fill='#14342B'>Grade "+grade+"</text></svg>";
+ }
+ function renderRubric(){
+   document.getElementById("rubricCards").innerHTML=GRADES.map(function(g){
+     var r=RUBRIC[g];
+     return "<div class='card'><div class='l'><strong>"+esc(r.title)+"</strong></div>"+shoeSVG(g)+
+      "<p class='small'><strong>Boundary:</strong> "+esc(r.boundary)+"</p>"+
+      "<p class='small'><strong>Drops a grade if:</strong> "+esc(r.failsIf)+"</p>"+
+      "<p class='small'><strong>Route:</strong> "+esc(r.route)+"</p></div>";}).join("");
+ }
+ function renderChecklist(){
+   document.getElementById("checklist").innerHTML=CHECK_ITEMS.map(function(item){
+     return "<label class='check'><input type='checkbox' data-check='"+item.id+"'"+
+      (state.answers[item.id]?" checked":"")+"><span>"+esc(item.label)+
+      " <span class='pill grey'>caps at "+item.cap+"</span></span></label>";}).join("");
+   Array.prototype.forEach.call(document.querySelectorAll("[data-check]"),function(el){
+     el.onchange=function(){state.answers[el.getAttribute("data-check")]=el.checked;save();};});
+ }
+ function renderCal(){
+   document.getElementById("calCases").innerHTML=CAL_CASES.map(function(c){
+     var pick=state.picks[c.id];
+     var btns=GRADES.map(function(g){
+       var cls="pick"+(pick===g?" sel":"");
+       if(state.scored&&pick===g)cls="pick "+(g===c.key?"right":"wrong");
+       if(state.scored&&g===c.key&&pick!==g)cls="pick right";
+       return "<button class='"+cls+"' data-case='"+c.id+"' data-grade='"+g+"' aria-label='Grade "+c.id+" as "+g+"'>"+g+"</button>";}).join(" ");
+     return "<div class='check' style='align-items:center'><span style='flex:1'><strong>"+c.id+"</strong> — "+esc(c.facts)+
+      (state.scored?" <span class='small'>(key: "+c.key+")</span>":"")+"</span><span>"+btns+"</span></div>";}).join("");
+   Array.prototype.forEach.call(document.querySelectorAll("[data-case]"),function(el){
+     el.onclick=function(){state.picks[el.getAttribute("data-case")]=el.getAttribute("data-grade");
+       state.scored=false;save();renderCal();};});
+ }
+ function renderPhoto(){
+   var grade=state.photoGrade;
+   document.getElementById("photoGrade").value=grade;
+   var list=PHOTO_STANDARD[grade];
+   document.getElementById("photoList").innerHTML=list.map(function(item,i){
+     return "<label class='check'><input type='checkbox' data-photo='"+i+"'"+
+      (state.photoChecked[grade+":"+i]?" checked":"")+"><span>"+esc(item)+"</span></label>";}).join("");
+   Array.prototype.forEach.call(document.querySelectorAll("[data-photo]"),function(el){
+     el.onchange=function(){state.photoChecked[grade+":"+el.getAttribute("data-photo")]=el.checked;save();renderPhotoResult();};});
+   renderPhotoResult();
+ }
+ function renderPhotoResult(){
+   var grade=state.photoGrade,checked={};
+   PHOTO_STANDARD[grade].forEach(function(_,i){checked[i]=!!state.photoChecked[grade+":"+i];});
+   var r=photoCompleteness(grade,checked);
+   document.getElementById("photoResult").innerHTML="<p><strong>Grade "+grade+" photos: "+r.done+"/"+r.required+
+    " ("+r.pct+"%)</strong> — "+(r.ready?"<span class='pill green'>READY TO LIST</span>":
+    "<span class='pill amber'>NOT READY</span> missing: "+esc(r.missing.join("; ")))+"</p>";
+ }
+ document.getElementById("suggestBtn").onclick=function(){
+   var r=suggestGrade(state.answers);
+   document.getElementById("suggestion").innerHTML=
+    "<div class='note'><strong>Suggested grade: "+r.grade+"</strong> — route: "+esc(r.route)+"."+
+    (r.clean?" No flaws checked: if the pair is truly pristine with box and tags, that is an A.":
+     "<br>Why not higher:<br>"+r.reasons.map(esc).join("<br>"))+
+    "<br><span class='small'>Worst flaw wins. The grader makes the final call.</span></div>";};
+ document.getElementById("clearCheck").onclick=function(){
+   state.answers={};save();renderChecklist();
+   document.getElementById("suggestion").innerHTML="";};
+ document.getElementById("scoreCal").onclick=function(){
+   var r=scoreCalibration(state.picks);
+   if(r.answered<r.total){
+     document.getElementById("calResult").innerHTML="<div class='note'>Grade all "+r.total+
+      " cases first ("+r.answered+" answered).</div>";return;}
+   state.scored=true;
+   state.attempts.push({when:new Date().toLocaleString(),agreement:r.agreement,kappa:r.kappa});
+   save();renderCal();
+   var conf="<div class='tblwrap'><table><tr><th>Key \\ Picked</th>"+GRADES.map(function(g){return "<th class='n'>"+g+"</th>";}).join("")+"</tr>"+
+    GRADES.map(function(k){return "<tr><td><strong>"+k+"</strong></td>"+GRADES.map(function(p){
+      return "<td class='n'>"+r.confusion[k][p]+"</td>";}).join("")+"</tr>";}).join("")+"</table></div>";
+   document.getElementById("calResult").innerHTML=
+    "<div class='cards'><div class='card'><div class='v'>"+Math.round(r.agreement*100)+"%</div><div class='l'>exact agreement ("+r.exact+"/"+r.total+")</div></div>"+
+    "<div class='card'><div class='v'>"+r.kappa+"</div><div class='l'>Cohen's kappa vs key</div></div>"+
+    "<div class='card'><div class='v'>"+r.offByOne+"</div><div class='l'>off-by-one (boundary calls)</div></div>"+
+    "<div class='card'><div class='v'>"+r.twoPlus+"</div><div class='l'>two-plus-grade misses</div></div></div>"+
+    "<p>"+(r.pass?"<span class='pill green'>MEETS BAR</span> ≥80% agreement, no two-grade misses — cleared to grade solo (sample bar)."
+      :"<span class='pill amber'>BELOW BAR</span> Review the boundary examples above, shadow a calibrated grader, and retake.")+"</p>"+
+    "<h3>Confusion matrix</h3>"+conf+
+    "<p class='small'>Attempts this browser: "+state.attempts.length+
+    (state.attempts.length>1?" · latest agreement "+Math.round(state.attempts[state.attempts.length-1].agreement*100)+
+     "% vs first "+Math.round(state.attempts[0].agreement*100)+"%":"")+".</p>";};
+ document.getElementById("resetCal").onclick=function(){
+   state.picks={};state.scored=false;save();renderCal();
+   document.getElementById("calResult").innerHTML="";};
+ document.getElementById("photoGrade").onchange=function(){
+   state.photoGrade=this.value;save();renderPhoto();};
+ renderRubric();renderChecklist();renderCal();renderPhoto();
+}
+</script></body></html>

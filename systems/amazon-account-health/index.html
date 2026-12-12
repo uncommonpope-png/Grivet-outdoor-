@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Account-Health Monitor — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:680px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E9E4D8;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:#E86A2C}
+pre{background:#14342B;color:#EAF2ED;padding:14px;border-radius:10px;overflow-x:auto;font-size:13px;white-space:pre-wrap;word-break:break-word}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 30 · Amazon Account-Health Monitor<span class="badge">SAMPLE DATA</span></h1>
+<p>Distance-to-threshold on the metrics that can suspend seller-fulfilled selling, computed from order counts — so “how many more defects until we breach?” is a number, not a surprise. An AI layer over the order/shipment records the owner's own systems already keep, watching FBA and seller-fulfilled separately.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Metrics vs thresholds (sample counts)</h2>
+<p class="sub">Thresholds below are the widely published Amazon performance targets — <strong>verify in Seller Central (Performance → Account Health)</strong> before acting; windows and category rules change. Counts are invented sample data at a multi-channel retailer's scale. Amber = within 25% of the threshold (this tool's early-warning band, not an Amazon band).</p>
+<div class="cards" id="cards"></div>
+<div id="warn"></div>
+</section>
+<section>
+<h2>Defect math, shown</h2>
+<div id="math"></div>
+<h3>Where sample defects come from (Pareto)</h3>
+<p class="sub">Sample defective orders by ASIN-group and reason. The point of the monitor is naming the cause — condition complaints point at grading, non-delivery at oversell/carrier handoff.</p>
+<div id="pareto"></div>
+</section>
+<section>
+<h2>What-if: next 7 days</h2>
+<p class="sub">Add hypothetical orders and bad events; the monitor recomputes every metric and its headroom. Inputs save in this browser.</p>
+<div class="controls">
+<label>Extra orders (all)<input type="number" id="wOrders" min="0" step="1" value="0"></label>
+<label>Extra defective orders<input type="number" id="wDefects" min="0" step="1" value="0"></label>
+<label>Extra seller-fulfilled orders<input type="number" id="wMfn" min="0" step="1" value="0"></label>
+<label>Extra late shipments<input type="number" id="wLate" min="0" step="1" value="0"></label>
+<label>Extra cancellations<input type="number" id="wCancel" min="0" step="1" value="0"></label>
+<button id="applyWhat" class="secondary">Recompute</button>
+<button id="resetBtn" class="ghost">Reset</button>
+</div>
+<p class="small" id="msg"></p>
+<div id="whatif"></div>
+</section>
+<section>
+<h2>Appeal / plan-of-action scaffold</h2>
+<p class="sub">Structure only — the root cause and corrective actions must be written by a human who knows what actually happened. This tool will not invent them. Export the scaffold, fill every bracket, review before anything is submitted in Seller Central.</p>
+<div class="controls">
+<label>Metric at risk<select id="appealMetric"></select></label>
+<button id="dlAppeal">Download scaffold (.md)</button>
+</div>
+<pre id="appealPreview"></pre>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every count is invented and labeled SAMPLE; no revenue figure appears anywhere. Thresholds are published targets to verify in Seller Central, not account data. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors or Amazon.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   Thresholds: widely published Amazon targets — VERIFY in Seller Central.
+   ODR <1% (60d, all orders); late shipment <4% (seller-fulfilled);
+   pre-fulfillment cancel <2.5% (7d, seller-fulfilled);
+   valid tracking >95% (30d, seller-fulfilled, per category);
+   on-time delivery >=90% (seller-fulfilled). */
+var METRICS=[
+ {id:"odr",label:"Order defect rate",window:"60 days, all orders",dir:"below",limit:1.0,unit:"%",
+  note:"Defective = negative feedback, A-to-Z claim not denied, or chargeback (unique orders)."},
+ {id:"late",label:"Late shipment rate",window:"10/30 days, seller-fulfilled",dir:"below",limit:4.0,unit:"%",
+  note:"Ship confirmation after the expected ship date."},
+ {id:"cancel",label:"Pre-fulfillment cancel rate",window:"7 days, seller-fulfilled",dir:"below",limit:2.5,unit:"%",
+  note:"Seller-initiated cancels before shipment — oversell shows up here."},
+ {id:"vtr",label:"Valid tracking rate",window:"30 days, seller-fulfilled",dir:"above",limit:95.0,unit:"%",
+  note:"Shipments with valid carrier + tracking + ship date. Scored per category — verify in Seller Central."},
+ {id:"otdr",label:"On-time delivery rate",window:"30 days, seller-fulfilled",dir:"above",limit:90.0,unit:"%",
+  note:"Delivered by the promised date (tracked shipments)."}
+];
+/* SAMPLE counts (invented). */
+var SAMPLE={
+ orders60:18420, negFeedback:96, atoz:41, chargebacks:18, defectiveUnique:147,
+ mfnOrders30:5120, lateShip:148, validTracking:4918, onTimeDelivered:4620, trackedDelivered:4980,
+ mfnOrders7:1180, cancels7:24
+};
+var PARETO=[ /* SAMPLE defective orders by group/reason */
+ ["Trail footwear (FBA)",38,"condition: used/dirty complaint"],
+ ["Road footwear (seller-fulfilled)",31,"late / non-delivery"],
+ ["Road footwear (FBA)",24,"condition: wrong width in box"],
+ ["Apparel (seller-fulfilled)",19,"wrong size shipped"],
+ ["Workwear (seller-fulfilled)",15,"cancelled — oversell"],
+ ["Accessories (FBA)",11,"damaged packaging"],
+ ["All other groups",9,"mixed"]
+];
+function rate(bad,total){return total>0?100*bad/total:null;}
+function metricValue(id,s){
+ if(id==="odr")return rate(s.defectiveUnique,s.orders60);
+ if(id==="late")return rate(s.lateShip,s.mfnOrders30);
+ if(id==="cancel")return rate(s.cancels7,s.mfnOrders7);
+ if(id==="vtr")return rate(s.validTracking,s.mfnOrders30);
+ if(id==="otdr")return rate(s.onTimeDelivered,s.trackedDelivered);
+ return null;
+}
+function breach(m,v){return m.dir==="below"?v>=m.limit:v<=m.limit;}
+/* riskRatio: 1.0 = at the threshold. For "above" metrics compare the bad
+   rate (100-v) with the allowed bad rate (100-limit), so 96% VTR against a
+   95% floor reads 0.80, not 0.99. */
+function riskRatio(m,v){
+ if(v===null)return null;
+ return m.dir==="below"?v/m.limit:(100-v)/(100-m.limit);
+}
+function status(m,v){
+ if(v===null)return "grey";
+ if(breach(m,v))return "red";
+ return riskRatio(m,v)>=0.75?"amber":"green";
+}
+/* Headroom: how many MORE bad events (denominator fixed) before breach.
+   For "above" metrics: how many good events can turn bad. Negative = already breached by that many. */
+function headroom(m,badOrGood,total){
+ if(total<=0)return null;
+ if(m.dir==="below"){
+  var maxBad=Math.ceil(m.limit/100*total)-1; /* largest bad count still strictly below limit */
+  if(100*maxBad/total>=m.limit)maxBad--;
+  return maxBad-badOrGood;
+ }
+ var minGood=Math.floor(m.limit/100*total)+1; /* smallest good count strictly above limit */
+ if(100*minGood/total<=m.limit)minGood++;
+ return badOrGood-minGood;
+}
+function countsFor(id,s){
+ if(id==="odr")return [s.defectiveUnique,s.orders60];
+ if(id==="late")return [s.lateShip,s.mfnOrders30];
+ if(id==="cancel")return [s.cancels7,s.mfnOrders7];
+ if(id==="vtr")return [s.validTracking,s.mfnOrders30];
+ if(id==="otdr")return [s.onTimeDelivered,s.trackedDelivered];
+ return [0,0];
+}
+function evaluate(s){
+ return METRICS.map(function(m){
+  var v=metricValue(m.id,s),c=countsFor(m.id,s);
+  return {metric:m,value:v,status:status(m,v),risk:riskRatio(m,v),
+   headroom:headroom(m,c[0],c[1]),num:c[0],den:c[1],
+   distancePP:v===null?null:(m.dir==="below"?m.limit-v:v-m.limit)};
+ });
+}
+function earlyWarnings(s){
+ return evaluate(s).filter(function(e){return e.status!=="green";})
+  .sort(function(a,b){return b.risk-a.risk;});
+}
+function applyWhatIf(s,w){
+ var n=JSON.parse(JSON.stringify(s));
+ n.orders60+=w.orders;n.defectiveUnique+=w.defects;
+ n.mfnOrders30+=w.mfn;n.mfnOrders7+=w.mfn;
+ n.lateShip+=w.late;n.cancels7+=w.cancel;
+ n.validTracking+=w.mfn;n.trackedDelivered+=w.mfn;n.onTimeDelivered+=w.mfn;
+ return n;
+}
+function validateWhatIf(w){
+ var keys=["orders","defects","mfn","late","cancel"];
+ for(var i=0;i<keys.length;i++){
+  var v=w[keys[i]];
+  if(!isFinite(v)||v<0||Math.floor(v)!==v)return "“"+keys[i]+"” must be a whole number ≥ 0.";
+ }
+ if(w.defects>w.orders&&w.orders>0)return "Extra defective orders can't exceed extra orders in this what-if — defects come from orders.";
+ if(w.late>w.mfn)return "Extra late shipments can't exceed extra seller-fulfilled orders.";
+ if(w.cancel>w.mfn)return "Extra cancellations can't exceed extra seller-fulfilled orders.";
+ return null;
+}
+function appealScaffold(metricLabel,valueText,limitText){
+ return ["# Plan of action scaffold — "+metricLabel+" (SAMPLE / structure only)",
+ "",
+ "Current sample reading: "+valueText+" vs threshold "+limitText+" — verify the real figure in Seller Central (Performance → Account Health) before writing anything.",
+ "",
+ "## 1. Root cause (human writes this — what actually happened, with dates and order examples)",
+ "[ ] …",
+ "",
+ "## 2. Immediate corrective actions (what was fixed for affected orders/customers)",
+ "[ ] …",
+ "",
+ "## 3. Preventive actions (process change so it cannot recur — who owns it, from when)",
+ "[ ] …",
+ "",
+ "## 4. Evidence attached",
+ "[ ] Screenshots/exports named here, one line each",
+ "",
+ "Do not submit until every bracket is replaced with facts a person can defend.",
+ "Generated by System 30 prototype. Structure only; no root cause invented."].join("\n");
+}
+/*LOGIC_END*/
+var KEY="grivet-s30-v1",what={orders:0,defects:0,mfn:0,late:0,cancel:0};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+function fmt(v){return v===null?"—":v.toFixed(2)+"%";}
+function load(){try{var w=JSON.parse(localStorage.getItem(KEY));if(w&&!validateWhatIf(w))what=w;}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(what));}catch(e){}}
+function cardsHTML(evals){
+ return evals.map(function(e){
+  var m=e.metric,dirTxt=m.dir==="below"?"must stay below ":"must stay above ";
+  var head=e.headroom===null?"":e.headroom>=0
+   ?e.headroom+" more bad event(s) of headroom"
+   :"breached by "+Math.abs(e.headroom)+" event(s)";
+  return '<div class="card '+(e.status==="amber"?"warn":e.status==="red"?"bad":"good")+'">'
+   +'<div class="l">'+esc(m.label)+"<br>"+esc(m.window)+'</div>'
+   +'<div class="v">'+fmt(e.value)+'</div>'
+   +'<div class="l">'+dirTxt+m.limit+"% (verify in Seller Central)<br>"
+   +e.num.toLocaleString()+" / "+e.den.toLocaleString()+" sample · "+head
+   +' <span class="pill '+e.status+'">'+e.status.toUpperCase()+"</span></div>"
+   +'<div class="bar" style="margin-top:8px"><i style="width:'+Math.min(100,Math.round(100*(e.risk||0)))+'%"></i></div>'
+   +'<div class="l">distance to threshold: '+(e.distancePP===null?"—":e.distancePP.toFixed(2)+" pts")+"</div></div>";
+ }).join("");
+}
+function render(){
+ var evals=evaluate(SAMPLE);
+ $("cards").innerHTML=cardsHTML(evals);
+ var warn=earlyWarnings(SAMPLE);
+ $("warn").innerHTML=warn.length
+  ?'<div class="note"><strong>Early-warning ranking (closest to breach first):</strong> '
+   +warn.map(function(e){return esc(e.metric.label)+" ("+fmt(e.value)+", "+Math.round(100*e.risk)+"% of the way to its threshold)";}).join(" · ")
+   +". Amber here means within 25% of the threshold — this tool's warning band, not Amazon's.</div>"
+  :'<div class="note">No metric within 25% of its threshold in the sample.</div>';
+ var odr=evals[0];
+ $("math").innerHTML='<div class="tblwrap"><table><tr><th>Metric</th><th>Sample math</th><th class="n">Value</th><th>Threshold (verify)</th><th class="n">Headroom (events)</th></tr>'
+  +evals.map(function(e){return "<tr><td><strong>"+esc(e.metric.label)+"</strong><br><span class='small'>"+esc(e.metric.note)+"</span></td>"
+   +"<td>"+e.num.toLocaleString()+" ÷ "+e.den.toLocaleString()+"</td>"
+   +'<td class="n">'+fmt(e.value)+"</td><td>"+(e.metric.dir==="below"?"&lt; ":"&gt; ")+e.metric.limit+"%</td>"
+   +'<td class="n">'+e.headroom+"</td></tr>";}).join("")+"</table></div>"
+  +'<p class="small">Defect overlap, shown: '+SAMPLE.negFeedback+" negative feedback + "+SAMPLE.atoz+" A-to-Z + "
+  +SAMPLE.chargebacks+" chargebacks = "+(SAMPLE.negFeedback+SAMPLE.atoz+SAMPLE.chargebacks)
+  +" defect events, but only "+SAMPLE.defectiveUnique+" unique defective orders — ODR counts orders once. "
+  +"Sample ODR "+fmt(odr.value)+" leaves room for "+odr.headroom+" more defective orders in the 60-day window before reaching 1%.</p>";
+ var tot=PARETO.reduce(function(a,r){return a+r[1];},0);
+ $("pareto").innerHTML='<div class="tblwrap"><table><tr><th>Group (sample)</th><th class="n">Defective orders</th><th class="n">Share</th><th>Dominant reason (sample)</th></tr>'
+  +PARETO.map(function(r){return "<tr><td>"+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'
+   +Math.round(1000*r[1]/tot)/10+"%</td><td>"+esc(r[2])+"</td></tr>";}).join("")+"</table></div>";
+ var wEvals=evaluate(applyWhatIf(SAMPLE,what));
+ $("whatif").innerHTML='<div class="cards">'+cardsHTML(wEvals)+"</div>"
+  +'<p class="small">What-if assumes every extra seller-fulfilled order ships with valid tracking and arrives on time unless counted late/cancelled above.</p>';
+ $("wOrders").value=what.orders;$("wDefects").value=what.defects;$("wMfn").value=what.mfn;
+ $("wLate").value=what.late;$("wCancel").value=what.cancel;
+ var sel=$("appealMetric");
+ if(!sel.options.length)sel.innerHTML=METRICS.map(function(m){return '<option value="'+m.id+'">'+esc(m.label)+"</option>";}).join("");
+ var e=evals.filter(function(x){return x.metric.id===sel.value;})[0]||evals[0];
+ $("appealPreview").textContent=appealScaffold(e.metric.label,fmt(e.value),
+  (e.metric.dir==="below"?"below ":"above ")+e.metric.limit+"%");
+}
+function download(name,text){var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+$("applyWhat").addEventListener("click",function(){
+ var w={orders:+$("wOrders").value,defects:+$("wDefects").value,mfn:+$("wMfn").value,
+  late:+$("wLate").value,cancel:+$("wCancel").value};
+ var err=validateWhatIf(w);
+ if(err){$("msg").textContent="Refused: "+err;return;}
+ what=w;save();$("msg").textContent="What-if recomputed and saved in this browser.";render();});
+$("resetBtn").addEventListener("click",function(){what={orders:0,defects:0,mfn:0,late:0,cancel:0};save();$("msg").textContent="What-if reset to sample counts.";render();});
+$("appealMetric").addEventListener("change",render);
+$("dlAppeal").addEventListener("click",function(){download("appeal-scaffold-"+$("appealMetric").value+".md",$("appealPreview").textContent);});
+load();render();
+</script></body></html>

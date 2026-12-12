@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrier Rate Shopper — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:26px;font-weight:800;line-height:1.15}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:680px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.best td{background:#EAF4EE;font-weight:700}tr.late td{color:#6B7670}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.controls label.check{display:flex;gap:8px;align-items:center;font-size:16px;color:#1C2420;min-height:44px}
+.controls label.check input{width:24px;height:24px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 26 · Carrier Rate Shopper<span class="badge">SAMPLE RATES</span></h1>
+<p>Compare every carrier/service for a parcel and pick the cheapest one that still meets the delivery promise — not just the cheapest sticker. <strong>All rates below are invented sample tables, not real carrier rates.</strong> An AI layer extending the owner's own systems: it shops the rate card Grivet already negotiated, once that card is loaded.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Shop a parcel (sample rates)</h2>
+<div class="controls">
+<label>Destination ZIP<input id="zip" value="38103" maxlength="5" inputmode="numeric"></label>
+<label>Billable weight (lb)<input id="weight" type="number" min="0.1" step="0.1" value="4"></label>
+<label>Longest side (in)<input id="longest" type="number" min="1" step="1" value="16"></label>
+<label>Promise: deliver within (business days)<input id="promise" type="number" min="1" max="14" value="3"></label>
+<label class="check"><input type="checkbox" id="residential" checked> Residential address</label>
+<button id="shopBtn">Shop rates</button>
+<button id="exportBtn" class="secondary">Export comparison CSV</button>
+</div>
+<p class="small" id="msg">Zone is estimated from ZIP prefix against a sample Memphis-origin zone chart. Real zones, surcharges and service guarantees must be verified in each carrier account / Seller Central.</p>
+<div class="cards" id="cards"></div>
+<div id="verdict"></div>
+</section>
+<section>
+<h2>All options, cheapest first</h2>
+<p class="sub">Surcharges are itemized so a "cheap" base rate that loses on residential/rural fees is visible. Options that miss the promise stay listed, greyed, with the reason.</p>
+<div class="tblwrap"><table><thead><tr><th>Carrier / service (sample)</th><th class="n">Zone</th><th class="n">Transit (bus. days)</th><th class="n">Base</th><th class="n">Surcharges</th><th class="n">Total (sample $)</th><th>Meets promise?</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section>
+<h2>How the sample rate card works</h2>
+<div id="explainer"></div>
+<h3>Recent shops (this browser)</h3>
+<div id="history"></div>
+<button id="resetBtn" class="ghost">Clear shop history</button>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Carrier names are placeholders (Carrier A/B/C), every rate, zone and surcharge is invented and labeled SAMPLE, and no real carrier was quoted. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   ALL rates are SAMPLE placeholders, not real carrier pricing. */
+/* Sample zone chart from a Memphis origin, by first ZIP digit. */
+var ZONE_BY_FIRST_DIGIT={"0":7,"1":6,"2":5,"3":4,"4":4,"5":5,"6":3,"7":4,"8":6,"9":8};
+/* Sample rural / delivery-area ZIP prefixes (3-digit) that draw a surcharge. */
+var RURAL_PREFIXES=["386","387","388","389","724","725","726","727","728","729","737","738","739","790","791","792","793","794","795","796","797","798","799","833","834","835","836","838","889","890","893","894","897","898","979","980"];
+var SERVICES=[
+ {carrier:"Carrier A",service:"Ground",mult:1.0,transitByZone:{2:1,3:2,4:3,5:4,6:5,7:6,8:7}},
+ {carrier:"Carrier A",service:"2-Day",mult:1.9,transitByZone:{2:2,3:2,4:2,5:2,6:2,7:2,8:2}},
+ {carrier:"Carrier A",service:"Overnight",mult:3.4,transitByZone:{2:1,3:1,4:1,5:1,6:1,7:1,8:1}},
+ {carrier:"Carrier B",service:"Ground",mult:0.94,transitByZone:{2:2,3:2,4:3,5:4,6:5,7:6,8:8}},
+ {carrier:"Carrier B",service:"2-Day",mult:1.75,transitByZone:{2:2,3:2,4:2,5:2,6:2,7:2,8:2}},
+ {carrier:"Carrier C",service:"Economy Ground",mult:0.86,transitByZone:{2:2,3:3,4:4,5:5,6:6,7:7,8:9}},
+ {carrier:"Carrier C",service:"Priority",mult:1.6,transitByZone:{2:1,3:2,4:2,5:3,6:3,7:3,8:3}}
+];
+/* Sample base rate: zone base + per-lb over 1 lb. */
+var ZONE_BASE={2:6.10,3:6.85,4:7.60,5:8.55,6:9.70,7:11.05,8:12.80};
+var ZONE_PER_LB={2:0.42,3:0.51,4:0.63,5:0.78,6:0.96,7:1.18,8:1.45};
+var SURCHARGES={residential:3.85,rural:4.60,oversize:18.00}; /* SAMPLE $ */
+function zoneForZip(zip){
+  if(!/^\d{5}$/.test(String(zip||"")))return null;
+  if(String(zip).slice(0,3)==="381")return 2; /* sample local Memphis */
+  return ZONE_BY_FIRST_DIGIT[String(zip)[0]]||null;
+}
+function isRural(zip){return RURAL_PREFIXES.indexOf(String(zip).slice(0,3))>=0;}
+function quoteAll(input){
+  /* input: {zip, weightLb, longestIn, promiseDays, residential} */
+  var zone=zoneForZip(input.zip);
+  if(zone===null)return{error:"ZIP must be exactly 5 digits."};
+  if(!(input.weightLb>0)||input.weightLb>150)return{error:"Billable weight must be over 0 and at most 150 lb."};
+  if(!(input.longestIn>0)||input.longestIn>108)return{error:"Longest side must be 1–108 inches."};
+  if(!Number.isInteger(input.promiseDays)||input.promiseDays<1||input.promiseDays>14)
+    return{error:"Promise must be a whole number of business days, 1–14."};
+  var rural=isRural(input.zip), oversize=input.longestIn>48;
+  var billable=Math.ceil(input.weightLb-1e-9);
+  var options=SERVICES.map(function(s){
+    var base=(ZONE_BASE[zone]+ZONE_PER_LB[zone]*Math.max(0,billable-1))*s.mult;
+    var fees=[];
+    if(input.residential)fees.push({name:"Residential (sample)",amount:SURCHARGES.residential});
+    if(rural)fees.push({name:"Rural / delivery-area (sample)",amount:SURCHARGES.rural});
+    if(oversize)fees.push({name:"Oversize >48in (sample)",amount:SURCHARGES.oversize});
+    var feeTotal=fees.reduce(function(a,f){return a+f.amount;},0);
+    var transit=s.transitByZone[zone];
+    return{carrier:s.carrier,service:s.service,zone:zone,transitDays:transit,
+      base:base,fees:fees,feeTotal:feeTotal,total:base+feeTotal,
+      meetsPromise:transit<=input.promiseDays};
+  }).sort(function(a,b){return a.total-b.total;});
+  var meeting=options.filter(function(o){return o.meetsPromise;});
+  var pick=meeting[0]||null;
+  var cheapestOverall=options[0]||null;
+  return{zone:zone,rural:rural,oversize:oversize,billableLb:billable,options:options,pick:pick,
+    cheapestOverall:cheapestOverall,
+    promisePremium:pick&&cheapestOverall?pick.total-cheapestOverall.total:0};
+}
+function csvEscape(v){var s=String(v===null||v===undefined?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+/*LOGIC_END*/
+var KEY="grivet-rate-shopper-v1";
+var shopHistory=[];
+try{shopHistory=JSON.parse(localStorage.getItem(KEY))||[];}catch(e){shopHistory=[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(shopHistory.slice(0,20)));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function $(id){return document.getElementById(id);}
+function money(n){return "$"+n.toFixed(2);}
+var lastQuote=null,lastInput=null;
+function renderHistory(){
+  $("history").innerHTML=shopHistory.length?'<div class="tblwrap"><table><thead><tr><th>ZIP</th><th class="n">Lb</th><th class="n">Promise</th><th>Pick (sample)</th><th class="n">Total</th></tr></thead><tbody>'+
+    shopHistory.map(function(h){return "<tr><td>"+esc(h.zip)+'</td><td class="n">'+h.weight+'</td><td class="n">'+h.promise+"d</td><td>"+esc(h.pick)+'</td><td class="n">'+money(h.total)+"</td></tr>";}).join("")+"</tbody></table></div>"
+    :'<p class="small">No shops yet in this browser.</p>';
+}
+function shop(record){
+  var input={zip:$("zip").value.trim(),weightLb:Number($("weight").value),
+    longestIn:Number($("longest").value),promiseDays:Number($("promise").value),
+    residential:$("residential").checked};
+  var q=quoteAll(input);
+  if(q.error){$("msg").innerHTML='<span class="err">Refused: '+esc(q.error)+"</span>";return null;}
+  lastQuote=q;lastInput=input;
+  $("cards").innerHTML=
+    '<div class="card"><div class="v">Zone '+q.zone+'</div><div class="l">sample zone from Memphis · '+q.billableLb+' billable lb</div></div>'+
+    (q.pick?'<div class="card good"><div class="v">'+esc(q.pick.carrier)+" "+esc(q.pick.service)+'</div><div class="l">cheapest that meets the '+input.promiseDays+'-day promise · '+q.pick.transitDays+' bus. days</div></div>'+
+    '<div class="card"><div class="v">'+money(q.pick.total)+'</div><div class="l">sample total incl. '+money(q.pick.feeTotal)+' surcharges</div></div>'
+    :'<div class="card bad"><div class="v">No option</div><div class="l">nothing meets a '+input.promiseDays+'-day promise to zone '+q.zone+' — promise or ship-from must change</div></div>')+
+    '<div class="card '+(q.rural||q.oversize?"warn":"")+'"><div class="v">'+(q.rural?"Rural":q.oversize?"Oversize":"Standard")+'</div><div class="l">'+(q.rural?"delivery-area surcharge applies (sample list)":q.oversize?"longest side over 48 in — oversize fee (sample)":"no rural/oversize flags")+'</div></div>';
+  $("verdict").innerHTML=q.pick?'<div class="note"><strong>Pick: '+esc(q.pick.carrier)+" "+esc(q.pick.service)+" at "+money(q.pick.total)+" (sample).</strong> "+
+    (q.promisePremium>0.005?"The absolute cheapest option ("+esc(q.cheapestOverall.carrier)+" "+esc(q.cheapestOverall.service)+", "+money(q.cheapestOverall.total)+") arrives in "+q.cheapestOverall.transitDays+" days and would break the promise — keeping the promise costs "+money(q.promisePremium)+" more on this parcel."
+      :"It is also the cheapest option overall — no promise premium on this parcel.")+
+    (input.residential?" Residential surcharge is in every total; a store-pickup or commercial address would drop it.":"")+"</div>"
+    :'<div class="note"><strong>No service meets this promise.</strong> Options below show the fastest available; the fix is an earlier cutoff, a closer ship-from (one of the 8 stores), or a longer promise on that channel — not quietly shipping late.</div>';
+  $("rows").innerHTML=q.options.map(function(o){
+    var isPick=q.pick&&o===q.pick;
+    return '<tr class="'+(isPick?"best":o.meetsPromise?"":"late")+'"><td>'+esc(o.carrier)+" — "+esc(o.service)+(isPick?' <span class="pill green">pick</span>':"")+'</td><td class="n">'+o.zone+'</td><td class="n">'+o.transitDays+'</td><td class="n">'+money(o.base)+'</td><td class="n">'+(o.fees.length?o.fees.map(function(f){return esc(f.name.split(" (")[0])+" "+money(f.amount);}).join("<br>"):"—")+'</td><td class="n">'+money(o.total)+"</td><td>"+(o.meetsPromise?'<span class="pill green">yes</span>':'<span class="pill red">misses by '+(o.transitDays-input.promiseDays)+"d</span>")+"</td></tr>";
+  }).join("");
+  $("msg").textContent="Sample rates only — verify zones, surcharges and guarantees in each carrier account / Seller Central before shipping on these numbers.";
+  if(record&&q.pick){shopHistory.unshift({zip:input.zip,weight:q.billableLb,promise:input.promiseDays,
+    pick:q.pick.carrier+" "+q.pick.service,total:q.pick.total});save();renderHistory();}
+  return q;
+}
+$("explainer").innerHTML='<p class="sub">Base = (zone base + per-lb over 1 lb) × service multiplier, then sample surcharges: residential '+money(SURCHARGES.residential)+
+  ", rural/delivery-area "+money(SURCHARGES.rural)+", oversize (longest side &gt; 48 in) "+money(SURCHARGES.oversize)+
+  ". Transit days are sample business-day estimates by zone. The pick is always the cheapest option whose transit fits inside the promise — the same rule a pack station would apply automatically once Grivet's real negotiated rate cards replace these sample tables. FBA parcels are excluded: Amazon sets those terms (verify in Seller Central).</p>";
+$("shopBtn").onclick=function(){shop(true);};
+$("exportBtn").onclick=function(){
+  var q=lastQuote||shop(false);
+  if(!q)return;
+  var lines=["carrier,service,zone,transit_business_days,base_sample,surcharges_sample,total_sample,meets_promise"]
+    .concat(q.options.map(function(o){return [o.carrier,o.service,o.zone,o.transitDays,o.base.toFixed(2),o.feeTotal.toFixed(2),o.total.toFixed(2),o.meetsPromise?"yes":"no"].map(csvEscape).join(",");}));
+  lines.push("note,SAMPLE rates only - verify in carrier account / Seller Central");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download="rate-comparison-sample.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+};
+$("resetBtn").onclick=function(){shopHistory=[];save();renderHistory();};
+renderHistory();shop(false);
+</script>
+</body></html>

@@ -1,0 +1,186 @@
+SKU,Brand,Model,Size,Width,Color,Qty On Hand,Alloc Shopify,Alloc Amazon,Alloc eBay,Alloc Walmart,Alloc Store,Unit Cost,Retail,Last Received Date,Units Sold Last 30 Days,Units Sold Last 90 Days,Warehouse Qty,Store A Qty,Store B Qty,Store C Qty
+HOK-CLIFTON9-7M-1,Hoka,Clifton 9,7,M,"Black, White",4,1,1,0,0,0,82,145,2026-10-02,0,0,1,0,1,2
+HOK-CLIFTON9-7_5M-2,Hoka,Clifton 9,7.5,M,"Black, White",3,1,1,0,0,0,82,145,2026-11-13,1,4,1,0,0,2
+HOK-CLIFTON9-8M-3,Hoka,Clifton 9,8,M,"Black, White",5,2,2,0,0,0,82,145,2026-09-22,5,15,2,1,1,1
+HOK-CLIFTON9-8_5M-4,Hoka,Clifton 9,8.5,M,"Black, White",9,3,3,0,1,0,82,145,2026-11-15,8,26,4,2,2,1
+HOK-CLIFTON9-9M-5,Hoka,Clifton 9,9,M,"Black, White",12,4,4,0,1,2,82,145,2026-11-16,8,24,3,0,7,2
+HOK-CLIFTON9-9_5M-6,Hoka,Clifton 9,9.5,M,"Black, White",4,1,1,0,0,0,82,145,2026-10-26,10,33,2,1,1,0
+HOK-CLIFTON9-10M-7,Hoka,Clifton 9,10,M,"Black, White",8,3,3,0,1,0,82,145,2026-10-01,10,32,2,0,5,1
+HOK-CLIFTON9-10_5M-8,Hoka,Clifton 9,10.5,M,"Black, White",7,2,2,0,1,0,82,145,2026-11-13,9,29,3,2,1,1
+HOK-CLIFTON9-11M-9,Hoka,Clifton 9,11,M,"Black, White",12,4,4,0,1,2,82,145,2026-10-26,7,22,6,3,2,1
+HOK-CLIFTON9-11_5M-10,Hoka,Clifton 9,11.5,M,"Black, White",12,4,4,0,1,2,82,145,2026-10-22,4,12,6,3,2,1
+HOK-CLIFTON9-12M-11,Hoka,Clifton 9,12,M,"Black, White",12,4,4,0,1,2,82,145,2026-09-25,7,24,6,3,2,1
+HOK-CLIFTON9-13M-12,Hoka,Clifton 9,13,M,"Black, White",4,1,1,0,0,0,82,145,2026-10-31,1,6,1,0,1,2
+HOK-CLIFTON9-14M-13,Hoka,Clifton 9,14,M,"Black, White",1,0,0,0,0,0,82,145,2026-10-05,0,2,0,0,0,1
+HOK-CLIFTON9-7M-14,Hoka,Clifton 9,7,M,Dune / Oxford Tan,4,1,1,0,0,0,82,145,2026-09-18,2,7,1,0,1,2
+HOK-CLIFTON9-7_5M-15,Hoka,Clifton 9,7.5,M,Dune / Oxford Tan,4,1,1,0,0,0,82,145,2026-10-18,1,4,1,0,1,2
+HOK-CLIFTON9-8M-16,Hoka,Clifton 9,8,M,Dune / Oxford Tan,12,4,4,0,1,2,82,145,2026-09-29,9,29,3,5,3,1
+HOK-CLIFTON9-8_5M-17,Hoka,Clifton 9,8.5,M,Dune / Oxford Tan,12,4,4,0,1,2,82,145,2026-11-16,8,25,3,5,3,1
+HOK-CLIFTON9-9M-18,Hoka,Clifton 9,9,M,Dune / Oxford Tan,10,4,4,0,1,1,82,145,2026-11-18,8,26,3,0,6,1
+HOK-CLIFTON9-9_5M-19,Hoka,Clifton 9,9.5,M,Dune / Oxford Tan,7,2,2,0,1,0,82,145,2026-09-24,3,11,1,3,2,1
+HOK-CLIFTON9-10M-20,Hoka,Clifton 9,10,M,Dune / Oxford Tan,6,2,2,0,1,0,82,145,2026-09-17,10,31,2,0,3,1
+HOK-CLIFTON9-10_5M-21,Hoka,Clifton 9,10.5,M,Dune / Oxford Tan,11,4,4,0,1,2,82,145,2026-10-17,5,15,2,5,3,1
+HOK-CLIFTON9-11M-22,Hoka,Clifton 9,11,M,Dune / Oxford Tan,4,1,1,0,0,0,82,145,2026-10-27,3,11,1,2,1,0
+HOK-CLIFTON9-11_5M-23,Hoka,Clifton 9,11.5,M,Dune / Oxford Tan,13,5,5,0,1,2,82,145,2026-10-07,7,24,3,6,3,1
+HOK-CLIFTON9-12M-24,Hoka,Clifton 9,12,M,Dune / Oxford Tan,13,5,5,0,1,2,82,145,2026-10-20,4,14,3,6,3,1
+HOK-CLIFTON9-13M-25,Hoka,Clifton 9,13,M,Dune / Oxford Tan,4,1,1,0,0,0,82,145,2026-10-14,1,3,1,0,1,2
+HOK-CLIFTON9-14M-26,Hoka,Clifton 9,14,M,Dune / Oxford Tan,2,0,0,0,0,0,82,145,2026-10-10,0,0,1,0,0,1
+HOK-BONDI8-72E-27,Hoka,Bondi 8,7,2E,Black / Black,2,0,0,0,0,0,96,165,2026-11-10,0,2,1,0,0,1
+HOK-BONDI8-7_52E-28,Hoka,Bondi 8,7.5,2E,Black / Black,4,1,1,0,0,0,96,165,2026-11-20,0,3,1,0,1,2
+HOK-BONDI8-82E-29,Hoka,Bondi 8,8,2E,Black / Black,5,2,2,0,0,0,96,165,2026-09-19,6,19,1,1,2,1
+HOK-BONDI8-8_52E-30,Hoka,Bondi 8,8.5,2E,Black / Black,4,1,1,0,0,0,96,165,2026-11-18,10,33,1,2,0,1
+HOK-BONDI8-92E-31,Hoka,Bondi 8,9,2E,Black / Black,8,3,3,0,1,0,96,165,2026-10-29,7,23,2,1,4,1
+HOK-BONDI8-9_52E-32,Hoka,Bondi 8,9.5,2E,Black / Black,8,3,3,0,1,0,96,165,2026-11-01,6,18,2,1,4,1
+HOK-BONDI8-102E-33,Hoka,Bondi 8,10,2E,Black / Black,8,3,3,0,1,0,96,165,2026-11-20,6,20,2,1,4,1
+HOK-BONDI8-10_52E-34,Hoka,Bondi 8,10.5,2E,Black / Black,12,4,4,0,1,2,96,165,2026-09-25,9,27,3,2,5,2
+HOK-BONDI8-112E-35,Hoka,Bondi 8,11,2E,Black / Black,6,2,2,0,1,0,96,165,2026-11-18,10,30,2,3,0,1
+HOK-BONDI8-11_52E-36,Hoka,Bondi 8,11.5,2E,Black / Black,13,5,5,0,1,2,96,165,2026-10-06,8,27,3,2,6,2
+HOK-BONDI8-122E-37,Hoka,Bondi 8,12,2E,Black / Black,7,2,2,0,1,0,96,165,2026-11-05,8,24,2,1,3,1
+HOK-BONDI8-132E-38,Hoka,Bondi 8,13,2E,Black / Black,4,1,1,0,0,0,96,165,2026-10-14,0,0,1,0,1,2
+HOK-BONDI8-142E-39,Hoka,Bondi 8,14,2E,Black / Black,4,1,1,0,0,0,96,165,2026-10-18,0,0,1,0,1,2
+BRO-GHOST15-7M-40,Brooks,Ghost 15,7,M,Peacoat / Pearl,4,1,1,0,0,0,74,140,2026-11-18,0,2,1,0,1,2
+BRO-GHOST15-7_5M-41,Brooks,Ghost 15,7.5,M,Peacoat / Pearl,1,0,0,0,0,0,74,140,2026-11-12,1,6,0,0,0,1
+BRO-GHOST15-8M-42,Brooks,Ghost 15,8,M,Peacoat / Pearl,12,4,4,0,1,2,74,140,2026-10-11,9,29,7,3,1,1
+BRO-GHOST15-8_5M-43,Brooks,Ghost 15,8.5,M,Peacoat / Pearl,9,3,3,0,1,0,74,140,2026-10-26,8,27,5,2,1,1
+BRO-GHOST15-9M-44,Brooks,Ghost 15,9,M,Peacoat / Pearl,4,1,1,0,0,0,74,140,2026-09-29,6,20,1,0,2,1
+BRO-GHOST15-9_5M-45,Brooks,Ghost 15,9.5,M,Peacoat / Pearl,6,2,2,0,1,0,74,140,2026-09-17,10,33,3,1,1,1
+BRO-GHOST15-10M-46,Brooks,Ghost 15,10,M,Peacoat / Pearl,12,4,4,0,1,2,74,140,2026-09-17,4,15,3,0,7,2
+BRO-GHOST15-10_5M-47,Brooks,Ghost 15,10.5,M,Peacoat / Pearl,9,3,3,0,1,0,74,140,2026-11-03,8,24,5,2,1,1
+BRO-GHOST15-11M-48,Brooks,Ghost 15,11,M,Peacoat / Pearl,13,5,5,0,1,2,74,140,2026-10-19,5,18,8,3,1,1
+BRO-GHOST15-11_5M-49,Brooks,Ghost 15,11.5,M,Peacoat / Pearl,4,1,1,0,0,0,74,140,2026-10-08,6,20,2,1,1,0
+BRO-GHOST15-12M-50,Brooks,Ghost 15,12,M,Peacoat / Pearl,13,5,5,0,1,2,74,140,2026-10-03,5,17,8,3,1,1
+BRO-GHOST15-13M-51,Brooks,Ghost 15,13,M,Peacoat / Pearl,1,0,0,0,0,0,74,140,2026-09-23,1,6,0,0,0,1
+BRO-GHOST15-14M-52,Brooks,Ghost 15,14,M,Peacoat / Pearl,4,1,1,0,0,0,74,140,2026-10-02,2,7,1,0,1,2
+BRO-ADRENALI-72E-53,Brooks,Adrenaline GTS 23,7,2E,Alloy / White,1,1,1,0,1,0,78,140,2026-10-20,0,3,0,0,0,1
+BRO-ADRENALI-7_52E-54,Brooks,Adrenaline GTS 23,7.5,2E,Alloy / White,1,1,1,0,1,0,78,140,2026-09-06,0,0,0,0,0,1
+BRO-ADRENALI-82E-55,Brooks,Adrenaline GTS 23,8,2E,Alloy / White,3,1,1,0,0,0,78,140,2026-08-25,3,9,1,1,1,0
+BRO-ADRENALI-8_52E-56,Brooks,Adrenaline GTS 23,8.5,2E,Alloy / White,2,2,2,0,1,0,78,140,2026-10-20,5,15,1,1,0,0
+BRO-ADRENALI-92E-57,Brooks,Adrenaline GTS 23,9,2E,Alloy / White,6,2,2,0,1,0,78,140,2026-10-17,3,10,3,1,1,1
+BRO-ADRENALI-9_52E-58,Brooks,Adrenaline GTS 23,9.5,2E,Alloy / White,5,2,2,0,0,0,78,140,2026-10-08,7,23,2,1,1,1
+BRO-ADRENALI-102E-59,Brooks,Adrenaline GTS 23,10,2E,Alloy / White,4,1,1,0,0,0,78,140,2026-10-28,6,21,2,1,1,0
+BRO-ADRENALI-10_52E-60,Brooks,Adrenaline GTS 23,10.5,2E,Alloy / White,2,2,2,0,1,0,78,140,2026-11-04,5,18,1,1,0,0
+BRO-ADRENALI-112E-61,Brooks,Adrenaline GTS 23,11,2E,Alloy / White,1,1,1,0,1,0,78,140,2026-09-28,2,7,1,0,0,0
+BRO-ADRENALI-11_52E-62,Brooks,Adrenaline GTS 23,11.5,2E,Alloy / White,1,1,1,0,1,0,78,140,2026-09-06,2,6,1,0,0,0
+BRO-ADRENALI-122E-63,Brooks,Adrenaline GTS 23,12,2E,Alloy / White,6,2,2,0,1,0,78,140,2026-09-23,5,18,3,1,1,1
+BRO-ADRENALI-132E-64,Brooks,Adrenaline GTS 23,13,2E,Alloy / White,2,2,2,0,1,0,78,140,2026-08-18,0,3,1,0,0,1
+BRO-ADRENALI-142E-65,Brooks,Adrenaline GTS 23,14,2E,Alloy / White,3,1,1,0,0,0,78,140,2026-08-19,0,0,1,0,0,2
+NEW-FRESHFOA-7M-66,New Balance,Fresh Foam X 1080v13,7,M,Grey Matter,2,0,0,0,0,0,94,165,2026-09-26,1,5,1,0,0,1
+NEW-FRESHFOA-7_5M-67,New Balance,Fresh Foam X 1080v13,7.5,M,Grey Matter,3,1,1,0,0,0,94,165,2026-09-18,2,6,1,0,0,2
+NEW-FRESHFOA-8M-68,New Balance,Fresh Foam X 1080v13,8,M,Grey Matter,9,3,3,0,1,0,94,165,2026-09-17,10,32,2,4,2,1
+NEW-FRESHFOA-8_5M-69,New Balance,Fresh Foam X 1080v13,8.5,M,Grey Matter,4,1,1,0,0,0,94,165,2026-10-06,5,16,1,2,1,0
+NEW-FRESHFOA-9M-70,New Balance,Fresh Foam X 1080v13,9,M,Grey Matter,11,4,4,0,1,2,94,165,2026-10-27,9,29,2,5,3,1
+NEW-FRESHFOA-9_5M-71,New Balance,Fresh Foam X 1080v13,9.5,M,Grey Matter,13,5,5,0,1,2,94,165,2026-10-13,4,13,3,6,3,1
+NEW-FRESHFOA-10M-72,New Balance,Fresh Foam X 1080v13,10,M,Grey Matter,10,4,4,0,1,1,94,165,2026-09-16,8,24,2,5,2,1
+NEW-FRESHFOA-10_5M-73,New Balance,Fresh Foam X 1080v13,10.5,M,Grey Matter,13,5,5,0,1,2,94,165,2026-11-19,5,15,3,6,3,1
+NEW-FRESHFOA-11M-74,New Balance,Fresh Foam X 1080v13,11,M,Grey Matter,9,3,3,0,1,0,94,165,2026-11-17,8,27,2,4,2,1
+NEW-FRESHFOA-11_5M-75,New Balance,Fresh Foam X 1080v13,11.5,M,Grey Matter,9,3,3,0,1,0,94,165,2026-10-05,10,31,2,4,2,1
+NEW-FRESHFOA-12M-76,New Balance,Fresh Foam X 1080v13,12,M,Grey Matter,8,3,3,0,1,0,94,165,2026-10-26,9,30,2,3,2,1
+NEW-FRESHFOA-13M-77,New Balance,Fresh Foam X 1080v13,13,M,Grey Matter,1,0,0,0,0,0,94,165,2026-09-24,2,7,0,0,0,1
+NEW-FRESHFOA-14M-78,New Balance,Fresh Foam X 1080v13,14,M,Grey Matter,2,0,0,0,0,0,94,165,2026-10-21,2,6,1,0,0,1
+NEW-FRESHFOA-74E-79,New Balance,Fresh Foam 880v14,7,4E,Black / Sea Salt,4,1,1,1,0,0,80,140,2026-01-15,0,2,2,1,0,1
+NEW-FRESHFOA-7_54E-80,New Balance,Fresh Foam 880v14,7.5,4E,Black / Sea Salt,6,2,2,1,1,0,80,140,2026-01-23,1,5,3,1,1,1
+NEW-FRESHFOA-84E-81,New Balance,Fresh Foam 880v14,8,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-02-25,1,4,0,0,0,0
+NEW-FRESHFOA-8_54E-82,New Balance,Fresh Foam 880v14,8.5,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-03-11,0,0,0,0,0,0
+NEW-FRESHFOA-94E-83,New Balance,Fresh Foam 880v14,9,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-03-16,1,3,0,0,0,0
+NEW-FRESHFOA-9_54E-84,New Balance,Fresh Foam 880v14,9.5,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-05-25,0,3,0,0,0,0
+NEW-FRESHFOA-104E-85,New Balance,Fresh Foam 880v14,10,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-01-16,0,3,0,0,0,0
+NEW-FRESHFOA-10_54E-86,New Balance,Fresh Foam 880v14,10.5,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-01-23,0,0,0,0,0,0
+NEW-FRESHFOA-114E-87,New Balance,Fresh Foam 880v14,11,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-01-07,1,5,0,0,0,0
+NEW-FRESHFOA-11_54E-88,New Balance,Fresh Foam 880v14,11.5,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-05-04,0,0,0,0,0,0
+NEW-FRESHFOA-124E-89,New Balance,Fresh Foam 880v14,12,4E,Black / Sea Salt,0,0,0,0,0,0,80,140,2026-01-04,0,0,0,0,0,0
+NEW-FRESHFOA-134E-90,New Balance,Fresh Foam 880v14,13,4E,Black / Sea Salt,4,1,1,1,0,0,80,140,2026-05-16,1,6,2,1,0,1
+NEW-FRESHFOA-144E-91,New Balance,Fresh Foam 880v14,14,4E,Black / Sea Salt,7,2,2,1,1,0,80,140,2026-03-10,1,5,4,1,0,2
+SAU-RIDE17-7M-92,Saucony,Ride 17,7,M,Sage / Citron,3,1,1,0,0,0,76,140,2026-02-25,1,5,2,0,0,1
+SAU-RIDE17-7_5M-93,Saucony,Ride 17,7.5,M,Sage / Citron,3,1,1,0,0,0,76,140,2026-01-25,1,5,2,0,0,1
+SAU-RIDE17-8M-94,Saucony,Ride 17,8,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-03-13,0,1,0,0,0,0
+SAU-RIDE17-8_5M-95,Saucony,Ride 17,8.5,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-01-23,1,3,0,0,0,0
+SAU-RIDE17-9M-96,Saucony,Ride 17,9,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-05-02,0,3,0,0,0,0
+SAU-RIDE17-9_5M-97,Saucony,Ride 17,9.5,M,Sage / Citron,14,5,5,2,1,2,76,140,2026-05-12,0,3,8,1,1,4
+SAU-RIDE17-10M-98,Saucony,Ride 17,10,M,Sage / Citron,0,0,0,0,0,0,76,140,2025-11-14,1,3,0,0,0,0
+SAU-RIDE17-10_5M-99,Saucony,Ride 17,10.5,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-04-01,0,2,0,0,0,0
+SAU-RIDE17-11M-100,Saucony,Ride 17,11,M,Sage / Citron,12,4,4,2,1,2,76,140,2026-03-06,0,3,7,1,1,3
+SAU-RIDE17-11_5M-101,Saucony,Ride 17,11.5,M,Sage / Citron,17,6,6,2,1,2,76,140,2026-01-30,1,6,9,2,2,4
+SAU-RIDE17-12M-102,Saucony,Ride 17,12,M,Sage / Citron,0,0,0,0,0,0,76,140,2026-01-18,0,0,0,0,0,0
+SAU-RIDE17-13M-103,Saucony,Ride 17,13,M,Sage / Citron,2,0,0,0,0,0,76,140,2026-04-10,0,2,1,0,0,1
+SAU-RIDE17-14M-104,Saucony,Ride 17,14,M,Sage / Citron,4,1,1,1,0,0,76,140,2025-12-13,1,6,2,1,0,1
+SAU-TRIUMPH2-7M-105,Saucony,Triumph 21,7,M,Alloy / Carbon,3,1,1,0,0,0,88,160,2025-10-15,0,0,2,0,0,1
+SAU-TRIUMPH2-7_5M-106,Saucony,Triumph 21,7.5,M,Alloy / Carbon,2,0,0,0,0,0,88,160,2025-03-18,0,0,1,0,0,1
+SAU-TRIUMPH2-8M-107,Saucony,Triumph 21,8,M,Alloy / Carbon,5,2,2,1,0,0,88,160,2025-03-23,0,0,3,1,0,1
+SAU-TRIUMPH2-8_5M-108,Saucony,Triumph 21,8.5,M,Alloy / Carbon,4,1,1,1,0,0,88,160,2025-07-01,0,0,2,1,0,1
+SAU-TRIUMPH2-9M-109,Saucony,Triumph 21,9,M,Alloy / Carbon,10,4,4,2,1,1,88,160,2025-08-09,0,0,6,1,1,2
+SAU-TRIUMPH2-9_5M-110,Saucony,Triumph 21,9.5,M,Alloy / Carbon,10,4,4,2,1,1,88,160,2025-06-01,0,0,6,1,1,2
+SAU-TRIUMPH2-10M-111,Saucony,Triumph 21,10,M,Alloy / Carbon,5,2,2,1,0,0,88,160,2025-11-17,0,0,3,1,0,1
+SAU-TRIUMPH2-10_5M-112,Saucony,Triumph 21,10.5,M,Alloy / Carbon,7,2,2,1,1,0,88,160,2025-11-18,0,0,4,1,0,2
+SAU-TRIUMPH2-11M-113,Saucony,Triumph 21,11,M,Alloy / Carbon,8,3,3,1,1,0,88,160,2025-11-23,0,0,4,1,1,2
+SAU-TRIUMPH2-11_5M-114,Saucony,Triumph 21,11.5,M,Alloy / Carbon,4,1,1,1,0,0,88,160,2025-05-01,0,0,2,1,0,1
+SAU-TRIUMPH2-12M-115,Saucony,Triumph 21,12,M,Alloy / Carbon,2,0,0,0,0,0,88,160,2025-07-23,0,0,1,0,0,1
+SAU-TRIUMPH2-13M-116,Saucony,Triumph 21,13,M,Alloy / Carbon,6,2,2,1,1,0,88,160,2025-03-30,0,0,3,1,1,1
+SAU-TRIUMPH2-14M-117,Saucony,Triumph 21,14,M,Alloy / Carbon,2,0,0,0,0,0,88,160,2025-05-01,0,0,1,0,0,1
+ALT-TORIN7-7M-118,Altra,Torin 7,7,M,Navy / Coral,4,1,1,1,0,0,80,150,2026-03-19,0,3,2,1,0,1
+ALT-TORIN7-7_5M-119,Altra,Torin 7,7.5,M,Navy / Coral,2,0,0,0,0,0,80,150,2026-03-09,1,3,1,0,0,1
+ALT-TORIN7-8M-120,Altra,Torin 7,8,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-04-17,1,4,0,0,0,0
+ALT-TORIN7-8_5M-121,Altra,Torin 7,8.5,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-06-16,1,5,0,0,0,0
+ALT-TORIN7-9M-122,Altra,Torin 7,9,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-06-13,0,2,0,0,0,0
+ALT-TORIN7-9_5M-123,Altra,Torin 7,9.5,M,Navy / Coral,1,0,0,0,0,0,80,150,2025-12-28,1,3,1,0,0,0
+ALT-TORIN7-10M-124,Altra,Torin 7,10,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-01-09,0,2,0,0,0,0
+ALT-TORIN7-10_5M-125,Altra,Torin 7,10.5,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-03-06,1,5,0,0,0,0
+ALT-TORIN7-11M-126,Altra,Torin 7,11,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-01-30,0,2,0,0,0,0
+ALT-TORIN7-11_5M-127,Altra,Torin 7,11.5,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-06-04,0,3,0,0,0,0
+ALT-TORIN7-12M-128,Altra,Torin 7,12,M,Navy / Coral,0,0,0,0,0,0,80,150,2026-01-20,0,1,0,0,0,0
+ALT-TORIN7-13M-129,Altra,Torin 7,13,M,Navy / Coral,5,2,2,1,0,0,80,150,2026-01-27,0,3,3,1,0,1
+ALT-TORIN7-14M-130,Altra,Torin 7,14,M,Navy / Coral,6,2,2,1,1,0,80,150,2026-04-08,1,6,3,1,1,1
+ON-CLOUDSUR-7M-131,On,Cloudsurfer,7,M,Alloy / Glacier,4,1,1,0,0,0,92,160,2026-10-05,1,4,1,0,1,2
+ON-CLOUDSUR-7_5M-132,On,Cloudsurfer,7.5,M,Alloy / Glacier,4,1,1,0,0,0,92,160,2026-10-29,0,0,1,0,1,2
+ON-CLOUDSUR-8M-133,On,Cloudsurfer,8,M,Alloy / Glacier,9,3,3,0,1,0,92,160,2026-11-03,7,21,2,2,4,1
+ON-CLOUDSUR-8_5M-134,On,Cloudsurfer,8.5,M,Alloy / Glacier,13,5,5,0,1,2,92,160,2026-11-13,5,15,3,2,6,2
+ON-CLOUDSUR-9M-135,On,Cloudsurfer,9,M,Alloy / Glacier,5,2,2,0,0,0,92,160,2026-10-14,3,12,1,1,2,1
+ON-CLOUDSUR-9_5M-136,On,Cloudsurfer,9.5,M,Alloy / Glacier,10,4,4,0,1,1,92,160,2026-11-19,3,10,3,2,4,1
+ON-CLOUDSUR-10M-137,On,Cloudsurfer,10,M,Alloy / Glacier,5,2,2,0,0,0,92,160,2026-10-07,5,15,1,1,2,1
+ON-CLOUDSUR-10_5M-138,On,Cloudsurfer,10.5,M,Alloy / Glacier,4,1,1,0,0,0,92,160,2026-09-26,10,33,1,1,2,0
+ON-CLOUDSUR-11M-139,On,Cloudsurfer,11,M,Alloy / Glacier,6,2,2,0,1,0,92,160,2026-11-13,5,16,1,1,3,1
+ON-CLOUDSUR-11_5M-140,On,Cloudsurfer,11.5,M,Alloy / Glacier,5,2,2,0,0,0,92,160,2026-09-28,8,25,1,1,2,1
+ON-CLOUDSUR-12M-141,On,Cloudsurfer,12,M,Alloy / Glacier,7,2,2,0,1,0,92,160,2026-10-13,9,30,2,1,3,1
+ON-CLOUDSUR-13M-142,On,Cloudsurfer,13,M,Alloy / Glacier,3,1,1,0,0,0,92,160,2026-09-17,2,8,1,0,0,2
+ON-CLOUDSUR-14M-143,On,Cloudsurfer,14,M,Alloy / Glacier,2,0,0,0,0,0,92,160,2026-11-05,1,5,1,0,0,1
+OBO-SAWTOOTH-7M-144,Oboz,Sawtooth X Low,7,M,Charcoal / Gray,7,2,2,1,1,0,68,140,2025-05-08,0,0,4,1,0,2
+OBO-SAWTOOTH-7_5M-145,Oboz,Sawtooth X Low,7.5,M,Charcoal / Gray,6,2,2,1,1,0,68,140,2025-11-25,0,0,3,1,1,1
+OBO-SAWTOOTH-8M-146,Oboz,Sawtooth X Low,8,M,Charcoal / Gray,8,3,3,1,1,0,68,140,2025-03-25,0,0,4,1,1,2
+OBO-SAWTOOTH-8_5M-147,Oboz,Sawtooth X Low,8.5,M,Charcoal / Gray,4,1,1,1,0,0,68,140,2025-10-02,0,0,2,1,0,1
+OBO-SAWTOOTH-9M-148,Oboz,Sawtooth X Low,9,M,Charcoal / Gray,10,4,4,2,1,1,68,140,2025-09-28,0,0,6,1,1,2
+OBO-SAWTOOTH-9_5M-149,Oboz,Sawtooth X Low,9.5,M,Charcoal / Gray,8,3,3,1,1,0,68,140,2025-06-12,0,0,4,1,1,2
+OBO-SAWTOOTH-10M-150,Oboz,Sawtooth X Low,10,M,Charcoal / Gray,10,4,4,2,1,1,68,140,2025-09-24,0,0,6,1,1,2
+OBO-SAWTOOTH-10_5M-151,Oboz,Sawtooth X Low,10.5,M,Charcoal / Gray,6,2,2,1,1,0,68,140,2025-11-18,0,0,3,1,1,1
+OBO-SAWTOOTH-11M-152,Oboz,Sawtooth X Low,11,M,Charcoal / Gray,8,3,3,1,1,0,68,140,2025-04-03,0,0,4,1,1,2
+OBO-SAWTOOTH-11_5M-153,Oboz,Sawtooth X Low,11.5,M,Charcoal / Gray,8,3,3,1,1,0,68,140,2025-05-07,0,0,4,1,1,2
+OBO-SAWTOOTH-12M-154,Oboz,Sawtooth X Low,12,M,Charcoal / Gray,9,3,3,1,1,0,68,140,2025-08-11,0,0,5,1,1,2
+OBO-SAWTOOTH-13M-155,Oboz,Sawtooth X Low,13,M,Charcoal / Gray,2,0,0,0,0,0,68,140,2025-03-24,0,0,1,0,0,1
+OBO-SAWTOOTH-14M-156,Oboz,Sawtooth X Low,14,M,Charcoal / Gray,4,1,1,1,0,0,68,140,2025-06-11,0,0,2,1,0,1
+HOK-ARAHI7-7B-157,Hoka,Arahi 7,7,B,Stardust / Cosmic Grey,3,1,1,0,0,0,84,145,2026-10-15,1,5,1,0,0,2
+HOK-ARAHI7-7_5B-158,Hoka,Arahi 7,7.5,B,Stardust / Cosmic Grey,1,1,1,0,1,0,84,145,2026-08-19,1,6,0,0,0,1
+HOK-ARAHI7-8B-159,Hoka,Arahi 7,8,B,Stardust / Cosmic Grey,1,1,1,0,1,0,84,145,2026-09-15,3,9,1,0,0,0
+HOK-ARAHI7-8_5B-160,Hoka,Arahi 7,8.5,B,Stardust / Cosmic Grey,5,2,2,0,0,0,84,145,2026-10-01,6,21,2,1,1,1
+HOK-ARAHI7-9B-161,Hoka,Arahi 7,9,B,Stardust / Cosmic Grey,2,2,2,0,1,0,84,145,2026-10-09,7,24,1,1,0,0
+HOK-ARAHI7-9_5B-162,Hoka,Arahi 7,9.5,B,Stardust / Cosmic Grey,4,1,1,0,0,0,84,145,2026-10-06,5,18,2,1,1,0
+HOK-ARAHI7-10B-163,Hoka,Arahi 7,10,B,Stardust / Cosmic Grey,2,2,2,0,1,0,84,145,2026-11-09,2,9,1,1,0,0
+HOK-ARAHI7-10_5B-164,Hoka,Arahi 7,10.5,B,Stardust / Cosmic Grey,3,1,1,0,0,0,84,145,2026-11-08,6,21,1,1,1,0
+HOK-ARAHI7-11B-165,Hoka,Arahi 7,11,B,Stardust / Cosmic Grey,6,2,2,0,1,0,84,145,2026-10-27,5,18,3,1,1,1
+HOK-ARAHI7-11_5B-166,Hoka,Arahi 7,11.5,B,Stardust / Cosmic Grey,4,1,1,0,0,0,84,145,2026-10-01,3,9,2,1,1,0
+HOK-ARAHI7-12B-167,Hoka,Arahi 7,12,B,Stardust / Cosmic Grey,2,2,2,0,1,0,84,145,2026-11-09,4,13,1,1,0,0
+HOK-ARAHI7-13B-168,Hoka,Arahi 7,13,B,Stardust / Cosmic Grey,1,1,1,0,1,0,84,145,2026-10-25,0,0,0,0,0,1
+HOK-ARAHI7-14B-169,Hoka,Arahi 7,14,B,Stardust / Cosmic Grey,3,1,1,0,0,0,84,145,2026-09-01,0,1,1,0,0,2
+BRO-GLYCERIN-7M-170,Brooks,Glycerin 21,7,M,White / Grey,3,1,1,0,0,0,90,160,2026-11-04,1,6,1,0,0,2
+BRO-GLYCERIN-7_5M-171,Brooks,Glycerin 21,7.5,M,White / Grey,3,1,1,0,0,0,90,160,2026-10-09,2,7,1,0,0,2
+BRO-GLYCERIN-8M-172,Brooks,Glycerin 21,8,M,White / Grey,4,1,1,0,0,0,90,160,2026-09-25,4,12,1,2,1,0
+BRO-GLYCERIN-8_5M-173,Brooks,Glycerin 21,8.5,M,White / Grey,13,5,5,0,1,2,90,160,2026-11-07,7,23,3,6,3,1
+BRO-GLYCERIN-9M-174,Brooks,Glycerin 21,9,M,White / Grey,13,5,5,0,1,2,90,160,2026-11-01,3,12,3,6,3,1
+BRO-GLYCERIN-9_5M-175,Brooks,Glycerin 21,9.5,M,White / Grey,5,2,2,0,0,0,90,160,2026-10-06,10,30,1,2,1,1
+BRO-GLYCERIN-10M-176,Brooks,Glycerin 21,10,M,White / Grey,4,1,1,0,0,0,90,160,2026-10-15,6,20,1,2,1,0
+BRO-GLYCERIN-10_5M-177,Brooks,Glycerin 21,10.5,M,White / Grey,9,3,3,0,1,0,90,160,2026-10-12,8,25,2,4,2,1
+BRO-GLYCERIN-11M-178,Brooks,Glycerin 21,11,M,White / Grey,5,2,2,0,0,0,90,160,2026-10-16,5,15,1,2,1,1
+BRO-GLYCERIN-11_5M-179,Brooks,Glycerin 21,11.5,M,White / Grey,13,5,5,0,1,2,90,160,2026-11-11,3,9,3,6,3,1
+BRO-GLYCERIN-12M-180,Brooks,Glycerin 21,12,M,White / Grey,10,4,4,0,1,1,90,160,2026-10-31,6,18,2,5,2,1
+BRO-GLYCERIN-13M-181,Brooks,Glycerin 21,13,M,White / Grey,2,0,0,0,0,0,90,160,2026-09-21,1,6,1,0,0,1
+BRO-GLYCERIN-14M-182,Brooks,Glycerin 21,14,M,White / Grey,3,1,1,0,0,0,90,160,2026-10-19,0,3,1,0,0,2
+SAMPLE-DATA-ERROR-NEGATIVE,Hoka,Clifton 9,10,M,"Black, White",-3,0,0,0,0,0,82,145,2026-11-01,2,6,0,0,0,0
+SAMPLE-NO-DATE,Brooks,Ghost 15,11,M,Peacoat / Pearl,7,3,3,0,1,0,74,140,,0,0,4,1,1,1
+SAMPLE-FRESH-NO-SALES,On,Cloudsurfer,9.5,M,Alloy / Glacier,12,5,5,0,1,1,92,160,2026-12-05,0,0,3,2,5,2

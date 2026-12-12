@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit &amp; Sizing Intake — Grivet Outdoors Warehouse Systems</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:80px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.tabs button[aria-selected=true]{background:#E86A2C}
+.checks label{font-weight:500;display:flex;gap:8px;align-items:flex-start}.checks input{width:auto;margin-top:6px}
+.rec{border:2px solid #14342B;border-radius:12px;padding:14px;margin:12px 0}.rec.top{border-color:#E86A2C;background:#FFF9F2}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}
+</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Fit &amp; Sizing Intake <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">A foot-scan-style intake that turns length, width, arch, volume, current shoe and fit issues into a size/width recommendation <b>per model</b> — every recommendation shows its evidence count, and models under the minimum evidence bar get <b>no recommendation at all</b>. All fit records are SAMPLE DATA.</p>
+<p class="banner" style="background:#EEF5F0;border-color:#14342B">Retail sizing help only — <b>not medical advice</b>. This tool does not diagnose foot conditions, prescribe orthotics, or replace a clinician. Pain, numbness, injury, diabetes-related foot concerns or a prescribed device: talk to a qualified medical professional; in store, staff can still help with shoe fit around that advice.</p>
+<div class="tabs" id="tabs">
+<button data-tab="intake" aria-selected="true">1 · Fit intake</button>
+<button data-tab="db" aria-selected="false">2 · Model fit database</button>
+<button data-tab="record" aria-selected="false">3 · Record a fit outcome</button>
+</div>
+
+<section class="card" id="tab-intake"><h2>Foot-scan-style questionnaire</h2>
+<p class="small">Measure standing, heel to longest toe, widest point across the forefoot. In store this mirrors the free foot scan; online, a ruler/wall measure works. Sample conversion chart — brand charts govern at go-live.</p>
+<div class="grid">
+<div><label>Sizing system</label><select id="fSystem"><option value="men">Men's US</option><option value="women">Women's US</option></select></div>
+<div><label>Foot length (mm)</label><input id="fLength" type="number" value="280" min="200" max="340" step="1"></div>
+<div><label>Foot width (mm)</label><input id="fWidth" type="number" value="108" min="70" max="140" step="1"></div>
+<div><label>Arch (self-described)</label><select id="fArch"><option value="low">Low / flat-feeling</option><option value="neutral" selected>Neutral</option><option value="high">High</option><option value="unknown">Not sure</option></select></div>
+<div><label>Foot volume (instep room)</label><select id="fVolume"><option value="low">Low — shoes feel loose over the top</option><option value="regular" selected>Regular</option><option value="high">High — tight over the top</option></select></div>
+<div><label>Current shoe (brand + model)</label><input id="fCurrent" value="Brooks Ghost 15 (sample)"></div>
+<div><label>Current size (US)</label><input id="fCurrentSize" type="number" value="10" min="4" max="18" step="0.5"></div>
+<div><label>Current width</label><select id="fCurrentWidth"><option value="B">B (narrow)</option><option value="D" selected>D (standard)</option><option value="2E">2E (wide)</option><option value="4E">4E (extra wide)</option><option value="unknown">Don't know</option></select></div>
+<div><label>Main use</label><select id="fUse"><option value="daily">Daily training</option><option value="long">Long runs / marathon build</option><option value="race">Race day</option><option value="walk">Walking / all day on feet</option></select></div>
+<div><label>Socks / insert worn</label><select id="fSock"><option value="thin">Thin running sock</option><option value="regular" selected>Regular sock</option><option value="thick">Thick sock or cushioned insert</option></select></div>
+</div>
+<h3>Fit issues in the current shoe (tick any)</h3>
+<div class="grid checks" id="fIssues">
+<label><input type="checkbox" value="toe-pinch"> Toes pinched / squeezed</label>
+<label><input type="checkbox" value="toe-hit"> Toes hit the front</label>
+<label><input type="checkbox" value="heel-slip"> Heel slips</label>
+<label><input type="checkbox" value="midfoot-tight"> Tight over midfoot/instep</label>
+<label><input type="checkbox" value="midfoot-loose"> Loose / sloppy midfoot</label>
+<label><input type="checkbox" value="hot-spots"> Hot spots / blisters</label>
+<label><input type="checkbox" value="black-toenails"> Black toenails after long runs</label>
+<label><input type="checkbox" value="none"> No issues — just replacing</label>
+</div>
+<p><button class="orange" id="runFit">Get per-model recommendations</button>
+<button class="ghost" id="saveIntake">Save intake locally</button> <span id="intakeMsg" class="small"></span></p>
+<div id="fitOut"></div>
+<h3>Saved intakes (this browser)</h3><div id="savedIntakes" class="small">None yet.</div>
+</section>
+
+<section class="card" id="tab-db" hidden><h2>Model fit database (SAMPLE evidence)</h2>
+<p class="small">Each model carries sample fit-outcome records: how often it ran small / true / large, and how often width was the complaint. <b>Minimum evidence: <span id="minN"></span> records.</b> Under that bar the verdict is “insufficient evidence” and the intake refuses to recommend that model — a confident guess on 8 records is how returns happen.</p>
+<div class="tblwrap"><table id="dbTable"><thead><tr><th>Model</th><th>Evidence n</th><th>Runs small</th><th>True</th><th>Runs large</th><th>Width complaints</th><th>Widths offered (sample)</th><th>Fit character</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+<p class="small">Fit character tags (roomy toe box, snug heel, high volume…) are sample staff notes. At go-live these come from Grivet's scan/return/fit-outcome records per model, refreshed as outcomes are recorded in tab 3.</p>
+</section>
+
+<section class="card" id="tab-record" hidden><h2>Record a fit outcome — grow the evidence</h2>
+<p class="small">After a fitting or a return, log what actually happened. This is how a model crosses the evidence bar honestly instead of by assertion. Stored locally in this prototype.</p>
+<div class="grid">
+<div><label>Model</label><select id="rModel"></select></div>
+<div><label>Outcome</label><select id="rOutcome"><option value="small">Ran small — needed bigger</option><option value="true" selected>True to size — kept</option><option value="large">Ran large — needed smaller</option></select></div>
+<div><label>Width complaint?</label><select id="rWidth"><option value="no" selected>No</option><option value="narrow">Yes — too narrow</option><option value="wide">Yes — too wide</option></select></div>
+<div><label>How many outcomes</label><input id="rCount" type="number" value="1" min="1" max="500"></div>
+</div>
+<p><button id="addOutcome">Add outcome record(s)</button> <span id="recMsg" class="small"></span></p>
+<div id="recLog" class="small"></div>
+</section>
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample fit records, no real customers. Retail sizing help, not medical advice. Nothing leaves this browser.</footer>
+
+<script>
+"use strict";
+/* ---------- Pure logic (tested in Node) ---------- */
+var MIN_EVIDENCE=30;
+/* Sample model fit database. Counts are SAMPLE fit-outcome records. */
+var SAMPLE_MODELS=[
+ {id:"clifton9",name:"Hoka Clifton 9",n:142,small:54,true:74,large:14,widthComplaints:21,widths:["D","2E"],volume:"regular",arch:"neutral",tags:["cushioned","snug-heel"]},
+ {id:"ghost16",name:"Brooks Ghost 16",n:168,small:18,true:132,large:18,widthComplaints:9,widths:["B","D","2E","4E"],volume:"regular",arch:"neutral",tags:["roomy-toe-box"]},
+ {id:"torin7",name:"Altra Torin 7",n:96,small:10,true:58,large:28,widthComplaints:6,widths:["D","2E"],volume:"high",arch:"neutral",tags:["roomy-toe-box","wide-toe-box"]},
+ {id:"1080v13",name:"New Balance Fresh Foam X 1080v13",n:88,small:22,true:58,large:8,widthComplaints:27,widths:["B","D","2E","4E"],volume:"regular",arch:"neutral",tags:["snug-heel"]},
+ {id:"adrenaline23",name:"Brooks Adrenaline GTS 23",n:121,small:15,true:94,large:12,widthComplaints:11,widths:["B","D","2E","4E"],volume:"regular",arch:"low",tags:["support","snug-heel"]},
+ {id:"ride17",name:"Saucony Ride 17",n:11,small:5,true:5,large:1,widthComplaints:2,widths:["D","2E"],volume:"regular",arch:"neutral",tags:["cushioned"]},
+ {id:"kayano30",name:"ASICS Gel-Kayano 30",n:74,small:26,true:42,large:6,widthComplaints:18,widths:["D","2E"],volume:"low",arch:"low",tags:["support","snug-heel"]},
+ {id:"novablast4",name:"ASICS Novablast 4",n:57,small:8,true:33,large:16,widthComplaints:4,widths:["D"],volume:"high",arch:"neutral",tags:["roomy-toe-box","wide-toe-box"]},
+ {id:"newmodel",name:"Sample New Arrival X1",n:0,small:0,true:0,large:0,widthComplaints:0,widths:["D","2E"],volume:"regular",arch:"neutral",tags:[]}
+];
+function pctOf(part,total){return total?Math.round(part/total*100):0;}
+function modelVerdict(m){
+ var n=m?Number(m.n)||0:0;
+ var s={n:n,smallPct:pctOf(m?m.small:0,n),truePct:pctOf(m?m.true:0,n),largePct:pctOf(m?m.large:0,n),
+        widthPct:pctOf(m?m.widthComplaints:0,n),publishable:n>=MIN_EVIDENCE};
+ if(!s.publishable){s.verdict="insufficient-evidence";
+  s.label="Insufficient evidence ("+n+"/"+MIN_EVIDENCE+" records) — no recommendation made.";return s;}
+ if(s.smallPct>=30&&s.smallPct>=s.largePct+15)s.verdict="runs-small";
+ else if(s.largePct>=25&&s.largePct>=s.smallPct+10)s.verdict="runs-large";
+ else s.verdict="true-to-size";
+ s.label={"runs-small":"Runs small","runs-large":"Runs large","true-to-size":"True to size"}[s.verdict];
+ if(s.widthPct>=25)s.label+=" · runs narrow ("+s.widthPct+"% width complaints)";
+ return s;
+}
+function roundHalf(x){return Math.round(x*2)/2;}
+function fmtSize(s){var r=roundHalf(Number(s));return r%1===0?String(r):r.toFixed(1);}
+/* Sample foot-length conversion: men's US ≈ cm − 18, women's US ≈ cm − 17
+   (280mm → men's 10, women's 11). Brand charts differ; verify at go-live. */
+function lengthToSize(lengthMm,system){
+ var cm=Number(lengthMm)/10;
+ if(!isFinite(cm))return null;
+ return roundHalf(cm-(system==="women"?17:18));
+}
+function widthClass(lengthMm,widthMm){
+ var ratio=Number(widthMm)/Number(lengthMm);
+ if(!isFinite(ratio)||ratio<=0)return{cls:"unknown",ratio:0,label:"Unknown"};
+ /* Sample ratio bands for the intake demo; scanner/brand bands govern live. */
+ if(ratio<0.375)return{cls:"narrow",ratio:ratio,label:"Narrow",widthCode:"B"};
+ if(ratio<=0.405)return{cls:"regular",ratio:ratio,label:"Regular",widthCode:"D"};
+ if(ratio<=0.435)return{cls:"wide",ratio:ratio,label:"Wide",widthCode:"2E"};
+ return{cls:"extra-wide",ratio:ratio,label:"Extra wide",widthCode:"4E"};
+}
+function validateIntake(input){
+ var errors=[];input=input||{};
+ var L=Number(input.lengthMm),W=Number(input.widthMm);
+ if(!isFinite(L)||L<200||L>340)errors.push("Foot length must be 200–340 mm (measure heel to longest toe, standing).");
+ if(!isFinite(W)||W<70||W>140)errors.push("Foot width must be 70–140 mm (widest forefoot point).");
+ if(isFinite(L)&&isFinite(W)&&W>=L)errors.push("Width can't be as large as length — check the two measurements aren't swapped.");
+ if(input.currentSize!=null&&input.currentSize!==""&&(!isFinite(Number(input.currentSize))||Number(input.currentSize)<4||Number(input.currentSize)>18))
+  errors.push("Current size must be US 4–18 (half sizes fine).");
+ var issues=input.issues||[];
+ if(issues.indexOf("none")!==-1&&issues.length>1)errors.push("“No issues” is ticked alongside issues — untick one side so the advice isn't contradictory.");
+ return errors;
+}
+var WIDTH_ORDER=["B","D","2E","4E"];
+function nearestWidth(want,offered){
+ if(!offered||!offered.length)return null;
+ if(offered.indexOf(want)!==-1)return want;
+ var wi=WIDTH_ORDER.indexOf(want);
+ var best=null,bestDist=99;
+ offered.forEach(function(w){var d=Math.abs(WIDTH_ORDER.indexOf(w)-wi);
+  /* Prefer wider over narrower at equal distance: squeezing is the worse error. */
+  if(d<bestDist||(d===bestDist&&WIDTH_ORDER.indexOf(w)>WIDTH_ORDER.indexOf(best))){best=w;bestDist=d;}});
+ return best;
+}
+function recommendForModel(input,model){
+ var v=modelVerdict(model);
+ if(!v.publishable)return{model:model.name,refused:true,evidenceN:v.n,verdict:v.verdict,
+  reason:"Only "+v.n+" sample fit records (minimum "+MIN_EVIDENCE+"). Refusing to claim a size for this model until evidence exists — try it in store or pick a model with evidence."};
+ var base=lengthToSize(input.lengthMm,input.system);
+ var wc=widthClass(input.lengthMm,input.widthMm);
+ var size=base,reasons=[],score=50;
+ reasons.push("Measured length "+input.lengthMm+"mm → base US "+fmtSize(base)+" ("+(input.system==="women"?"women's":"men's")+" sample chart).");
+ if(v.verdict==="runs-small"){size+=0.5;reasons.push("Runs small in evidence ("+v.smallPct+"% needed bigger, n="+v.n+") → half size up.");}
+ else if(v.verdict==="runs-large"){size-=0.5;reasons.push("Runs large in evidence ("+v.largePct+"% needed smaller, n="+v.n+") → half size down.");}
+ else reasons.push("True to size in evidence ("+v.truePct+"% kept their usual size, n="+v.n+") → stay at measured size.");
+ /* Width: foot class first, then volume/arch/issue adjustments, then availability. */
+ var want=wc.widthCode||"D";
+ reasons.push("Width "+input.widthMm+"mm on "+input.lengthMm+"mm length = "+wc.label.toLowerCase()+" foot (ratio "+wc.ratio.toFixed(3)+") → start at "+want+".");
+ if(input.volume==="high"||input.arch==="high"){
+  var up=WIDTH_ORDER[Math.min(WIDTH_ORDER.length-1,WIDTH_ORDER.indexOf(want)+1)];
+  if(up!==want){reasons.push((input.volume==="high"?"High foot volume":"High arch")+" needs instep room → consider width "+up+" if "+want+" feels tight over the top.");}
+ }
+ if(input.volume==="low"&&wc.cls==="regular")reasons.push("Low volume: if the standard width feels sloppy, lace-lock first; a B width exists on some models below.");
+ var issues=input.issues||[];
+ if(issues.indexOf("toe-hit")!==-1||issues.indexOf("black-toenails")!==-1){
+  size+=0.5;reasons.push("Toes hitting/black toenails in the current shoe → extra half size of length for toe room (check lacing/heel hold too).");}
+ if(issues.indexOf("toe-pinch")!==-1){
+  if(model.tags.indexOf("wide-toe-box")!==-1||model.tags.indexOf("roomy-toe-box")!==-1){score+=14;reasons.push("Toe pinch reported and this model has a roomy toe box (sample staff note) — good match.");}
+  else{score-=8;reasons.push("Toe pinch reported; this model isn't noted for toe-box room — width matters more than length here.");}
+  if(want==="D")want="2E";
+ }
+ if(issues.indexOf("heel-slip")!==-1){
+  if(model.tags.indexOf("snug-heel")!==-1){score+=12;reasons.push("Heel slip reported and this model is noted for a snug heel — good match.");}
+  else score-=6;
+ }
+ if(issues.indexOf("midfoot-tight")!==-1){
+  if(model.volume==="high"){score+=10;reasons.push("Midfoot tightness reported; this model runs higher-volume.");}
+  else if(model.volume==="low"){score-=10;reasons.push("Midfoot tightness reported; this model runs low-volume — expect a squeeze.");}
+ }
+ if(issues.indexOf("midfoot-loose")!==-1){
+  if(model.volume==="low"){score+=10;reasons.push("Loose midfoot reported; this model's lower volume should hold better.");}
+  else if(model.volume==="high"){score-=8;reasons.push("Loose midfoot reported; this high-volume model may feel sloppy.");}
+ }
+ if(input.arch==="low"&&model.arch==="low"){score+=8;reasons.push("Low arch + support-character model (sample note). Retail fit match only — not a medical recommendation.");}
+ if(input.use==="long"&&issues.indexOf("hot-spots")!==-1)reasons.push("Hot spots on long runs: sock choice and lacing matter as much as size — flag for in-store check.");
+ if(input.sock==="thick")reasons.push("Thick sock/insert: try on with it; if between sizes, take the larger.");
+ var offered=nearestWidth(want,model.widths);
+ if(offered!==want){
+  score-=10;
+  reasons.push("Width "+want+" isn't offered in this model (sample: "+model.widths.join("/")+") → nearest is "+offered+
+   (WIDTH_ORDER.indexOf(offered)<WIDTH_ORDER.indexOf(want)?"; a half size up in length is the fallback if it squeezes.":"; expect extra room — lace-lock helps."));
+ }else score+=10;
+ if(v.widthPct>=25&&(wc.cls==="wide"||wc.cls==="extra-wide")){score-=8;
+  reasons.push("Caution: "+v.widthPct+"% width complaints (n="+v.n+") and you have a "+wc.label.toLowerCase()+" foot.");}
+ score+=Math.min(15,Math.round(v.n/12)); /* more evidence, more trust — capped */
+ var confidence=v.n>=120?"high":(v.n>=70?"medium":"low-medium");
+ return{model:model.name,refused:false,evidenceN:v.n,verdict:v.verdict,size:fmtSize(size),width:offered,wantedWidth:want,
+  score:score,confidence:confidence+" (evidence n="+v.n+")",reasons:reasons};
+}
+function recommendAll(input,models){
+ var errors=validateIntake(input);
+ if(errors.length)return{ok:false,errors:errors,recommendations:[],refused:[]};
+ var results=(models||[]).map(function(m){return recommendForModel(input,m);});
+ var recs=results.filter(function(r){return !r.refused;}).sort(function(a,b){return b.score-a.score||b.evidenceN-a.evidenceN;});
+ var refused=results.filter(function(r){return r.refused;});
+ var warnings=[];
+ var base=lengthToSize(input.lengthMm,input.system);
+ if(input.currentSize&&Math.abs(Number(input.currentSize)-base)>=1.5)
+  warnings.push("Current size US "+input.currentSize+" is 1.5+ sizes from the measured US "+fmtSize(base)+" — brands differ, but re-measure before trusting either number.");
+ return{ok:true,errors:[],baseSize:fmtSize(base),widthClass:widthClass(input.lengthMm,input.widthMm),
+  recommendations:recs,refused:refused,warnings:warnings};
+}
+function addOutcome(models,modelId,outcome,widthComplaint,count){
+ count=Math.max(1,Math.min(500,Math.floor(Number(count)||1)));
+ var m=null;(models||[]).forEach(function(x){if(x.id===modelId)m=x;});
+ if(!m)return null;
+ if(["small","true","large"].indexOf(outcome)===-1)outcome="true";
+ m.n+=count;m[outcome]+=count;
+ if(widthComplaint==="narrow"||widthComplaint==="wide")m.widthComplaints+=count;
+ return m;
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={MIN_EVIDENCE:MIN_EVIDENCE,SAMPLE_MODELS:SAMPLE_MODELS,
+ modelVerdict:modelVerdict,lengthToSize:lengthToSize,widthClass:widthClass,validateIntake:validateIntake,
+ nearestWidth:nearestWidth,recommendForModel:recommendForModel,recommendAll:recommendAll,addOutcome:addOutcome,fmtSize:fmtSize};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("tabs")){
+ var KEY="grivet-fit-sizing-intake-state-v1";
+ function fresh(){return{models:JSON.parse(JSON.stringify(SAMPLE_MODELS)),intakes:[],log:[]};}
+ var state;try{state=JSON.parse(localStorage.getItem(KEY))||null;}catch(e){state=null;}
+ if(!state||!state.models)state=fresh();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ document.getElementById("minN").textContent=MIN_EVIDENCE;
+ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.onclick=function(){
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+  ["intake","db","record"].forEach(function(t){document.getElementById("tab-"+t).hidden=t!==b.dataset.tab;});};});
+ function readInput(){
+  var issues=[];Array.prototype.forEach.call(document.querySelectorAll("#fIssues input:checked"),function(c){issues.push(c.value);});
+  return{system:document.getElementById("fSystem").value,lengthMm:Number(document.getElementById("fLength").value),
+   widthMm:Number(document.getElementById("fWidth").value),arch:document.getElementById("fArch").value,
+   volume:document.getElementById("fVolume").value,current:document.getElementById("fCurrent").value,
+   currentSize:document.getElementById("fCurrentSize").value,currentWidth:document.getElementById("fCurrentWidth").value,
+   use:document.getElementById("fUse").value,sock:document.getElementById("fSock").value,issues:issues};
+ }
+ function runFit(){
+  var input=readInput(),r=recommendAll(input,state.models),out=document.getElementById("fitOut");
+  if(!r.ok){out.innerHTML="<p class='fail'>Fix these first:</p><ul>"+r.errors.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ul>";return;}
+  out.innerHTML="<div class='banner'>Measured base: <b>US "+esc(r.baseSize)+"</b> · "+esc(r.widthClass.label)+" foot (width ratio "+r.widthClass.ratio.toFixed(3)+")"+
+   (input.current?" · current: "+esc(input.current)+" US "+esc(input.currentSize)+" "+esc(input.currentWidth):"")+"</div>"+
+   r.warnings.map(function(w){return "<p class='warn'>⚠ "+esc(w)+"</p>";}).join("")+
+   r.recommendations.map(function(rec,i){
+    return "<div class='rec"+(i===0?" top":"")+"'><h3>"+(i===0?"★ Top match — ":"")+esc(rec.model)+": <b>US "+esc(rec.size)+" · width "+esc(rec.width)+"</b></h3>"+
+     "<p class='small'>Verdict: "+esc(rec.verdict)+" · evidence n="+rec.evidenceN+" sample records · confidence "+esc(rec.confidence)+" · match score "+rec.score+"</p>"+
+     "<ul>"+rec.reasons.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul></div>";}).join("")+
+   (r.refused.length?"<h3>No recommendation — insufficient evidence</h3>"+r.refused.map(function(rec){
+     return "<p><span class='pill warn'>REFUSED</span> <b>"+esc(rec.model)+"</b> — "+esc(rec.reason)+"</p>";}).join(""):"")+
+   "<p class='small'>Retail sizing help from sample evidence — not medical advice. Try-on still wins: a thumb's width in front of the longest toe, no heel lift, no pinch.</p>";
+ }
+ document.getElementById("runFit").onclick=runFit;
+ document.getElementById("saveIntake").onclick=function(){
+  var input=readInput(),errors=validateIntake(input);
+  if(errors.length){document.getElementById("intakeMsg").textContent=errors[0];return;}
+  state.intakes.unshift({at:new Date().toISOString().slice(0,10),input:input});save();renderSaved();
+  document.getElementById("intakeMsg").textContent="Saved locally (sample).";};
+ function renderSaved(){
+  document.getElementById("savedIntakes").innerHTML=state.intakes.length?state.intakes.slice(0,8).map(function(s){
+   return "<p>"+esc(s.at)+" · "+esc(s.input.system)+" · "+s.input.lengthMm+"×"+s.input.widthMm+"mm · arch "+esc(s.input.arch)+
+    " · volume "+esc(s.input.volume)+" · issues: "+esc((s.input.issues||[]).join(", ")||"none ticked")+"</p>";}).join(""):"None yet.";}
+ function renderDb(){
+  document.querySelector("#dbTable tbody").innerHTML=state.models.map(function(m){var v=modelVerdict(m);
+   return "<tr><td><b>"+esc(m.name)+"</b></td><td>"+v.n+"</td><td>"+v.smallPct+"%</td><td>"+v.truePct+"%</td><td>"+v.largePct+"%</td><td>"+v.widthPct+"%</td>"+
+    "<td>"+esc(m.widths.join(" / "))+"</td><td>"+esc(m.volume)+" volume · "+esc(m.arch)+" arch"+(m.tags.length?" · "+esc(m.tags.join(", ")):"")+"</td>"+
+    "<td>"+(v.publishable?"<span class='pill'>"+esc(v.label)+"</span>":"<span class='pill warn'>"+esc(v.label)+"</span>")+"</td></tr>";}).join("");
+  var sel=document.getElementById("rModel"),keep=sel.value;
+  sel.innerHTML=state.models.map(function(m){return "<option value='"+esc(m.id)+"'>"+esc(m.name)+" (n="+m.n+")</option>";}).join("");
+  if(keep)sel.value=keep;
+  document.getElementById("recLog").innerHTML=state.log.length?"<h3>Outcome log (local)</h3>"+state.log.slice(0,10).map(function(x){return "<p>"+esc(x)+"</p>";}).join(""):"";
+  save();
+ }
+ document.getElementById("addOutcome").onclick=function(){
+  var m=addOutcome(state.models,document.getElementById("rModel").value,document.getElementById("rOutcome").value,
+   document.getElementById("rWidth").value,document.getElementById("rCount").value);
+  if(!m)return;var v=modelVerdict(m);
+  state.log.unshift(new Date().toISOString().slice(0,10)+" · "+m.name+" +"+document.getElementById("rCount").value+
+   " ("+document.getElementById("rOutcome").value+") → n="+m.n+" · "+v.label);
+  document.getElementById("recMsg").textContent=m.name+" now n="+m.n+" — "+v.label;
+  renderDb();runFit();};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();renderDb();renderSaved();runFit();};
+ renderDb();renderSaved();runFit();
+}
+</script></body></html>

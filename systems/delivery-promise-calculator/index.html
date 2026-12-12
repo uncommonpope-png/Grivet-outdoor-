@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Promise Calculator — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:24px;font-weight:800;line-height:1.15}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:680px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:180px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 27 · Delivery Promise Calculator<span class="badge">SAMPLE DATA</span></h1>
+<p>The same shoe, four storefronts, one warehouse. This checks whether the delivery promise on Shopify, Amazon, eBay and Walmart is a promise the warehouse cutoff and carrier transit can actually keep — before a customer holds Grivet to it. An AI layer extending the owner's own systems: it audits the promises already published.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>When does this order really arrive? (sample)</h2>
+<div class="controls">
+<label>Order date<input id="orderDate" type="date" value="2026-12-11"></label>
+<label>Order time (CT)<input id="orderTime" type="time" value="16:30"></label>
+<label>Destination zone (sample)<select id="zone"></select></label>
+<label>Service<select id="service"><option value="ground">Ground (sample transit)</option><option value="twoday">2-Day</option><option value="overnight">Overnight</option></select></label>
+<button id="calcBtn">Calculate</button>
+<button id="exportBtn" class="secondary">Export promise check CSV</button>
+</div>
+<p class="small" id="msg">Sample warehouse cutoff 3:00 PM CT, sample transit table, sample holiday list. Marketplace promise rules change — verify current handling/transit settings in Seller Central and each channel account.</p>
+<div class="cards" id="cards"></div>
+<div id="verdict"></div>
+</section>
+<section>
+<h2>Same item, four promises — consistency check</h2>
+<p class="sub">Sample published promises for one sample shoe at the zone above. A channel promising faster than cutoff + transit allows is flagged as late-promise risk; a channel promising much slower than the others is flagged as leaving sales on the table.</p>
+<div class="tblwrap"><table><thead><tr><th>Channel</th><th>Published promise (sample)</th><th>Promised by</th><th>Earliest feasible</th><th>Status</th></tr></thead><tbody id="channelRows"></tbody></table></div>
+<div id="consistency"></div>
+<h3>Edit a channel's published promise (business days, min–max)</h3>
+<div class="controls">
+<label>Channel<select id="editChannel"></select></label>
+<label>Min days<input id="editMin" type="number" min="1" max="14"></label>
+<label>Max days<input id="editMax" type="number" min="1" max="21"></label>
+<button id="savePromise" class="secondary">Save promise</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+</section>
+<section>
+<h2>Sample inputs behind the math</h2>
+<div id="inputs"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Cutoffs, transit days, holidays and channel promises are invented and labeled SAMPLE — verify real settings in Seller Central and each channel account. Nothing is connected or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   Dates handled as YYYY-MM-DD strings in UTC to avoid timezone drift. */
+var CUTOFF_HOUR=15; /* sample 3:00 PM CT warehouse cutoff */
+var TRANSIT={ /* sample business days by zone */
+ ground:{2:1,3:2,4:3,5:4,6:5,7:6,8:7},
+ twoday:{2:2,3:2,4:2,5:2,6:2,7:2,8:2},
+ overnight:{2:1,3:1,4:1,5:1,6:1,7:1,8:1}
+};
+var HOLIDAYS=["2026-12-24","2026-12-25","2026-12-31","2027-01-01","2027-01-18"]; /* SAMPLE list */
+var SEED_CHANNELS=[
+ {channel:"Shopify",minDays:3,maxDays:5,note:"Own store promise (sample)"},
+ {channel:"Amazon (seller-fulfilled)",minDays:2,maxDays:4,note:"Verify in Seller Central"},
+ {channel:"eBay",minDays:3,maxDays:6,note:"Verify in eBay account"},
+ {channel:"Walmart Marketplace",minDays:2,maxDays:3,note:"Verify in Walmart Seller Center"}
+];
+function parseDate(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||""));
+  if(!m)return null;
+  var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+  if(d.getUTCFullYear()!==+m[1]||d.getUTCMonth()!==+m[2]-1||d.getUTCDate()!==+m[3])return null;
+  return d;
+}
+function fmtDate(d){return d.toISOString().slice(0,10);}
+function isBusinessDay(dateStr,holidays){
+  var d=parseDate(dateStr);if(!d)return false;
+  var dow=d.getUTCDay();
+  return dow!==0&&dow!==6&&(holidays||HOLIDAYS).indexOf(dateStr)<0;
+}
+function nextBusinessDay(dateStr,holidays){
+  var d=parseDate(dateStr);
+  do{d.setUTCDate(d.getUTCDate()+1);}while(!isBusinessDay(fmtDate(d),holidays));
+  return fmtDate(d);
+}
+function addBusinessDays(dateStr,n,holidays){
+  var cur=dateStr;
+  for(var i=0;i<n;i++)cur=nextBusinessDay(cur,holidays);
+  return cur;
+}
+function businessDaysBetween(fromStr,toStr,holidays){
+  if(fromStr>=toStr)return 0;
+  var cur=fromStr,count=0,guard=0;
+  while(cur<toStr&&guard++<60){cur=nextBusinessDay(cur,holidays);if(cur<=toStr)count++;}
+  return count;
+}
+/* Ship day: order day if it is a business day and before cutoff, else next business day. */
+function shipDay(orderDate,orderHour,cutoffHour,holidays){
+  if(isBusinessDay(orderDate,holidays)&&orderHour<cutoffHour)return orderDate;
+  return nextBusinessDay(orderDate,holidays);
+}
+function promiseCheck(input,channels){
+  /* input: {orderDate, orderHour, zone, service} */
+  if(!parseDate(input.orderDate))return{error:"Order date must be a real calendar date."};
+  if(!(input.orderHour>=0&&input.orderHour<24))return{error:"Order time is invalid."};
+  if(!TRANSIT[input.service]||!TRANSIT[input.service][input.zone])
+    return{error:"Pick a zone 2–8 and a service."};
+  var ship=shipDay(input.orderDate,input.orderHour,CUTOFF_HOUR);
+  var transit=TRANSIT[input.service][input.zone];
+  var earliest=addBusinessDays(ship,transit);
+  var missedCutoff=ship!==input.orderDate;
+  var rows=channels.map(function(c){
+    var promisedBy=addBusinessDays(input.orderDate,c.maxDays);
+    var promisedFrom=addBusinessDays(input.orderDate,c.minDays);
+    var status,detail;
+    if(promisedBy<earliest){status="late-risk";
+      detail="Promises delivery by "+promisedBy+" but earliest feasible is "+earliest+" — this promise breaks.";}
+    else if(businessDaysBetween(earliest,promisedFrom)>=3){status="overly-slow";
+      detail="Earliest feasible "+earliest+" but promise starts "+promisedFrom+" — slower than needed, may cost sales.";}
+    else{status="ok";detail="Promise window contains the feasible delivery date.";}
+    return{channel:c.channel,minDays:c.minDays,maxDays:c.maxDays,note:c.note,
+      promisedFrom:promisedFrom,promisedBy:promisedBy,status:status,detail:detail};
+  });
+  var maxes=channels.map(function(c){return c.maxDays;});
+  var spread=Math.max.apply(null,maxes)-Math.min.apply(null,maxes);
+  return{shipDay:ship,transitDays:transit,earliestDelivery:earliest,missedCutoff:missedCutoff,
+    rows:rows,spreadDays:spread,
+    lateRisk:rows.filter(function(r){return r.status==="late-risk";}).length,
+    overlySlow:rows.filter(function(r){return r.status==="overly-slow";}).length};
+}
+function validatePromise(minDays,maxDays){
+  if(!Number.isInteger(minDays)||minDays<1||minDays>14)return "Min days must be a whole number 1–14.";
+  if(!Number.isInteger(maxDays)||maxDays<1||maxDays>21)return "Max days must be a whole number 1–21.";
+  if(maxDays<minDays)return "Max days cannot be less than min days — the promise window would be empty.";
+  return null;
+}
+function csvEscape(v){var s=String(v===null||v===undefined?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+/*LOGIC_END*/
+var KEY="grivet-promise-calc-v1";
+var channels;
+try{channels=JSON.parse(localStorage.getItem(KEY))||null;}catch(e){channels=null;}
+if(!channels||!channels.length)channels=JSON.parse(JSON.stringify(SEED_CHANNELS));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(channels));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function $(id){return document.getElementById(id);}
+function pretty(dateStr){
+  var d=parseDate(dateStr);
+  return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()]+" "+dateStr;
+}
+var last=null;
+function calc(){
+  var time=$("orderTime").value||"12:00";
+  var hour=Number(time.split(":")[0])+Number(time.split(":")[1]||0)/60;
+  var input={orderDate:$("orderDate").value,orderHour:hour,zone:Number($("zone").value),service:$("service").value};
+  var r=promiseCheck(input,channels);
+  if(r.error){$("msg").innerHTML='<span class="err">Refused: '+esc(r.error)+"</span>";return null;}
+  last={input:input,result:r};
+  $("cards").innerHTML=
+    '<div class="card '+(r.missedCutoff?"warn":"good")+'"><div class="v">'+pretty(r.shipDay)+'</div><div class="l">ship day '+(r.missedCutoff?"(missed 3 PM cutoff / non-business day — rolls forward)":"(before 3 PM cutoff)")+'</div></div>'+
+    '<div class="card"><div class="v">'+r.transitDays+' bus. days</div><div class="l">sample transit, zone '+input.zone+'</div></div>'+
+    '<div class="card"><div class="v">'+pretty(r.earliestDelivery)+'</div><div class="l">earliest feasible delivery</div></div>'+
+    '<div class="card '+(r.lateRisk?"bad":"good")+'"><div class="v">'+r.lateRisk+' / 4</div><div class="l">channels promising faster than feasible</div></div>';
+  $("verdict").innerHTML='<div class="note">'+(r.missedCutoff
+    ?"<strong>Cutoff matters:</strong> this order misses today's 3:00 PM sample cutoff (or lands on a weekend/holiday), so it ships "+pretty(r.shipDay)+" and cannot arrive before "+pretty(r.earliestDelivery)+". Any channel still promising from the order date is over-promising by a day."
+    :"<strong>Ships today</strong> ("+pretty(r.shipDay)+"), earliest delivery "+pretty(r.earliestDelivery)+".")+
+    " Weekends and sample holidays ("+HOLIDAYS.join(", ")+") never count as business days.</div>";
+  $("channelRows").innerHTML=r.rows.map(function(row){
+    var pill=row.status==="late-risk"?'<span class="pill red">late-promise risk</span>'
+      :row.status==="overly-slow"?'<span class="pill amber">overly slow</span>':'<span class="pill green">consistent</span>';
+    return "<tr><td><strong>"+esc(row.channel)+'</strong><br><span class="small">'+esc(row.note)+"</span></td><td>"+row.minDays+"–"+row.maxDays+" bus. days</td><td>"+pretty(row.promisedFrom)+" → "+pretty(row.promisedBy)+"</td><td>"+pretty(r.earliestDelivery)+"</td><td>"+pill+'<br><span class="small">'+esc(row.detail)+"</span></td></tr>";
+  }).join("");
+  $("consistency").innerHTML='<div class="note"><strong>Consistency:</strong> slowest vs fastest channel promise spread is '+r.spreadDays+
+    " business day(s) for the same item from the same warehouse. "+
+    (r.spreadDays>=3?"A spread that wide usually means one channel's settings were never updated after a cutoff or carrier change — customers comparison-shop and find the slow one."
+      :"That spread is reasonable channel variation.")+
+    (r.overlySlow?" "+r.overlySlow+" channel(s) promise notably slower than feasible.":"")+"</div>";
+  return r;
+}
+$("zone").innerHTML=[2,3,4,5,6,7,8].map(function(z){return '<option value="'+z+'"'+(z===5?" selected":"")+">Zone "+z+" (ground "+TRANSIT.ground[z]+"d sample)</option>";}).join("");
+$("editChannel").innerHTML=channels.map(function(c){return "<option>"+esc(c.channel)+"</option>";}).join("");
+function syncEdit(){var c=channels.filter(function(x){return x.channel===$("editChannel").value;})[0];
+  if(c){$("editMin").value=c.minDays;$("editMax").value=c.maxDays;}}
+$("editChannel").onchange=syncEdit;syncEdit();
+$("inputs").innerHTML='<p class="sub">Sample warehouse cutoff: <strong>3:00 PM CT</strong> (orders after cutoff or on weekends/holidays ship the next business day). '+
+  "Sample ground transit by zone: "+[2,3,4,5,6,7,8].map(function(z){return "zone "+z+" = "+TRANSIT.ground[z]+"d";}).join(", ")+
+  ". Sample holidays: "+HOLIDAYS.join(", ")+". FBA inventory follows Amazon's promise, not this calculator — this covers seller-fulfilled channels (verify in Seller Central / each account). Store pickup from the 8 locations is a separate, faster promise worth publishing where stock allows.</p>";
+$("calcBtn").onclick=calc;
+["orderDate","orderTime","zone","service"].forEach(function(id){$(id).onchange=calc;});
+$("savePromise").onclick=function(){
+  var min=Number($("editMin").value),max=Number($("editMax").value);
+  var err=validatePromise(min,max);
+  if(err){$("msg").innerHTML='<span class="err">Refused: '+esc(err)+"</span>";return;}
+  var c=channels.filter(function(x){return x.channel===$("editChannel").value;})[0];
+  c.minDays=min;c.maxDays=max;save();calc();
+  $("msg").innerHTML='<span class="ok">Promise updated for '+esc(c.channel)+" and re-checked.</span>";
+};
+$("exportBtn").onclick=function(){
+  var r=calc();if(!r)return;
+  var lines=["channel,promise_min_days,promise_max_days,promised_from,promised_by,earliest_feasible,status"]
+    .concat(r.rows.map(function(row){return [row.channel,row.minDays,row.maxDays,row.promisedFrom,row.promisedBy,r.earliestDelivery,row.status].map(csvEscape).join(",");}));
+  lines.push("note,SAMPLE cutoffs/transit/promises - verify in Seller Central and each channel account");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download="promise-consistency-sample.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+};
+$("resetBtn").onclick=function(){channels=JSON.parse(JSON.stringify(SEED_CHANNELS));save();
+  $("editChannel").innerHTML=channels.map(function(c){return "<option>"+esc(c.channel)+"</option>";}).join("");
+  syncEdit();calc();$("msg").textContent="Sample promises reset.";};
+calc();
+</script>
+</body></html>

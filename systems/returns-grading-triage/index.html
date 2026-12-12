@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Returns Grading Triage — Grivet Outdoors Warehouse Systems (SAMPLE)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:.2em 0;font-size:1.7rem}h2{font-size:1.3rem}h3{font-size:1.1rem}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.05em}
+main{max-width:1080px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea{width:100%;min-height:52px;font:inherit;padding:10px;border:2px solid #9aa79f;border-radius:10px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+button{min-height:54px;font:inherit;font-weight:750;padding:12px 20px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#14342B}button.orange{background:#E86A2C;border-color:#E86A2C}
+.tabs button[aria-selected=true]{background:#E86A2C;border-color:#E86A2C}
+.steps{display:flex;gap:8px;flex-wrap:wrap}.steps span{padding:8px 14px;border-radius:999px;background:#e9e4d8;font-weight:700}.steps span.on{background:#14342B;color:#fff}
+.warn{border-left:8px solid #B7791F;background:#FFF6E0;padding:12px 16px;border-radius:8px}
+.bad{border-left:8px solid #B3261E;background:#FDECEA;padding:12px 16px;border-radius:8px}
+.good{border-left:8px solid #1E7A46;background:#EAF6EF;padding:12px 16px;border-radius:8px}
+.grade{font-size:2.6rem;font-weight:900}.gA{color:#1E7A46}.gB{color:#14342B}.gC{color:#B7791F}.gD{color:#B3261E}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:22px;background:#e9e4d8;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:#1E7A46;transition:width .3s}
+.tree{list-style:none;padding:0}.tree li{border-left:4px solid #9aa79f;padding:8px 12px;margin:8px 0;background:#F7F5F0;border-radius:0 8px 8px 0}.tree li.hit{border-color:#E86A2C;background:#FFF3EA}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#F7F5F0;border-radius:12px;padding:14px;text-align:center}.stat b{font-size:1.9rem;display:block}
+.photo{border:2px dashed #9aa79f;border-radius:12px;padding:12px}.photo img{max-width:100%;max-height:220px;border-radius:8px;display:block;margin-top:8px}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.85rem;font-weight:750;color:#fff}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}
+small{color:#4c5a52}footer{padding:24px;text-align:center;color:#4c5a52}
+@media print{header .noprint,.tabs,.noprint,footer{display:none!important}body{background:#fff}.card{border:none}}
+
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}td,th{padding:8px 6px;font-size:15px}}
+</style></head><body>
+<header>
+<div class="noprint"><a href="../index.html">← All systems</a></div>
+<div>GRIVET OUTDOORS — Warehouse Systems</div>
+<h1>Returns Grading Triage</h1>
+<span class="badge">SAMPLE DATA</span>
+<p>Guided intake → grade A/B/C/D → route → refund math → evidence packet + eBay draft. Prototype only — nothing here contacts a customer or posts a listing.</p>
+</header>
+<main>
+<div class="card warn"><strong>⚠ Policy discrepancy found in research — surface it, don't hide it.</strong>
+<p>Grivet's refund-policy page says: <em>lifetime returns, unworn other than trying on, original box required, 15% restocking fee on all returns (unless defective or mispicked), $8.95 return label, after 30 days new items get store credit only, used items past 30 days not accepted.</em> Their FAQ has read differently (30-day returns “even if you've run in them”). This prototype encodes the <strong>policy page</strong>. Grivet must confirm which promise governs before go-live — see README.</p></div>
+
+<nav class="tabs noprint" aria-label="Views">
+<button id="tab-intake" aria-selected="true" onclick="showView('intake')">New intake</button>
+<button id="tab-queue" aria-selected="false" onclick="showView('queue')">Grader queue</button>
+<button id="tab-result" aria-selected="false" onclick="showView('result')">Result / evidence packet</button>
+<button id="tab-batch" aria-selected="false" onclick="showView('batch')">Batch intake</button>
+<button id="tab-stats" aria-selected="false" onclick="showView('stats')">Grader stats &amp; disposition</button>
+<button id="tab-aging" aria-selected="false" onclick="showView('aging')">Aging / SLA queue</button>
+</nav>
+
+<section id="view-intake" class="card">
+<h2>Guided intake</h2>
+<div class="steps" id="stepbar"></div>
+<div id="stepbody"></div>
+<div class="noprint">
+<button class="alt" id="btn-back" onclick="move(-1)">← Back</button>
+<button class="orange" id="btn-next" onclick="move(1)">Next →</button>
+</div>
+<p><small>Photos: previews use temporary object URLs and only file <em>names</em> are saved — image bytes are never put in localStorage (it would fill up and lose data). A live version needs real photo storage; see README.</small></p>
+</section>
+
+<section id="view-queue" class="card" hidden>
+<h2>Grader queue</h2>
+<div class="grid">
+<div><label for="f-grade">Filter by grade</label><select id="f-grade" onchange="renderQueue()"><option value="">All grades</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+<div><label for="f-route">Filter by route</label><select id="f-route" onchange="renderQueue()"><option value="">All routes</option><option value="restock">Restock as new</option><option value="ebay">eBay resale</option><option value="outlet">Outlet</option><option value="brand_claim">Brand / carrier claim</option><option value="liquidation">Liquidation / dispose</option></select></div>
+</div>
+<div id="queue"></div>
+<button class="alt noprint" onclick="resetSamples()">Reset to seeded SAMPLE returns</button>
+</section>
+
+<section id="view-result" class="card" hidden>
+<div id="result"><p>No intake submitted yet. Complete a new intake, or pick a return in the grader queue.</p></div>
+</section>
+
+<section id="view-batch" class="card" hidden>
+<h2>Batch intake <span class="badge">SAMPLE</span></h2>
+<p>Work a stack of returns one at a time: check the prefilled SAMPLE scan data, correct the condition answers to match the shoe in hand, grade it, and the next one loads. Each graded return joins the grader queue immediately.</p>
+<div id="batchbody"></div>
+</section>
+
+<section id="view-stats" class="card" hidden>
+<h2>Grader consistency <span class="badge">SAMPLE</span></h2>
+<p>Computed live from the queue below (seeded SAMPLE returns + anything you submit, confirm, or override). Agreement = a grader's decision (their confirm, or the grade they overrode to) still matching the return's final grade; a later override superseding theirs counts as disagreement. Initial-grader agreement compares the grade first assigned against the final grade.</p>
+<div id="graderstats"></div>
+<h2>Disposition routing &amp; sample value recovered</h2>
+<div id="disposition"></div>
+<p><small>Value-recovered assumptions are SAMPLE placeholders for Grivet's real recovery rates: restock-as-new = 100% of SAMPLE retail if resold at full price; eBay = the grade-based suggested price (B 70%, C 45% of SAMPLE retail); outlet = 50% of SAMPLE retail; liquidation = 10% of SAMPLE retail (the study puts bulk footwear recovery at roughly 8–15% of MSRP); brand/carrier claim = $0 counted until a claim is actually approved. All before fees, freight, labor, and the refund itself — this is gross recovery, not profit.</small></p>
+</section>
+<section id="view-aging" class="card" hidden>
+<h2>Returns aging / SLA queue <span class="badge">SAMPLE</span></h2>
+<p>Work this top-down: breached first, then due-soon. SAMPLE targets by route — restock 48h, eBay/outlet 72h, liquidation 96h, brand claim 120h from warehouse receipt to confirmed grade. Grivet must supply real targets. Photo-checklist gaps are flagged per grade (A needs outsole/upper/box/size-label; B and C need all five angles; D needs upper + size label for the claim packet); confirming a grade with missing photos now asks for an explicit override.</p>
+<div id="agingbody"></div>
+</section>
+</main>
+<footer>Prototype with SAMPLE data only. Not connected to Shopify, Amazon, eBay, Walmart, or any Grivet system. No customer is contacted and no listing is posted from this page.</footer>
+
+<script>
+"use strict";
+/*PURE-START*/
+/* ===== Pure rules engine — no DOM, no storage. Tested in Node. ===== */
+const RESTOCKING_RATE = 0.15;      // policy page: 15% on all returns unless defective/mispicked
+const LABEL_FEE = 8.95;            // policy page: $8.95 return label
+const WEAR_DEDUCTION_RATE = 0.20;  // SAMPLE placeholder only — policy says unworn-only; Grivet must supply the real wear schedule
+const EBAY_PRICE_PCT = { B: 0.70, C: 0.45 }; // SAMPLE suggested starting price as % of sample retail, by grade
+const THEIR_FAULT = ["wrong_item", "wrong_size_sent"];
+const NO_FEE_REASONS = ["wrong_item", "wrong_size_sent", "defective", "damaged_transit"];
+const REASON_LABELS = {
+  wrong_item: "Wrong item shipped (Grivet's fault)",
+  wrong_size_sent: "Wrong size sent (Grivet's fault)",
+  didnt_fit: "Didn't fit",
+  changed_mind: "Changed mind",
+  worn: "Worn / used",
+  defective: "Defective",
+  damaged_transit: "Damaged in transit"
+};
+function round2(n){ return Math.round((n + Number.EPSILON) * 100) / 100; }
+function money(n){ return "$" + round2(n).toFixed(2); }
+
+/* input: {reason, wornOutdoors, soleWear:none|light|heavy, odor, box:present_good|present_damaged|missing,
+           tagsPresent, dirt:none|light|heavy, daysSincePurchase, price}
+   returns {grade, route, flags[], reasons[], hygieneFlag, conflict, refund:{lines[],total,method,held}} */
+function gradeReturn(input){
+  const flags = [], reasons = [];
+  const worn = !!input.wornOutdoors || input.soleWear === "heavy" || input.reason === "worn";
+  const hygieneFlag = !!input.odor || input.dirt === "heavy";
+  const conflict = input.reason === "defective" && (input.wornOutdoors || input.soleWear === "heavy" || input.dirt === "heavy");
+  if (hygieneFlag) flags.push("HYGIENE: odor and/or heavy dirt — never restock as new; clean/inspect before any resale, disclose in listing.");
+  if (conflict) flags.push("CONFLICT: defective claim on a visibly worn shoe — hold for lead review; brand may reject the claim as wear, not defect. Photo evidence decides.");
+  if (input.box === "missing") flags.push("NO BOX: policy requires the original box — cannot grade A; grader review required, no extra fee is charged by this prototype (Grivet to confirm if one exists).");
+  if (input.box === "present_damaged") flags.push("Box damaged — cannot sell as new in that box.");
+  if (!input.tagsPresent) flags.push("Tags missing.");
+
+  let grade, route;
+  if (input.reason === "defective" || input.reason === "damaged_transit"){
+    grade = "D"; route = "brand_claim";
+    reasons.push(input.reason === "defective"
+      ? "Defective: not resellable — route to brand defect claim with photo evidence, not to stock."
+      : "Damaged in transit: not resellable as-is — route to carrier/brand claim with photo evidence.");
+  } else if (input.soleWear === "heavy" && (input.dirt === "heavy" || input.odor)){
+    grade = "D"; route = "liquidation";
+    reasons.push("Heavy sole wear plus hygiene issue — unsellable at item level; liquidation/dispose per Grivet's rules.");
+  } else if (!worn && input.soleWear === "none" && !input.odor && input.dirt === "none"
+             && input.box === "present_good" && input.tagsPresent){
+    grade = "A"; route = "restock";
+    reasons.push("Unworn, clean, no odor, tags on, box intact — resell as new. Restock fast while size/season still sell.");
+  } else if (!input.wornOutdoors && input.soleWear !== "heavy" && !input.odor && input.dirt !== "heavy"){
+    grade = "B"; route = "ebay";
+    reasons.push("Opened / light try-on only (box, tags, or light sole marks keep it from Grade A) — open-box resale, disclosed. Never mix back into new stock.");
+  } else {
+    grade = "C"; route = "ebay";
+    reasons.push("Visibly worn but sellable — eBay resale with honest condition notes and flaw photos (Grivet's proven USED / GENTLY_USED lane).");
+  }
+  if (hygieneFlag && (grade === "A" || grade === "B")){ grade = "C"; route = "ebay"; reasons.push("Hygiene flag caps the grade at C."); }
+
+  /* ---- Refund math, line by line ---- */
+  const price = round2(Number(input.price) || 0);
+  const days = Number(input.daysSincePurchase) || 0;
+  const lines = [{ label: "Item price paid (SAMPLE)", amount: price }];
+  let method = "Refund to original payment", held = false;
+  if (NO_FEE_REASONS.includes(input.reason)){
+    lines.push({ label: THEIR_FAULT.includes(input.reason)
+      ? "Restocking fee — waived (Grivet shipped the wrong item/size)"
+      : "Restocking fee — waived (defective / damaged in transit, per policy page)", amount: 0 });
+    lines.push({ label: "Return label — FREE (not the customer's fault)", amount: 0 });
+  } else if (worn && days > 30){
+    held = true; method = "HELD — not accepted as a standard return";
+    flags.push("WORN + OVER 30 DAYS: policy page says used items past 30 days are not accepted (FAQ has promised otherwise — lead must decide which promise governs). No refund is calculated until a human decides.");
+    lines.push({ label: "Refund — held for lead decision (worn, past 30 days)", amount: -price });
+  } else {
+    lines.push({ label: "Restocking fee 15% (policy page)", amount: -round2(price * RESTOCKING_RATE) });
+    lines.push({ label: "Return label fee", amount: -LABEL_FEE });
+    if (worn){
+      lines.push({ label: "Wear deduction 20% — SAMPLE placeholder; policy says unworn-only, Grivet must supply the real schedule", amount: -round2(price * WEAR_DEDUCTION_RATE) });
+      flags.push("WORN: policy page allows unworn returns only — this deduction is a placeholder for Grivet's real wear schedule, and the customer must be told the exact reason (unexplained variance is the top refund complaint).");
+    }
+    if (days > 30 && !worn){
+      method = "Store credit only (new item, past 30 days — policy page)";
+      flags.push("Past 30 days and unworn: store credit, not a cash refund, per the policy page.");
+    }
+  }
+  let total = round2(lines.reduce((s, l) => s + l.amount, 0));
+  if (total < 0) total = 0;
+  return { grade, route, flags, reasons, hygieneFlag, conflict,
+           refund: { lines, total, method, held } };
+}
+
+const ROUTE_LABELS = { restock: "Restock as new", ebay: "eBay resale", outlet: "Outlet",
+  brand_claim: "Brand / carrier claim", liquidation: "Liquidation / dispose" };
+
+function conditionNotes(input){
+  const notes = [];
+  notes.push(input.wornOutdoors ? "Worn outdoors." : "Not worn outdoors (try-on only).");
+  notes.push({ none: "Outsole: no visible wear.", light: "Outsole: light wear marks.", heavy: "Outsole: heavy wear." }[input.soleWear]);
+  if (input.odor) notes.push("Odor present — disclosed; cleaned/deodorized before shipping (verify before listing).");
+  notes.push({ none: "No dirt.", light: "Light dirt/dust.", heavy: "Heavy dirt — see photos." }[input.dirt]);
+  notes.push({ present_good: "Original box included, good condition.",
+               present_damaged: "Original box included, damaged — see photos.",
+               missing: "No original box; ships in a plain box." }[input.box]);
+  notes.push(input.tagsPresent ? "Tags attached." : "Tags removed/missing.");
+  return notes;
+}
+
+/* eBay draft for grade B/C only. Never posts — human approves. */
+function ebayDraft(item, input, grade){
+  if (grade !== "B" && grade !== "C") return null;
+  const condWord = grade === "B" ? "Open Box" : (input.soleWear === "heavy" ? "Used" : "Gently Used");
+  let title = [item.brand, item.model, item.gender, "Size", item.size, item.width, item.color, condWord]
+    .filter(Boolean).join(" ");
+  if (title.length > 140) title = title.slice(0, 140).trim();
+  const pct = EBAY_PRICE_PCT[grade];
+  const suggested = round2((Number(item.price) || 0) * pct);
+  return {
+    title, condition: condWord, notes: conditionNotes(input),
+    suggestedPrice: suggested, pctOfRetail: pct,
+    description: title + "\n\nCondition (graded at intake, photos show the actual pair):\n- "
+      + conditionNotes(input).join("\n- ")
+      + "\n\nSAMPLE draft generated from the returns intake. A human must check the photos, "
+      + "confirm the condition notes, and approve before anything is listed. This tool never auto-posts."
+  };
+}
+
+/* ===== Expansion: label decision tree, refund timeline, grader stats, disposition, batch ===== */
+/* Who pays the return label, step by step. Mirrors gradeReturn's fee rules exactly. */
+function labelDecision(input){
+  const worn = !!input.wornOutdoors || input.soleWear === "heavy" || input.reason === "worn";
+  const days = Number(input.daysSincePurchase) || 0;
+  const steps = [];
+  const ask = (question, answer, detail, hit) => steps.push({ question, answer, detail, hit: !!hit });
+  if (THEIR_FAULT.includes(input.reason)){
+    ask("Did Grivet ship the wrong item or wrong size?", "Yes — " + REASON_LABELS[input.reason],
+      "Our mistake, our cost: free prepaid label, no restocking fee. Never charge the customer to fix a mispick.", true);
+    return { payer: "grivet", fee: 0, steps,
+      summary: "Grivet pays — free label (wrong item/size shipped)." };
+  }
+  ask("Did Grivet ship the wrong item or wrong size?", "No", "Move to the next question.");
+  if (input.reason === "defective" || input.reason === "damaged_transit"){
+    ask("Is the shoe defective or damaged in transit?", "Yes — " + REASON_LABELS[input.reason],
+      "Policy page waives fees for defective/mispicked returns: free label, no restocking fee, route to brand/carrier claim with photo evidence.", true);
+    return { payer: "grivet", fee: 0, steps,
+      summary: "Grivet pays — free label (defective / damaged in transit; claim path)." };
+  }
+  ask("Is the shoe defective or damaged in transit?", "No", "Move to the next question.");
+  if (worn && days > 30){
+    ask("Is it worn and past 30 days?", "Yes — worn, " + days + " days since purchase",
+      "Policy page: used items past 30 days are not accepted; the FAQ has promised otherwise. HOLD: do not issue or charge a label until a lead decides which promise governs.", true);
+    return { payer: "held", fee: null, steps,
+      summary: "HELD — lead decides before any label is issued or charged (worn, past 30 days; policy-vs-FAQ conflict)." };
+  }
+  ask("Is it worn and past 30 days?", "No", "Standard discretionary return.");
+  ask("Standard return (didn't fit / changed mind / worn within 30 days)?", "Yes",
+    "Policy page: customer pays the $" + LABEL_FEE.toFixed(2) + " return label plus the 15% restocking fee"
+    + (worn ? ", plus the SAMPLE 20% wear-deduction placeholder until Grivet supplies its real schedule" : "") + ".", true);
+  return { payer: "customer", fee: LABEL_FEE, steps,
+    summary: "Customer pays $" + LABEL_FEE.toFixed(2) + " label (standard return, policy page)." };
+}
+
+/* Refund timeline estimator. Every duration is a labeled SAMPLE assumption:
+   label issuance up to 3 days and 5–7 business-day transit come from the study;
+   grading and payment-rail timings are placeholders Grivet must replace. */
+const PAYMENT_TYPES = { card: "Card (original payment)", paypal: "PayPal",
+  store_credit: "Store credit", gift_card: "Gift card" };
+const PAYMENT_DAYS = { card: [5, 10], paypal: [1, 3], store_credit: [0, 1], gift_card: [0, 1] };
+function refundTimeline(input, result, paymentType){
+  const pay = PAYMENT_TYPES[paymentType] ? paymentType : "card";
+  const stages = [];
+  const add = (stage, min, max, note) => stages.push({ stage, daysMin: min, daysMax: max, note });
+  if (result.refund.held){
+    add("Lead review of held return", 2, 5, "SAMPLE assumption. Worn + past 30 days: a human decides policy-page vs FAQ promise before anything moves.");
+    add("Everything after the decision", null, null, "Cannot be estimated until the lead decides — no label or refund date may be quoted to the customer yet.");
+    return { held: true, paymentType: pay, stages, totalMin: null, totalMax: null,
+      assumptions: "SAMPLE assumptions only — Grivet must supply real lead-review and processing times." };
+  }
+  const label = labelDecision(input);
+  add("Label issued", 0, 3, label.payer === "grivet"
+    ? "Free prepaid label. Study found label issuance taking up to 3 days today — SAMPLE range 0–3 business days."
+    : "Customer label ($" + LABEL_FEE.toFixed(2) + "). Study found label issuance taking up to 3 days today — SAMPLE range 0–3 business days.");
+  add("Return transit to warehouse", 5, 7, "5–7 business days per the study's returns flow.");
+  add("Intake, grading, refund approval", 1, 2, "SAMPLE assumption — replace with Grivet's real grading turnaround.");
+  if (result.route === "brand_claim")
+    add("Brand/carrier claim (parallel, does not delay customer refund)", 0, 0,
+      "SAMPLE assumption: customer is refunded on grading; Grivet recovers from the brand/carrier separately. Confirm Grivet's real claim timing.");
+  const [pMin, pMax] = PAYMENT_DAYS[pay];
+  add("Refund lands — " + PAYMENT_TYPES[pay], pMin, pMax,
+    pay === "card" ? "SAMPLE assumption: card refunds take 5–10 business days to post after approval (bank-side delay)."
+    : pay === "paypal" ? "SAMPLE assumption: PayPal refunds post in 1–3 business days."
+    : "SAMPLE assumption: store credit / gift card is issued same day to 1 business day after approval.");
+  return { held: false, paymentType: pay, stages,
+    totalMin: stages.reduce((s, x) => s + x.daysMin, 0),
+    totalMax: stages.reduce((s, x) => s + x.daysMax, 0),
+    assumptions: "SAMPLE assumptions only (label 0–3d and transit 5–7 business days from the Dec 11 study; grading and payment timings are placeholders). Quote ranges, never a single date, until Grivet supplies real numbers." };
+}
+
+/* Grader-consistency stats over queue records.
+   Record shape: {result:{grade}, overrides:[{grader,from,to}], confirmedBy?, gradedBy?} */
+function graderStats(records){
+  const list = Array.isArray(records) ? records : [];
+  const distribution = { A: 0, B: 0, C: 0, D: 0 };
+  let overrideCount = 0, overriddenReturns = 0;
+  const per = {};
+  const bump = (name, agree, isOverride) => {
+    const g = per[name] || (per[name] = { grader: name, decisions: 0, agreements: 0, overridesMade: 0, confirms: 0 });
+    g.decisions++; if (agree) g.agreements++;
+    if (isOverride) g.overridesMade++; else g.confirms++;
+  };
+  for (const r of list){
+    const final = r.result && r.result.grade;
+    if (distribution[final] !== undefined) distribution[final]++;
+    const ovs = Array.isArray(r.overrides) ? r.overrides : [];
+    overrideCount += ovs.length;
+    if (ovs.length) overriddenReturns++;
+    for (const o of ovs) bump(o.grader || "unnamed grader", o.to === final, true);
+    if (r.confirmedBy) bump(r.confirmedBy, (r.confirmedGrade || final) === final, false);
+    if (r.gradedBy){
+      const initial = ovs.length ? ovs[0].from : final;
+      const g = per[r.gradedBy] || (per[r.gradedBy] = { grader: r.gradedBy, decisions: 0, agreements: 0, overridesMade: 0, confirms: 0 });
+      g.initialGraded = (g.initialGraded || 0) + 1;
+      g.initialAgreed = (g.initialAgreed || 0) + (initial === final ? 1 : 0);
+    }
+  }
+  const pct = (n, d) => d ? Math.round(1000 * n / d) / 10 : null;
+  return { total: list.length, distribution,
+    distributionPct: Object.fromEntries(Object.entries(distribution).map(([g, n]) => [g, pct(n, list.length)])),
+    overrideCount, overriddenReturns,
+    overrideRatePct: pct(overriddenReturns, list.length),
+    perGrader: Object.values(per).map(g => ({ ...g,
+      agreementPct: pct(g.agreements, g.decisions),
+      initialAgreementPct: g.initialGraded ? pct(g.initialAgreed, g.initialGraded) : null }))
+      .sort((a, b) => b.decisions - a.decisions || a.grader.localeCompare(b.grader)) };
+}
+
+/* Disposition routing + SAMPLE gross value recovered per route. */
+const RECOVERY_PCT = { restock: 1.00, outlet: 0.50, liquidation: 0.10, brand_claim: 0 };
+function recoveredValue(record){
+  const price = Number(record.price) || 0, route = record.result.route, grade = record.result.grade;
+  if (route === "ebay") return round2(price * (EBAY_PRICE_PCT[grade] ?? 0.45));
+  return round2(price * (RECOVERY_PCT[route] ?? 0));
+}
+function dispositionSummary(records){
+  const list = Array.isArray(records) ? records : [];
+  const routes = {};
+  for (const route of Object.keys(ROUTE_LABELS))
+    routes[route] = { route, label: ROUTE_LABELS[route], count: 0, retail: 0, recovered: 0 };
+  for (const r of list){
+    const bucket = routes[r.result.route] || (routes[r.result.route] =
+      { route: r.result.route, label: r.result.route, count: 0, retail: 0, recovered: 0 });
+    bucket.count++;
+    bucket.retail = round2(bucket.retail + (Number(r.price) || 0));
+    bucket.recovered = round2(bucket.recovered + recoveredValue(r));
+  }
+  const totalRetail = round2(Object.values(routes).reduce((s, b) => s + b.retail, 0));
+  const totalRecovered = round2(Object.values(routes).reduce((s, b) => s + b.recovered, 0));
+  return { routes: Object.values(routes), total: list.length, totalRetail, totalRecovered,
+    recoveryPct: totalRetail ? Math.round(1000 * totalRecovered / totalRetail) / 10 : null };
+}
+
+/* Batch intake progress over [{status: pending|done|skipped}] */
+function batchProgress(items){
+  const list = Array.isArray(items) ? items : [];
+  const done = list.filter(i => i.status === "done").length;
+  const skipped = list.filter(i => i.status === "skipped").length;
+  const currentIndex = list.findIndex(i => i.status === "pending");
+  return { total: list.length, done, skipped, remaining: list.length - done - skipped,
+    currentIndex, complete: list.length > 0 && currentIndex === -1,
+    pct: list.length ? Math.round(100 * (done + skipped) / list.length) : 0 };
+}
+
+/* --- Wave-2: returns aging / SLA queue + photo-checklist enforcement --- */
+/* SAMPLE SLA targets in hours from warehouse receipt to graded/confirmed,
+   by route. Grivet must supply real targets; brand claims get longer
+   because the packet, not the refund, is the deliverable. */
+const SLA_HOURS = { restock:48, ebay:72, outlet:72, brand_claim:120, liquidation:96 };
+const PHOTO_REQUIRED = {
+  A:["Outsole","Upper","Box","Size label"],
+  B:["Outsole","Insole","Upper","Box","Size label"],
+  C:["Outsole","Insole","Upper","Box","Size label"],
+  D:["Upper","Size label"] };
+function photoChecklist(grade, photos){
+  const required = PHOTO_REQUIRED[grade] || PHOTO_REQUIRED.C;
+  const have = new Set((photos||[]).map(p=>typeof p==="string"?p:(p&&p.slot)||""));
+  const missing = required.filter(s=>!have.has(s));
+  return { grade, required:required.slice(), present:required.filter(s=>have.has(s)),
+    missing, complete:missing.length===0 };
+}
+function slaStatus(record, nowISO, targets){
+  const t = Object.assign({}, SLA_HOURS, targets||{});
+  const route = (record.result&&record.result.route)||"restock";
+  const targetHours = t[route] ?? 72;
+  const done = /^confirmed/.test(String(record.status||""));
+  const start = record.receivedAt ? Date.parse(record.receivedAt) : NaN;
+  const now = Date.parse(nowISO);
+  if (!Number.isFinite(start) || !Number.isFinite(now))
+    return { id:record.id, route, targetHours, ageHours:null, bucket:"unknown",
+      priority: done?0:40, reason:"No receipt timestamp — age unknown, never guessed." };
+  const ageHours = Math.max(0, Math.round((now-start)/360000)/10);
+  let bucket, priority;
+  if (done){ bucket="done"; priority=0; }
+  else if (ageHours > targetHours){ bucket="breached"; priority=100+Math.min(50, ageHours-targetHours); }
+  else if (ageHours >= targetHours*0.75){ bucket="due_soon"; priority=70+(ageHours/targetHours)*20; }
+  else { bucket="fresh"; priority=10+(ageHours/targetHours)*40; }
+  if (!done && route==="brand_claim") priority+=5; /* claim deadlines bite */
+  return { id:record.id, route, targetHours, ageHours, bucket,
+    priority:Math.round(priority*10)/10,
+    reason: done?"Confirmed — SLA clock stopped for grading."
+      : bucket==="breached"?(ageHours-targetHours).toFixed(1)+"h past the SAMPLE "+targetHours+"h "+route+" target."
+      : bucket==="due_soon"?"Inside the last quarter of the SAMPLE "+targetHours+"h target."
+      :"Within SAMPLE "+targetHours+"h target." };
+}
+function slaQueue(records, nowISO, targets){
+  const rows = (records||[]).map(r=>Object.assign(slaStatus(r,nowISO,targets),
+    { brand:r.brand, model:r.model, grade:r.result?r.result.grade:null, status:r.status,
+      photo:photoChecklist(r.result?r.result.grade:"C", r.photos) }));
+  rows.sort((a,b)=>b.priority-a.priority || String(a.id).localeCompare(String(b.id)));
+  const count = b=>rows.filter(r=>r.bucket===b).length;
+  return { rows, summary:{ total:rows.length, breached:count("breached"),
+    dueSoon:count("due_soon"), fresh:count("fresh"), done:count("done"),
+    unknown:count("unknown"),
+    photoIncomplete:rows.filter(r=>r.bucket!=="done"&&!r.photo.complete).length } };
+}
+/*PURE-END*/
+
+/* ===== App state / UI ===== */
+const LS_KEY = "grivet-returns-grading-triage-queue";
+const BRANDS = ["Hoka","Brooks","Saucony","On","New Balance","Altra","Merrell","Birkenstock"];
+const SIZES = []; for (let s = 7; s <= 15; s += 0.5) SIZES.push(String(s).replace(".5",".5"));
+const PHOTO_SLOTS = ["Outsole","Insole","Upper","Box","Size label"];
+
+function seedQueue(){
+  const base = { channel:"Shopify", gender:"Men's", width:"M", daysSincePurchase:12,
+    wornOutdoors:false, soleWear:"none", odor:false, box:"present_good", tagsPresent:true, dirt:"none", photos:[] };
+  const mk = (id, over) => { const r = Object.assign({}, base, over); r.id = id; r.status = "pending";
+    r.result = gradeReturn(r); r.overrides = []; return r; };
+  const seeded = [
+    mk("SAMPLE-R1001",{brand:"Hoka",model:"Clifton 10",size:"10.5",color:"Black/White",price:155,reason:"didnt_fit"}),
+    mk("SAMPLE-R1002",{brand:"Brooks",model:"Ghost 16",size:"9",width:"W",color:"Grey/Blue",price:140,reason:"wrong_size_sent",channel:"Amazon"}),
+    mk("SAMPLE-R1003",{brand:"Saucony",model:"Ride 18",size:"11",color:"Navy",price:140,reason:"changed_mind",box:"present_damaged",tagsPresent:false,soleWear:"light"}),
+    mk("SAMPLE-R1004",{brand:"On",model:"Cloudsurfer",size:"8.5",gender:"Women's",color:"White/Sand",price:160,reason:"worn",wornOutdoors:true,soleWear:"light",dirt:"light",daysSincePurchase:21,channel:"Walmart"}),
+    mk("SAMPLE-R1005",{brand:"Altra",model:"Torin 8",size:"12",width:"XW",color:"Charcoal",price:150,reason:"defective",wornOutdoors:true,soleWear:"heavy",dirt:"light",daysSincePurchase:45}),
+    mk("SAMPLE-R1006",{brand:"New Balance",model:"Fresh Foam X 1080v14",size:"13",width:"W",color:"Black",price:165,reason:"wrong_item",channel:"Amazon"}),
+    mk("SAMPLE-R1007",{brand:"Merrell",model:"Agility Peak 5",size:"10",color:"Olive",price:140,reason:"worn",wornOutdoors:true,soleWear:"heavy",dirt:"heavy",odor:true,box:"missing",tagsPresent:false,daysSincePurchase:60,channel:"eBay"}),
+    mk("SAMPLE-R1008",{brand:"Birkenstock",model:"Arizona",size:"9",gender:"Women's",color:"Taupe",price:110,reason:"didnt_fit",box:"missing",daysSincePurchase:40})
+  ];
+  /* SAMPLE grader history so the consistency view has something real to compute */
+  const graders = ["SAMPLE Grader Ana","SAMPLE Grader Ben","SAMPLE Grader Ana","SAMPLE Grader Cleo",
+                   "SAMPLE Grader Ben","SAMPLE Grader Ana","SAMPLE Grader Cleo","SAMPLE Grader Ben"];
+  const received = ["2026-12-11T09:00:00Z","2026-12-10T09:00:00Z","2026-12-06T09:00:00Z","2026-12-09T09:00:00Z",
+                    "2026-12-03T09:00:00Z","2026-12-11T15:00:00Z","2026-12-01T09:00:00Z","2026-12-08T09:00:00Z"];
+  seeded.forEach((r,i)=>{ r.gradedBy = graders[i]; r.receivedAt = received[i]; });
+  seeded[0].confirmedBy = "SAMPLE Grader Ana"; seeded[0].status = "confirmed";
+  seeded[1].confirmedBy = "SAMPLE Grader Ben"; seeded[1].status = "confirmed";
+  const ov = (r, grader, to, reason) => { r.overrides.push({at:"2026-12-11T15:00:00.000Z", grader, from:r.result.grade, to, reason});
+    r.result.grade = to; r.result.route = {A:"restock",B:"ebay",C:"ebay",D:"liquidation"}[to]; r.status = "confirmed (override)"; };
+  ov(seeded[2], "SAMPLE Grader Cleo", "C", "SAMPLE: sole marks heavier than intake answers suggested — boundary photo check.");
+  ov(seeded[7], "SAMPLE Grader Ana", "C", "SAMPLE: no box plus past 30 days — outlet/eBay, not open-box B.");
+  return seeded;
+}
+function loadQueue(){ try{ const q = JSON.parse(localStorage.getItem(LS_KEY)); if (Array.isArray(q) && q.length) return q; }catch(e){} return seedQueue(); }
+function saveQueue(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(queue)); }catch(e){ alert("Could not save to localStorage: " + e.message); } }
+let queue = loadQueue(); saveQueue();
+let currentId = null;
+
+let step = 0;
+const draft = { channel:"Shopify", brand:"Hoka", model:"", gender:"Men's", size:"10", width:"M", color:"",
+  price:150, daysSincePurchase:10, reason:"didnt_fit", wornOutdoors:false, soleWear:"none",
+  odor:false, box:"present_good", tagsPresent:true, dirt:"none", photos:[] };
+const photoURLs = {}; // slot -> object URL (session only, never stored)
+
+const STEPS = ["Order & item","Reason","Condition","Photos & submit"];
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function opts(list, val){ return list.map(o => `<option ${o===val?"selected":""}>${esc(o)}</option>`).join(""); }
+function sel(id, list, val){ return `<select id="${id}">${opts(list,val)}</select>`; }
+function yesNo(id, val){ return `<select id="${id}"><option value="no" ${!val?"selected":""}>No</option><option value="yes" ${val?"selected":""}>Yes</option></select>`; }
+
+function renderStep(){
+  document.getElementById("stepbar").innerHTML = STEPS.map((s,i)=>`<span class="${i===step?"on":""}">${i+1}. ${s}</span>`).join("");
+  document.getElementById("btn-back").disabled = step === 0;
+  document.getElementById("btn-next").textContent = step === STEPS.length-1 ? "Grade this return ✓" : "Next →";
+  const b = document.getElementById("stepbody");
+  if (step === 0) b.innerHTML = `<div class="grid">
+    <div><label>Channel</label>${sel("f-channel",["Shopify","Amazon","eBay","Walmart","Store"],draft.channel)}</div>
+    <div><label>Brand</label>${sel("f-brand",BRANDS,draft.brand)}</div>
+    <div><label>Model (SAMPLE)</label><input id="f-model" value="${esc(draft.model)}" placeholder="e.g. Clifton 10"></div>
+    <div><label>Gender</label>${sel("f-gender",["Men's","Women's"],draft.gender)}</div>
+    <div><label>Size (US)</label>${sel("f-size",SIZES,draft.size)}</div>
+    <div><label>Width</label>${sel("f-width",["M","W","XW"],draft.width)}</div>
+    <div><label>Colorway</label><input id="f-color" value="${esc(draft.color)}" placeholder="e.g. Black/White"></div>
+    <div><label>Price paid — SAMPLE $</label><input id="f-price" type="number" min="0" step="0.01" value="${draft.price}"></div>
+    <div><label>Days since purchase</label><input id="f-days" type="number" min="0" step="1" value="${draft.daysSincePurchase}"></div></div>`;
+  if (step === 1) b.innerHTML = `<label>Return reason</label>
+    <select id="f-reason">${Object.entries(REASON_LABELS).map(([k,v])=>`<option value="${k}" ${k===draft.reason?"selected":""}>${v}</option>`).join("")}</select>
+    <p><small>Wrong item / wrong size sent = Grivet's fault: free label, no restocking fee. Defective / damaged in transit: no fees, claim path. Everything else: 15% restocking + $8.95 label per the policy page.</small></p>`;
+  if (step === 2) b.innerHTML = `<div class="grid">
+    <div><label>Worn outdoors?</label>${yesNo("f-worn",draft.wornOutdoors)}</div>
+    <div><label>Sole wear</label><select id="f-sole">${[["none","None"],["light","Light marks"],["heavy","Heavy wear"]].map(([k,v])=>`<option value="${k}" ${k===draft.soleWear?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div><label>Odor?</label>${yesNo("f-odor",draft.odor)}</div>
+    <div><label>Box</label><select id="f-box">${[["present_good","Present, good"],["present_damaged","Present, damaged"],["missing","Missing"]].map(([k,v])=>`<option value="${k}" ${k===draft.box?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div><label>Tags present?</label>${yesNo("f-tags",draft.tagsPresent)}</div>
+    <div><label>Dirt</label><select id="f-dirt">${[["none","None"],["light","Light"],["heavy","Heavy"]].map(([k,v])=>`<option value="${k}" ${k===draft.dirt?"selected":""}>${v}</option>`).join("")}</select></div></div>`;
+  if (step === 3) b.innerHTML = `<h3>Photo evidence (5 required angles)</h3>
+    <div class="grid">${PHOTO_SLOTS.map(s=>`<div class="photo"><label>${s}</label>
+      <input type="file" accept="image/*" onchange="photoPicked('${s}',this)">
+      <div id="ph-${s.replace(/\s/g,'')}">${photoURLs[s]?`<img src="${photoURLs[s]}" alt="${s} preview">`:""}<small>${esc((draft.photos.find(p=>p.slot===s)||{}).name||"No photo yet")}</small></div></div>`).join("")}</div>
+    <p><small>Previews live only in this browser tab (object URLs). Only file names are saved with the return — a live version must upload photos to real storage.</small></p>`;
+}
+function photoPicked(slot, input){
+  const f = input.files && input.files[0]; if (!f) return;
+  if (photoURLs[slot]) URL.revokeObjectURL(photoURLs[slot]);
+  photoURLs[slot] = URL.createObjectURL(f);
+  draft.photos = draft.photos.filter(p => p.slot !== slot).concat([{slot, name: f.name}]);
+  renderStep();
+}
+function readStep(){
+  const v = id => document.getElementById(id)?.value;
+  if (step === 0){ Object.assign(draft,{channel:v("f-channel"),brand:v("f-brand"),model:v("f-model").trim(),
+    gender:v("f-gender"),size:v("f-size"),width:v("f-width"),color:v("f-color").trim(),
+    price:Number(v("f-price")),daysSincePurchase:Number(v("f-days"))});
+    if (!draft.model || !draft.color) return "Enter the model and colorway (SAMPLE data is fine).";
+    if (!(draft.price > 0)) return "Enter a price paid greater than $0.";
+    if (!(draft.daysSincePurchase >= 0)) return "Enter days since purchase (0 or more).";
+  }
+  if (step === 1) draft.reason = v("f-reason");
+  if (step === 2) Object.assign(draft,{wornOutdoors:v("f-worn")==="yes",soleWear:v("f-sole"),
+    odor:v("f-odor")==="yes",box:v("f-box"),tagsPresent:v("f-tags")==="yes",dirt:v("f-dirt")});
+  return null;
+}
+function move(dir){
+  if (dir > 0){ const err = readStep(); if (err){ alert(err); return; }
+    if (step === STEPS.length-1){ submitIntake(); return; } }
+  step = Math.min(STEPS.length-1, Math.max(0, step + dir)); renderStep();
+}
+function submitIntake(){
+  const r = JSON.parse(JSON.stringify(draft));
+  r.id = "SAMPLE-R" + (1000 + queue.length + 1) + "-" + Date.now().toString(36).toUpperCase();
+  r.status = "pending"; r.overrides = []; r.result = gradeReturn(r); r.receivedAt = new Date().toISOString();
+  queue.unshift(r); saveQueue(); currentId = r.id;
+  showView("result"); renderResult(r);
+}
+function showView(name){
+  ["intake","queue","result","batch","stats","aging"].forEach(n => {
+    document.getElementById("view-"+n).hidden = n !== name;
+    document.getElementById("tab-"+n).setAttribute("aria-selected", n === name);
+  });
+  if (name === "queue") renderQueue();
+  if (name === "batch") renderBatch();
+  if (name === "stats") renderStats();
+  if (name === "aging") renderAging();
+}
+function refundTable(res){
+  return `<table>${res.refund.lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="money">${l.amount<0?"−":""}${money(Math.abs(l.amount))}</td></tr>`).join("")}
+  <tr><th>${esc(res.refund.method)}</th><th class="money">${money(res.refund.total)}</th></tr></table>`;
+}
+function renderResult(r){
+  const res = r.result, d = ebayDraft(r, r, res.grade);
+  document.getElementById("result").innerHTML = `
+  <h2>Evidence packet — ${esc(r.id)} <span class="badge">SAMPLE</span></h2>
+  <p><strong>${esc(r.brand)} ${esc(r.model)}</strong> · ${esc(r.gender)} US ${esc(r.size)} ${esc(r.width)} · ${esc(r.color)} ·
+  ${esc(r.channel)} · ${r.daysSincePurchase} days since purchase · SAMPLE price ${money(r.price)}</p>
+  <p>Reason: <strong>${esc(REASON_LABELS[r.reason])}</strong></p>
+  <div class="grid"><div class="card"><div class="grade g${res.grade}">Grade ${res.grade}</div>
+    <p>Route: <strong>${esc(ROUTE_LABELS[res.route])}</strong></p>
+    ${res.reasons.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+  <div class="card"><h3>Refund calculation</h3>${refundTable(res)}</div></div>
+  <div class="card"><h3>Label decision — who pays, and why</h3>${labelTreeHtml(r)}</div>
+  <div class="card"><h3>Refund timeline estimate <span class="badge">SAMPLE assumptions</span></h3>
+    <label>Refund route / payment type</label>
+    <select id="pay-type" onchange="document.getElementById('timeline').innerHTML=timelineHtml(queue.find(x=>x.id==='${r.id}'),this.value)">
+    ${Object.entries(PAYMENT_TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>
+    <div id="timeline">${timelineHtml(r,"card")}</div></div>
+  ${res.flags.length?`<div class="${res.conflict||res.refund.held?"bad":"warn"}"><strong>Flags</strong><ul>${res.flags.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>`:""}
+  <h3>Condition answers</h3><ul>${conditionNotes(r).map(n=>`<li>${esc(n)}</li>`).join("")}</ul>
+  <h3>Photo evidence</h3><p>${r.photos && r.photos.length
+    ? r.photos.map(p=>`${esc(p.slot)}: ${esc(p.name)}`).join("<br>")
+    : "No photos attached in this SAMPLE record. Live version: outsole, insole, upper, box, size label — required before grading."}</p>
+  ${r.overrides && r.overrides.length?`<h3>Grader overrides (logged)</h3><ul>${r.overrides.map(o=>`<li>${esc(o.at)} — ${esc(o.grader)}: Grade ${o.from} → ${o.to}. Reason: ${esc(o.reason)}</li>`).join("")}</ul>`:""}
+  ${d?`<div class="card"><h3>eBay listing draft (Grade ${res.grade}) — human approval required, never auto-posts</h3>
+    <p><strong>Title:</strong> ${esc(d.title)}</p>
+    <p><strong>Condition:</strong> ${esc(d.condition)}</p>
+    <p><strong>Suggested starting price:</strong> ${money(d.suggestedPrice)} <small>(${Math.round(d.pctOfRetail*100)}% of SAMPLE retail ${money(r.price)} — Grivet sets real pricing rules)</small></p>
+    <label>Description</label><textarea rows="9" readonly>${esc(d.description)}</textarea>
+    <label><input type="checkbox" style="width:auto;min-height:auto" onchange="document.getElementById('approve-note').textContent=this.checked?'Approved by a human for manual listing. This prototype still does not post anything.':'Not approved.'"> I checked the actual photos and condition notes and approve this draft for manual listing</label>
+    <p id="approve-note"><small>Not approved.</small></p></div>`
+  : `<p><small>No eBay draft: drafts are generated only for Grade B/C (this return is Grade ${res.grade} → ${esc(ROUTE_LABELS[res.route])}).</small></p>`}
+  <button class="noprint" onclick="window.print()">🖨 Print evidence packet</button>`;
+}
+function renderQueue(){
+  const g = document.getElementById("f-grade").value, rt = document.getElementById("f-route").value;
+  const rows = queue.filter(r => (!g || r.result.grade === g) && (!rt || r.result.route === rt));
+  document.getElementById("queue").innerHTML = rows.length ? `<table>
+    <tr><th>Return</th><th>Item (SAMPLE)</th><th>Reason</th><th>Grade / route</th><th>Refund</th><th>Status</th><th class="noprint">Grader action</th></tr>
+    ${rows.map(r=>`<tr><td>${esc(r.id)}<br><small>${esc(r.channel)}</small></td>
+      <td>${esc(r.brand)} ${esc(r.model)}<br><small>${esc(r.gender)} ${esc(r.size)} ${esc(r.width)} · ${esc(r.color)}</small></td>
+      <td>${esc(REASON_LABELS[r.reason])}</td>
+      <td><strong class="g${r.result.grade}">Grade ${r.result.grade}</strong><br>${esc(ROUTE_LABELS[r.result.route])}${r.result.flags.length?`<br><small>⚠ ${r.result.flags.length} flag(s)</small>`:""}</td>
+      <td class="money">${money(r.result.refund.total)}<br><small>${esc(r.result.refund.method)}</small></td>
+      <td>${esc(r.status)}${r.overrides.length?`<br><small>${r.overrides.length} override(s) logged</small>`:""}</td>
+      <td class="noprint"><button class="alt" onclick="openReturn('${r.id}')">Open packet</button>
+      <button onclick="confirmGrade('${r.id}')">Confirm grade</button>
+      <button class="alt" onclick="overrideGrade('${r.id}')">Override…</button></td></tr>`).join("")}</table>`
+    : "<p>No returns match that filter.</p>";
+}
+function openReturn(id){ const r = queue.find(x=>x.id===id); if(!r) return; currentId=id; showView("result"); renderResult(r); }
+function confirmGrade(id){ const r = queue.find(x=>x.id===id);
+  const chk = photoChecklist(r.result.grade, r.photos);
+  if (!chk.complete && !confirm("Photo checklist incomplete for Grade " + r.result.grade +
+      " — missing: " + chk.missing.join(", ") + ". Confirm anyway? The gap stays visible in the aging queue."))
+    return;
+  const grader = (prompt("Grader name confirming " + id + " (logged for consistency stats):")||"").trim() || "unnamed grader";
+  r.confirmedBy = grader; r.confirmedGrade = r.result.grade; r.status="confirmed"; saveQueue(); renderQueue(); }
+function overrideGrade(id){
+  const r = queue.find(x=>x.id===id);
+  const to = (prompt("Override grade for " + id + " (current " + r.result.grade + "). Enter A, B, C, or D:")||"").trim().toUpperCase();
+  if (!["A","B","C","D"].includes(to)){ if(to) alert("Enter A, B, C, or D."); return; }
+  const reason = (prompt("Reason for the override (required, it is logged):")||"").trim();
+  if (!reason){ alert("Override cancelled — a reason is required."); return; }
+  const grader = (prompt("Grader name:")||"").trim() || "unnamed grader";
+  r.overrides.push({at:new Date().toISOString(), grader, from:r.result.grade, to, reason});
+  r.result.grade = to;
+  r.result.route = {A:"restock",B:"ebay",C:"ebay",D:r.result.route==="brand_claim"?"brand_claim":"liquidation"}[to];
+  r.status = "confirmed (override)"; saveQueue(); renderQueue();
+}
+function resetSamples(){ if(confirm("Reset the queue to the seeded SAMPLE returns? Your submitted SAMPLE intakes will be cleared.")){ queue = seedQueue(); saveQueue(); renderQueue(); } }
+
+/* ===== Expansion UI: label tree, timeline, batch intake, stats ===== */
+function labelTreeHtml(r){
+  const d = labelDecision(r);
+  return `<p><strong>${esc(d.summary)}</strong></p><ol class="tree">${d.steps.map(st=>
+    `<li class="${st.hit?"hit":""}"><strong>${esc(st.question)}</strong><br>${esc(st.answer)}<br><small>${esc(st.detail)}</small></li>`).join("")}</ol>`;
+}
+function timelineHtml(r, pay){
+  const t = refundTimeline(r, r.result, pay);
+  const rows = t.stages.map(st=>`<tr><td>${esc(st.stage)}<br><small>${esc(st.note)}</small></td>
+    <td class="money">${st.daysMin===null?"—":(st.daysMin===st.daysMax?st.daysMin:st.daysMin+"–"+st.daysMax)+" business day(s)"}</td></tr>`).join("");
+  return `<table>${rows}${t.held
+    ? `<tr><th>Total</th><th class="money">HELD — no date may be quoted</th></tr>`
+    : `<tr><th>Estimated total, label request → money back</th><th class="money">${t.totalMin}–${t.totalMax} business days</th></tr>`}</table>
+    <p><small>${esc(t.assumptions)}</small></p>`;
+}
+
+/* --- Batch intake --- */
+const BATCH_KEY = "grivet-returns-grading-triage-batch";
+function seedBatch(){
+  const base = { channel:"Shopify", gender:"Men's", width:"M", daysSincePurchase:14, wornOutdoors:false,
+    soleWear:"none", odor:false, box:"present_good", tagsPresent:true, dirt:"none", photos:[], status:"pending" };
+  const mk = over => Object.assign({}, base, over);
+  return [
+    mk({brand:"Hoka",model:"Bondi 9",size:"11",width:"W",color:"White/White",price:165,reason:"didnt_fit"}),
+    mk({brand:"Brooks",model:"Adrenaline GTS 24",size:"8.5",gender:"Women's",color:"Black/Ebony",price:140,reason:"changed_mind",channel:"Amazon",box:"present_damaged",soleWear:"light"}),
+    mk({brand:"Saucony",model:"Triumph 22",size:"10",color:"Sage",price:160,reason:"wrong_item",channel:"Walmart"}),
+    mk({brand:"On",model:"Cloudmonster 2",size:"12",color:"Frost",price:180,reason:"worn",wornOutdoors:true,soleWear:"light",dirt:"light",daysSincePurchase:18}),
+    mk({brand:"Altra",model:"Experience Flow",size:"9.5",gender:"Women's",color:"Dusty Pink",price:140,reason:"defective",daysSincePurchase:35,channel:"Amazon"}),
+    mk({brand:"New Balance",model:"FuelCell Rebel v4",size:"13",color:"White/Black",price:140,reason:"didnt_fit",box:"missing",tagsPresent:false,daysSincePurchase:9,channel:"eBay"})
+  ];
+}
+let batch = (()=>{ try{ const b = JSON.parse(localStorage.getItem(BATCH_KEY)); if (Array.isArray(b) && b.length) return b; }catch(e){} return seedBatch(); })();
+function saveBatch(){ try{ localStorage.setItem(BATCH_KEY, JSON.stringify(batch)); }catch(e){} }
+function renderBatch(){
+  const p = batchProgress(batch), el = document.getElementById("batchbody");
+  const bar = `<p><strong>${p.done} graded · ${p.skipped} skipped · ${p.remaining} remaining</strong> of ${p.total} SAMPLE returns</p>
+    <div class="bar" role="progressbar" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct}%"></i></div>`;
+  if (p.complete){
+    const done = batch.filter(i=>i.status==="done");
+    const byGrade = done.reduce((m,i)=>(m[i.gradedAs]=(m[i.gradedAs]||0)+1,m),{});
+    el.innerHTML = bar + `<div class="good"><strong>Batch complete.</strong> ${p.done} graded (${Object.entries(byGrade).map(([g,n])=>n+"× Grade "+g).join(", ")||"none"}), ${p.skipped} skipped. Graded returns are in the grader queue.</div>
+      <button onclick="batch=seedBatch();saveBatch();renderBatch()">Start a fresh SAMPLE batch</button>
+      <button class="alt" onclick="showView('queue')">Open grader queue</button>`;
+    return;
+  }
+  const i = p.currentIndex, r = batch[i];
+  el.innerHTML = bar + `<h3>Return ${i+1} of ${p.total} — ${esc(r.brand)} ${esc(r.model)} <span class="badge">SAMPLE</span></h3>
+  <p>${esc(r.gender)} US ${esc(r.size)} ${esc(r.width)} · ${esc(r.color)} · ${esc(r.channel)} · SAMPLE price ${money(r.price)} · ${r.daysSincePurchase} days since purchase<br>
+  Reason: <strong>${esc(REASON_LABELS[r.reason])}</strong></p>
+  <p><small>Prefilled from the SAMPLE scan. Correct anything that doesn't match the shoe in hand, then grade.</small></p>
+  <div class="grid">
+    <div><label>Worn outdoors?</label>${yesNo("b-worn",r.wornOutdoors)}</div>
+    <div><label>Sole wear</label><select id="b-sole">${[["none","None"],["light","Light marks"],["heavy","Heavy wear"]].map(([k,v])=>`<option value="${k}" ${k===r.soleWear?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div><label>Odor?</label>${yesNo("b-odor",r.odor)}</div>
+    <div><label>Box</label><select id="b-box">${[["present_good","Present, good"],["present_damaged","Present, damaged"],["missing","Missing"]].map(([k,v])=>`<option value="${k}" ${k===r.box?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div><label>Tags present?</label>${yesNo("b-tags",r.tagsPresent)}</div>
+    <div><label>Dirt</label><select id="b-dirt">${[["none","None"],["light","Light"],["heavy","Heavy"]].map(([k,v])=>`<option value="${k}" ${k===r.dirt?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div><label>Grader name (logged)</label><input id="b-grader" value="${esc(r.grader||"")}" placeholder="e.g. Ana"></div>
+  </div>
+  <div id="batch-last">${r.lastNote?`<div class="good">${esc(r.lastNote)}</div>`:""}</div>
+  <button class="orange" onclick="gradeBatchItem(${i})">Grade &amp; next →</button>
+  <button class="alt" onclick="skipBatchItem(${i})">Skip for now</button>
+  <button class="alt" onclick="if(confirm('Restart this SAMPLE batch? Graded returns stay in the queue.')){batch=seedBatch();saveBatch();renderBatch()}">Restart batch</button>`;
+}
+function gradeBatchItem(i){
+  const r = batch[i], v = id => document.getElementById(id).value;
+  Object.assign(r,{wornOutdoors:v("b-worn")==="yes",soleWear:v("b-sole"),odor:v("b-odor")==="yes",
+    box:v("b-box"),tagsPresent:v("b-tags")==="yes",dirt:v("b-dirt"),grader:v("b-grader").trim()});
+  const rec = JSON.parse(JSON.stringify(r)); delete rec.status; delete rec.grader; delete rec.lastNote;
+  rec.id = "SAMPLE-B" + Date.now().toString(36).toUpperCase() + "-" + (i+1);
+  rec.status = "pending"; rec.overrides = []; rec.result = gradeReturn(rec); rec.receivedAt = new Date().toISOString();
+  if (r.grader) rec.gradedBy = r.grader;
+  queue.unshift(rec); saveQueue();
+  r.status = "done"; r.gradedAs = rec.result.grade; saveBatch();
+  const p = batchProgress(batch);
+  if (!p.complete) batch[p.currentIndex].lastNote =
+    "Last graded: " + rec.brand + " " + rec.model + " → Grade " + rec.result.grade + " (" + ROUTE_LABELS[rec.result.route] + "), refund " + money(rec.result.refund.total) + ".";
+  renderBatch();
+}
+function skipBatchItem(i){ batch[i].status = "skipped"; saveBatch(); renderBatch(); }
+
+/* --- Stats & disposition --- */
+function renderStats(){
+  const s = graderStats(queue), d = dispositionSummary(queue);
+  document.getElementById("graderstats").innerHTML = `
+  <div class="statgrid">
+    <div class="stat"><b>${s.total}</b>returns in queue</div>
+    ${["A","B","C","D"].map(g=>`<div class="stat"><b class="g${g}">${s.distribution[g]}</b>Grade ${g} (${s.distributionPct[g] ?? 0}%)</div>`).join("")}
+    <div class="stat"><b>${s.overrideRatePct ?? 0}%</b>override rate (${s.overriddenReturns} of ${s.total} returns, ${s.overrideCount} override(s) logged)</div>
+  </div>
+  <h3>Per-grader agreement vs final grade</h3>
+  ${s.perGrader.length?`<table><tr><th>Grader</th><th>Decisions</th><th>Confirms</th><th>Overrides made</th><th>Agreement vs final</th><th>Initial grade survived</th></tr>
+    ${s.perGrader.map(g=>`<tr><td>${esc(g.grader)}</td><td>${g.decisions}</td><td>${g.confirms}</td><td>${g.overridesMade}</td>
+      <td>${g.agreementPct===null?"—":g.agreementPct+"% ("+g.agreements+"/"+g.decisions+")"}</td>
+      <td>${g.initialAgreementPct===null||g.initialAgreementPct===undefined?"—":g.initialAgreementPct+"% ("+g.initialAgreed+"/"+g.initialGraded+")"}</td></tr>`).join("")}</table>`
+    :"<p>No grader decisions logged yet — confirm or override a grade in the queue.</p>"}
+  <p><small>Reading this: a grader whose initial grade keeps getting overridden needs boundary-photo calibration, not blame; a grader who overrides everyone else may be the strictest eye in the building — or the outlier. Small SAMPLE counts: don't judge anyone on single digits.</small></p>`;
+  document.getElementById("disposition").innerHTML = `
+  <table><tr><th>Route</th><th>Count</th><th>SAMPLE retail in</th><th>SAMPLE gross value recovered</th></tr>
+  ${d.routes.map(b=>`<tr><td>${esc(b.label)}</td><td>${b.count}</td><td class="money">${money(b.retail)}</td><td class="money">${money(b.recovered)}</td></tr>`).join("")}
+  <tr><th>Total (${d.total} returns)</th><th></th><th class="money">${money(d.totalRetail)}</th><th class="money">${money(d.totalRecovered)} (${d.recoveryPct ?? 0}% of SAMPLE retail)</th></tr></table>`;
+}
+
+function renderAging(){
+  const q = slaQueue(queue, new Date().toISOString());
+  const pill = b => ({breached:"red",due_soon:"amber",fresh:"green",done:"grey",unknown:"amber"})[b] || "grey";
+  document.getElementById("agingbody").innerHTML = `
+  <div class="statgrid">
+    <div class="stat"><b>${q.summary.breached}</b>breached</div>
+    <div class="stat"><b>${q.summary.dueSoon}</b>due soon</div>
+    <div class="stat"><b>${q.summary.fresh}</b>fresh</div>
+    <div class="stat"><b>${q.summary.unknown}</b>age unknown</div>
+    <div class="stat"><b>${q.summary.photoIncomplete}</b>open with photo gaps</div>
+  </div>
+  <table><tr><th>Return</th><th>Grade / route</th><th>Age vs SAMPLE target</th><th>SLA</th><th>Photo checklist</th><th></th></tr>
+  ${q.rows.map(r=>`<tr><td>${esc(r.id)}<br><small>${esc(r.brand)} ${esc(r.model)} · ${esc(r.status)}</small></td>
+    <td>Grade ${esc(r.grade)}<br><small>${esc(ROUTE_LABELS[r.route]||r.route)}</small></td>
+    <td>${r.ageHours===null?"unknown":r.ageHours+"h"} / ${r.targetHours}h<br><small>${esc(r.reason)}</small></td>
+    <td><span class="pill ${pill(r.bucket)}">${esc(r.bucket.replace("_"," "))}</span></td>
+    <td>${r.photo.complete?'<span class="pill green">complete</span>':"missing: "+esc(r.photo.missing.join(", "))}</td>
+    <td><button class="alt" onclick="openReturn('${r.id}')">Open packet</button></td></tr>`).join("")}</table>
+  <p><small>Seeded SAMPLE returns carry fixed SAMPLE receipt dates in Dec 2026, so ages grow from those dates; new intakes stamp the real submission time. A return with no receipt timestamp shows "unknown" — its age is never invented.</small></p>`;
+}
+renderStep();
+</script></body></html>

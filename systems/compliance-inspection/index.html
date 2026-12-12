@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compliance &amp; Safety Inspections — Grivet Outdoors Warehouse Systems</title>
+<style>
+:root{--bg:#F7F5F0;--ink:#1C2420;--pine:#14342B;--orange:#E86A2C;--ok:#1E7A46;--warn:#B7791F;--bad:#B3261E;--card:#fff;--line:#DDD8CC}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--pine);color:#fff;padding:18px 16px}header h1{font-size:15px;letter-spacing:.12em;margin:0;opacity:.85}
+header h2{font-size:28px;margin:4px 0}header a{color:#FFC9A8}
+.badge{display:inline-block;background:var(--orange);color:#fff;font-weight:700;font-size:13px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;vertical-align:middle}
+main{max-width:960px;margin:0 auto;padding:16px 14px 40px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav.tabs button{flex:1 1 140px;min-height:56px;font-size:17px;font-weight:700;border:2px solid var(--pine);background:#fff;color:var(--pine);border-radius:12px;cursor:pointer}
+nav.tabs button.on{background:var(--pine);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-top:6px solid var(--pine);border-radius:12px;padding:12px}
+.stat b{font-size:30px;display:block}.stat span{color:#555;font-size:14px}
+button.act{min-height:56px;padding:10px 18px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--orange);color:#fff;cursor:pointer}
+button.ghost{min-height:52px;padding:8px 14px;font-size:16px;font-weight:700;border:2px solid var(--pine);background:#fff;color:var(--pine);border-radius:12px;cursor:pointer}
+input,select,textarea{width:100%;min-height:52px;font-size:18px;padding:10px;border:2px solid #B9B2A2;border-radius:10px;background:#fff;color:var(--ink)}
+label{font-weight:700;font-size:15px;display:block;margin:10px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#fff}
+.critical{background:var(--bad)}.major{background:var(--warn)}.minor{background:#6B7A70}
+.PASS{background:var(--ok)}.FAIL{background:var(--bad)}.ACTIONS{background:var(--warn)}
+.seg{display:flex;gap:8px;margin:8px 0}.seg button{flex:1;min-height:56px;font-size:17px;font-weight:800;border-radius:12px;border:2px solid #B9B2A2;background:#fff;cursor:pointer}
+.seg button.sel-pass{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg button.sel-fail{background:var(--bad);color:#fff;border-color:var(--bad)}
+.seg button.sel-na{background:#6B7A70;color:#fff;border-color:#6B7A70}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.item.failed{border:3px solid var(--bad)}
+.overdue{color:var(--bad);font-weight:800}.duesoon{color:var(--warn);font-weight:800}
+.trend{display:flex;align-items:end;gap:10px;height:150px;border-bottom:2px solid var(--line);padding-top:10px}
+.trend div{flex:1;text-align:center;font-size:12px}.trend i{display:block;margin:0 auto;width:70%;background:var(--pine);border-radius:6px 6px 0 0}
+.trend i.bad{background:var(--bad)}.trend i.mid{background:var(--warn)}
+small{color:#5a5a52}.hide{display:none}img.preview{max-width:220px;border-radius:10px;margin-top:8px;display:block}
+footer{max-width:960px;margin:0 auto;padding:16px;color:#5a5a52;font-size:14px;border-top:1px solid var(--line)}
+@media print{nav.tabs,header a,button{display:none!important}body{background:#fff}section.hide{display:none!important}}
+@media(max-width:560px){table{font-size:13px}header h2{font-size:23px}}
+
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}td,th{padding:8px 6px;font-size:15px}}
+</style></head><body>
+<header><h1>GRIVET OUTDOORS — WAREHOUSE SYSTEMS</h1>
+<h2>Compliance &amp; Safety Inspections <span class="badge">SAMPLE DATA</span></h2>
+<div><a href="../index.html">← All warehouse systems</a></div></header>
+<main>
+<p>Scheduled safety walks, rack checks, fire/exit checks and returns-area hygiene — scored, signed off,
+and tracked until every corrective action closes — plus an incident/near-miss log, a certification
+expiry tracker, a corrective-action aging &amp; escalation board, and a one-click audit bundle of all of it. A single <b>critical fail fails the whole inspection</b>,
+no matter how good the percentage looks. All inspections below are <b>sample data</b>.</p>
+
+<nav class="tabs" id="tabs">
+<button data-t="sched" class="on">Schedule</button>
+<button data-t="inspect">Inspect</button>
+<button data-t="actions">Open actions</button>
+<button data-t="hist">History &amp; trend</button>
+<button data-t="incidents">Incident log</button>
+<button data-t="certs">Certifications</button>
+<button data-t="aging">Aging &amp; escalation</button>
+<button data-t="audit">Audit export</button>
+</nav>
+
+<section id="tab-sched"><div class="grid" id="stats"></div><div id="schedList"></div>
+<p><button class="ghost" id="resetBtn">Reset sample data</button></p></section>
+
+<section id="tab-inspect" class="hide">
+ <div class="card"><label>Inspection template</label><select id="tplSel"></select>
+ <label>Inspector name (sign-off)</label><input id="inspector" placeholder="e.g. M. Sample" autocomplete="name">
+ <label>Date</label><input id="inspDate" type="date">
+ <p><small>Every item needs Pass / Fail / N-A. A Fail requires a corrective action, an owner and a due date before sign-off.
+ Photos preview here; only the file name is stored in this prototype.</small></p>
+ <div id="liveScore"></div></div>
+ <div id="itemsBox"></div>
+ <div class="card"><div id="signMsg"></div>
+ <p><button class="act" id="signOff">Sign off inspection</button>
+ <button class="ghost" id="printBtn">Print / save PDF</button>
+ <button class="ghost" id="exportBtn">Export report (.txt)</button></p></div>
+</section>
+
+<section id="tab-actions" class="hide"><div id="actionsBox"></div></section>
+
+<section id="tab-hist" class="hide">
+ <div class="card"><h3>Score trend (completed inspections)</h3><div class="trend" id="trend"></div>
+ <p><small>Red bar = overall FAIL (critical fail or score under 70%), even if the percentage looks high.</small></p></div>
+ <div class="card"><h3>History</h3><div style="overflow-x:auto"><table id="histTable"></table></div></div>
+ <div id="reportBox"></div>
+</section>
+<section id="tab-incidents" class="hide">
+ <div class="card"><h3>Log an incident or near-miss</h3>
+ <p><small>Near-misses count — they are free lessons. Sample locations/types; Grivet's own reporting policy governs what must be recorded and escalated. Nothing here is filed with any authority.</small></p>
+ <div class="grid">
+ <div><label>Date</label><input id="incDate" type="date"></div>
+ <div><label>Type</label><select id="incType"></select></div>
+ <div><label>Severity</label><select id="incSeverity"><option value="critical">Critical</option><option value="major" selected>Major</option><option value="minor">Minor</option></select></div>
+ <div><label>Location</label><input id="incLocation" list="locList" placeholder="e.g. Dock"><datalist id="locList"></datalist></div>
+ <div><label>Follow-up owner</label><input id="incOwner" placeholder="Who owns the follow-up?"></div>
+ <div><label>Follow-up due</label><input id="incDue" type="date"></div>
+ </div>
+ <label>What happened (or nearly happened)?</label><textarea id="incDesc" rows="3" placeholder="Plain facts: what, where, who was involved, immediate action taken"></textarea>
+ <p><button class="act" id="addIncident">Log incident</button></p><div id="incMsg"></div></div>
+ <div class="grid" id="incStats"></div>
+ <div class="card"><h3>Counts by type &amp; location</h3><div id="incCounts"></div></div>
+ <div class="card"><h3>Incident log</h3>
+ <label>Show</label><select id="incFilter"><option value="all">All</option><option value="open">Open / in progress</option><option value="closed">Closed</option><option value="near-miss">Near-misses only</option></select>
+ <div id="incList" style="overflow-x:auto"></div></div>
+</section>
+
+<section id="tab-certs" class="hide">
+ <div class="card"><h3>Certification &amp; training tracker</h3>
+ <p><small>Sample staff and sample dates. Flags: <b class="overdue">EXPIRED</b>, <b class="duesoon">expiring within 30 days</b>. Renewal periods are prototype defaults (forklift 3 yrs, first aid/CPR 2 yrs, fire-extinguisher &amp; heat-safety 1 yr) — Grivet's insurer/policy sets the real ones.</small></p>
+ <div class="grid" id="certStats"></div>
+ <div id="certList" style="overflow-x:auto"></div></div>
+ <div class="card"><h3>Add a certification</h3>
+ <div class="grid">
+ <div><label>Staff member (sample name)</label><input id="certName" placeholder="e.g. J. Sample"></div>
+ <div><label>Certification</label><select id="certType"></select></div>
+ <div><label>Expiry date</label><input id="certExpiry" type="date"></div>
+ </div>
+ <p><button class="act" id="addCert">Add certification</button></p><div id="certMsg"></div></div>
+</section>
+
+<section id="tab-aging" class="hide">
+ <div class="card"><h3>Corrective-action aging board &amp; escalation</h3>
+ <p><small>Open actions age from the inspection date that raised them. Escalation tiers are prototype defaults for Grivet to set:
+ <b>L0</b> owner holds it · <b>L1</b> warehouse lead (any critical overdue, or anything 8+ days overdue) ·
+ <b>L2</b> leadership (critical 8+ days overdue, or anything 15+ days overdue) ·
+ <b>L3</b> stop-and-review (critical 15+ days overdue, or anything 31+ days overdue).
+ Recording an escalation here logs it locally — it notifies nobody; a human still has to walk it over.</small></p>
+ <div class="grid" id="agingStats"></div>
+ <h4>Aging buckets (open actions, by days overdue)</h4><div id="agingBuckets"></div>
+ <h4>By owner</h4><div id="agingOwners" style="overflow-x:auto"></div></div>
+ <div class="card"><h3>Escalation queue — highest tier, longest overdue first</h3>
+ <div id="agingQueue" style="overflow-x:auto"></div>
+ <h4>Escalation log (local)</h4><div id="escalationLog"><small>No escalations recorded yet.</small></div></div>
+</section>
+
+<section id="tab-audit" class="hide">
+ <div class="card"><h3>Audit-ready export — inspections + incidents + certifications</h3>
+ <p><small>One clean bundle for an insurer, landlord, or internal review: inspection history with verdicts, open/overdue corrective actions, incident counts and log, and certification status with expired/expiring flags. Sample data is labeled in the export itself.</small></p>
+ <div class="grid" id="auditStats"></div>
+ <p><button class="act" id="auditDownload">Download audit report (.txt)</button>
+ <button class="ghost" id="auditPrint">Print / save PDF</button></p>
+ <pre id="auditPreview" style="white-space:pre-wrap;font:15px/1.5 system-ui;background:#F7F5F0;border:1px solid var(--line);border-radius:10px;padding:14px"></pre></div>
+</section>
+</main>
+<footer>Prototype with sample data only. It does not replace Grivet's safety policies, insurer requirements,
+or OSHA obligations, and nothing here is filed with any authority. Records stay in this browser (localStorage).
+Heat note: employee reviews mention no warehouse HVAC — the weekly walk includes a heat/water/rest check as a sample item for Grivet to confirm against its own policy.</footer>
+
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var SEVERITY_WEIGHT={critical:10,major:5,minor:2};
+var SEVERITY_RANK={critical:0,major:1,minor:2};
+function scoreInspection(items){
+  var earned=0,possible=0,criticalFails=0,fails=0,answered=0;
+  items.forEach(function(it){
+    if(!it.result)return; answered++;
+    if(it.result==="na")return;
+    var w=SEVERITY_WEIGHT[it.severity]||1; possible+=w;
+    if(it.result==="pass")earned+=w;
+    else{fails++; if(it.severity==="critical")criticalFails++;}
+  });
+  var score=possible?Math.round(earned/possible*1000)/10:100;
+  var verdict=criticalFails>0?"FAIL":(score<70?"FAIL":(fails>0?"PASS WITH ACTIONS":"PASS"));
+  return{score:score,verdict:verdict,criticalFails:criticalFails,fails:fails,answered:answered,earned:earned,possible:possible};
+}
+function validateInspection(items,inspector){
+  var errors=[];
+  if(!inspector||!String(inspector).trim())errors.push("Inspector name is required for sign-off.");
+  items.forEach(function(it,i){
+    if(!it.result)errors.push("Item "+(i+1)+" ("+it.label+") has no Pass/Fail/N-A.");
+    if(it.result==="fail"){
+      if(!it.action||!String(it.action).trim())errors.push("Item "+(i+1)+" failed: corrective action required.");
+      if(!it.owner||!String(it.owner).trim())errors.push("Item "+(i+1)+" failed: owner required.");
+      if(!it.due)errors.push("Item "+(i+1)+" failed: due date required.");
+    }});
+  return errors;
+}
+function addDays(iso,days){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
+function daysBetween(a,b){return Math.round((new Date(b+"T12:00:00Z")-new Date(a+"T12:00:00Z"))/86400000);}
+function scheduleStatus(lastDone,freqDays,today){
+  if(!lastDone)return{nextDue:today,daysUntilDue:0,status:"due"};
+  var nextDue=addDays(lastDone,freqDays),d=daysBetween(today,nextDue);
+  return{nextDue:nextDue,daysUntilDue:d,status:d<0?"overdue":(d<=2?"due-soon":"ok")};
+}
+function sortActions(actions,today){
+  return actions.filter(function(a){return !a.closed;}).map(function(a){
+    return Object.assign({},a,{overdue:daysBetween(a.due,today)>0,daysOverdue:Math.max(0,daysBetween(a.due,today))});
+  }).sort(function(x,y){
+    var r=(SEVERITY_RANK[x.severity]-SEVERITY_RANK[y.severity]);
+    return r!==0?r:(x.due<y.due?-1:x.due>y.due?1:0);});
+}
+function trendStats(history){
+  if(!history.length)return{count:0,avgScore:0,fails:0,criticalFails:0};
+  var sum=history.reduce(function(s,h){return s+h.score;},0);
+  return{count:history.length,avgScore:Math.round(sum/history.length*10)/10,
+    fails:history.filter(function(h){return h.verdict==="FAIL";}).length,
+    criticalFails:history.reduce(function(s,h){return s+(h.criticalFails||0);},0)};
+}
+
+var INCIDENT_TYPES=["Near-miss","Slip / trip / fall","Cut / laceration","Struck by / falling object","Equipment / forklift","Rack damage","Heat-related","Blocked exit / egress","Property damage","Other"];
+var CERT_TYPES=["Forklift operator","First aid / CPR","Fire extinguisher","Heat-safety training","Rack safety awareness"];
+var CERT_RENEW_YEARS={"Forklift operator":3,"First aid / CPR":2,"Fire extinguisher":1,"Heat-safety training":1,"Rack safety awareness":2};
+function countBy(list,key){
+  var out={};
+  (list||[]).forEach(function(x){var k=x[key]||"(unspecified)";out[k]=(out[k]||0)+1;});
+  return out;
+}
+function incidentStats(list,todayStr){
+  list=list||[];
+  var open=list.filter(function(i){return i.status!=="closed";});
+  return{total:list.length,open:open.length,closed:list.length-open.length,
+    nearMisses:list.filter(function(i){return i.type==="Near-miss";}).length,
+    critical:list.filter(function(i){return i.severity==="critical";}).length,
+    overdueFollowUps:open.filter(function(i){return i.due&&daysBetween(i.due,todayStr)>0;}).length,
+    byType:countBy(list,"type"),byLocation:countBy(list,"location"),bySeverity:countBy(list,"severity")};
+}
+function validateIncident(inc){
+  var errors=[];
+  if(!inc||!inc.date)errors.push("Date is required.");
+  if(!inc||INCIDENT_TYPES.indexOf(inc.type)===-1)errors.push("Pick an incident type.");
+  if(!inc||!String(inc.location||"").trim())errors.push("Location is required.");
+  if(!inc||!String(inc.description||"").trim())errors.push("Description is required — plain facts, what happened.");
+  if(inc&&inc.status!=="closed"){
+    if(!String(inc.owner||"").trim())errors.push("Open incidents need a follow-up owner.");
+    if(!inc.due)errors.push("Open incidents need a follow-up due date.");
+  }
+  return errors;
+}
+function certStatus(expiry,todayStr){
+  if(!expiry)return{status:"unknown",daysLeft:null,label:"No expiry recorded"};
+  var d=daysBetween(todayStr,expiry);
+  if(d<0)return{status:"expired",daysLeft:d,label:"EXPIRED "+(-d)+"d ago"};
+  if(d<=30)return{status:"expiring-soon",daysLeft:d,label:d===0?"Expires today":"Expires in "+d+"d"};
+  return{status:"ok",daysLeft:d,label:"Current ("+d+"d left)"};
+}
+function certStats(certs,todayStr){
+  certs=certs||[];
+  var st=certs.map(function(c){return certStatus(c.expiry,todayStr).status;});
+  return{total:certs.length,
+    expired:st.filter(function(x){return x==="expired";}).length,
+    expiringSoon:st.filter(function(x){return x==="expiring-soon";}).length,
+    ok:st.filter(function(x){return x==="ok";}).length,
+    byType:countBy(certs,"type")};
+}
+function renewExpiry(cert,todayStr){
+  var years=CERT_RENEW_YEARS[cert.type]||1;
+  var base=(cert.expiry&&daysBetween(todayStr,cert.expiry)>0)?cert.expiry:todayStr;
+  var d=new Date(base+"T12:00:00Z");d.setUTCFullYear(d.getUTCFullYear()+years);
+  return d.toISOString().slice(0,10);
+}
+function sortedCounts(obj){
+  return Object.keys(obj||{}).map(function(k){return{name:k,count:obj[k]};})
+    .sort(function(a,b){return b.count-a.count||(a.name<b.name?-1:1);});
+}
+function auditReportText(data){
+  var todayStr=data.today,lines=[];
+  var ts=trendStats(data.history||[]);
+  var open=sortActions(data.actions||[],todayStr);
+  var overdue=open.filter(function(a){return a.overdue;});
+  var is=incidentStats(data.incidents||[],todayStr);
+  var cs=certStats(data.certs||[],todayStr);
+  lines.push("GRIVET OUTDOORS — Warehouse Systems");
+  lines.push("COMPLIANCE AUDIT REPORT (SAMPLE DATA — prototype export, not filed with any authority)");
+  lines.push("Generated: "+todayStr);
+  lines.push("");
+  lines.push("== SUMMARY ==");
+  lines.push("Inspections completed: "+ts.count+" · average score "+ts.avgScore+"% · overall FAILs: "+ts.fails+" · critical fails: "+ts.criticalFails);
+  lines.push("Open corrective actions: "+open.length+" ("+overdue.length+" overdue)");
+  lines.push("Incidents/near-misses logged: "+is.total+" ("+is.open+" open, "+is.nearMisses+" near-misses, "+is.overdueFollowUps+" follow-ups overdue)");
+  lines.push("Certifications tracked: "+cs.total+" ("+cs.expired+" expired, "+cs.expiringSoon+" expiring within 30 days, "+cs.ok+" current)");
+  lines.push("");
+  lines.push("== INSPECTIONS ==");
+  (data.history||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(h){
+    lines.push(h.date+" · "+h.templateName+" · inspector "+h.inspector+" · score "+h.score+"% · verdict "+h.verdict+(h.criticalFails?" · "+h.criticalFails+" critical fail(s)":"")+(h.sample?" · SAMPLE":""));
+  });
+  if(!(data.history||[]).length)lines.push("(none recorded)");
+  lines.push("");
+  lines.push("== OPEN CORRECTIVE ACTIONS (critical first) ==");
+  if(!open.length)lines.push("(none open)");
+  open.forEach(function(a){
+    lines.push("["+String(a.severity).toUpperCase()+"] "+a.label+" — action: "+a.action+" | owner: "+a.owner+" | due: "+a.due+(a.overdue?" | "+a.daysOverdue+"d OVERDUE":""));
+  });
+  lines.push("");
+  var aging=agingBoard(data.actions||[],todayStr);
+  lines.push("== ACTION AGING & ESCALATION ==");
+  lines.push("Open "+aging.openCount+" · overdue "+aging.overdueCount+" · due within 3 days "+aging.dueSoonCount+
+    " · escalated (L1+) "+aging.escalatedCount+" · stop-and-review (L3) "+aging.stopReviewCount+
+    " · average age "+aging.avgAgeDays+"d · oldest "+aging.oldestAgeDays+"d");
+  lines.push("Buckets: "+Object.keys(aging.buckets).map(function(k){return k+" "+aging.buckets[k];}).join("; "));
+  aging.queue.filter(function(a){return a.tier>=1;}).forEach(function(a){
+    lines.push("["+a.tierLabel+"] "+a.label+" — owner "+a.owner+" | due "+a.due+" | "+a.daysOverdue+"d overdue | age "+(a.ageDays==null?"?":a.ageDays+"d"));});
+  lines.push("");
+  lines.push("== INCIDENTS & NEAR-MISSES ==");
+  lines.push("By type: "+(sortedCounts(is.byType).map(function(x){return x.name+" "+x.count;}).join("; ")||"(none)"));
+  lines.push("By location: "+(sortedCounts(is.byLocation).map(function(x){return x.name+" "+x.count;}).join("; ")||"(none)"));
+  (data.incidents||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(i){
+    lines.push(i.date+" · ["+String(i.severity).toUpperCase()+"] "+i.type+" · "+i.location+" · status "+i.status+" — "+i.description+
+      (i.status!=="closed"?" | follow-up: "+(i.owner||"—")+" due "+(i.due||"—"):""));
+  });
+  if(!(data.incidents||[]).length)lines.push("(none logged)");
+  lines.push("");
+  lines.push("== CERTIFICATIONS & TRAINING ==");
+  (data.certs||[]).slice().sort(function(a,b){return a.expiry<b.expiry?-1:1;}).forEach(function(c){
+    var st=certStatus(c.expiry,todayStr);
+    lines.push(c.name+" · "+c.type+" · expires "+c.expiry+" · "+st.label);
+  });
+  if(!(data.certs||[]).length)lines.push("(none tracked)");
+  lines.push("");
+  lines.push("Reviewed by: ______________________   Date: __________");
+  lines.push("Prototype/sample record — Grivet's own safety policies, insurer requirements and OSHA obligations govern; this export does not replace them.");
+  return lines.join("\n");
+}
+
+/* Corrective-action aging + escalation (wave-2 deepening).
+   Actions carry: severity, due, date (inspection date that raised it), owner, closed. */
+var ESCALATION_LABEL={0:"L0 · owner",1:"L1 · warehouse lead",2:"L2 · leadership",3:"L3 · stop-and-review"};
+function escalationTier(action,todayStr){
+  if(!action||action.closed)return 0;
+  var overdue=daysBetween(action.due,todayStr);
+  if(overdue<=0)return 0;
+  var critical=action.severity==="critical";
+  if((critical&&overdue>=15)||overdue>=31)return 3;
+  if((critical&&overdue>=8)||overdue>=15)return 2;
+  if(critical||overdue>=8)return 1;
+  return 0;
+}
+function agingBucket(daysOverdue){
+  if(daysOverdue<=0)return "not-yet-due";
+  if(daysOverdue<=7)return "1-7d overdue";
+  if(daysOverdue<=14)return "8-14d overdue";
+  if(daysOverdue<=30)return "15-30d overdue";
+  return "31d+ overdue";
+}
+function agingBoard(actions,todayStr){
+  var open=(actions||[]).filter(function(a){return !a.closed;}).map(function(a){
+    var overdue=daysBetween(a.due,todayStr);
+    var tier=escalationTier(a,todayStr);
+    return Object.assign({},a,{
+      daysOverdue:Math.max(0,overdue),daysUntilDue:overdue<0?-overdue:0,
+      ageDays:a.date?Math.max(0,daysBetween(a.date,todayStr)):null,
+      bucket:agingBucket(overdue),tier:tier,tierLabel:ESCALATION_LABEL[tier],
+      dueSoon:overdue<=0&&overdue>=-3});
+  }).sort(function(x,y){
+    return y.tier-x.tier||y.daysOverdue-x.daysOverdue||
+      (SEVERITY_RANK[x.severity]-SEVERITY_RANK[y.severity])||(x.due<y.due?-1:1);});
+  var buckets={"not-yet-due":0,"1-7d overdue":0,"8-14d overdue":0,"15-30d overdue":0,"31d+ overdue":0};
+  var tiers={0:0,1:0,2:0,3:0},owners={};
+  open.forEach(function(a){
+    buckets[a.bucket]++;tiers[a.tier]++;
+    var o=a.owner||"(no owner)";
+    if(!owners[o])owners[o]={owner:o,open:0,overdue:0,worstTier:0,oldestAgeDays:0};
+    owners[o].open++;if(a.daysOverdue>0)owners[o].overdue++;
+    owners[o].worstTier=Math.max(owners[o].worstTier,a.tier);
+    if(a.ageDays!=null)owners[o].oldestAgeDays=Math.max(owners[o].oldestAgeDays,a.ageDays);
+  });
+  var aged=open.filter(function(a){return a.ageDays!=null;});
+  return{queue:open,openCount:open.length,
+    overdueCount:open.filter(function(a){return a.daysOverdue>0;}).length,
+    dueSoonCount:open.filter(function(a){return a.dueSoon;}).length,
+    buckets:buckets,tiers:tiers,
+    escalatedCount:open.filter(function(a){return a.tier>=1;}).length,
+    stopReviewCount:open.filter(function(a){return a.tier>=3;}).length,
+    avgAgeDays:aged.length?Math.round(aged.reduce(function(s,a){return s+a.ageDays;},0)/aged.length*10)/10:0,
+    oldestAgeDays:aged.length?Math.max.apply(null,aged.map(function(a){return a.ageDays;})):0,
+    byOwner:Object.keys(owners).map(function(k){return owners[k];})
+      .sort(function(a,b){return b.worstTier-a.worstTier||b.overdue-a.overdue||b.open-a.open;})};
+}
+function nextEscalationInDays(action,todayStr){
+  /* Days until this action crosses into a higher tier; null if already L3 or closed. */
+  if(!action||action.closed)return null;
+  var tier=escalationTier(action,todayStr);
+  if(tier>=3)return null;
+  var overdue=daysBetween(action.due,todayStr);
+  var critical=action.severity==="critical";
+  var thresholds=critical?[1,8,15]:[8,15,31];
+  for(var i=0;i<thresholds.length;i++){
+    if(overdue<thresholds[i])return thresholds[i]-overdue;
+  }
+  return null;
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={SEVERITY_WEIGHT,scoreInspection,validateInspection,addDays,daysBetween,scheduleStatus,sortActions,trendStats,INCIDENT_TYPES,CERT_TYPES,CERT_RENEW_YEARS,countBy,incidentStats,validateIncident,certStatus,certStats,renewExpiry,sortedCounts,auditReportText,ESCALATION_LABEL,escalationTier,agingBucket,agingBoard,nextEscalationInDays};}
+/*LOGIC_END*/
+
+/* ---------- Templates (sample wording — Grivet's own policies govern) ---------- */
+var TEMPLATES=[
+{id:"weekly",name:"Weekly safety walk",freqDays:7,items:[
+ ["Aisles and walkways clear of boxes, pallets and trip hazards","major"],
+ ["Exit doors unobstructed, unlocked from inside, exit signs lit","critical"],
+ ["Fire extinguishers present, tagged, inspection date current","critical"],
+ ["Forklift / pallet-jack routes marked and respected","major"],
+ ["Spills cleaned, wet-floor signs used where needed","minor"],
+ ["Ladders and step stools sound, stored safely","major"],
+ ["Heat safety: drinking water available, rest breaks possible, fans/ventilation running (no-HVAC note — confirm policy)","major"],
+ ["First-aid kit stocked and reachable","minor"],
+ ["Damaged boxes / leaning stacks re-stacked or removed","minor"],
+ ["PPE available where required (gloves, box cutters stored safely)","minor"]]},
+{id:"rack",name:"Monthly rack & storage",freqDays:30,items:[
+ ["No bent uprights, beams or missing beam safety clips","critical"],
+ ["Rack load-capacity signs posted and loads within rating","major"],
+ ["Heavy cartons low, light cartons high; nothing overhanging pick faces","major"],
+ ["Pallets sound — no broken boards under load","minor"],
+ ["Top-of-rack storage stable, nothing loose that can fall","major"],
+ ["Aisle width maintained for equipment and egress","critical"],
+ ["Flammables / aerosols stored per policy, away from exits","major"],
+ ["Damaged racking reported, area taped off until repaired","major"],
+ ["Bulk / overstock locations labeled, not blocking sprinklers","major"]]},
+{id:"fire",name:"Fire / sprinkler / exit check",freqDays:30,items:[
+ ["All exits clear, doors open freely, panic hardware works","critical"],
+ ["Exit and emergency lighting tested and working","critical"],
+ ["Sprinkler heads unobstructed; 18-inch clearance below heads kept","critical"],
+ ["Sprinkler valves open, gauges readable, no leaks or corrosion","major"],
+ ["Fire alarm pull stations accessible and unobstructed","major"],
+ ["Extinguishers: correct type, charged, monthly check signed","major"],
+ ["No storage in electrical / sprinkler riser rooms","major"],
+ ["Evacuation route map posted; assembly point known to shift","minor"],
+ ["Flammable liquids in approved cabinet, quantities within policy","major"],
+ ["Dock doors and pedestrian doors close and latch properly","minor"]]},
+{id:"returns",name:"Returns-area hygiene check",freqDays:7,items:[
+ ["Dirty / worn returns segregated from new stock immediately","critical"],
+ ["Returns grading bench cleaned; disinfectant and gloves stocked","major"],
+ ["No used shoes restocked as new without grading sign-off","critical"],
+ ["Quarantine bin labeled for damaged / unsellable items","major"],
+ ["Trash and cardboard removed; no pest signs (droppings, nesting)","major"],
+ ["Open-box / eBay-bound items labeled with condition","minor"],
+ ["Returns backlog within target age; oldest items visible","minor"],
+ ["Hand-washing / hygiene supplies available for returns staff","minor"],
+ ["Customer paperwork with personal data secured, not left out","major"]]}
+];
+var LS="grivet-compliance-inspection-state-v1";
+function mkItems(tpl,results,fails){
+  return tpl.items.map(function(it,i){
+    var base={label:it[0],severity:it[1],result:results[i]||"pass",note:"",photoName:"",action:"",owner:"",due:""};
+    if(fails&&fails[i])Object.assign(base,fails[i]);
+    return base;});
+}
+function seedState(){
+  var t=function(id){return TEMPLATES.filter(function(x){return x.id===id;})[0];};
+  var h=[];
+  var i1=mkItems(t("weekly"),["pass","fail","pass","pass","fail","pass","pass","pass","pass","pass"],
+    {1:{note:"Pallets staged in front of rear exit (SAMPLE).",action:"Move pallets to marked staging, re-brief shift",owner:"Warehouse lead (sample)",due:"2026-12-05"},
+     4:{note:"Spill near dock, no sign (SAMPLE).",action:"Restock wet-floor signs at dock",owner:"Shift lead (sample)",due:"2026-12-16"}});
+  var s1=scoreInspection(i1);
+  h.push({id:"seed-1",templateId:"weekly",templateName:t("weekly").name,date:"2026-12-04",inspector:"M. Sample",
+    items:i1,score:s1.score,verdict:s1.verdict,criticalFails:s1.criticalFails,sample:true});
+  var i2=mkItems(t("returns"),["pass","pass","pass","fail","pass","pass","fail","pass","pass"],
+    {3:{note:"Quarantine bin unlabeled (SAMPLE).",action:"Label quarantine bin and damaged-goods area",owner:"Returns lead (sample)",due:"2026-12-18"},
+     6:{note:"Backlog older than target (SAMPLE).",action:"Add Saturday grading shift until caught up",owner:"Returns lead (sample)",due:"2026-12-20"}});
+  var s2=scoreInspection(i2);
+  h.push({id:"seed-2",templateId:"returns",templateName:t("returns").name,date:"2026-12-08",inspector:"R. Sample",
+    items:i2,score:s2.score,verdict:s2.verdict,criticalFails:s2.criticalFails,sample:true});
+  var i3=mkItems(t("rack"),["pass","pass","pass","pass","pass","pass","pass","pass","na"],null);
+  var s3=scoreInspection(i3);
+  h.push({id:"seed-3",templateId:"rack",templateName:t("rack").name,date:"2026-11-20",inspector:"M. Sample",
+    items:i3,score:s3.score,verdict:s3.verdict,criticalFails:s3.criticalFails,sample:true});
+  /* Open actions are derived from history fails; closed flags live here by key */
+  return{history:h,closedActions:{},incidents:seedIncidents(),certs:seedCerts(),escalations:[]};
+}
+function seedIncidents(){
+  var t=today();
+  return[
+   {id:"inc-seed-1",date:addDays(t,-21),type:"Near-miss",severity:"major",location:"Rack aisle 3",status:"closed",
+    description:"SAMPLE: leaning carton stack shifted as a picker passed; nobody hit. Stack re-built, top-of-rack check added to walk.",owner:"Warehouse lead (sample)",due:addDays(t,-14)},
+   {id:"inc-seed-2",date:addDays(t,-12),type:"Blocked exit / egress",severity:"critical",location:"Rear exit",status:"in-progress",
+    description:"SAMPLE: pallets staged in front of rear exit (matches the failed weekly walk). Staging zone re-marked; verifying it stays clear.",owner:"Warehouse lead (sample)",due:addDays(t,-2)},
+   {id:"inc-seed-3",date:addDays(t,-9),type:"Cut / laceration",severity:"minor",location:"Returns grading bench",status:"closed",
+    description:"SAMPLE: small box-cutter cut during returns grading; first aid given, cutters re-issued with retracting blades.",owner:"Returns lead (sample)",due:addDays(t,-5)},
+   {id:"inc-seed-4",date:addDays(t,-6),type:"Equipment / forklift",severity:"major",location:"Dock",status:"open",
+    description:"SAMPLE: pallet jack clipped dock door track; door still latches. Checking whether track needs repair before it worsens.",owner:"Shift lead (sample)",due:addDays(t,4)},
+   {id:"inc-seed-5",date:addDays(t,-3),type:"Heat-related",severity:"major",location:"Pick face / mezzanine",status:"open",
+    description:"SAMPLE: picker felt dizzy on a hot afternoon, rested and recovered. Confirming water/rest-break routine against heat policy (no-HVAC note).",owner:"Warehouse lead (sample)",due:addDays(t,3)},
+   {id:"inc-seed-6",date:addDays(t,-1),type:"Near-miss",severity:"minor",location:"Returns grading bench",status:"open",
+    description:"SAMPLE: wet floor by returns sink with no sign; signed and mopped. Wet-floor sign now stored at the sink.",owner:"Returns lead (sample)",due:addDays(t,6)}
+  ];
+}
+function seedCerts(){
+  var t=today();
+  return[
+   {id:"cert-seed-1",name:"M. Sample",type:"Forklift operator",expiry:addDays(t,18)},
+   {id:"cert-seed-2",name:"R. Sample",type:"Forklift operator",expiry:addDays(t,240)},
+   {id:"cert-seed-3",name:"J. Sample",type:"First aid / CPR",expiry:addDays(t,-10)},
+   {id:"cert-seed-4",name:"T. Sample",type:"First aid / CPR",expiry:addDays(t,150)},
+   {id:"cert-seed-5",name:"M. Sample",type:"Fire extinguisher",expiry:addDays(t,26)},
+   {id:"cert-seed-6",name:"A. Sample",type:"Fire extinguisher",expiry:addDays(t,200)},
+   {id:"cert-seed-7",name:"R. Sample",type:"Heat-safety training",expiry:addDays(t,75)},
+   {id:"cert-seed-8",name:"J. Sample",type:"Heat-safety training",expiry:addDays(t,-3)},
+   {id:"cert-seed-9",name:"T. Sample",type:"Rack safety awareness",expiry:addDays(t,320)},
+   {id:"cert-seed-10",name:"A. Sample",type:"Forklift operator",expiry:addDays(t,12)}
+  ];
+}
+var state;
+try{state=JSON.parse(localStorage.getItem(LS))||seedState();}catch(e){state=seedState();}
+if(!state.incidents)state.incidents=seedIncidents();
+if(!state.certs)state.certs=seedCerts();
+if(!state.escalations)state.escalations=[];
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function today(){return new Date().toISOString().slice(0,10);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function verdictPill(v){return "<span class='pill "+(v==="PASS"?"PASS":v==="FAIL"?"FAIL":"ACTIONS")+"'>"+esc(v)+"</span>";}
+function allActions(){
+  var out=[];
+  state.history.forEach(function(h){h.items.forEach(function(it,i){
+    if(it.result==="fail"){var key=h.id+":"+i;
+      out.push({key:key,inspection:h.templateName,date:h.date,label:it.label,severity:it.severity,
+        action:it.action,owner:it.owner,due:it.due,closed:!!state.closedActions[key]});}});});
+  return out;
+}
+function lastDone(tplId){
+  var ds=state.history.filter(function(h){return h.templateId===tplId;}).map(function(h){return h.date;}).sort();
+  return ds.length?ds[ds.length-1]:null;
+}
+
+/* ---------- Schedule ---------- */
+function renderSched(){
+  var open=sortActions(allActions(),today());
+  var overdueA=open.filter(function(a){return a.overdue;}).length;
+  var ts=trendStats(state.history);
+  document.getElementById("stats").innerHTML=
+   stat(ts.avgScore+"%","average score ("+ts.count+" inspections)")+
+   stat(ts.fails,"overall FAILs")+
+   stat(open.length,"open corrective actions")+
+   stat(overdueA,"actions overdue");
+  document.getElementById("schedList").innerHTML=TEMPLATES.map(function(tpl){
+    var last=lastDone(tpl.id),st=scheduleStatus(last,tpl.freqDays,today());
+    return "<div class='card'><h3>"+esc(tpl.name)+"</h3><p>Every "+tpl.freqDays+" days · "+tpl.items.length+" items<br>"+
+     "Last done: "+(last||"never")+" · next due <span class='"+(st.status==="overdue"?"overdue":st.status==="due-soon"?"duesoon":"")+"'>"+st.nextDue+
+     (st.daysUntilDue<0?" ("+(-st.daysUntilDue)+"d overdue)":st.daysUntilDue===0?" (today)":"")+"</span></p>"+
+     "<button class='act' data-start='"+tpl.id+"'>Start inspection</button></div>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-start]"),function(b){
+    b.onclick=function(){document.getElementById("tplSel").value=b.getAttribute("data-start");loadTemplate();showTab("inspect");};});
+}
+function stat(v,l){return "<div class='stat'><b>"+v+"</b><span>"+l+"</span></div>";}
+
+/* ---------- Inspect form ---------- */
+var draft=null;
+function loadTemplate(){
+  var tpl=TEMPLATES.filter(function(x){return x.id===document.getElementById("tplSel").value;})[0];
+  draft={templateId:tpl.id,templateName:tpl.name,
+    items:tpl.items.map(function(it){return{label:it[0],severity:it[1],result:"",note:"",photoName:"",action:"",owner:"",due:""};})};
+  renderItems();
+}
+function renderItems(){
+  document.getElementById("itemsBox").innerHTML=draft.items.map(function(it,i){
+    return "<div class='item"+(it.result==="fail"?" failed":"")+"' id='item-"+i+"'>"+
+     "<p style='margin:4px 0'><b>"+(i+1)+".</b> "+esc(it.label)+" <span class='pill "+it.severity+"'>"+it.severity.toUpperCase()+"</span></p>"+
+     "<div class='seg'>"+
+     ["pass","fail","na"].map(function(r){return "<button data-i='"+i+"' data-r='"+r+"' class='"+(it.result===r?"sel-"+r:"")+"'>"+(r==="na"?"N/A":r.toUpperCase())+"</button>";}).join("")+"</div>"+
+     "<label>Note</label><input data-note='"+i+"' value='"+esc(it.note)+"' placeholder='What did you see?'>"+
+     "<label>Photo (preview only — file name stored)</label><input type='file' accept='image/*' data-photo='"+i+"'>"+
+     (it.photoName?"<small>Photo: "+esc(it.photoName)+"</small>":"")+"<span id='prev-"+i+"'></span>"+
+     (it.result==="fail"?"<label>Corrective action (required)</label><input data-action='"+i+"' value='"+esc(it.action)+"' placeholder='What will be done?'>"+
+       "<label>Owner (required)</label><input data-owner='"+i+"' value='"+esc(it.owner)+"' placeholder='Who owns it?'>"+
+       "<label>Due date (required)</label><input type='date' data-due='"+i+"' value='"+esc(it.due)+"'>":"")+
+     "</div>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".seg button"),function(b){
+    b.onclick=function(){syncDraft();draft.items[+b.getAttribute("data-i")].result=b.getAttribute("data-r");renderItems();};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-photo]"),function(inp){
+    inp.onchange=function(){var f=inp.files[0];if(!f)return;var i=+inp.getAttribute("data-photo");
+      draft.items[i].photoName=f.name;
+      document.getElementById("prev-"+i).innerHTML="<img class='preview' alt='Inspection photo preview' src='"+URL.createObjectURL(f)+"'><small>"+esc(f.name)+"</small>";};});
+  renderLive();
+}
+function syncDraft(){
+  draft.items.forEach(function(it,i){
+    var q=function(sel){var el=document.querySelector("["+sel+"='"+i+"']");return el?el.value:null;};
+    var n=q("data-note");if(n!==null)it.note=n;
+    var a=q("data-action");if(a!==null)it.action=a;
+    var o=q("data-owner");if(o!==null)it.owner=o;
+    var d=q("data-due");if(d!==null)it.due=d;
+  });
+}
+function renderLive(){
+  var s=scoreInspection(draft.items);
+  document.getElementById("liveScore").innerHTML="<p>Live score: <b>"+s.score+"%</b> · "+s.answered+"/"+draft.items.length+
+   " answered · "+s.fails+" fail(s)"+(s.criticalFails?" · <span class='overdue'>"+s.criticalFails+" CRITICAL — overall FAIL regardless of score</span>":"")+
+   "<br>Verdict so far: "+verdictPill(s.verdict)+"</p>";
+}
+document.getElementById("tplSel").innerHTML=TEMPLATES.map(function(t){return "<option value='"+t.id+"'>"+esc(t.name)+" (every "+t.freqDays+"d)</option>";}).join("");
+document.getElementById("tplSel").onchange=loadTemplate;
+document.getElementById("inspDate").value=today();
+document.getElementById("signOff").onclick=function(){
+  syncDraft();
+  var inspector=document.getElementById("inspector").value;
+  var errors=validateInspection(draft.items,inspector);
+  var msg=document.getElementById("signMsg");
+  if(errors.length){msg.innerHTML="<p class='overdue'>Cannot sign off yet:</p><ul>"+errors.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ul>";return;}
+  var s=scoreInspection(draft.items);
+  var rec={id:"insp"+Date.now(),templateId:draft.templateId,templateName:draft.templateName,
+    date:document.getElementById("inspDate").value||today(),inspector:inspector.trim(),
+    items:JSON.parse(JSON.stringify(draft.items)),score:s.score,verdict:s.verdict,criticalFails:s.criticalFails};
+  state.history.unshift(rec);save();renderAll();
+  msg.innerHTML="<p><b>Signed off.</b> "+esc(rec.templateName)+" — score "+s.score+"%, verdict "+verdictPill(s.verdict)+
+   " by "+esc(rec.inspector)+" on "+rec.date+". Any fails are now in Open actions.</p>";
+  loadTemplate();
+};
+function reportText(rec){
+  var lines=["GRIVET OUTDOORS — Warehouse Systems","Compliance inspection report (SAMPLE DATA)","",
+   rec.templateName+" · "+rec.date+" · Inspector: "+rec.inspector,
+   "Score: "+rec.score+"% · Verdict: "+rec.verdict+" · Critical fails: "+rec.criticalFails,""];
+  rec.items.forEach(function(it,i){
+    lines.push((i+1)+". ["+(it.result||"—").toUpperCase()+"] ("+it.severity+") "+it.label);
+    if(it.note)lines.push("   Note: "+it.note);
+    if(it.photoName)lines.push("   Photo: "+it.photoName);
+    if(it.result==="fail")lines.push("   Corrective action: "+it.action+" | Owner: "+it.owner+" | Due: "+it.due);
+  });
+  lines.push("","Prototype/sample record — not filed with any authority.");
+  return lines.join("\n");
+}
+function currentOrLatest(){
+  syncDraft();
+  var s=scoreInspection(draft.items);
+  if(s.answered>0)return{templateName:draft.templateName,date:document.getElementById("inspDate").value||today(),
+    inspector:document.getElementById("inspector").value||"(unsigned draft)",items:draft.items,
+    score:s.score,verdict:s.verdict,criticalFails:s.criticalFails};
+  return state.history[0];
+}
+document.getElementById("exportBtn").onclick=function(){
+  var rec=currentOrLatest();if(!rec)return;
+  var blob=new Blob([reportText(rec)],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="grivet-inspection-"+rec.date+"-sample.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+};
+document.getElementById("printBtn").onclick=function(){
+  var rec=currentOrLatest();
+  if(rec){document.getElementById("reportBox").innerHTML="<div class='card'><h3>Inspection report</h3><pre style='white-space:pre-wrap;font:15px system-ui'>"+esc(reportText(rec))+"</pre></div>";showTab("hist");}
+  setTimeout(function(){window.print();},50);
+};
+
+/* ---------- Actions & history ---------- */
+function renderActions(){
+  var open=sortActions(allActions(),today());
+  document.getElementById("actionsBox").innerHTML="<div class='card'><h3>Open corrective actions ("+open.length+") — critical first, then earliest due</h3>"+
+   (open.length?"<div style='overflow-x:auto'><table><tr><th>Severity</th><th>Finding</th><th>Corrective action</th><th>Owner</th><th>Due</th><th></th></tr>"+
+    open.map(function(a){return "<tr><td><span class='pill "+a.severity+"'>"+a.severity.toUpperCase()+"</span></td><td>"+esc(a.label)+
+     "<br><small>"+esc(a.inspection)+" · "+a.date+"</small></td><td>"+esc(a.action)+"</td><td>"+esc(a.owner)+"</td>"+
+     "<td class='"+(a.overdue?"overdue":"")+"'>"+a.due+(a.overdue?"<br>"+a.daysOverdue+"d overdue":"")+"</td>"+
+     "<td><button class='ghost' data-close='"+esc(a.key)+"'>Mark done</button></td></tr>";}).join("")+"</table></div>"
+    :"<p>Nothing open. Every corrective action is closed.</p>")+"</div>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){
+    b.onclick=function(){state.closedActions[b.getAttribute("data-close")]=today();save();renderAll();};});
+}
+function renderHist(){
+  var hist=state.history.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  document.getElementById("trend").innerHTML=hist.map(function(h){
+    var cls=h.verdict==="FAIL"?"bad":(h.verdict==="PASS"?"":"mid");
+    return "<div><b>"+h.score+"%</b><i class='"+cls+"' style='height:"+Math.max(6,h.score*1.1)+"px'></i>"+h.date.slice(5)+"<br>"+esc(h.templateName.split(" ")[0])+"</div>";}).join("");
+  document.getElementById("histTable").innerHTML="<tr><th>Date</th><th>Inspection</th><th>Inspector</th><th>Score</th><th>Verdict</th><th></th></tr>"+
+   state.history.map(function(h){return "<tr><td>"+h.date+(h.sample?"<br><small>SAMPLE</small>":"")+"</td><td>"+esc(h.templateName)+"</td><td>"+esc(h.inspector)+
+    "</td><td>"+h.score+"%</td><td>"+verdictPill(h.verdict)+(h.criticalFails?"<br><small>"+h.criticalFails+" critical</small>":"")+"</td>"+
+    "<td><button class='ghost' data-report='"+esc(h.id)+"'>Report</button></td></tr>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-report]"),function(b){
+    b.onclick=function(){var rec=state.history.filter(function(h){return h.id===b.getAttribute("data-report");})[0];
+      document.getElementById("reportBox").innerHTML="<div class='card'><h3>Inspection report</h3><pre style='white-space:pre-wrap;font:15px system-ui'>"+esc(reportText(rec))+"</pre>"+
+      "<p><button class='ghost' onclick='window.print()'>Print / save PDF</button></p></div>";
+      document.getElementById("reportBox").scrollIntoView({behavior:"smooth"});};});
+}
+/* ---------- Incidents ---------- */
+function renderIncidents(){
+  var is=incidentStats(state.incidents,today());
+  document.getElementById("incStats").innerHTML=
+   stat(is.total,"incidents / near-misses logged")+stat(is.open,"still open")+
+   stat(is.nearMisses,"near-misses (free lessons)")+stat(is.overdueFollowUps,"follow-ups overdue");
+  function countTable(title,obj){
+    var rows=sortedCounts(obj);
+    return "<div style='flex:1;min-width:220px'><h4>"+title+"</h4>"+
+     (rows.length?"<table>"+rows.map(function(x){return "<tr><td>"+esc(x.name)+"</td><td><b>"+x.count+"</b></td></tr>";}).join("")+"</table>":"<p><small>None yet.</small></p>")+"</div>";}
+  document.getElementById("incCounts").innerHTML="<div style='display:flex;gap:16px;flex-wrap:wrap'>"+
+   countTable("By type",is.byType)+countTable("By location",is.byLocation)+countTable("By severity",is.bySeverity)+"</div>";
+  var locs=Object.keys(countBy(state.incidents,"location"));
+  document.getElementById("locList").innerHTML=locs.map(function(l){return "<option value='"+esc(l)+"'>";}).join("");
+  var f=document.getElementById("incFilter").value;
+  var list=state.incidents.slice().sort(function(a,b){return a.date<b.date?1:-1;}).filter(function(i){
+    return f==="all"||(f==="open"?i.status!=="closed":f==="closed"?i.status==="closed":i.type==="Near-miss");});
+  document.getElementById("incList").innerHTML=list.length?
+   "<table><tr><th>Date</th><th>Type / severity</th><th>Location</th><th>What happened</th><th>Follow-up</th><th>Status</th></tr>"+
+   list.map(function(i){
+     var overdue=i.status!=="closed"&&i.due&&daysBetween(i.due,today())>0;
+     return "<tr><td>"+i.date+"</td><td>"+esc(i.type)+"<br><span class='pill "+i.severity+"'>"+i.severity.toUpperCase()+"</span></td>"+
+     "<td>"+esc(i.location)+"</td><td>"+esc(i.description)+"</td>"+
+     "<td>"+esc(i.owner||"—")+"<br><span class='"+(overdue?"overdue":"")+"'>due "+esc(i.due||"—")+(overdue?" (overdue)":"")+"</span></td>"+
+     "<td><select data-inc-status='"+esc(i.id)+"' style='min-height:44px'>"+
+     ["open","in-progress","closed"].map(function(st){return "<option value='"+st+"'"+(i.status===st?" selected":"")+">"+st+"</option>";}).join("")+
+     "</select></td></tr>";}).join("")+"</table>"
+   :"<p>Nothing in this view.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-inc-status]"),function(sel){
+    sel.onchange=function(){
+      state.incidents.forEach(function(i){if(i.id===sel.getAttribute("data-inc-status"))i.status=sel.value;});
+      save();renderAll();};});
+}
+document.getElementById("incType").innerHTML=INCIDENT_TYPES.map(function(t){return "<option>"+esc(t)+"</option>";}).join("");
+document.getElementById("incDate").value=today();
+document.getElementById("incDue").value=addDays(today(),7);
+document.getElementById("incFilter").onchange=renderIncidents;
+document.getElementById("addIncident").onclick=function(){
+  var inc={id:"inc"+Date.now(),date:document.getElementById("incDate").value,
+    type:document.getElementById("incType").value,severity:document.getElementById("incSeverity").value,
+    location:document.getElementById("incLocation").value.trim(),
+    description:document.getElementById("incDesc").value.trim(),
+    owner:document.getElementById("incOwner").value.trim(),due:document.getElementById("incDue").value,status:"open"};
+  var errors=validateIncident(inc),msg=document.getElementById("incMsg");
+  if(errors.length){msg.innerHTML="<p class='overdue'>Cannot log yet:</p><ul>"+errors.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ul>";return;}
+  state.incidents.unshift(inc);save();renderAll();
+  document.getElementById("incDesc").value="";document.getElementById("incLocation").value="";
+  msg.innerHTML="<p><b>Logged.</b> "+esc(inc.type)+" at "+esc(inc.location)+" — follow-up owned by "+esc(inc.owner)+", due "+inc.due+".</p>";
+};
+
+/* ---------- Certifications ---------- */
+function renderCerts(){
+  var cs=certStats(state.certs,today());
+  document.getElementById("certStats").innerHTML=
+   stat(cs.total,"certifications tracked")+stat(cs.expired,"EXPIRED")+
+   stat(cs.expiringSoon,"expiring ≤30 days")+stat(cs.ok,"current");
+  var list=state.certs.slice().sort(function(a,b){return a.expiry<b.expiry?-1:1;});
+  document.getElementById("certList").innerHTML=list.length?
+   "<table><tr><th>Staff (sample)</th><th>Certification</th><th>Expiry</th><th>Status</th><th></th></tr>"+
+   list.map(function(c){var st=certStatus(c.expiry,today());
+     var cls=st.status==="expired"?"FAIL":st.status==="expiring-soon"?"ACTIONS":"PASS";
+     return "<tr><td>"+esc(c.name)+"</td><td>"+esc(c.type)+"</td><td>"+c.expiry+"</td>"+
+     "<td><span class='pill "+cls+"'>"+esc(st.label)+"</span></td>"+
+     "<td><button class='ghost' data-renew='"+esc(c.id)+"'>Mark renewed (+"+(CERT_RENEW_YEARS[c.type]||1)+" yr)</button></td></tr>";}).join("")+"</table>"
+   :"<p>No certifications tracked yet.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-renew]"),function(b){
+    b.onclick=function(){
+      state.certs.forEach(function(c){if(c.id===b.getAttribute("data-renew"))c.expiry=renewExpiry(c,today());});
+      save();renderAll();};});
+}
+document.getElementById("certType").innerHTML=CERT_TYPES.map(function(t){return "<option>"+esc(t)+"</option>";}).join("");
+document.getElementById("certExpiry").value=addDays(today(),365);
+document.getElementById("addCert").onclick=function(){
+  var name=document.getElementById("certName").value.trim(),
+      expiry=document.getElementById("certExpiry").value,msg=document.getElementById("certMsg");
+  if(!name||!expiry){msg.innerHTML="<p class='overdue'>Staff name and expiry date are both required.</p>";return;}
+  state.certs.push({id:"cert"+Date.now(),name:name,type:document.getElementById("certType").value,expiry:expiry});
+  save();renderAll();document.getElementById("certName").value="";
+  msg.innerHTML="<p><b>Added.</b> "+esc(name)+" — "+esc(document.getElementById("certType").value)+", expires "+expiry+".</p>";
+};
+
+/* ---------- Audit export ---------- */
+function auditData(){return{today:today(),history:state.history,actions:allActions(),incidents:state.incidents,certs:state.certs};}
+function renderAudit(){
+  var d=auditData(),ts=trendStats(d.history),is=incidentStats(d.incidents,d.today),cs=certStats(d.certs,d.today);
+  var open=sortActions(d.actions,d.today);
+  document.getElementById("auditStats").innerHTML=
+   stat(ts.count,"inspections in bundle")+stat(open.length,"open actions")+
+   stat(is.total,"incidents / near-misses")+stat(cs.expired+cs.expiringSoon,"certs expired or expiring");
+  document.getElementById("auditPreview").textContent=auditReportText(d);
+}
+document.getElementById("auditDownload").onclick=function(){
+  var blob=new Blob([auditReportText(auditData())],{type:"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="grivet-compliance-audit-"+today()+"-sample.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+};
+document.getElementById("auditPrint").onclick=function(){renderAudit();setTimeout(function(){window.print();},50);};
+
+
+/* ---------- Aging & escalation ---------- */
+function renderAging(){
+  var b=agingBoard(allActions(),today());
+  document.getElementById("agingStats").innerHTML=
+   stat(b.openCount,"open corrective actions")+stat(b.overdueCount,"overdue")+
+   stat(b.escalatedCount,"escalated (L1+)")+stat(b.stopReviewCount,"L3 stop-and-review")+
+   stat(b.avgAgeDays+"d","average age (oldest "+b.oldestAgeDays+"d)")+
+   stat(b.dueSoonCount,"due within 3 days");
+  document.getElementById("agingBuckets").innerHTML="<table><tr><th>Bucket</th><th>Open actions</th></tr>"+
+   Object.keys(b.buckets).map(function(k){
+     return "<tr><td>"+esc(k)+"</td><td><b>"+b.buckets[k]+"</b></td></tr>";}).join("")+"</table>"+
+   "<p><small>Tiers now: L0 owner "+b.tiers[0]+" · L1 warehouse lead "+b.tiers[1]+
+   " · L2 leadership "+b.tiers[2]+" · L3 stop-and-review "+b.tiers[3]+".</small></p>";
+  document.getElementById("agingOwners").innerHTML=b.byOwner.length?
+   "<table><tr><th>Owner</th><th>Open</th><th>Overdue</th><th>Worst tier</th><th>Oldest action age</th></tr>"+
+   b.byOwner.map(function(o){return "<tr><td>"+esc(o.owner)+"</td><td>"+o.open+"</td><td>"+o.overdue+"</td>"+
+     "<td>"+esc(ESCALATION_LABEL[o.worstTier])+"</td><td>"+o.oldestAgeDays+"d</td></tr>";}).join("")+"</table>"
+   :"<p>Nothing open.</p>";
+  document.getElementById("agingQueue").innerHTML=b.queue.length?
+   "<table><tr><th>Tier</th><th>Finding</th><th>Owner</th><th>Due</th><th>Age / overdue</th><th>Next escalation</th><th></th></tr>"+
+   b.queue.map(function(a){
+     var next=nextEscalationInDays(a,today());
+     var tierCls=a.tier>=2?"FAIL":a.tier===1?"ACTIONS":"PASS";
+     var logged=state.escalations.filter(function(e){return e.key===a.key;});
+     return "<tr><td><span class='pill "+tierCls+"'>"+esc(a.tierLabel)+"</span></td>"+
+     "<td>"+esc(a.label)+"<br><small>"+esc(a.inspection)+" · raised "+a.date+" · "+esc(a.action)+"</small></td>"+
+     "<td>"+esc(a.owner)+"</td>"+
+     "<td class='"+(a.daysOverdue>0?"overdue":a.dueSoon?"duesoon":"")+"'>"+a.due+
+       (a.daysOverdue>0?"<br>"+a.daysOverdue+"d overdue":a.dueSoon?"<br>due soon":"")+"</td>"+
+     "<td>"+(a.ageDays==null?"—":a.ageDays+"d old")+"<br><small>"+esc(a.bucket)+"</small></td>"+
+     "<td>"+(next==null?(a.tier>=3?"already L3":"—"):"in "+next+"d")+
+       (logged.length?"<br><small>escalated "+logged.length+"×, last "+esc(logged[logged.length-1].date)+"</small>":"")+"</td>"+
+     "<td>"+(a.tier>=1?"<button class='ghost' data-escalate='"+esc(a.key)+"' data-tier='"+a.tier+"'>Record escalation</button>":"")+
+       " <button class='ghost' data-close-aging='"+esc(a.key)+"'>Mark done</button></td></tr>";}).join("")+"</table>"
+   :"<p>Nothing open — every corrective action is closed.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-escalate]"),function(btn){
+    btn.onclick=function(){
+      var key=btn.getAttribute("data-escalate"),tier=+btn.getAttribute("data-tier");
+      var act=allActions().filter(function(a){return a.key===key;})[0];
+      state.escalations.push({key:key,date:today(),tier:tier,
+        label:act?act.label:key,owner:act?act.owner:""});
+      save();renderAll();};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-close-aging]"),function(btn){
+    btn.onclick=function(){state.closedActions[btn.getAttribute("data-close-aging")]=today();save();renderAll();};});
+  document.getElementById("escalationLog").innerHTML=state.escalations.length?
+   state.escalations.slice().reverse().slice(0,12).map(function(e){
+     return "<p>"+esc(e.date)+" · "+esc(ESCALATION_LABEL[e.tier]||("L"+e.tier))+" · "+esc(e.label)+
+       " (owner: "+esc(e.owner)+") — logged locally, nobody notified by this page.</p>";}).join("")
+   :"<small>No escalations recorded yet.</small>";
+}
+function renderAll(){renderSched();renderActions();renderHist();renderIncidents();renderCerts();renderAging();renderAudit();if(draft)renderLive();}
+function showTab(t){
+  ["sched","inspect","actions","hist","incidents","certs","aging","audit"].forEach(function(k){document.getElementById("tab-"+k).classList.toggle("hide",k!==t);});
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.classList.toggle("on",b.getAttribute("data-t")===t);});
+}
+Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.onclick=function(){showTab(b.getAttribute("data-t"));};});
+document.getElementById("resetBtn").onclick=function(){
+  if(confirm("Reset to the original sample data? Inspections entered in this browser will be cleared.")){
+    state=seedState();save();loadTemplate();renderAll();}};
+loadTemplate();renderAll();
+</script></body></html>

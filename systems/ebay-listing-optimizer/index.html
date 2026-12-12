@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eBay Listing Optimizer — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card.sel{outline:3px solid #E86A2C}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:220px;max-width:100%;background:#fff;min-height:44px}
+.controls textarea{width:100%;min-height:88px}
+.wide{flex:1 1 100%}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #E3DED2;border-radius:10px;margin:8px 0;background:#F7F5F0;min-height:44px;cursor:pointer}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+.bar{height:16px;background:#E9E4D8;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#E86A2C}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 31 · eBay Listing Optimizer<span class="badge">SAMPLE DATA</span></h1>
+<p>One-of-one pre-owned pairs live or die on the listing: title keywords inside 140 characters, complete item specifics, honest condition language, and a price grounded in sold comps. An AI layer over the returns-grading intake the owner's own systems already run — grading judgment stays human, listing quality gets checked every time.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Sample listings — overall score</h2>
+<p class="sub">Six invented pre-owned footwear listings in the store's observed style (brand, gender, model, color, size, USED/GENTLY_USED). Overall = title 35% + specifics 25% + photos 20% + condition language 20%. Tap a card to edit and rescore live. Verify current title limits and category specifics in the eBay account.</p>
+<div class="cards" id="cards"></div>
+<p class="small" id="queueMsg"></p>
+</section>
+<section>
+<h2>Listing workbench</h2>
+<div id="detail"></div>
+<div class="controls">
+<label class="wide">Title (140-character limit)<textarea id="fTitle" maxlength="220"></textarea></label>
+<label>Price $ (sample)<input type="number" id="fPrice" min="1" step="0.01"></label>
+<label class="wide">Condition description<textarea id="fDesc"></textarea></label>
+<button id="saveBtn" class="secondary">Save edits</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<p class="small" id="msg"></p>
+<div id="scores"></div>
+<h3>Photo checklist</h3>
+<div id="photos"></div>
+<h3>Price vs sample sold comps</h3>
+<div id="comps"></div>
+<div class="controls"><button id="dlCsv">Download fix list for all listings (.csv)</button></div>
+</section>
+<section>
+<h2>What “good” means here</h2>
+<p class="sub">Conservative grading and honest defect language are why pre-owned buyers leave “better than described” feedback — the checker protects that: it flags “like new” next to disclosed wear, “new” claims on a used pair, and descriptions with no defect disclosure at all. Price guidance uses sample sold comps only and is labeled as such; real guidance needs the store's own sold history export.</p>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every listing, price, and comp is invented and labeled SAMPLE; no revenue figure appears anywhere. Nothing is connected, listed, or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors or eBay.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var TITLE_LIMIT=140; /* verify in the eBay account */
+var SPECIFICS=["Brand","Gender","US Shoe Size","Width","Color","Style","Model","UPC"];
+var PHOTOS=["Pair, front 3/4","Both outsoles (tread wear)","Heel counters","Toe boxes / uppers","Insoles + size tag","Every disclosed defect, close-up","Box or no-box shot"];
+var FILLER=["wow","look","l@@k","must see","best deal","cheap","free shipping","sale","hot","amazing","perfect!!!"];
+var SAMPLE_LISTINGS=[
+ {id:"EB-501",brand:"Altra",gender:"Men",model:"Torin 6",size:"10.5",grade:"USED",price:45,
+  title:"Altra Men Torin 6, Gray, Size US 10.5 - USED",
+  keywords:["altra","torin","men","10.5","running","wide toe box","zero drop"],
+  specifics:{Brand:"Altra",Gender:"Men","US Shoe Size":"10.5",Width:"Medium (D)",Color:"Gray",Style:"Running",Model:"Torin 6",UPC:"Does not apply"},
+  photos:[1,1,1,1,0,1,0],
+  desc:"Previously owned and returned. Moderate outsole wear at the heel, light creasing at the toe box. No holes or odor. See photos of the actual pair.",
+  comps:[38,42,45,45,50,55,60]},
+ {id:"EB-502",brand:"Hoka",gender:"Women",model:"Clifton 9",size:"8",grade:"GENTLY_USED",price:95,
+  title:"WOW Hoka Clifton 9 Womens Running Shoes LIKE NEW must see best deal size 8",
+  keywords:["hoka","clifton 9","women","8","running","cushioned"],
+  specifics:{Brand:"Hoka",Gender:"Women","US Shoe Size":"8",Color:"Blue",Style:"Running"},
+  photos:[1,0,0,1,0,0,0],
+  desc:"Like new! Barely worn, tons of life left. Small scuff on left toe and some heel wear. Great shoes!",
+  comps:[65,70,72,75,80,82,88]},
+ {id:"EB-503",brand:"On",gender:"Men",model:"Cloud 6",size:"11",grade:"USED",price:70,
+  title:"On Men Cloud 6, Black, Size US 11 - USED",
+  keywords:["on","cloud 6","men","11","running","cloudtec"],
+  specifics:{Brand:"On",Gender:"Men","US Shoe Size":"11",Width:"Medium (D)",Color:"Black",Style:"Running",Model:"Cloud 6"},
+  photos:[1,1,1,1,1,1,1],
+  desc:"Previously owned and returned. Even tread wear, uppers clean, one lace replaced. Insoles show light imprint. Photographed pair is the pair shipped.",
+  comps:[60,65,68,70,72,75,80]},
+ {id:"EB-504",brand:"Saucony",gender:"Women",model:"Tempus",size:"9.5 Wide",grade:"GENTLY_USED",price:60,
+  title:"Saucony Women Tempus, White, Size US 9.5 Wide - GENTLY_USED",
+  keywords:["saucony","tempus","women","9.5","wide","stability","running"],
+  specifics:{Brand:"Saucony",Gender:"Women","US Shoe Size":"9.5",Width:"Wide (D)",Color:"White",Style:"Running",Model:"Tempus",UPC:"Does not apply"},
+  photos:[1,1,0,1,1,0,1],
+  desc:"Previously owned, light use. Minimal outsole wear, no creasing. Wide width. See defect photos — none found beyond light dust on midsole.",
+  comps:[52,55,58,60,62,65,70]},
+ {id:"EB-505",brand:"Brooks",gender:"Men",model:"Ghost 16",size:"12",grade:"USED",price:38,
+  title:"Brooks shoes mens 12",
+  keywords:["brooks","ghost 16","men","12","running","neutral"],
+  specifics:{Brand:"Brooks","US Shoe Size":"12"},
+  photos:[1,0,0,0,0,0,0],
+  desc:"Used shoes. Sold as is.",
+  comps:[40,44,45,48,50,52,58]},
+ {id:"EB-506",brand:"Keen",gender:"Women",model:"NXIS Evo",size:"7.5",grade:"USED",price:52,
+  title:"Keen Women NXIS Evo Hiking Shoes Waterproof Trail Size US 7.5 Brown - USED",
+  keywords:["keen","nxis","women","7.5","hiking","waterproof","trail"],
+  specifics:{Brand:"Keen",Gender:"Women","US Shoe Size":"7.5",Width:"Medium (B)",Color:"Brown",Style:"Hiking",Model:"NXIS Evo"},
+  photos:[1,1,1,0,1,1,0],
+  desc:"Previously owned and returned. Trail dust in tread, light toe scuffs both shoes, waterproof membrane untested after return. No delamination.",
+  comps:[44,47,50,52,55,57,62]}
+];
+function titleScore(title,keywords){
+ var t=(title||"").trim(),low=t.toLowerCase(),issues=[],score=100;
+ if(!t)return {score:0,issues:["Title is empty"],len:0,coverage:0};
+ if(t.length>TITLE_LIMIT){score-=40;issues.push("Over the "+TITLE_LIMIT+"-character limit by "+(t.length-TITLE_LIMIT)+" — eBay will refuse or truncate it (verify in account)");}
+ else if(t.length<50){score-=20;issues.push("Only "+t.length+" of "+TITLE_LIMIT+" characters used — room for model, width, and use keywords buyers search");}
+ var hit=keywords.filter(function(k){return low.indexOf(k.toLowerCase())>=0;});
+ var coverage=keywords.length?hit.length/keywords.length:1;
+ score-=Math.round(35*(1-coverage));
+ var missing=keywords.filter(function(k){return low.indexOf(k.toLowerCase())<0;});
+ if(missing.length)issues.push("Missing search keywords: "+missing.join(", "));
+ FILLER.forEach(function(f){if(low.indexOf(f)>=0){score-=8;issues.push("Filler phrase “"+f+"” wastes title space and reads as spam");}});
+ var words=low.replace(/[^a-z0-9. ]/g," ").split(/\s+/).filter(Boolean),seen={},reps=[];
+ words.forEach(function(w){if(w.length>3){if(seen[w]&&reps.indexOf(w)<0)reps.push(w);seen[w]=1;}});
+ if(reps.length){score-=5*reps.length;issues.push("Repeated words (keyword stuffing): "+reps.join(", "));}
+ var caps=t.replace(/[^A-Za-z]/g,""),upper=t.replace(/[^A-Z]/g,"");
+ if(caps.length>10&&upper.length/caps.length>0.5){score-=10;issues.push("Mostly ALL CAPS — harder to read, no search benefit");}
+ if(!/\b(used|gently_used|pre-owned|pre owned)\b/i.test(t)){score-=10;issues.push("Condition (USED / GENTLY_USED) not in title — buyers filter on it");}
+ return {score:Math.max(0,Math.min(100,score)),issues:issues,len:t.length,coverage:coverage};
+}
+function specificsScore(specifics){
+ var filled=SPECIFICS.filter(function(k){return specifics[k]&&String(specifics[k]).trim();});
+ var missing=SPECIFICS.filter(function(k){return filled.indexOf(k)<0;});
+ return {score:Math.round(100*filled.length/SPECIFICS.length),filled:filled.length,
+  total:SPECIFICS.length,missing:missing};
+}
+function photoScore(photos){
+ var got=photos.filter(function(p){return p;}).length;
+ return {score:Math.round(100*got/PHOTOS.length),got:got,total:PHOTOS.length,
+  missing:PHOTOS.filter(function(_,i){return !photos[i];})};
+}
+var WEAR_WORDS=["wear","scuff","creasing","stain","hole","odor","imprint","dust","delamination","replaced","defect","damage"];
+function conditionCheck(desc,grade){
+ var d=(desc||"").toLowerCase(),flags=[],score=100;
+ if(d.trim().length<40){score-=35;flags.push("Description under 40 characters — no room for honest defect disclosure");}
+ if(/\blike new\b|\bbrand new\b|\bnew with/.test(d)&&grade!=="NEW"){
+  score-=30;flags.push("“Like new / brand new” language on a "+grade+" pair — contradiction buyers dispute");}
+ var wear=WEAR_WORDS.filter(function(w){return d.indexOf(w)>=0;});
+ if(!wear.length){score-=25;flags.push("No wear/defect disclosure words at all — say what was checked, even if the answer is “none found”");}
+ if(!/previously owned|returned|pre-owned|pre owned/.test(d)){score-=15;flags.push("Doesn't state the pair was previously owned/returned — the store's own boilerplate does");}
+ if(/sold as is/.test(d)){score-=10;flags.push("“Sold as is” without specifics invites not-as-described cases");}
+ if(/!!!|great shoes|tons of life/.test(d)){score-=10;flags.push("Hype language instead of measurable condition detail");}
+ return {score:Math.max(0,Math.min(100,score)),flags:flags,wearMentions:wear};
+}
+function median(a){var s=a.slice().sort(function(x,y){return x-y;}),n=s.length;
+ return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;}
+function priceGuidance(price,comps){
+ var med=median(comps),sorted=comps.slice().sort(function(a,b){return a-b;});
+ var q1=median(sorted.slice(0,Math.floor(sorted.length/2)));
+ var q3=median(sorted.slice(Math.ceil(sorted.length/2)));
+ var pct=med?Math.round(1000*(price-med)/med)/10:null;
+ var verdict=pct===null?"no comps":pct>20?"well above sample sold median — expect slow sale or offers":
+  pct>8?"above sample sold median":pct<-20?"well below sample sold median — money left on the table":
+  pct<-8?"below sample sold median":"in line with sample sold median";
+ return {median:med,q1:q1,q3:q3,low:sorted[0],high:sorted[sorted.length-1],pctVsMedian:pct,verdict:verdict,n:comps.length};
+}
+function overall(l){
+ var t=titleScore(l.title,l.keywords),s=specificsScore(l.specifics),
+     p=photoScore(l.photos),c=conditionCheck(l.desc,l.grade);
+ return {score:Math.round(0.35*t.score+0.25*s.score+0.20*p.score+0.20*c.score),
+  title:t,specifics:s,photos:p,condition:c};
+}
+function validateEdit(title,price,desc){
+ if(!title||!title.trim())return "Title can't be empty.";
+ if(title.trim().length>TITLE_LIMIT)return "Title is "+title.trim().length+" characters — over the "+TITLE_LIMIT+" limit (verify in account). Shorten it before saving.";
+ if(!isFinite(price)||price<=0)return "Price must be a number above $0.";
+ if(price>2000)return "Price over $2,000 for a pre-owned pair looks like a typo — check it.";
+ if(!desc||desc.trim().length<10)return "Condition description needs at least 10 characters.";
+ return null;
+}
+function fixListCSV(listings){
+ function q(v){return '"'+String(v).replace(/"/g,'""')+'"';}
+ var rows=[["listing","overall","title_score","title_len","specifics","photos","condition_score","price_sample","comp_median_sample","top_fixes"].join(",")];
+ listings.forEach(function(l){var o=overall(l),g=priceGuidance(l.price,l.comps);
+  var fixes=o.title.issues.concat(o.condition.flags)
+   .concat(o.specifics.missing.length?["Add item specifics: "+o.specifics.missing.join(", ")]:[])
+   .concat(o.photos.missing.length?["Add photos: "+o.photos.missing.join(", ")]:[]);
+  rows.push([l.id,o.score,o.title.score,o.title.len,o.specifics.filled+"/"+o.specifics.total,
+   o.photos.got+"/"+o.photos.total,o.condition.score,l.price,g.median,q(fixes.join(" | ")||"none")].join(","));});
+ return rows.join("\n");
+}
+/*LOGIC_END*/
+var KEY="grivet-s31-v1",state=null,selId=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+function load(){try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){state=null;}
+ if(!state||!state.listings)state={listings:JSON.parse(JSON.stringify(SAMPLE_LISTINGS))};
+ selId=state.listings[0].id;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function sel(){return state.listings.filter(function(l){return l.id===selId;})[0];}
+function band(s){return s>=80?"good":s>=55?"warn":"bad";}
+function render(){
+ var sorted=state.listings.slice().sort(function(a,b){return overall(a).score-overall(b).score;});
+ $("cards").innerHTML=sorted.map(function(l){var o=overall(l);
+  return '<div class="card '+band(o.score)+(l.id===selId?" sel":"")+'" data-id="'+l.id+'" role="button" tabindex="0">'
+   +'<div class="l">'+esc(l.id)+" · "+esc(l.brand)+" "+esc(l.model)+" · "+esc(l.grade)+'</div>'
+   +'<div class="v">'+o.score+"/100</div>"
+   +'<div class="l">$'+l.price+" sample · title "+o.title.score+" · specifics "+o.specifics.filled+"/"+o.specifics.total
+   +" · photos "+o.photos.got+"/"+o.photos.total+" · condition "+o.condition.score+"</div></div>";}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll(".card"),function(el){
+  el.addEventListener("click",function(){selId=el.getAttribute("data-id");render();});});
+ var avg=Math.round(state.listings.reduce(function(a,l){return a+overall(l).score;},0)/state.listings.length);
+ $("queueMsg").textContent="Average sample score "+avg+"/100. Weakest listing first — fix top-left first.";
+ var l=sel(),o=overall(l);
+ $("detail").innerHTML="<h3 style='margin-top:0'>"+esc(l.id)+" — "+esc(l.brand)+" "+esc(l.model)+", "+esc(l.gender)+" "+esc(l.size)+" ("+esc(l.grade)+")</h3>";
+ if(document.activeElement!==$("fTitle"))$("fTitle").value=l.title;
+ if(document.activeElement!==$("fPrice"))$("fPrice").value=l.price;
+ if(document.activeElement!==$("fDesc"))$("fDesc").value=l.desc;
+ var live={title:$("fTitle").value,price:+$("fPrice").value,desc:$("fDesc").value,
+  keywords:l.keywords,specifics:l.specifics,photos:l.photos,grade:l.grade};
+ var lo=overall(live),g=priceGuidance(live.price||0,l.comps);
+ function block(name,score,lines){
+  return "<h3>"+name+" — "+score+"/100</h3>"
+   +'<div class="bar"><i style="width:'+score+'%"></i></div>'
+   +(lines.length?'<ul>'+lines.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>"
+     :'<p class="small">No issues found.</p>');}
+ $("scores").innerHTML="<p class='sub'>Live rescore of the fields above (Save to keep): overall <strong>"+lo.score+"/100</strong> · title "+lo.title.len+"/"+TITLE_LIMIT+" chars</p>"
+  +block("Title keywords",lo.title.score,lo.title.issues)
+  +block("Item specifics",lo.specifics.score,lo.specifics.missing.length?["Missing: "+lo.specifics.missing.join(", ")+" — missing specifics drop the listing out of buyer filters"]:[])
+  +block("Condition language",lo.condition.score,lo.condition.flags);
+ $("photos").innerHTML=PHOTOS.map(function(p,i){
+  return '<label class="check"><input type="checkbox" data-photo="'+i+'"'+(l.photos[i]?" checked":"")+"><span>"+esc(p)+"</span></label>";}).join("")
+  +'<p class="small">Photo score '+o.photos.score+"/100 ("+o.photos.got+"/"+o.photos.total+"). Outsole and defect close-ups are the two that prevent disputes.</p>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-photo]"),function(box){
+  box.addEventListener("change",function(){l.photos[+box.getAttribute("data-photo")]=box.checked?1:0;save();render();});});
+ $("comps").innerHTML='<div class="tblwrap"><table><tr><th>Sample sold comps (invented)</th><th class="n">n</th><th class="n">Low</th><th class="n">Q1</th><th class="n">Median</th><th class="n">Q3</th><th class="n">High</th></tr>'
+  +"<tr><td>"+l.comps.map(function(c){return "$"+c;}).join(", ")+'</td><td class="n">'+g.n+'</td><td class="n">$'+g.low
+  +'</td><td class="n">$'+g.q1+'</td><td class="n">$'+g.median+'</td><td class="n">$'+g.q3+'</td><td class="n">$'+g.high+"</td></tr></table></div>"
+  +'<p class="small">Asking $'+(live.price||0)+" is "+(g.pctVsMedian===null?"—":(g.pctVsMedian>0?"+":"")+g.pctVsMedian+"% vs the sample sold median")
+  +" — "+esc(g.verdict)+". Sample comps only; real guidance needs the store's sold-history export.</p>";
+}
+function download(name,text){var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+["fTitle","fPrice","fDesc"].forEach(function(id){$(id).addEventListener("input",render);});
+$("saveBtn").addEventListener("click",function(){
+ var err=validateEdit($("fTitle").value,+$("fPrice").value,$("fDesc").value);
+ if(err){$("msg").textContent="Refused: "+err;return;}
+ var l=sel();l.title=$("fTitle").value.trim();l.price=+$("fPrice").value;l.desc=$("fDesc").value.trim();
+ save();$("msg").textContent="Saved "+l.id+" in this browser. Nothing listed or sent.";render();});
+$("resetBtn").addEventListener("click",function(){state={listings:JSON.parse(JSON.stringify(SAMPLE_LISTINGS))};selId=state.listings[0].id;save();$("msg").textContent="Sample data reset.";render();});
+$("dlCsv").addEventListener("click",function(){download("ebay-fix-list-sample.csv",fixListCSV(state.listings));});
+load();render();
+</script></body></html>

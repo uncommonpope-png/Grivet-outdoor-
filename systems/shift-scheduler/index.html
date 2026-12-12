@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift Scheduler — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card.accent{border-top-color:#E86A2C}
+.card .v{font-size:27px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:700px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.cell{text-align:center;font-weight:700}td.ok{background:#E3F2E8}td.short{background:#F9E1DF;color:#B3261E}td.over{background:#FBF0D3}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:5px 9px;font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.errors{background:#FDECEA;border:1px solid #B3261E;border-radius:10px;padding:12px 16px;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 18 · Shift Scheduler<span class="badge">SAMPLE DATA</span></h1>
+<p>Coverage by warehouse function for the week, built only from people actually signed off for the work. Returns grading and FBA prep are gated: no sign-off, no assignment — the scheduler would rather flag a gap than quietly staff a station with someone untrained.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Build the week</h2>
+<p class="sub">Sample roster, sample sign-offs, sample demand. Nothing is sent to anyone; the schedule lives in this browser.</p>
+<div class="controls">
+<label>Demand template<select id="template">
+<option value="normal">Normal week</option><option value="peak">Peak / promo week</option>
+<option value="returnsSurge">Returns surge (post-holiday)</option><option value="lean">Lean week</option></select></label>
+<label>Shift length (hours)<input type="number" id="shiftHours" min="4" max="12" step="0.5" value="8"></label>
+<button id="autoBuild">Auto-build week</button>
+<button id="clearBtn" class="ghost">Clear assignments</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<div class="note"><strong>Hard gates, encoded:</strong> only staff with a <strong>grading sign-off</strong> can be assigned Returns grading, and only staff with an <strong>FBA sign-off</strong> can be assigned FBA prep — the two stations where an untrained hand creates defects (used-as-new leaks, FBA prep rejections). One shift per person per day, weekly hour caps and unavailable days are also enforced by the builder and re-checked by the validator on every manual edit.</div>
+<div class="cards" id="cards"></div>
+<div id="flags"></div>
+</section>
+<section><h2>Weekly coverage grid — assigned / needed</h2>
+<p class="sub">Green = covered, red = short, amber = over. Names under each count are who is actually on that function that day.</p>
+<div id="grid"></div></section>
+<section><h2>Add / fix an assignment by hand</h2>
+<p class="sub">Manual adds go through the same validator. An illegal add (no sign-off, double-booked, unavailable, over hours) is refused with the reason, not silently accepted.</p>
+<div class="controls">
+<label>Person<select id="addPerson"></select></label>
+<label>Day<select id="addDay"></select></label>
+<label>Function<select id="addFn"></select></label>
+<button id="addBtn" class="secondary">Add assignment</button>
+</div>
+<p class="small" id="addMsg"></p>
+<div id="assignList"></div></section>
+<section><h2>Sample roster &amp; sign-offs</h2><div id="roster"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, sign-off, availability and demand number is invented and labeled SAMPLE. No schedule is published or sent. Real use needs Grivet's actual roster, training sign-offs (System 6), availability rules, and labor policies — hour caps here are planning defaults, not legal advice. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+/* signoff: the training sign-off required to work the function (null = anyone).
+   Grading + FBA are gated because errors there become marketplace defects. */
+var FUNCTIONS=[
+ {id:"receiving",label:"Receiving",signoff:null},
+ {id:"pick",label:"Pick",signoff:null},
+ {id:"pack",label:"Pack",signoff:null},
+ {id:"returns",label:"Returns grading",signoff:"grading"},
+ {id:"fba",label:"FBA prep",signoff:"fba"},
+ {id:"ebay",label:"eBay / open-box",signoff:null},
+ {id:"cs",label:"Customer service",signoff:null}
+];
+function fnById(id){for(var i=0;i<FUNCTIONS.length;i++)if(FUNCTIONS[i].id===id)return FUNCTIONS[i];return null;}
+/* Base heads needed per function on a weekday; weekend factor + template
+   multipliers shape the week. All SAMPLE demand. */
+var BASE_NEED={receiving:2,pick:3,pack:3,returns:2,fba:2,ebay:1,cs:2};
+var WEEKEND_FACTOR={receiving:0.5,pick:0.7,pack:0.7,returns:0.5,fba:0.5,ebay:1,cs:0.5};
+var TEMPLATES={
+ normal:{label:"Normal week",mult:{}},
+ peak:{label:"Peak / promo week",mult:{receiving:1.5,pick:1.7,pack:1.7,returns:1.2,fba:1.5,ebay:1.5,cs:1.5}},
+ returnsSurge:{label:"Returns surge",mult:{receiving:0.8,pick:0.9,pack:0.9,returns:2.2,fba:0.8,ebay:1.8,cs:1.8}},
+ lean:{label:"Lean week",mult:{receiving:0.7,pick:0.7,pack:0.7,returns:0.7,fba:0.6,ebay:0.8,cs:0.7}}
+};
+function needFor(templateId,fnId,dayIdx){
+  var t=TEMPLATES[templateId]||TEMPLATES.normal;
+  var mult=(t.mult&&t.mult[fnId])||1;
+  var wknd=dayIdx>=5?(WEEKEND_FACTOR[fnId]==null?1:WEEKEND_FACTOR[fnId]):1;
+  return Math.max(0,Math.round((BASE_NEED[fnId]||0)*mult*wknd));
+}
+function demandGrid(templateId){
+  var grid={};
+  FUNCTIONS.forEach(function(f){grid[f.id]=DAYS.map(function(_,d){return needFor(templateId,f.id,d);});});
+  return grid;
+}
+function isEligible(person,fnId,dayIdx){
+  var f=fnById(fnId);if(!f||!person)return false;
+  if(f.signoff&&(person.signoffs||[]).indexOf(f.signoff)===-1)return false;
+  if((person.unavailable||[]).indexOf(dayIdx)>-1)return false;
+  return true;
+}
+function hoursFor(assignments,name,shiftHours){
+  return assignments.filter(function(a){return a.person===name;}).length*(shiftHours||8);
+}
+/* Validator: every rule, every assignment. Returns human-readable conflicts;
+   an empty array means the schedule is legal (coverage gaps are separate). */
+function validateSchedule(roster,assignments,shiftHours){
+  shiftHours=shiftHours||8;
+  var byName={};roster.forEach(function(p){byName[p.name]=p;});
+  var conflicts=[],seenDay={};
+  assignments.forEach(function(a){
+    var p=byName[a.person],f=fnById(a.fn);
+    if(!p){conflicts.push(a.person+" is not on the roster ("+DAYS[a.day]+" "+a.fn+")");return;}
+    if(!f){conflicts.push("Unknown function "+a.fn+" ("+a.person+", "+DAYS[a.day]+")");return;}
+    if(f.signoff&&(p.signoffs||[]).indexOf(f.signoff)===-1)
+      conflicts.push(a.person+" has no "+f.signoff+" sign-off but is on "+f.label+" ("+DAYS[a.day]+")");
+    if((p.unavailable||[]).indexOf(a.day)>-1)
+      conflicts.push(a.person+" is unavailable "+DAYS[a.day]+" but is scheduled ("+f.label+")");
+    var key=a.person+"|"+a.day;
+    if(seenDay[key])conflicts.push(a.person+" is double-booked "+DAYS[a.day]+" ("+seenDay[key]+" + "+f.label+")");
+    else seenDay[key]=f.label;
+  });
+  roster.forEach(function(p){
+    var h=hoursFor(assignments,p.name,shiftHours);
+    if(h>(p.maxHours||40))conflicts.push(p.name+" is scheduled "+h+"h, over the "+(p.maxHours||40)+"h cap");
+    var days={};assignments.forEach(function(a){if(a.person===p.name)days[a.day]=1;});
+    if(Object.keys(days).length>6)conflicts.push(p.name+" works 7 days — no rest day");
+  });
+  return conflicts;
+}
+function coverage(roster,assignments,templateId,shiftHours){
+  var need=demandGrid(templateId),cells={},short=[],totalNeed=0,totalAssigned=0;
+  FUNCTIONS.forEach(function(f){
+    cells[f.id]=DAYS.map(function(_,d){
+      var who=assignments.filter(function(a){return a.fn===f.id&&a.day===d;})
+        .map(function(a){return a.person;});
+      var n=need[f.id][d];totalNeed+=n;totalAssigned+=who.length;
+      var cell={fn:f.id,day:d,need:n,assigned:who.length,who:who,
+        status:who.length<n?"short":who.length>n?"over":"ok",gap:n-who.length};
+      if(cell.status==="short")short.push(cell);
+      return cell;
+    });
+  });
+  return {cells:cells,short:short,totalNeed:totalNeed,totalAssigned:totalAssigned,
+    fillPct:totalNeed?+(Math.min(totalAssigned,totalNeed)/totalNeed*100).toFixed(1):100,
+    conflicts:validateSchedule(roster,assignments,shiftHours)};
+}
+/* Greedy builder: gated functions first (scarcest eligible pool), then the rest;
+   least-hours eligible person wins, primary-skill match breaks ties. It never
+   makes an illegal assignment — unfillable slots come back as gaps. */
+function autoBuild(roster,templateId,shiftHours){
+  shiftHours=shiftHours||8;
+  var need=demandGrid(templateId),assignments=[];
+  var order=FUNCTIONS.slice().sort(function(a,b){
+    var ea=roster.filter(function(p){return !a.signoff||(p.signoffs||[]).indexOf(a.signoff)>-1;}).length;
+    var eb=roster.filter(function(p){return !b.signoff||(p.signoffs||[]).indexOf(b.signoff)>-1;}).length;
+    return ea-eb;});
+  /* Fill day by day so hour caps spread across the week instead of front-loading. */
+  for(var d=0;d<7;d++){
+    order.forEach(function(f){
+      for(var slot=0;slot<need[f.id][d];slot++){
+        var candidates=roster.filter(function(p){
+          if(!isEligible(p,f.id,d))return false;
+          if(assignments.some(function(a){return a.person===p.name&&a.day===d;}))return false;
+          if(hoursFor(assignments,p.name,shiftHours)+shiftHours>(p.maxHours||40))return false;
+          var days={};assignments.forEach(function(a){if(a.person===p.name)days[a.day]=1;});
+          if(Object.keys(days).length>=6&&!days[d])return false;
+          return true;
+        }).sort(function(a,b){
+          var ha=hoursFor(assignments,a.name,shiftHours),hb=hoursFor(assignments,b.name,shiftHours);
+          if(ha!==hb)return ha-hb;
+          var pa=a.primary===f.id?0:1,pb=b.primary===f.id?0:1;
+          return pa-pb;
+        });
+        if(candidates.length)assignments.push({person:candidates[0].name,day:d,fn:f.id});
+      }
+    });
+  }
+  return assignments;
+}
+/* Manual add through the same gates. Returns {ok} or {ok:false,reason}. */
+function tryAdd(roster,assignments,add,shiftHours){
+  var p=null;roster.forEach(function(x){if(x.name===add.person)p=x;});
+  var f=fnById(add.fn);
+  if(!p)return {ok:false,reason:add.person+" is not on the roster."};
+  if(!f)return {ok:false,reason:"Unknown function."};
+  if(add.day<0||add.day>6)return {ok:false,reason:"Pick a day Mon–Sun."};
+  if(f.signoff&&(p.signoffs||[]).indexOf(f.signoff)===-1)
+    return {ok:false,reason:p.name+" has no "+f.signoff+" sign-off — "+f.label+" is gated. Train + sign off first (System 6)."};
+  if((p.unavailable||[]).indexOf(add.day)>-1)
+    return {ok:false,reason:p.name+" is unavailable "+DAYS[add.day]+"."};
+  if(assignments.some(function(a){return a.person===add.person&&a.day===add.day;}))
+    return {ok:false,reason:p.name+" already works "+DAYS[add.day]+" (one shift per day)."};
+  if(hoursFor(assignments,add.person,shiftHours)+(shiftHours||8)>(p.maxHours||40))
+    return {ok:false,reason:"That would put "+p.name+" over the "+(p.maxHours||40)+"h weekly cap."};
+  return {ok:true,assignments:assignments.concat([{person:add.person,day:add.day,fn:add.fn}])};
+}
+function rosterSummary(roster,assignments,shiftHours){
+  return roster.map(function(p){
+    var mine=assignments.filter(function(a){return a.person===p.name;});
+    return {name:p.name,signoffs:p.signoffs||[],primary:p.primary,shifts:mine.length,
+      hours:mine.length*(shiftHours||8),maxHours:p.maxHours||40,
+      days:mine.map(function(a){return a.day;}).sort(),
+      functions:mine.map(function(a){return a.fn;})};
+  });
+}
+var SAMPLE_ROSTER=[
+ {name:"A. Sample",primary:"returns",signoffs:["grading","fba"],maxHours:40,unavailable:[6]},
+ {name:"B. Sample",primary:"fba",signoffs:["fba"],maxHours:40,unavailable:[]},
+ {name:"C. Sample",primary:"returns",signoffs:["grading"],maxHours:32,unavailable:[5,6]},
+ {name:"D. Sample",primary:"pick",signoffs:[],maxHours:40,unavailable:[6]},
+ {name:"E. Sample",primary:"pack",signoffs:[],maxHours:40,unavailable:[]},
+ {name:"F. Sample",primary:"receiving",signoffs:["fba"],maxHours:40,unavailable:[0]},
+ {name:"G. Sample",primary:"cs",signoffs:[],maxHours:32,unavailable:[5,6]},
+ {name:"H. Sample",primary:"pick",signoffs:[],maxHours:40,unavailable:[]},
+ {name:"I. Sample",primary:"ebay",signoffs:["grading"],maxHours:24,unavailable:[0,1,2]},
+ {name:"J. Sample",primary:"pack",signoffs:[],maxHours:40,unavailable:[6]},
+ {name:"K. Sample",primary:"cs",signoffs:[],maxHours:40,unavailable:[]},
+ {name:"L. Sample",primary:"receiving",signoffs:[],maxHours:32,unavailable:[4,5,6]},
+ {name:"M. Sample",primary:"pick",signoffs:["fba"],maxHours:40,unavailable:[]},
+ {name:"N. Sample",primary:"pack",signoffs:[],maxHours:24,unavailable:[0,2,4]},
+ {name:"O. Sample",primary:"returns",signoffs:["grading"],maxHours:40,unavailable:[]},
+ {name:"P. Sample",primary:"fba",signoffs:["fba","grading"],maxHours:40,unavailable:[6]},
+ {name:"Q. Sample",primary:"pick",signoffs:[],maxHours:40,unavailable:[]},
+ {name:"R. Sample",primary:"pack",signoffs:[],maxHours:40,unavailable:[5]},
+ {name:"S. Sample",primary:"cs",signoffs:[],maxHours:32,unavailable:[6]},
+ {name:"T. Sample",primary:"receiving",signoffs:[],maxHours:40,unavailable:[]}
+];
+if(typeof module!=="undefined"&&module.exports){module.exports={DAYS:DAYS,FUNCTIONS:FUNCTIONS,
+ TEMPLATES:TEMPLATES,needFor:needFor,demandGrid:demandGrid,isEligible:isEligible,
+ validateSchedule:validateSchedule,coverage:coverage,autoBuild:autoBuild,tryAdd:tryAdd,
+ rosterSummary:rosterSummary,hoursFor:hoursFor,SAMPLE_ROSTER:SAMPLE_ROSTER};}
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("grid")){
+ var LS="grivet-shift-scheduler-";
+ var state={template:"normal",shiftHours:8,assignments:null};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ if(!state.assignments)state.assignments=autoBuild(SAMPLE_ROSTER,state.template,state.shiftHours);
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function fnLabel(id){var f=null;FUNCTIONS.forEach(function(x){if(x.id===id)f=x;});return f?f.label:id;}
+ function render(){
+   save();
+   var cov=coverage(SAMPLE_ROSTER,state.assignments,state.template,state.shiftHours);
+   var gatedShort=cov.short.filter(function(c){return c.fn==="returns"||c.fn==="fba";});
+   document.getElementById("cards").innerHTML=[
+     [cov.fillPct+"% filled",cov.totalAssigned+" of "+cov.totalNeed+" needed shifts ("+TEMPLATES[state.template].label+")",cov.fillPct>=95?"good":cov.fillPct>=85?"warn":"bad"],
+     [cov.short.length+" short slots",cov.short.reduce(function(s,c){return s+c.gap;},0)+" unfilled heads across the week",cov.short.length?"bad":"good"],
+     [gatedShort.length+" gated gaps","returns grading / FBA slots no signed-off person could cover",gatedShort.length?"bad":"good"],
+     [cov.conflicts.length+" conflicts","sign-off, double-book, availability, hours, rest-day",cov.conflicts.length?"bad":"good"]
+   ].map(function(c){return "<div class='card "+c[2]+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");
+   var flags="";
+   if(cov.conflicts.length)flags+="<div class='errors'><strong>Conflicts — fix before publishing:</strong><ul>"+
+     cov.conflicts.map(function(c){return "<li>"+esc(c)+"</li>";}).join("")+"</ul></div>";
+   if(cov.short.length)flags+="<div class='note'><strong>Understaffed:</strong> "+
+     cov.short.map(function(c){return esc(fnLabel(c.fn))+" "+DAYS[c.day]+" short "+c.gap;}).join(" · ")+
+     ". Options in order: cross-train/sign off more staff for gated stations, shift demand (stagger receiving, defer eBay), overtime within policy, temp labor for ungated functions only.</div>";
+   document.getElementById("flags").innerHTML=flags;
+   document.getElementById("grid").innerHTML="<div class='tblwrap'><table><tr><th>Function</th>"+
+     DAYS.map(function(d){return "<th style='text-align:center'>"+d+"</th>";}).join("")+"</tr>"+
+     FUNCTIONS.map(function(f){
+       return "<tr><td><strong>"+esc(f.label)+"</strong>"+(f.signoff?"<br><span class='pill orange'>needs "+esc(f.signoff)+" sign-off</span>":"")+"</td>"+
+        cov.cells[f.id].map(function(c){
+          return "<td class='cell "+c.status+"'>"+c.assigned+" / "+c.need+
+           (c.who.length?"<br><span class='small' style='font-weight:400'>"+esc(c.who.join(", "))+"</span>":"")+"</td>";}).join("")+"</tr>";
+     }).join("")+"</table></div>";
+   var sorted=state.assignments.slice().sort(function(a,b){return a.day-b.day||a.fn<b.fn?-1:1;});
+   document.getElementById("assignList").innerHTML=sorted.length?
+     "<div class='tblwrap'><table><tr><th>Day</th><th>Function</th><th>Person</th><th></th></tr>"+
+     sorted.map(function(a){
+       var idx=state.assignments.indexOf(a);
+       return "<tr><td>"+DAYS[a.day]+"</td><td>"+esc(fnLabel(a.fn))+"</td><td>"+esc(a.person)+"</td>"+
+        "<td><button class='smallbtn ghost' data-remove='"+idx+"'>Remove</button></td></tr>";}).join("")+"</table></div>"
+     :"<p class='small'>No assignments yet — auto-build the week or add by hand.</p>";
+   Array.prototype.forEach.call(document.querySelectorAll("[data-remove]"),function(b){
+     b.onclick=function(){state.assignments.splice(+b.getAttribute("data-remove"),1);render();};});
+   document.getElementById("roster").innerHTML=
+     "<p class='sub'>Sign-offs are the gate. Sample roster: "+
+     SAMPLE_ROSTER.filter(function(p){return p.signoffs.indexOf("grading")>-1;}).length+" grading-signed, "+
+     SAMPLE_ROSTER.filter(function(p){return p.signoffs.indexOf("fba")>-1;}).length+" FBA-signed of "+
+     SAMPLE_ROSTER.length+" people — that scarcity is exactly what the flags above are measuring.</p>"+
+     "<div class='tblwrap'><table><tr><th>Person (SAMPLE)</th><th>Primary</th><th>Sign-offs</th><th>Unavailable</th>"+
+     "<th class='n'>Shifts</th><th class='n'>Hours / cap</th></tr>"+
+     rosterSummary(SAMPLE_ROSTER,state.assignments,state.shiftHours).map(function(r,i){
+       var p=SAMPLE_ROSTER[i];
+       return "<tr><td><strong>"+esc(r.name)+"</strong></td><td>"+esc(fnLabel(r.primary))+"</td><td>"+
+        (r.signoffs.length?r.signoffs.map(function(s){return "<span class='pill pine'>"+esc(s)+"</span>";}).join(" "):"<span class='small'>none yet</span>")+
+        "</td><td>"+((p.unavailable||[]).map(function(d){return DAYS[d];}).join(", ")||"—")+"</td>"+
+        "<td class='n'>"+r.shifts+"</td><td class='n'>"+r.hours+" / "+r.maxHours+
+        (r.hours>=r.maxHours?" <span class='pill amber'>at cap</span>":"")+"</td></tr>";}).join("")+"</table></div>";
+ }
+ document.getElementById("template").value=state.template;
+ document.getElementById("shiftHours").value=state.shiftHours;
+ document.getElementById("addPerson").innerHTML=SAMPLE_ROSTER.map(function(p){
+   return "<option>"+esc(p.name)+"</option>";}).join("");
+ document.getElementById("addDay").innerHTML=DAYS.map(function(d,i){
+   return "<option value='"+i+"'>"+d+"</option>";}).join("");
+ document.getElementById("addFn").innerHTML=FUNCTIONS.map(function(f){
+   return "<option value='"+f.id+"'>"+esc(f.label)+(f.signoff?" (gated)":"")+"</option>";}).join("");
+ document.getElementById("autoBuild").onclick=function(){
+   state.template=document.getElementById("template").value;
+   state.shiftHours=+document.getElementById("shiftHours").value||8;
+   state.assignments=autoBuild(SAMPLE_ROSTER,state.template,state.shiftHours);
+   document.getElementById("addMsg").textContent="Auto-built for "+TEMPLATES[state.template].label+". Gaps, if any, are flagged above — the builder never breaks a gate to fill a slot.";
+   render();};
+ document.getElementById("template").onchange=function(){
+   state.template=this.value;render();};
+ document.getElementById("shiftHours").oninput=function(){
+   state.shiftHours=+this.value||8;render();};
+ document.getElementById("clearBtn").onclick=function(){state.assignments=[];render();};
+ document.getElementById("resetBtn").onclick=function(){
+   state={template:"normal",shiftHours:8,assignments:autoBuild(SAMPLE_ROSTER,"normal",8)};
+   document.getElementById("template").value="normal";document.getElementById("shiftHours").value=8;render();};
+ document.getElementById("addBtn").onclick=function(){
+   var add={person:document.getElementById("addPerson").value,
+     day:+document.getElementById("addDay").value,fn:document.getElementById("addFn").value};
+   var res=tryAdd(SAMPLE_ROSTER,state.assignments,add,state.shiftHours);
+   if(res.ok){state.assignments=res.assignments;
+     document.getElementById("addMsg").textContent="Added "+add.person+" → "+fnLabel(add.fn)+" "+DAYS[add.day]+".";}
+   else document.getElementById("addMsg").textContent="Refused: "+res.reason;
+   render();};
+ render();
+}
+</script></body></html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receiving QC Station — Grivet Outdoors Warehouse Systems (SAMPLE)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:.2em 0;font-size:1.7rem}h2{font-size:1.3rem}h3{font-size:1.1rem}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.05em;font-size:.85rem}
+main{max-width:1080px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea{width:100%;min-height:52px;font:inherit;padding:10px;border:2px solid #9aa79f;border-radius:10px;background:#fff}
+input[type=checkbox]{width:26px;min-height:26px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+button{min-height:54px;font:inherit;font-weight:750;padding:12px 20px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#14342B}button.orange{background:#E86A2C;border-color:#E86A2C}
+.tabs button[aria-selected=true]{background:#E86A2C;border-color:#E86A2C}
+.warn{border-left:8px solid #B7791F;background:#FFF6E0;padding:12px 16px;border-radius:8px}
+.bad{border-left:8px solid #B3261E;background:#FDECEA;padding:12px 16px;border-radius:8px}
+.good{border-left:8px solid #1E7A46;background:#EAF6EF;padding:12px 16px;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#F7F5F0;border-radius:12px;padding:14px;text-align:center}.stat b{font-size:1.9rem;display:block}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.85rem;font-weight:750;color:#fff}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+small{color:#4c5a52}footer{padding:24px;text-align:center;color:#4c5a52}
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}td,th{padding:8px 6px;font-size:15px}}
+</style></head><body>
+<header>
+<div><a href="../index.html">← All systems</a></div>
+<div>GRIVET OUTDOORS — Warehouse Systems</div>
+<h1>Receiving QC Station</h1>
+<span class="badge">SAMPLE DATA</span>
+<p>ASN-style expected shipment → carton breakdown → received-vs-expected variance → defect &amp; vendor-compliance flags → putaway suggestion. Prototype only — nothing here posts inventory or contacts a vendor.</p>
+</header>
+<main>
+<nav class="tabs" aria-label="Views">
+<button id="tab-asn" aria-selected="true" onclick="showView('asn')">Expected shipments</button>
+<button id="tab-receive" aria-selected="false" onclick="showView('receive')">Receive &amp; count</button>
+<button id="tab-qc" aria-selected="false" onclick="showView('qc')">Defects &amp; compliance</button>
+<button id="tab-log" aria-selected="false" onclick="showView('log')">Receiving log &amp; export</button>
+</nav>
+
+<section id="view-asn" class="card">
+<h2>Expected shipments (ASN) <span class="badge">SAMPLE</span></h2>
+<p>Three seeded SAMPLE ASNs with full size/width/color matrices. Pick one to receive against it — the count screen prefills expected quantities so the receiver only corrects what actually came off the truck.</p>
+<div id="asnlist"></div>
+</section>
+
+<section id="view-receive" class="card" hidden>
+<h2>Receive &amp; count</h2>
+<div id="receivebody"></div>
+</section>
+
+<section id="view-qc" class="card" hidden>
+<h2>Defects, damage &amp; vendor compliance</h2>
+<div id="qcbody"></div>
+</section>
+
+<section id="view-log" class="card" hidden>
+<h2>Receiving log <span class="badge">SAMPLE</span></h2>
+<p>Every completed receiving session on this device. Export for the buyer / vendor chargeback conversation — the export is a file download, nothing is sent anywhere.</p>
+<div id="logbody"></div>
+<button class="alt" onclick="exportLog('csv')">Export log (.csv)</button>
+<button class="alt" onclick="exportLog('json')">Export log (.json)</button>
+<button class="alt" onclick="resetAll()">Reset SAMPLE data</button>
+</section>
+</main>
+<footer>Prototype with SAMPLE data only. Not connected to Shopify, Amazon, eBay, Walmart, any vendor EDI/ASN feed, or any Grivet system. No inventory is posted and no vendor is contacted from this page.</footer>
+
+<script>
+"use strict";
+/*PURE-START*/
+/* ===== Pure receiving logic — no DOM, no storage. Tested in Node. ===== */
+const CORE_SIZES=[8,8.5,9,9.5,10,10.5,11,11.5,12];
+const SEVERITY={minor:{label:"Minor — sellable after fix (crushed box, scuff)",quarantine:false},
+  major:{label:"Major — not sellable as new (water stain, mismatched pair)",quarantine:true},
+  critical:{label:"Critical — quarantine whole carton (mold, infestation, chemical smell)",quarantine:true}};
+function clampQty(v){const n=Math.floor(Number(v));return Number.isFinite(n)&&n>0?n:0;}
+/* Variance per line + totals. received: {sku:qty}. Defective units are
+   counted separately and never enter sellable/putaway quantities. */
+function receivingVariance(lines,received,defects){
+  const defectBySku={};
+  for(const d of (defects||[])) defectBySku[d.sku]=(defectBySku[d.sku]||0)+clampQty(d.qty);
+  const rows=(lines||[]).map(l=>{
+    const exp=clampQty(l.expected), rec=clampQty((received||{})[l.sku]);
+    const def=Math.min(defectBySku[l.sku]||0,rec);
+    const variance=rec-exp;
+    return {sku:l.sku,brand:l.brand,model:l.model,size:l.size,width:l.width,color:l.color,
+      expected:exp,received:rec,defective:def,sellable:rec-def,variance,
+      status:variance===0?"exact":variance<0?"short":"over",
+      fillPct:exp?Math.round(rec/exp*1000)/10:null};
+  });
+  const t=rows.reduce((a,r)=>({expected:a.expected+r.expected,received:a.received+r.received,
+    defective:a.defective+r.defective,sellable:a.sellable+r.sellable,
+    shortUnits:a.shortUnits+Math.max(0,-r.variance),overUnits:a.overUnits+Math.max(0,r.variance),
+    shortLines:a.shortLines+(r.status==="short"?1:0),overLines:a.overLines+(r.status==="over"?1:0)}),
+    {expected:0,received:0,defective:0,sellable:0,shortUnits:0,overUnits:0,shortLines:0,overLines:0});
+  t.netVariance=t.received-t.expected;
+  t.fillPct=t.expected?Math.round(t.received/t.expected*1000)/10:null;
+  t.defectRatePct=t.received?Math.round(t.defective/t.received*1000)/10:0;
+  return {rows,totals:t};
+}
+/* Vendor compliance flags. Dates are ISO yyyy-mm-dd strings; arrival after
+   the promised window end = late. Short-ship needs a threshold so one missing
+   pair in 400 is noise, not a chargeback (SAMPLE default 2%). */
+function complianceFlags(shipment,totals,checks,opts){
+  const o=Object.assign({shortPctThreshold:2,defectPctThreshold:3},opts||{});
+  const c=checks||{}, flags=[];
+  const daysLate=(shipment&&shipment.promisedBy&&c.arrivalDate)
+    ?Math.round((Date.parse(c.arrivalDate)-Date.parse(shipment.promisedBy))/86400000):null;
+  if(daysLate!==null&&daysLate>0)flags.push({code:"late",severity:daysLate>=7?"major":"minor",
+    detail:"Arrived "+daysLate+" day(s) after promised window ("+shipment.promisedBy+")."});
+  if(c.mislabeledCartons>0)flags.push({code:"mislabeled",severity:c.mislabeledCartons>=3?"major":"minor",
+    detail:c.mislabeledCartons+" carton(s) mislabeled vs ASN contents."});
+  if(c.mapPaperworkMissing)flags.push({code:"map_paperwork",severity:"major",
+    detail:"MAP / pricing paperwork missing from shipment — hold listing until buyer confirms MAP."});
+  if(c.noAsn)flags.push({code:"no_asn",severity:"major",detail:"No ASN received before arrival — blind receive."});
+  if(totals&&totals.expected>0){
+    const shortPct=totals.shortUnits/totals.expected*100;
+    if(shortPct>o.shortPctThreshold)flags.push({code:"short_shipped",severity:shortPct>10?"major":"minor",
+      detail:"Short "+totals.shortUnits+" of "+totals.expected+" units ("+shortPct.toFixed(1)+"% > "+o.shortPctThreshold+"% SAMPLE threshold)."});
+    if(totals.overUnits>0)flags.push({code:"over_shipped",severity:"minor",
+      detail:"Over "+totals.overUnits+" unit(s) vs ASN — verify before putaway; may be another PO's stock."});
+    if(totals.defectRatePct>o.defectPctThreshold)flags.push({code:"defect_rate",severity:"major",
+      detail:"Defect rate "+totals.defectRatePct+"% exceeds "+o.defectPctThreshold+"% SAMPLE threshold."});
+  }
+  return {flags,daysLate,chargebackCandidate:flags.some(f=>f.severity==="major")};
+}
+/* Putaway suggestion by size-matrix completeness: a style-color-width whose
+   core run is broken on the shelf gets its missing core sizes to the forward
+   pick face first; complete runs go to reserve; fringe sizes never take
+   golden-zone space. existing: {styleKey:[sizes in stock]}. */
+function styleKey(l){return [l.brand,l.model,l.color,l.width].join("|");}
+function putawaySuggestions(rows,existing){
+  const byStyle={};
+  for(const r of rows){const k=styleKey(r);(byStyle[k]=byStyle[k]||[]).push(r);}
+  const out=[];
+  for(const k of Object.keys(byStyle)){
+    const have=new Set(((existing||{})[k]||[]).map(Number));
+    const coreHave=CORE_SIZES.filter(s=>have.has(s));
+    const broken=coreHave.length<CORE_SIZES.length;
+    for(const r of byStyle[k]){
+      if(r.sellable<=0)continue;
+      const size=Number(r.size), isCore=CORE_SIZES.includes(size);
+      let zone,reason;
+      if(isCore&&broken&&!have.has(size)){zone="Forward pick — golden zone";reason="Fills a missing core size ("+size+") in a broken run ("+coreHave.length+"/"+CORE_SIZES.length+" core sizes on shelf).";}
+      else if(isCore&&broken){zone="Forward pick";reason="Core size topping up a broken run — keep the run together.";}
+      else if(isCore){zone="Reserve / replenishment";reason="Run already complete on shelf — replenish, don't crowd the pick face.";}
+      else{zone="Reserve — fringe";reason="Fringe size "+size+" — reserve, never golden zone.";}
+      out.push({sku:r.sku,style:k,size:r.size,width:r.width,qty:r.sellable,zone,reason,priority:zone.includes("golden")?1:zone==="Forward pick"?2:3});
+    }
+  }
+  return out.sort((a,b)=>a.priority-b.priority||a.style.localeCompare(b.style)||Number(a.size)-Number(b.size));
+}
+function defectDisposition(defects){
+  const rows=(defects||[]).map(d=>({sku:d.sku,type:d.type,severity:d.severity,qty:clampQty(d.qty),
+    quarantine:!!(SEVERITY[d.severity]&&SEVERITY[d.severity].quarantine),
+    action:d.severity==="critical"?"Quarantine carton, photo, lead + buyer notified before any putaway"
+      :d.severity==="major"?"Segregate units, vendor claim packet, do not list as new"
+      :"Fix and sell (rebox/wipe), log for vendor scorecard"}));
+  return {rows,quarantineUnits:rows.filter(r=>r.quarantine).reduce((a,r)=>a+r.qty,0),
+    hasCritical:rows.some(r=>r.severity==="critical")};
+}
+function receivingSessionSummary(session){
+  const v=receivingVariance(session.lines,session.received,session.defects);
+  const comp=complianceFlags(session.shipment,v.totals,session.checks);
+  return {id:session.id,asn:session.shipment.id,vendor:session.shipment.vendor,
+    at:session.at,totals:v.totals,flags:comp.flags.map(f=>f.code),
+    chargebackCandidate:comp.chargebackCandidate,
+    cartonVariance:(session.checks.cartonsReceived||0)-(session.shipment.cartonsExpected||0)};
+}
+function csvCell(v){const s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function logToCSV(sessions){
+  const head="Session,ASN,Vendor,Received at,Expected,Received,Sellable,Defective,Short,Over,Fill %,Flags,Chargeback candidate";
+  const lines=(sessions||[]).map(s=>{const m=receivingSessionSummary(s);
+    return [m.id,m.asn,m.vendor,m.at,m.totals.expected,m.totals.received,m.totals.sellable,
+      m.totals.defective,m.totals.shortUnits,m.totals.overUnits,m.totals.fillPct,
+      m.flags.join(";"),m.chargebackCandidate?"yes":"no"].map(csvCell).join(",");});
+  return head+"\n"+lines.join("\n")+"\n";
+}
+/*PURE-END*/
+
+/* ===== SAMPLE data ===== */
+function matrixLines(prefix,brand,model,color,width,sizes){
+  return sizes.map(([size,qty])=>({sku:prefix+"-"+size+width,brand,model,color,width,size:String(size),expected:qty}));
+}
+const SAMPLE_ASNS=[
+ {id:"SAMPLE-ASN-2401",vendor:"SAMPLE Vendor — Hoka (demo)",po:"SAMPLE-PO-881",promisedBy:"2026-12-10",cartonsExpected:14,
+  lines:matrixLines("HOK-CLIF10","Hoka","Clifton 10","Black / White","M",
+    [[7,4],[7.5,6],[8,12],[8.5,16],[9,20],[9.5,20],[10,18],[10.5,12],[11,10],[11.5,6],[12,6],[13,3],[14,2]])},
+ {id:"SAMPLE-ASN-2402",vendor:"SAMPLE Vendor — Brooks (demo)",po:"SAMPLE-PO-882",promisedBy:"2026-12-12",cartonsExpected:9,
+  lines:[...matrixLines("BRO-GHOST16","Brooks","Ghost 16","Grey / Blue","M",
+      [[8,8],[8.5,12],[9,16],[9.5,16],[10,14],[10.5,10],[11,8],[12,5]]),
+    ...matrixLines("BRO-GHOST16W","Brooks","Ghost 16","Grey / Blue","W",
+      [[8.5,4],[9,6],[9.5,6],[10,5],[10.5,4],[11,3]])]},
+ {id:"SAMPLE-ASN-2403",vendor:"SAMPLE Vendor — Saucony (demo)",po:"SAMPLE-PO-883",promisedBy:"2026-12-08",cartonsExpected:6,
+  lines:matrixLines("SAU-RIDE18","Saucony","Ride 18","Navy / Citron","M",
+    [[8,6],[8.5,8],[9,10],[9.5,10],[10,9],[10.5,7],[11,6],[11.5,4],[12,4]])}
+];
+/* SAMPLE shelf state: which core sizes are already on the shelf per style */
+const SAMPLE_SHELF={
+ "Hoka|Clifton 10|Black / White|M":[8,9,10,11,12],
+ "Brooks|Ghost 16|Grey / Blue|M":[8,8.5,9,9.5,10,10.5,11,11.5,12],
+ "Brooks|Ghost 16|Grey / Blue|W":[9,10],
+ "Saucony|Ride 18|Navy / Citron|M":[8,8.5,9,10,11,12]
+};
+const LS="grivet-receiving-qc-station-";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let currentAsn=null, defects=[];
+function loadLog(){try{const v=JSON.parse(localStorage.getItem(LS+"log")||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function saveLog(v){try{localStorage.setItem(LS+"log",JSON.stringify(v))}catch(e){alert("Could not save: "+e.message)}}
+function showView(name){
+  ["asn","receive","qc","log"].forEach(n=>{
+    document.getElementById("view-"+n).hidden=n!==name;
+    document.getElementById("tab-"+n).setAttribute("aria-selected",n===name);
+  });
+  if(name==="log")renderLog();
+}
+function renderAsns(){
+  document.getElementById("asnlist").innerHTML=SAMPLE_ASNS.map((a,i)=>{
+    const units=a.lines.reduce((s,l)=>s+l.expected,0);
+    return `<div class="card"><h3>${esc(a.id)} <span class="badge">SAMPLE</span></h3>
+    <p>${esc(a.vendor)} · ${esc(a.po)} · promised by ${esc(a.promisedBy)} · ${a.cartonsExpected} cartons expected · ${units} units / ${a.lines.length} SKUs</p>
+    <p><small>${esc([...new Set(a.lines.map(l=>l.brand+" "+l.model+" "+l.color+" "+l.width))].join(" · "))}</small></p>
+    <button class="orange" onclick="startReceive(${i})">Receive against this ASN</button></div>`;
+  }).join("");
+}
+function startReceive(i){
+  currentAsn=SAMPLE_ASNS[i]; defects=[];
+  const rows=currentAsn.lines.map(l=>`<tr><td>${esc(l.sku)}<br><small>${esc(l.brand+" "+l.model+" · "+l.color)}</small></td>
+    <td>${esc(l.size)} ${esc(l.width)}</td><td>${l.expected}</td>
+    <td><input type="number" min="0" step="1" id="rcv-${esc(l.sku)}" value="${l.expected}" aria-label="Received qty ${esc(l.sku)}"></td></tr>`).join("");
+  document.getElementById("receivebody").innerHTML=`
+   <h3>${esc(currentAsn.id)} — ${esc(currentAsn.vendor)} <span class="badge">SAMPLE</span></h3>
+   <div class="grid">
+    <div><label for="arrival">Arrival date</label><input type="date" id="arrival" value="2026-12-11"></div>
+    <div><label for="cartons">Cartons received (expected ${currentAsn.cartonsExpected})</label><input type="number" min="0" id="cartons" value="${currentAsn.cartonsExpected}"></div>
+    <div><label for="receiver">Receiver name (logged)</label><input id="receiver" placeholder="e.g. SAMPLE Receiver"></div>
+   </div>
+   <p>Correct each line to what actually came off the truck. Try it: drop a core size to 0 and raise another — variance, compliance flags, and putaway all recompute.</p>
+   <table><tr><th>SKU</th><th>Size</th><th>Expected</th><th>Received</th></tr>${rows}</table>
+   <button class="orange" onclick="showView('qc');renderQC()">Continue to defects &amp; compliance →</button>`;
+  showView("receive");
+}
+function readSession(){
+  if(!currentAsn)return null;
+  const received={};
+  for(const l of currentAsn.lines){const el=document.getElementById("rcv-"+l.sku);received[l.sku]=el?clampQty(el.value):0;}
+  const checks={
+    arrivalDate:(document.getElementById("arrival")||{}).value||"",
+    cartonsReceived:clampQty((document.getElementById("cartons")||{}).value),
+    mislabeledCartons:clampQty((document.getElementById("mislabeled")||{}).value),
+    mapPaperworkMissing:!!(document.getElementById("mapmissing")||{}).checked,
+    noAsn:!!(document.getElementById("noasn")||{}).checked};
+  return {id:"SAMPLE-RCV-"+Date.now().toString(36).toUpperCase(),at:new Date().toISOString(),
+    receiver:((document.getElementById("receiver")||{}).value||"").trim()||"unnamed receiver",
+    shipment:currentAsn,lines:currentAsn.lines,received,defects:defects.slice(),checks};
+}
+function renderQC(){
+  const body=document.getElementById("qcbody");
+  if(!currentAsn){body.innerHTML="<p>Pick an ASN first.</p>";return;}
+  const skuOpts=currentAsn.lines.map(l=>`<option value="${esc(l.sku)}">${esc(l.sku)} (${esc(l.size)} ${esc(l.width)})</option>`).join("");
+  body.innerHTML=`
+   <div class="grid">
+    <div><label for="mislabeled">Mislabeled cartons</label><input type="number" min="0" id="mislabeled" value="0" onchange="renderResults()"></div>
+    <div><label><input type="checkbox" id="mapmissing" onchange="renderResults()"> MAP / pricing paperwork missing</label>
+    <label><input type="checkbox" id="noasn" onchange="renderResults()"> No ASN arrived before the truck</label></div>
+   </div>
+   <h3>Log a defect / damage</h3>
+   <div class="grid">
+    <div><label for="d-sku">SKU</label><select id="d-sku">${skuOpts}</select></div>
+    <div><label for="d-type">Defect type</label><select id="d-type">
+      <option>Crushed shoebox</option><option>Water damage</option><option>Mismatched pair</option>
+      <option>Wrong size in box</option><option>Stitching / glue defect</option><option>Mold / odor</option><option>Missing pair (empty box)</option></select></div>
+    <div><label for="d-sev">Severity</label><select id="d-sev">
+      <option value="minor">Minor — sellable after fix</option><option value="major">Major — not sellable as new</option>
+      <option value="critical">Critical — quarantine carton</option></select></div>
+    <div><label for="d-qty">Units affected</label><input type="number" min="1" id="d-qty" value="1"></div>
+   </div>
+   <button onclick="addDefect()">Add defect</button>
+   <div id="defectlist"></div>
+   <div id="results"></div>`;
+  renderResults();
+}
+function addDefect(){
+  defects.push({sku:document.getElementById("d-sku").value,type:document.getElementById("d-type").value,
+    severity:document.getElementById("d-sev").value,qty:clampQty(document.getElementById("d-qty").value)||1});
+  renderResults();
+}
+function removeDefect(i){defects.splice(i,1);renderResults();}
+function renderResults(){
+  const s=readSession(); if(!s)return;
+  const v=receivingVariance(s.lines,s.received,s.defects);
+  const comp=complianceFlags(s.shipment,v.totals,s.checks);
+  const disp=defectDisposition(s.defects);
+  const put=putawaySuggestions(v.rows,SAMPLE_SHELF);
+  document.getElementById("defectlist").innerHTML=disp.rows.length?
+    `<table><tr><th>SKU</th><th>Defect</th><th>Severity</th><th>Units</th><th>Action</th><th></th></tr>${
+      disp.rows.map((d,i)=>`<tr><td>${esc(d.sku)}</td><td>${esc(d.type)}</td>
+      <td><span class="pill ${d.severity==="critical"?"red":d.severity==="major"?"amber":"grey"}">${esc(d.severity)}</span></td>
+      <td>${d.qty}</td><td>${esc(d.action)}</td><td><button class="alt" onclick="removeDefect(${i})">Remove</button></td></tr>`).join("")}</table>`
+    :"<p>No defects logged.</p>";
+  const t=v.totals;
+  document.getElementById("results").innerHTML=`
+   <h3>Variance vs ASN</h3>
+   <div class="statgrid">
+    <div class="stat"><b>${t.expected}</b>expected</div><div class="stat"><b>${t.received}</b>received</div>
+    <div class="stat"><b>${t.sellable}</b>sellable</div><div class="stat"><b>${t.defective}</b>defective</div>
+    <div class="stat"><b>${t.fillPct===null?"—":t.fillPct+"%"}</b>fill rate</div>
+    <div class="stat"><b>${t.shortUnits} / ${t.overUnits}</b>short / over units</div>
+   </div>
+   <table><tr><th>SKU</th><th>Size</th><th>Exp</th><th>Rcv</th><th>Def</th><th>Sellable</th><th>Status</th></tr>
+   ${v.rows.map(r=>`<tr><td>${esc(r.sku)}</td><td>${esc(r.size)} ${esc(r.width)}</td><td>${r.expected}</td><td>${r.received}</td>
+     <td>${r.defective}</td><td>${r.sellable}</td>
+     <td><span class="pill ${r.status==="exact"?"green":r.status==="short"?"red":"amber"}">${r.status}${r.variance?" ("+(r.variance>0?"+":"")+r.variance+")":""}</span></td></tr>`).join("")}</table>
+   <h3>Vendor compliance</h3>
+   ${comp.flags.length?comp.flags.map(f=>`<div class="${f.severity==="major"?"bad":"warn"}"><strong>${esc(f.code)}</strong> (${esc(f.severity)}): ${esc(f.detail)}</div>`).join("")
+     :'<div class="good">No compliance flags — on time, labeled, paperwork present, within SAMPLE variance thresholds.</div>'}
+   ${comp.chargebackCandidate?'<div class="bad"><strong>Chargeback candidate</strong> — at least one major flag. Buyer decides; this station only documents.</div>':""}
+   ${disp.hasCritical?'<div class="bad"><strong>Critical defect logged — quarantine before any putaway.</strong></div>':""}
+   <h3>Putaway suggestions (by size-matrix completeness)</h3>
+   <p><small>Shelf state is SAMPLE. Missing core sizes in a broken run go to the golden zone first; fringe sizes go to reserve.</small></p>
+   <table><tr><th>SKU</th><th>Qty</th><th>Zone</th><th>Why</th></tr>
+   ${put.map(p=>`<tr><td>${esc(p.sku)}</td><td>${p.qty}</td><td>${esc(p.zone)}</td><td>${esc(p.reason)}</td></tr>`).join("")}</table>
+   <button class="orange" onclick="completeSession()">Complete receiving — save to log</button>`;
+}
+function completeSession(){
+  const s=readSession(); if(!s)return;
+  const log=loadLog(); log.unshift(s); saveLog(log);
+  showView("log");
+}
+function renderLog(){
+  const log=loadLog();
+  document.getElementById("logbody").innerHTML=log.length?
+   `<table><tr><th>Session</th><th>ASN / vendor</th><th>Exp → Rcv (sellable)</th><th>Fill</th><th>Flags</th><th>Carton var</th></tr>
+    ${log.map(s=>{const m=receivingSessionSummary(s);return `<tr><td>${esc(m.id)}<br><small>${esc(s.at)} · ${esc(s.receiver||"")}</small></td>
+     <td>${esc(m.asn)}<br><small>${esc(m.vendor)}</small></td>
+     <td>${m.totals.expected} → ${m.totals.received} (${m.totals.sellable} sellable, ${m.totals.defective} defective)</td>
+     <td>${m.totals.fillPct===null?"—":m.totals.fillPct+"%"}</td>
+     <td>${m.flags.length?esc(m.flags.join(", ")):"none"}${m.chargebackCandidate?' <span class="pill red">chargeback candidate</span>':""}</td>
+     <td>${m.cartonVariance>0?"+"+m.cartonVariance:m.cartonVariance}</td></tr>`}).join("")}</table>`
+   :"<p>No receiving sessions saved yet — receive an ASN and complete it.</p>";
+}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function exportLog(kind){
+  const log=loadLog();
+  if(!log.length){alert("Log is empty — complete a receiving session first.");return;}
+  if(kind==="csv")download("receiving-log-sample.csv",logToCSV(log),"text/csv");
+  else download("receiving-log-sample.json",JSON.stringify(log,null,2),"application/json");
+}
+function resetAll(){if(confirm("Clear the receiving log on this device?")){localStorage.removeItem(LS+"log");defects=[];renderLog();}}
+renderAsns();
+</script></body></html>

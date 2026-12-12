@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race-Day &amp; Run-Club Event Planner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:180px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 49 · Race-Day &amp; Run-Club Event Planner<span class="badge">SAMPLE DATA</span></h1>
+<p>Memphis races, packet pickups and run clubs are where an 8-store running retailer meets its next customers — and where the warehouse quietly loses pairs. This planner turns expected turnout into a size-curved pop-up kit, a staffing plan, a pack checklist, and a post-event reconciliation so every pair that leaves comes back accounted for.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Sample Memphis event calendar</h2>
+<p class="sub">Invented sample events at Memphis scale — packet pickups, run clubs, expos and race-day pop-ups across the 8 locations. Pick one and the kit, staffing and checklist rebuild around it.</p>
+<div class="tblwrap"><table id="events"></table></div>
+<div class="controls">
+<label>Plan this event<select id="eventSel"></select></label>
+<label>Expected turnout (override)<input type="number" id="turnout" min="1" max="20000" step="1"></label>
+<label>Demo pairs per 100 runners<input type="number" id="demoRate" min="0" max="60" step="1"></label>
+<label>Sell pairs per 100 runners<input type="number" id="sellRate" min="0" max="60" step="1"></label>
+<button id="resetBtn" class="ghost">Reset sample plan</button>
+</div>
+<p class="small" id="msg">Your turnout override, rates and checklist ticks save in this browser.</p>
+</section>
+<section>
+<h2>Pop-up inventory kit</h2>
+<p class="sub">Pairs allocated across the size curve by largest-remainder rounding, so the size rows always sum exactly to the kit total — no phantom pair, no missing 10.5. Demo pairs are try-on stock that must come back; sell pairs are event stock. Curve weights are sample planning defaults to replace with Grivet's real size sell-through.</p>
+<div class="cards" id="kitCards"></div>
+<div id="kitTable"></div>
+<h3>Add-ons &amp; supplies</h3>
+<div id="addons"></div>
+</section>
+<section>
+<h2>Staffing plan</h2>
+<p class="sub">Roles scale with turnout in steps, with a floor crew so a 40-person run club still gets a fitter and a till. Headcount is capped at a sample 14 — beyond that the answer is a second shift, not a longer table.</p>
+<div id="staffing"></div>
+</section>
+<section>
+<h2>Pack checklist</h2>
+<p class="sub">Tick as the van is loaded. Export gives the crew a plain-text list they can print or paste into a message — the same list the reconciliation below checks against.</p>
+<div id="checklist"></div>
+<div class="controls">
+<button id="exportBtn">Download checklist (.txt)</button>
+<button id="copyBtn" class="secondary">Copy checklist</button>
+</div>
+</section>
+<section>
+<h2>Post-event reconciliation &amp; returns</h2>
+<p class="sub">Enter what actually happened. Demo pairs unaccounted for, sell stock variance, and event returns are split into restockable vs. grade-first (worn/race-day returns go through returns grading, never straight back to the shelf).</p>
+<div class="controls">
+<label>Sell pairs sold<input type="number" id="sold" min="0" step="1"></label>
+<label>Sell pairs returned to van<input type="number" id="sellBack" min="0" step="1"></label>
+<label>Demo pairs returned<input type="number" id="demoBack" min="0" step="1"></label>
+<label>Event returns taken in<input type="number" id="returnsIn" min="0" step="1"></label>
+<label>of which worn / raced in<input type="number" id="returnsWorn" min="0" step="1"></label>
+<button id="reconBtn" class="secondary">Reconcile</button>
+</div>
+<div id="recon"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every event, turnout, size curve and rate is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. Built Dec 2026 as a working prototype for discussion — an AI layer that extends the owner's own systems, not a replacement for them; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var EVENTS=[
+ {id:"e1",name:"Riverfront 10K packet pickup (SAMPLE)",when:"Sat — sample date",type:"Packet pickup",host:"East Memphis store",turnout:850,demoRate:6,sellRate:9},
+ {id:"e2",name:"Monday night run club (SAMPLE)",when:"Mon evening — weekly",type:"Run club",host:"Olive Branch store",turnout:120,demoRate:14,sellRate:3},
+ {id:"e3",name:"Marathon expo pop-up (SAMPLE)",when:"Fri–Sat — sample date",type:"Expo",host:"Downtown venue",turnout:2400,demoRate:4,sellRate:7},
+ {id:"e4",name:"Trail series shakeout run (SAMPLE)",when:"Sun morning — sample date",type:"Shakeout / demo",host:"Germantown store",turnout:260,demoRate:18,sellRate:4},
+ {id:"e5",name:"Women's run-walk morning (SAMPLE)",when:"Sat morning — sample date",type:"Community run",host:"Cooper-Young store",turnout:420,demoRate:10,sellRate:5},
+ {id:"e6",name:"Half-marathon finish-line pop-up (SAMPLE)",when:"Sun — sample date",type:"Race day",host:"Finish festival",turnout:1500,demoRate:3,sellRate:6},
+ {id:"e7",name:"High-school XC spike night (SAMPLE)",when:"Thu evening — sample date",type:"Team night",host:"Collierville store",turnout:180,demoRate:8,sellRate:12},
+ {id:"e8",name:"Holiday lights fun run (SAMPLE)",when:"Fri evening — sample date",type:"Fun run",host:"East Memphis store",turnout:650,demoRate:5,sellRate:8}
+];
+/* Sample size curves (share of pairs). Weights sum to 1 per gender. */
+var SIZE_CURVE={
+ women:[["6",.04],["6.5",.06],["7",.11],["7.5",.14],["8",.17],["8.5",.16],["9",.13],["9.5",.09],["10",.06],["11",.04]],
+ men:[["8",.05],["8.5",.08],["9",.12],["9.5",.15],["10",.17],["10.5",.15],["11",.12],["11.5",.07],["12",.05],["13",.04]]
+};
+/* Largest-remainder allocation: integer rows summing EXACTLY to total. */
+function allocate(total,weights){
+ if(!(total>=0)||!isFinite(total)) throw new Error("total must be >= 0");
+ total=Math.round(total);
+ var raw=weights.map(function(w){return total*w;});
+ var base=raw.map(function(r){return Math.floor(r);});
+ var left=total-base.reduce(function(a,b){return a+b;},0);
+ var order=raw.map(function(r,i){return {i:i,frac:r-Math.floor(r)};})
+   .sort(function(a,b){return b.frac-a.frac||a.i-b.i;});
+ for(var k=0;k<left;k++) base[order[k%order.length].i]++;
+ return base;
+}
+function kitFor(turnout,demoRate,sellRate,womenShare){
+ if(!(turnout>0)) throw new Error("turnout must be positive");
+ if(demoRate<0||sellRate<0) throw new Error("rates cannot be negative");
+ womenShare=(womenShare==null?0.52:womenShare);
+ var demoPairs=Math.round(turnout*demoRate/100);
+ var sellPairs=Math.round(turnout*sellRate/100);
+ function split(pairs){
+   var w=Math.round(pairs*womenShare), m=pairs-w;
+   return {
+     women:allocate(w,SIZE_CURVE.women.map(function(s){return s[1];})),
+     men:allocate(m,SIZE_CURVE.men.map(function(s){return s[1];})),
+     womenTotal:w,menTotal:m
+   };
+ }
+ var demo=split(demoPairs), sell=split(sellPairs);
+ var addons=[
+  {item:"Socks (pairs)",qty:Math.ceil(sellPairs*0.6)+10,why:"attach-rate sample 0.6 per sell pair + buffer"},
+  {item:"Energy gels (singles)",qty:Math.ceil(turnout*0.35),why:"sample 0.35 per runner"},
+  {item:"Race belts / handhelds",qty:Math.ceil(turnout*0.04)+4,why:"sample 4% of turnout"},
+  {item:"Fitting stools + Brannock devices",qty:Math.max(2,Math.ceil(turnout/300)),why:"1 station per ~300 turnout, min 2"},
+  {item:"Card readers + charged tablet",qty:2,why:"always 2 — one is the spare"},
+  {item:"Size-run signage + price cards",qty:1,why:"one set per pop-up"},
+  {item:"Returns bin + grading tags",qty:1,why:"event returns never mix with sell stock"},
+  {item:"Demo-pair check-out log (clipboard)",qty:1,why:"every demo pair signed out by size"}
+ ];
+ return {turnout:turnout,demoPairs:demoPairs,sellPairs:sellPairs,totalPairs:demoPairs+sellPairs,
+   demo:demo,sell:sell,addons:addons,
+   vanBoxes:Math.ceil((demoPairs+sellPairs)/12)+2};
+}
+function staffingFor(turnout){
+ if(!(turnout>0)) throw new Error("turnout must be positive");
+ var fitters=Math.max(1,Math.ceil(turnout/220));
+ var till=Math.max(1,Math.ceil(turnout/450));
+ var runner=turnout>=500?1:0;              /* stock runner / van shuttle */
+ var lead=1;
+ var total=lead+fitters+till+runner;
+ var capped=false;
+ if(total>14){ /* cap: till max 4, fitters take the rest, keep lead floor */
+   capped=true;
+   till=Math.min(till,4);
+   fitters=Math.max(1,14-lead-till-runner);
+   total=lead+fitters+till+runner;
+ }
+ return {lead:lead,fitters:fitters,till:till,runner:runner,total:total,capped:capped,
+   note:capped?"Capped at sample 14 — split into two shifts beyond this.":""};
+}
+function reconcile(kit,actual){
+ var sold=actual.sold, sellBack=actual.sellBack, demoBack=actual.demoBack;
+ var returnsIn=actual.returnsIn, returnsWorn=actual.returnsWorn;
+ [sold,sellBack,demoBack,returnsIn,returnsWorn].forEach(function(v){
+   if(!(v>=0)||!isFinite(v)) throw new Error("counts cannot be negative");
+ });
+ if(returnsWorn>returnsIn) throw new Error("worn returns cannot exceed returns taken in");
+ var sellVariance=kit.sellPairs-(sold+sellBack);       /* >0 missing, <0 over */
+ var demoMissing=kit.demoPairs-demoBack;
+ var restockable=returnsIn-returnsWorn;
+ var flags=[];
+ if(demoMissing>0) flags.push(demoMissing+" demo pair(s) unaccounted for — check the check-out log before the van leaves.");
+ if(demoMissing<0) flags.push("More demo pairs came back than went out — a sell pair is probably in the demo bin.");
+ if(sellVariance>0) flags.push(sellVariance+" sell pair(s) missing vs. sold + returned — recount by size.");
+ if(sellVariance<0) flags.push("Sell stock over by "+(-sellVariance)+" — check for unrecorded returns mixed into sell stock.");
+ if(returnsWorn>0) flags.push(returnsWorn+" worn/race-day return(s) go to returns grading first — not straight to shelf.");
+ if(!flags.length) flags.push("Clean reconciliation — every pair accounted for.");
+ return {sellVariance:sellVariance,demoMissing:demoMissing,restockable:restockable,
+   gradeFirst:returnsWorn,flags:flags,clean:sellVariance===0&&demoMissing===0};
+}
+function checklistText(ev,kit,staff){
+ var lines=["GRIVET EVENT KIT CHECKLIST (SAMPLE PLAN)","Event: "+ev.name,"Host: "+ev.host+" · "+ev.when,
+  "Expected turnout: "+kit.turnout,"Demo pairs: "+kit.demoPairs+" · Sell pairs: "+kit.sellPairs+
+  " · Van boxes (sample 12 pairs/box): "+kit.vanBoxes,
+  "Crew: "+staff.total+" (lead "+staff.lead+", fitters "+staff.fitters+", till "+staff.till+", runner "+staff.runner+")","",
+  "SHOES BY SIZE (demo + sell):"];
+ SIZE_CURVE.women.forEach(function(s,i){lines.push("[ ] Women "+s[0]+" — demo "+kit.demo.women[i]+", sell "+kit.sell.women[i]);});
+ SIZE_CURVE.men.forEach(function(s,i){lines.push("[ ] Men "+s[0]+" — demo "+kit.demo.men[i]+", sell "+kit.sell.men[i]);});
+ lines.push("","ADD-ONS & SUPPLIES:");
+ kit.addons.forEach(function(a){lines.push("[ ] "+a.item+" × "+a.qty);});
+ lines.push("","AFTER THE EVENT: reconcile demo pairs against the check-out log; worn returns to grading, never to shelf.");
+ return lines.join("\n");
+}
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-event-planner-v1";
+var state={eventId:"e1",turnout:null,demoRate:null,sellRate:null,checked:{}};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)state=Object.assign(state,saved);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function currentEvent(){return EVENTS.filter(function(e){return e.id===state.eventId;})[0]||EVENTS[0];}
+function plan(){
+ var ev=currentEvent();
+ var turnout=state.turnout!=null?state.turnout:ev.turnout;
+ var demoRate=state.demoRate!=null?state.demoRate:ev.demoRate;
+ var sellRate=state.sellRate!=null?state.sellRate:ev.sellRate;
+ return {ev:ev,turnout:turnout,demoRate:demoRate,sellRate:sellRate,
+   kit:kitFor(turnout,demoRate,sellRate),staff:staffingFor(turnout)};
+}
+function render(){
+ var p=plan(),kit=p.kit,staff=p.staff;
+ $("events").innerHTML="<tr><th>Sample event</th><th>Type</th><th>Host</th><th class='n'>Turnout</th><th class='n'>Demo/100</th><th class='n'>Sell/100</th></tr>"+
+  EVENTS.map(function(e){return "<tr"+(e.id===p.ev.id?" style='background:#FFF6E8'":"")+"><td><strong>"+esc(e.name)+"</strong><br><span class='small'>"+esc(e.when)+"</span></td><td>"+esc(e.type)+"</td><td>"+esc(e.host)+"</td><td class='n'>"+e.turnout+"</td><td class='n'>"+e.demoRate+"</td><td class='n'>"+e.sellRate+"</td></tr>";}).join("");
+ $("eventSel").innerHTML=EVENTS.map(function(e){return "<option value='"+e.id+"'"+(e.id===p.ev.id?" selected":"")+">"+esc(e.name)+"</option>";}).join("");
+ if(document.activeElement!==$("turnout"))$("turnout").value=p.turnout;
+ if(document.activeElement!==$("demoRate"))$("demoRate").value=p.demoRate;
+ if(document.activeElement!==$("sellRate"))$("sellRate").value=p.sellRate;
+ $("kitCards").innerHTML=
+  "<div class='card'><div class='v'>"+kit.demoPairs+"</div><div class='l'>demo pairs (must all come back)</div></div>"+
+  "<div class='card'><div class='v'>"+kit.sellPairs+"</div><div class='l'>sell pairs</div></div>"+
+  "<div class='card'><div class='v'>"+kit.totalPairs+"</div><div class='l'>total pairs · "+kit.vanBoxes+" van boxes (SAMPLE)</div></div>"+
+  "<div class='card'><div class='v'>"+staff.total+"</div><div class='l'>crew for turnout "+kit.turnout+"</div></div>";
+ function sizeRows(gender){
+  return SIZE_CURVE[gender].map(function(s,i){
+   var d=kit.demo[gender][i],sl=kit.sell[gender][i];
+   return "<tr><td>"+(gender==="women"?"Women":"Men")+" "+s[0]+"</td><td class='n'>"+d+"</td><td class='n'>"+sl+"</td><td class='n'><strong>"+(d+sl)+"</strong></td><td><div class='bar' style='width:"+Math.min(100,(d+sl)*4)+"%'></div></td></tr>";
+  }).join("");
+ }
+ $("kitTable").innerHTML="<div class='tblwrap'><table><tr><th>Size</th><th class='n'>Demo</th><th class='n'>Sell</th><th class='n'>Total</th><th>Weight</th></tr>"+
+  sizeRows("women")+sizeRows("men")+
+  "<tr><td><strong>All sizes</strong></td><td class='n'><strong>"+kit.demoPairs+"</strong></td><td class='n'><strong>"+kit.sellPairs+"</strong></td><td class='n'><strong>"+kit.totalPairs+"</strong></td><td></td></tr></table></div>";
+ $("addons").innerHTML="<div class='tblwrap'><table><tr><th>Item</th><th class='n'>Qty</th><th>Why (sample rule)</th></tr>"+
+  kit.addons.map(function(a){return "<tr><td>"+esc(a.item)+"</td><td class='n'>"+a.qty+"</td><td>"+esc(a.why)+"</td></tr>";}).join("")+"</table></div>";
+ $("staffing").innerHTML="<div class='tblwrap'><table><tr><th>Role</th><th class='n'>People</th><th>Sample rule</th></tr>"+
+  "<tr><td>Event lead</td><td class='n'>"+staff.lead+"</td><td>always 1 — owns the check-out log + reconciliation</td></tr>"+
+  "<tr><td>Fitters</td><td class='n'>"+staff.fitters+"</td><td>1 per ~220 turnout, min 1</td></tr>"+
+  "<tr><td>Till / checkout</td><td class='n'>"+staff.till+"</td><td>1 per ~450 turnout, min 1</td></tr>"+
+  "<tr><td>Stock runner</td><td class='n'>"+staff.runner+"</td><td>from 500 turnout up</td></tr>"+
+  "<tr><td><strong>Total crew</strong></td><td class='n'><strong>"+staff.total+"</strong></td><td>"+esc(staff.note)+"</td></tr></table></div>";
+ var items=[];
+ SIZE_CURVE.women.forEach(function(s,i){items.push("Women "+s[0]+" — demo "+kit.demo.women[i]+", sell "+kit.sell.women[i]);});
+ SIZE_CURVE.men.forEach(function(s,i){items.push("Men "+s[0]+" — demo "+kit.demo.men[i]+", sell "+kit.sell.men[i]);});
+ kit.addons.forEach(function(a){items.push(a.item+" × "+a.qty);});
+ $("checklist").innerHTML=items.map(function(t,i){
+  var id=p.ev.id+"-"+i;
+  return "<label class='check'><input type='checkbox' data-check='"+id+"'"+(state.checked[id]?" checked":"")+"><span>"+esc(t)+"</span></label>";
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-check]"),function(cb){
+  cb.addEventListener("change",function(){state.checked[cb.getAttribute("data-check")]=cb.checked;save();});
+ });
+}
+$("eventSel").addEventListener("change",function(){state.eventId=this.value;state.turnout=null;state.demoRate=null;state.sellRate=null;save();render();});
+function bindNum(id,key,min,max){
+ $(id).addEventListener("change",function(){
+  var v=Number(this.value);
+  if(!isFinite(v)||v<min||v>max){$("msg").textContent="Please enter a number between "+min+" and "+max+".";render();return;}
+  state[key]=v;save();render();$("msg").textContent="Plan updated and saved in this browser.";
+ });
+}
+bindNum("turnout","turnout",1,20000);bindNum("demoRate","demoRate",0,60);bindNum("sellRate","sellRate",0,60);
+$("resetBtn").addEventListener("click",function(){state={eventId:"e1",turnout:null,demoRate:null,sellRate:null,checked:{}};save();render();$("recon").innerHTML="";});
+$("exportBtn").addEventListener("click",function(){
+ var p=plan();var blob=new Blob([checklistText(p.ev,p.kit,p.staff)],{type:"text/plain"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="event-kit-checklist-sample.txt";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+});
+$("copyBtn").addEventListener("click",function(){
+ var p=plan();var text=checklistText(p.ev,p.kit,p.staff);
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){$("msg").textContent="Checklist copied.";});}
+ else{$("msg").textContent="Copy not available here — use the download instead.";}
+});
+$("reconBtn").addEventListener("click",function(){
+ var p=plan();
+ function num(id){var v=Number($(id).value);return isFinite(v)?v:NaN;}
+ try{
+  var r=reconcile(p.kit,{sold:num("sold"),sellBack:num("sellBack"),demoBack:num("demoBack"),returnsIn:num("returnsIn"),returnsWorn:num("returnsWorn")});
+  $("recon").innerHTML="<div class='cards'>"+
+   "<div class='card "+(r.demoMissing===0?"good":"bad")+"'><div class='v'>"+r.demoMissing+"</div><div class='l'>demo pairs unaccounted</div></div>"+
+   "<div class='card "+(r.sellVariance===0?"good":"warn")+"'><div class='v'>"+r.sellVariance+"</div><div class='l'>sell variance (+ missing / − over)</div></div>"+
+   "<div class='card good'><div class='v'>"+r.restockable+"</div><div class='l'>returns restockable</div></div>"+
+   "<div class='card warn'><div class='v'>"+r.gradeFirst+"</div><div class='l'>returns to grading first</div></div></div>"+
+   "<div class='note'>"+r.flags.map(esc).join("<br>")+"</div>";
+ }catch(err){$("recon").innerHTML="<div class='note'>"+esc(err.message)+"</div>";}
+});
+render();
+</script></body></html>

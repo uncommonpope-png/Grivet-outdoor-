@@ -1,0 +1,153 @@
+Date,Channel,Error Type,SKU,Style,Size,Width,Picker Station
+2026-09-14,Walmart,missing item,SAMPLE-1026,Altra Torin 7,10.5,M,Pack 1
+2026-09-14,Amazon,wrong item,SAMPLE-1039,Saucony Ride 17,11,M,Pack 2
+2026-09-14,eBay,missing item,SAMPLE-1092,Brooks Adrenaline GTS 23,13,M,Pick A
+2026-09-14,eBay,wrong width,SAMPLE-1108,Hoka Clifton 9,12,4E,Pack 2
+2026-09-14,eBay,late,SAMPLE-1148,Brooks Ghost 15,13,M,FBA Prep
+2026-09-15,Walmart,late,SAMPLE-1003,Brooks Ghost 15,8.5,2E,Pack 1
+2026-09-15,eBay,wrong size,SAMPLE-1081,New Balance Fresh Foam X 1080v13,10,2E,Pick A
+2026-09-15,Amazon,wrong width,SAMPLE-1088,Altra Torin 7,7,4E,Pick A
+2026-09-16,Amazon,wrong width,SAMPLE-1005,Hoka Bondi 8,11,2E,Pick A
+2026-09-16,eBay,late,SAMPLE-1048,Brooks Ghost 15,9.5,M,FBA Prep
+2026-09-17,Shopify,wrong item,SAMPLE-1056,Brooks Ghost 15,12,2E,Pack 1
+2026-09-17,Amazon,damaged,SAMPLE-1106,Saucony Ride 17,7,M,FBA Prep
+2026-09-17,Amazon,wrong size,SAMPLE-1147,Hoka Clifton 9,12,M,Pack 2
+2026-09-18,eBay,wrong width,SAMPLE-1061,Hoka Bondi 8,11,M,Pick A
+2026-09-18,Amazon,wrong size,SAMPLE-1080,Brooks Ghost 15,8,B,Pick A
+2026-09-18,Amazon,wrong item,SAMPLE-1124,Saucony Ride 17,8,M,Pick B
+2026-09-19,Walmart,wrong item,SAMPLE-1099,Brooks Adrenaline GTS 23,10,B,FBA Prep
+2026-09-19,Amazon,wrong item,SAMPLE-1135,Saucony Ride 17,8,M,Pick B
+2026-09-20,Amazon,wrong size,SAMPLE-1043,Saucony Ride 17,10,2E,Pack 2
+2026-09-20,Amazon,wrong size,SAMPLE-1120,New Balance Fresh Foam X 1080v13,13,B,Pack 1
+2026-09-21,Walmart,missing item,SAMPLE-1072,Saucony Ride 17,9,M,Pack 2
+2026-09-22,Amazon,wrong item,SAMPLE-1006,Saucony Ride 17,9.5,M,Pick B
+2026-09-22,eBay,late,SAMPLE-1146,Saucony Ride 17,13,M,Pick A
+2026-09-23,Walmart,wrong size,SAMPLE-1015,Altra Torin 7,8.5,4E,Pack 1
+2026-09-23,Shopify,wrong width,SAMPLE-1036,On Cloudsurfer,13,M,Pick A
+2026-09-23,Shopify,wrong width,SAMPLE-1126,Brooks Adrenaline GTS 23,9,B,Pick B
+2026-09-24,Shopify,wrong item,SAMPLE-1149,On Cloudsurfer,13,M,Pack 1
+2026-09-25,eBay,wrong size,SAMPLE-1151,Brooks Adrenaline GTS 23,11,2E,Pick A
+2026-09-26,Amazon,wrong item,SAMPLE-1065,New Balance Fresh Foam X 1080v13,9,M,Pack 2
+2026-09-26,Store,wrong item,SAMPLE-1078,Altra Torin 7,11.5,M,Pick B
+2026-09-27,Shopify,damaged,SAMPLE-1022,New Balance Fresh Foam X 1080v13,8.5,M,Pack 2
+2026-09-27,Shopify,missing item,SAMPLE-1054,Brooks Adrenaline GTS 23,10.5,M,Pack 2
+2026-09-28,Amazon,late,SAMPLE-1010,Brooks Adrenaline GTS 23,7,M,Pick A
+2026-09-28,Amazon,wrong size,SAMPLE-1057,Altra Torin 7,9,M,Pick A
+2026-09-28,Amazon,wrong size,SAMPLE-1085,Hoka Clifton 9,10.5,M,Pick B
+2026-09-28,Shopify,wrong size,SAMPLE-1086,Altra Torin 7,8.5,2E,Pack 1
+2026-09-28,Store,late,SAMPLE-1139,Brooks Ghost 15,11,M,Pick A
+2026-09-29,Amazon,wrong item,SAMPLE-1093,Altra Torin 7,12,M,FBA Prep
+2026-09-30,Shopify,wrong width,SAMPLE-1041,Brooks Adrenaline GTS 23,12,4E,Pack 2
+2026-09-30,Amazon,wrong item,SAMPLE-1087,On Cloudsurfer,8,M,Pack 2
+2026-10-01,Amazon,wrong size,SAMPLE-1002,On Cloudsurfer,9.5,2E,FBA Prep
+2026-10-01,Shopify,damaged,SAMPLE-1068,Brooks Adrenaline GTS 23,11.5,M,Pick A
+2026-10-01,Walmart,wrong size,SAMPLE-1076,New Balance Fresh Foam X 1080v13,8,M,Pick B
+2026-10-02,Walmart,wrong size,SAMPLE-1035,Altra Torin 7,10.5,B,Pack 2
+2026-10-03,Shopify,late,SAMPLE-1011,Saucony Ride 17,10,M,Pick B
+2026-10-03,Amazon,damaged,SAMPLE-1044,Hoka Clifton 9,8,2E,Pick A
+2026-10-03,Walmart,late,SAMPLE-1132,Saucony Ride 17,7,M,Pick A
+2026-10-04,Amazon,wrong size,SAMPLE-1064,Brooks Ghost 15,8,2E,Pack 1
+2026-10-05,Shopify,wrong size,SAMPLE-1023,Saucony Ride 17,8,2E,Pick B
+2026-10-05,Amazon,wrong item,SAMPLE-1133,Hoka Bondi 8,11.5,B,Pick B
+2026-10-06,Shopify,wrong width,SAMPLE-1059,On Cloudsurfer,11,2E,Pack 2
+2026-10-06,Walmart,wrong size,SAMPLE-1060,Saucony Ride 17,12,2E,Pick A
+2026-10-06,Store,wrong size,SAMPLE-1090,Hoka Bondi 8,7,2E,Pack 2
+2026-10-07,Store,wrong item,SAMPLE-1024,Hoka Clifton 9,11,2E,Pack 2
+2026-10-08,Walmart,wrong width,SAMPLE-1095,Hoka Bondi 8,7,2E,Pack 2
+2026-10-10,Shopify,wrong size,SAMPLE-1046,Hoka Clifton 9,12,M,Pick B
+2026-10-10,Amazon,wrong item,SAMPLE-1066,Hoka Bondi 8,9.5,M,Pick A
+2026-10-10,Walmart,wrong size,SAMPLE-1113,Brooks Ghost 15,8.5,M,Pack 1
+2026-10-11,Walmart,wrong size,SAMPLE-1028,New Balance Fresh Foam X 1080v13,12,M,Pack 2
+2026-10-12,Amazon,damaged,SAMPLE-1001,Hoka Clifton 9,7.5,M,Pack 1
+2026-10-12,Walmart,wrong size,SAMPLE-1029,Hoka Clifton 9,7.5,4E,Pick B
+2026-10-12,Amazon,missing item,SAMPLE-1109,Brooks Ghost 15,9.5,2E,Pack 1
+2026-10-13,Store,wrong size,SAMPLE-1016,Altra Torin 7,8,M,Pick B
+2026-10-14,Shopify,wrong item,SAMPLE-1150,Saucony Ride 17,10,2E,Pack 2
+2026-10-15,Amazon,wrong width,SAMPLE-1033,Brooks Ghost 15,11,4E,Pick B
+2026-10-15,Walmart,missing item,SAMPLE-1117,Hoka Clifton 9,9,M,Pack 1
+2026-10-16,Amazon,late,SAMPLE-1019,Hoka Clifton 9,11.5,2E,Pick B
+2026-10-17,Amazon,damaged,SAMPLE-1102,On Cloudsurfer,10,M,Pack 2
+2026-10-18,Store,wrong item,SAMPLE-1034,New Balance Fresh Foam X 1080v13,13,M,FBA Prep
+2026-10-18,eBay,wrong width,SAMPLE-1075,New Balance Fresh Foam X 1080v13,8.5,4E,Pack 1
+2026-10-18,Shopify,wrong item,SAMPLE-1121,Altra Torin 7,7,M,Pack 1
+2026-10-19,Shopify,wrong width,SAMPLE-1014,Brooks Adrenaline GTS 23,11,4E,Pick A
+2026-10-19,eBay,wrong item,SAMPLE-1030,Brooks Adrenaline GTS 23,9,B,Pack 1
+2026-10-19,eBay,wrong width,SAMPLE-1074,Saucony Ride 17,11,M,Pick B
+2026-10-20,Shopify,wrong size,SAMPLE-1047,On Cloudsurfer,8,M,Pick B
+2026-10-20,Amazon,wrong size,SAMPLE-1052,Brooks Adrenaline GTS 23,12,2E,FBA Prep
+2026-10-21,Shopify,wrong item,SAMPLE-1119,Altra Torin 7,10.5,M,Pick B
+2026-10-22,Shopify,wrong size,SAMPLE-1000,Brooks Ghost 15,10.5,M,Pack 1
+2026-10-22,Amazon,late,SAMPLE-1062,Brooks Adrenaline GTS 23,8.5,M,FBA Prep
+2026-10-22,Amazon,wrong size,SAMPLE-1129,Altra Torin 7,10,M,Pack 2
+2026-10-23,Shopify,damaged,SAMPLE-1123,Brooks Adrenaline GTS 23,8,M,FBA Prep
+2026-10-24,eBay,wrong size,SAMPLE-1098,Saucony Ride 17,9.5,4E,FBA Prep
+2026-10-26,Shopify,wrong width,SAMPLE-1101,Hoka Bondi 8,8,2E,Pack 2
+2026-10-27,Shopify,wrong width,SAMPLE-1004,On Cloudsurfer,10,M,Pack 2
+2026-10-27,Shopify,wrong width,SAMPLE-1082,On Cloudsurfer,11.5,2E,FBA Prep
+2026-10-27,Walmart,wrong size,SAMPLE-1118,New Balance Fresh Foam X 1080v13,8.5,M,Pack 2
+2026-10-28,Shopify,wrong size,SAMPLE-1114,Altra Torin 7,12,M,Pack 2
+2026-10-28,Amazon,wrong size,SAMPLE-1143,Hoka Bondi 8,11.5,M,Pick A
+2026-10-29,Amazon,wrong item,SAMPLE-1058,Hoka Clifton 9,9,2E,Pick A
+2026-10-29,Amazon,late,SAMPLE-1083,Altra Torin 7,10.5,M,Pick A
+2026-10-30,Store,wrong item,SAMPLE-1070,Brooks Ghost 15,10,M,Pack 2
+2026-10-30,Shopify,damaged,SAMPLE-1071,Hoka Clifton 9,9.5,M,Pick A
+2026-10-31,Walmart,wrong size,SAMPLE-1067,Hoka Bondi 8,9,M,Pack 1
+2026-10-31,Amazon,wrong width,SAMPLE-1084,Brooks Ghost 15,9,M,Pick B
+2026-10-31,Amazon,damaged,SAMPLE-1096,On Cloudsurfer,10.5,M,Pack 2
+2026-10-31,Walmart,wrong width,SAMPLE-1110,On Cloudsurfer,11,4E,Pick A
+2026-10-31,Amazon,wrong item,SAMPLE-1142,Hoka Bondi 8,7.5,M,Pick B
+2026-11-02,Amazon,wrong size,SAMPLE-1073,Altra Torin 7,8.5,2E,Pick A
+2026-11-02,Amazon,damaged,SAMPLE-1136,Saucony Ride 17,11.5,2E,Pick B
+2026-11-03,Amazon,damaged,SAMPLE-1045,Hoka Clifton 9,11,M,FBA Prep
+2026-11-06,Shopify,missing item,SAMPLE-1055,Hoka Bondi 8,13,M,Pick A
+2026-11-07,Amazon,wrong width,SAMPLE-1008,Hoka Clifton 9,13,2E,FBA Prep
+2026-11-07,Amazon,wrong item,SAMPLE-1050,On Cloudsurfer,8.5,M,Pick A
+2026-11-07,Amazon,wrong width,SAMPLE-1089,New Balance Fresh Foam X 1080v13,8.5,M,Pick B
+2026-11-10,Amazon,wrong size,SAMPLE-1038,Brooks Ghost 15,8.5,2E,Pack 1
+2026-11-10,Amazon,wrong item,SAMPLE-1077,Saucony Ride 17,8.5,M,FBA Prep
+2026-11-10,Amazon,wrong item,SAMPLE-1130,Hoka Bondi 8,11.5,M,Pick A
+2026-11-10,eBay,missing item,SAMPLE-1141,Saucony Ride 17,7,M,Pick B
+2026-11-12,Walmart,missing item,SAMPLE-1069,Saucony Ride 17,13,M,Pick A
+2026-11-13,Store,wrong size,SAMPLE-1021,New Balance Fresh Foam X 1080v13,8,M,Pick A
+2026-11-14,Walmart,damaged,SAMPLE-1103,Brooks Ghost 15,7,2E,Pick B
+2026-11-14,Walmart,wrong item,SAMPLE-1116,On Cloudsurfer,9.5,M,Pick A
+2026-11-14,Shopify,wrong width,SAMPLE-1134,New Balance Fresh Foam X 1080v13,7,M,FBA Prep
+2026-11-15,Amazon,wrong size,SAMPLE-1091,Hoka Bondi 8,9,2E,Pick A
+2026-11-16,Amazon,damaged,SAMPLE-1105,Hoka Bondi 8,13,2E,Pick B
+2026-11-16,Walmart,damaged,SAMPLE-1137,Brooks Adrenaline GTS 23,9.5,M,Pick A
+2026-11-17,Amazon,wrong size,SAMPLE-1037,Hoka Bondi 8,10.5,M,Pack 2
+2026-11-17,Shopify,missing item,SAMPLE-1128,Hoka Clifton 9,7,M,Pick A
+2026-11-18,Store,wrong size,SAMPLE-1007,On Cloudsurfer,13,2E,Pick B
+2026-11-18,Shopify,wrong item,SAMPLE-1063,New Balance Fresh Foam X 1080v13,10,M,Pick B
+2026-11-18,Store,wrong size,SAMPLE-1097,New Balance Fresh Foam X 1080v13,8.5,M,Pack 2
+2026-11-19,Amazon,wrong width,SAMPLE-1051,Hoka Clifton 9,10,M,Pick B
+2026-11-20,Walmart,wrong item,SAMPLE-1013,Brooks Adrenaline GTS 23,7,M,Pick A
+2026-11-20,Shopify,wrong size,SAMPLE-1031,Saucony Ride 17,11,M,Pick A
+2026-11-23,Shopify,missing item,SAMPLE-1104,Saucony Ride 17,7.5,M,Pick A
+2026-11-24,Shopify,late,SAMPLE-1009,On Cloudsurfer,9.5,M,Pack 2
+2026-11-24,Shopify,late,SAMPLE-1053,On Cloudsurfer,7.5,M,Pick A
+2026-11-25,Amazon,wrong size,SAMPLE-1094,Hoka Clifton 9,13,M,Pick A
+2026-11-25,Shopify,missing item,SAMPLE-1122,Hoka Clifton 9,10.5,2E,Pick B
+2026-11-25,Amazon,wrong item,SAMPLE-1145,Hoka Clifton 9,10,M,Pack 2
+2026-11-28,Shopify,wrong item,SAMPLE-1012,New Balance Fresh Foam X 1080v13,10,M,FBA Prep
+2026-11-28,Shopify,wrong item,SAMPLE-1020,Hoka Clifton 9,9,M,Pick A
+2026-11-28,Amazon,wrong item,SAMPLE-1144,On Cloudsurfer,13,2E,Pick B
+2026-11-29,Amazon,wrong size,SAMPLE-1112,Brooks Adrenaline GTS 23,8.5,B,FBA Prep
+2026-11-29,Store,wrong size,SAMPLE-1138,New Balance Fresh Foam X 1080v13,12,M,Pick A
+2026-11-30,Walmart,wrong width,SAMPLE-1027,Hoka Clifton 9,13,4E,Pick A
+2026-12-02,Amazon,wrong size,SAMPLE-1127,Altra Torin 7,7,2E,Pick A
+2026-12-03,Amazon,wrong size,SAMPLE-1018,Saucony Ride 17,13,B,Pack 1
+2026-12-03,Store,late,SAMPLE-1032,Brooks Ghost 15,7,2E,Pick B
+2026-12-04,Shopify,wrong item,SAMPLE-1025,Hoka Bondi 8,10,M,Pack 2
+2026-12-05,Walmart,wrong item,SAMPLE-1107,Brooks Ghost 15,7.5,2E,Pack 1
+2026-12-06,Amazon,wrong item,SAMPLE-1079,Hoka Bondi 8,10.5,M,Pick A
+2026-12-06,eBay,wrong size,SAMPLE-1111,Hoka Bondi 8,9.5,4E,Pick A
+2026-12-07,Shopify,wrong item,SAMPLE-1017,Altra Torin 7,12,B,Pick B
+2026-12-07,Shopify,late,SAMPLE-1049,New Balance Fresh Foam X 1080v13,11.5,2E,Pick B
+2026-12-07,Shopify,wrong width,SAMPLE-1115,Brooks Adrenaline GTS 23,7,2E,Pack 1
+2026-12-07,Amazon,wrong size,SAMPLE-1140,Saucony Ride 17,8.5,B,Pack 2
+2026-12-08,Walmart,wrong item,SAMPLE-1040,Hoka Bondi 8,9.5,M,Pick A
+2026-12-09,Amazon,damaged,SAMPLE-1131,New Balance Fresh Foam X 1080v13,13,M,Pick A
+2026-12-10,Amazon,late,SAMPLE-1100,New Balance Fresh Foam X 1080v13,9.5,M,Pick B
+2026-12-11,eBay,late,SAMPLE-1042,Hoka Bondi 8,9,M,Pick A
+2026-12-11,Amazon,wrong item,SAMPLE-1125,New Balance Fresh Foam X 1080v13,8,M,Pick A
