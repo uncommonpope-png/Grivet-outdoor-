@@ -119,27 +119,113 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:#5A665F;font-siz
 .mkt .small{font-size:15px;color:#5A665F}
 @media (max-width:480px){.mkt h2{font-size:26px}.mkt p,.mkt ul.tight li{font-size:16px}}
 
-/* pitch-page adjustments: fragment sits inside site <main> */
+/* pitch-page adjustments: fragment sits inside site <main id="main"> */
 .mkt{padding:0;max-width:none}
 .mkt section{scroll-margin-top:84px}
 nav.menu a[aria-current="page"]{background:#E86A2C;border-color:#E86A2C}
 .countline{background:#FFF4E8;border:1px solid #E86A2C;border-radius:12px;padding:14px 18px;margin-bottom:6px;font-size:17px}
 </style>
+<style>
+/* === Visual overhaul layer (Dec 12, 2026) — additive, brand-locked === */
+:root{--pine:#14342B;--pine2:#0E2A22;--cream:#F7F5F0;--peach:#F2B183;--orange:#E86A2C;--ink:#1C2420;--line:#E2DED3;--shadow:0 10px 30px rgba(14,42,34,.12);--shadow-sm:0 2px 10px rgba(14,42,34,.08)}
+html{scroll-behavior:smooth}html,body{overflow-x:clip;max-width:100%}
+::selection{background:var(--peach);color:var(--pine2)}
+.skip{position:absolute;left:12px;top:-64px;z-index:60;background:var(--orange);color:#fff;font-weight:800;padding:14px 20px;border-radius:0 0 12px 12px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center;transition:top .2s}
+.skip:focus{top:0}
+header.hero{background:radial-gradient(900px 420px at 85% -10%,rgba(242,177,131,.28),transparent 60%),radial-gradient(700px 380px at -10% 110%,rgba(232,106,44,.22),transparent 55%),linear-gradient(160deg,#1B4536,var(--pine) 55%,var(--pine2));padding-top:52px;padding-bottom:44px;border-bottom:4px solid var(--orange)}
+header.hero h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.01em;max-width:900px}
+header.hero p{font-size:clamp(17px,2.4vw,20px)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-meta span{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border:1.5px solid rgba(242,177,131,.55);border-radius:999px;color:#fff;font-weight:700;font-size:15px;background:rgba(255,255,255,.06)}
+.hero-meta b{color:var(--peach);font-size:19px}
+nav.menu{box-shadow:0 6px 18px rgba(14,42,34,.25);scrollbar-width:none}
+nav.menu::-webkit-scrollbar{display:none}
+nav.menu a{min-height:48px;transition:background .18s,border-color .18s,transform .12s}
+nav.menu a:hover{background:#1B4536;border-color:var(--peach)}
+nav.menu a:active{transform:scale(.97)}
+nav.menu a.active,nav.menu a[aria-current="page"]{background:var(--orange);border-color:var(--orange);color:#fff}
+main{padding-top:32px}
+h2{font-size:clamp(26px,4.5vw,36px);letter-spacing:-.01em;line-height:1.15}
+section{content-visibility:auto;contain-intrinsic-size:auto 600px}
+.card,.tile,.placecard,.syscard,.beat,details,.note,.countline,.cream,.pine,.diagram,.answer{box-shadow:var(--shadow-sm)}
+.card,.tile,.placecard,.syscard{transition:transform .18s,box-shadow .18s,border-color .18s}
+@media(hover:hover){.card:hover,.tile:hover,.placecard:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--peach)}}
+.open,.cta{min-height:52px;transition:background .18s,transform .12s,box-shadow .18s}
+.open:hover,.cta:hover{box-shadow:0 8px 20px rgba(200,80,20,.35)}
+.open:active,.cta:active{transform:scale(.98)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+details{border-radius:14px}
+summary{min-height:48px;list-style:none;position:relative;padding-right:40px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--cream);border:2px solid var(--pine);color:var(--pine);font-weight:800;font-size:20px;transition:transform .2s,background .2s}
+details[open] summary::after{content:"\2212";background:var(--orange);border-color:var(--orange);color:#fff}
+details[open]{border-color:var(--peach)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+table{border:none}
+thead th{position:sticky;top:0}
+tbody tr:nth-child(even){background:#FBF9F4}
+tbody tr:hover{background:#FFF4E8}
+.footnav a{min-height:48px;transition:background .18s,color .18s,transform .12s}
+.footnav a:hover{background:var(--pine);color:#fff}
+.footnav a:active{transform:scale(.97)}
+.footnav a[aria-current="page"]{background:var(--orange);border-color:var(--orange);color:#fff}
+footer{border-top:3px solid var(--peach);padding-top:8px}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+
+/* pitch ladder: 30s / 3m / 15m */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin:16px 0}
+.rung{border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm)}
+.rung .clock{font-size:44px;font-weight:900;line-height:1;color:var(--pine);letter-spacing:-.02em}
+.rung .clock small{font-size:16px;font-weight:800;color:#C24E14;letter-spacing:.08em;text-transform:uppercase;display:block;margin-top:6px}
+.rung p{margin:0}.rung ul{margin:0;padding-left:20px}.rung li{margin-bottom:6px}
+.rung.r30{background:linear-gradient(165deg,#1B4536,var(--pine2));color:#DCE8E1;border:none}
+.rung.r30 .clock{color:#fff}.rung.r30 .clock small{color:var(--peach)}.rung.r30 b{color:#fff}
+.rung.r3{border-top:8px solid var(--orange)}
+.rung.r15{border-top:8px solid var(--peach);background:#FFFBF4}
+.rung a{margin-top:auto;font-weight:800;color:#C24E14;display:inline-flex;align-items:center;min-height:48px}
+.rung.r30 a{color:var(--peach)}
+.printbtn{font:inherit;font-weight:800;cursor:pointer;min-height:52px;padding:12px 22px;border-radius:999px;border:2px solid var(--pine);background:#fff;color:var(--pine);margin-top:8px}
+.printbtn:hover{background:var(--pine);color:#fff}.printbtn:active{transform:scale(.98)}
+.mkt .pine{border-radius:20px;padding:clamp(20px,4vw,34px);background:radial-gradient(600px 300px at 90% -20%,rgba(242,177,131,.3),transparent 60%),linear-gradient(160deg,#1B4536,var(--pine2))}
+.mkt .pine h2{font-size:clamp(26px,4.5vw,38px)}
+.mkt .beat{border-left:6px solid var(--peach)}
+.mkt .num{width:42px;height:42px;font-size:19px;box-shadow:0 4px 12px rgba(232,106,44,.4)}
+@media print{
+  @page{margin:14mm}
+  nav.menu,footer,.skip,.printbtn,header.hero .hero-meta{display:none!important}
+  body{background:#fff;font-size:13.5px}
+  header.hero{background:#fff!important;color:#000;padding:0 0 10px;border-bottom:3px solid #14342B}
+  header.hero h1{font-size:26px;color:#14342B}header.hero p{color:#222}.brand{color:#C24E14}
+  main{padding:10px 0;max-width:none}
+  main>*:not(.mkt),.mkt>section:not(#mkt-one-pager){display:none!important}
+  #mkt-one-pager{content-visibility:visible}
+  .mkt .pine{background:#14342B!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:18px}
+  .mkt .tile,.mkt .cream,.mkt .card{box-shadow:none;break-inside:avoid}
+  .mkt .grid{grid-template-columns:1fr 1fr}
+  a{color:#14342B;text-decoration:none}
+}
+</style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="hero">
   <div class="brand">Grivet Outdoors · Memphis · The Pitch</div>
   <h1>Why Grivet, why now. <span class="badge">SAMPLE DATA</span></h1>
   <p>The plain-English case, in one page: what we built, why it fits a company that grew from about 3 people to about 200 on systems it built itself, how you'd walk it in ten minutes, and straight answers to the hard questions — including what it costs, what we assumed, and where we'd tell you to buy instead of build.</p>
+  <div class="hero-meta" aria-label="At a glance"><span><b>142</b> prototype systems · SAMPLE data</span><span><b>~3 → ~200</b> people, on your own systems</span><span><b>8</b> locations · <b>4</b> channels</span><span><b>10 min</b> hands-on walkthrough</span></div>
 </header>
 <nav class="menu" aria-label="Site">
   <a href="index.html">Home</a>
+  <a href="warehouse-3d/index.html">3D Warehouse</a>
   <a href="mock-warehouse/index.html">▶ Mock Warehouse</a>
   <a href="systems/index.html"><span data-count>142</span>&nbsp;Systems</a>
   <a href="creative-space.html">Creative Space</a>
   <a href="implementation.html">How It Implements</a>
   <a href="pitch.html" aria-current="page">The Pitch</a>
   <a href="#mkt-one-pager">One-Pager</a>
+  <a href="#pitch-ladder">30s / 3m / 15m</a>
   <a href="#mkt-demo">Walk It in 10 Minutes</a>
   <a href="#mkt-objections">Objections</a>
   <a href="#mkt-faq">FAQ</a>
@@ -179,6 +265,41 @@ nav.menu a[aria-current="page"]{background:#E86A2C;border-color:#E86A2C}
     <p>Walk the mock warehouse with us for ten minutes. Flip the systems off and on. Ask the Scribe a hard question. Then tell us what we got wrong about your floor — some of it, we will have. After that, one floor walk to correct what we assumed, and a pilot proposal measured against your baseline. You decide with numbers, not adjectives.</p>
     <a class="cta" href="#mkt-demo">Walk it in 10 minutes</a>
     <a class="cta ghost" href="#mkt-faq">Questions owners ask</a>
+    <button class="printbtn" type="button" onclick="window.print()">Print the one-pager</button>
+  </div>
+</section>
+
+
+<!-- ============ PITCH LADDER: 30s / 3m / 15m (same case, three depths) ============ -->
+<section id="pitch-ladder">
+  <div class="kicker">The same case, three depths</div>
+  <h2>Say it in 30 seconds. Prove it in 15 minutes.</h2>
+  <p class="lede">One argument at three lengths — nothing new appears as it gets longer, it just gets shown instead of said. Every number on screen stays labeled <span class="tag">SAMPLE</span>.</p>
+  <div class="ladder">
+    <article class="rung r30">
+      <div class="clock">30<small>seconds — the sentence</small></div>
+      <p><b>“Your systems built this company — from about 3 people to about 200. We built a layer that sits on top of them: every scan your team already makes also feeds one Scribe you can ask in plain words. Your scanners stay, your system stays the record, and it starts read-only with one pilot measured against your baseline.”</b></p>
+      <a href="#mkt-one-pager">Read the one-pager ↑</a>
+    </article>
+    <article class="rung r3">
+      <div class="clock">3<small>minutes — the shape</small></div>
+      <ul>
+        <li><b>What it is:</b> the scan record in one place — errors, grading, stock truth — answering with its sources, saying “I don’t know” instead of guessing.</li>
+        <li><b>Why now:</b> at 200 people the truth is scattered across receiving, returns, and four channels. It exists; it just isn’t in one place.</li>
+        <li><b>Proof of work:</b> <span data-count>142</span> working prototypes on labeled SAMPLE data, plus the mock warehouse — same week, systems off, then on.</li>
+        <li><b>How it starts:</b> baseline first, one pilot place, kill criteria agreed before anything switches on.</li>
+      </ul>
+      <a href="#mkt-demo">The 10-minute walk ↓</a>
+    </article>
+    <article class="rung r15">
+      <div class="clock">15<small>minutes — hands on</small></div>
+      <ul>
+        <li><b>Walk it (10 min):</b> mock warehouse toggles, one scan landing in the Scribe, one question it can answer and one it can’t, the eBay loop where a human always taps buy.</li>
+        <li><b>Then the hard questions (5 min):</b> cost shape (phased and gated — structure decided in writing, no invented number), data ownership, staff pushback, what breaks and how it fails in the open.</li>
+        <li><b>Close:</b> who else should review this and in what role, plus one floor walk to correct what we labeled <span class="tag assumed">ASSUMED</span>.</li>
+      </ul>
+      <a href="#mkt-objections">Objections, answered ↓</a>
+    </article>
   </div>
 </section>
 
@@ -289,13 +410,34 @@ nav.menu a[aria-current="page"]{background:#E86A2C;border-color:#E86A2C}
     </div>
   </section>
 </main>
-<footer><nav class="footnav" aria-label="Footer"><a href="index.html">Home</a><a href="mock-warehouse/index.html">Mock Warehouse</a><a href="systems/index.html"><span data-count>142</span>&nbsp;Systems</a><a href="creative-space.html">Creative Space</a><a href="implementation.html">How It Implements</a><a href="pitch.html">The Pitch</a><a href="#mkt-one-pager">One-Pager</a><a href="#mkt-demo">10-Minute Walk</a><a href="#mkt-objections">Objections</a><a href="#mkt-faq">FAQ</a></nav>Built for Grivet Outdoors by Craig Jones. Sample-data prototypes — not connected to any Grivet system.</footer>
+<footer><nav class="footnav" aria-label="Footer"><a href="index.html">Home</a><a href="warehouse-3d/index.html">3D Warehouse</a><a href="mock-warehouse/index.html">Mock Warehouse</a><a href="systems/index.html">142 Systems</a><a href="creative-space.html">Creative Space</a><a href="implementation.html">Implementation</a><a href="pitch.html" aria-current="page">The Pitch</a></nav>Built for Grivet Outdoors by Craig Jones. Sample-data prototypes — not connected to any Grivet system.</footer>
 <script>
 // COUNT TOKEN — single source for the systems count on this page.
 // Coordinator: update this one value (and the date in the count line) when
 // the final total is reconciled; every [data-count] span follows.
 var SYSTEMS_COUNT = "142";
 document.querySelectorAll("[data-count]").forEach(function (el) { el.textContent = SYSTEMS_COUNT; });
+</script>
+
+<script>
+(function(){
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Scroll reveal (JS-added class only: no-JS stays fully visible) */
+if(!reduce&&"IntersectionObserver" in window){
+  var els=document.querySelectorAll("main section:not(#cards), .card, .tile, .placecard, .beat, details");
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.06,rootMargin:"0px 0px -4% 0px"});
+  els.forEach(function(el){el.classList.add("rv");io.observe(el);});
+}
+/* Sticky-nav active state for in-page anchors */
+var links=[].slice.call(document.querySelectorAll('nav.menu a[href^="#"]'));
+if(links.length&&"IntersectionObserver" in window){
+  var map={};links.forEach(function(a){map[a.getAttribute("href").slice(1)]=a;});
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){links.forEach(function(a){a.classList.remove("active");});var a=map[e.target.id];if(a){a.classList.add("active");a.scrollIntoView({block:"nearest",inline:"nearest",behavior:reduce?"auto":"smooth"});}}
+  });},{rootMargin:"-30% 0px -60% 0px"});
+  Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)so.observe(s);});
+}
+})();
 </script>
 </body>
 </html>

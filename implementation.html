@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grivet Outdoors — How It Implements: 142 Systems Into Your Operation</title>
 <meta name="description" content="The full implementation flow: no scanner replacement, nothing ripped out, read-only first, one-station pilot measured against baseline, and a card for every one of the 142 systems — what it does, where it sits, how it connects, what it needs.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2314342B'/%3E%3Crect x='27' y='16' width='10' height='10' fill='%23E86A2C'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:title" content="Grivet Outdoors — How It Implements: 142 Systems Into Your Operation"><meta property="og:description" content="No scanner replacement, nothing ripped out, read-only first, one-station pilot measured against baseline — a card for every one of the 142 systems. Sample data, real logic."><meta property="og:image" content="https://uncommonpope-png.github.io/Grivet-outdoor-/hero.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Grivet Outdoors, Memphis — your warehouse, with AI switched on. Sample data, real logic, every scan to the Scribe."><meta property="og:site_name" content="Grivet Outdoors — Warehouse AI"><meta property="og:url" content="https://uncommonpope-png.github.io/Grivet-outdoor-/implementation.html"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2314342B'/%3E%3Crect x='27' y='16' width='10' height='10' fill='%23E86A2C'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#14342B"><style>
 *{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.55}
 header.hero{background:#14342B;color:#fff;padding:34px max(20px,calc(50% - 524px)) 28px}
@@ -49,17 +49,91 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:#5A665F;font-siz
 @media(max-width:480px){.buytable{table-layout:auto}}
 @media(max-width:480px){h1{font-size:30px}body{font-size:17px}.answer .big{font-size:22px}th,td{padding:8px;font-size:15px}table{table-layout:fixed}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><style>
+/* === Visual overhaul layer (Dec 12, 2026) — additive, brand-locked === */
+:root{--pine:#14342B;--pine2:#0E2A22;--cream:#F7F5F0;--peach:#F2B183;--orange:#E86A2C;--ink:#1C2420;--line:#E2DED3;--shadow:0 10px 30px rgba(14,42,34,.12);--shadow-sm:0 2px 10px rgba(14,42,34,.08)}
+html{scroll-behavior:smooth}html,body{overflow-x:clip;max-width:100%}
+::selection{background:var(--peach);color:var(--pine2)}
+.skip{position:absolute;left:12px;top:-64px;z-index:60;background:var(--orange);color:#fff;font-weight:800;padding:14px 20px;border-radius:0 0 12px 12px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center;transition:top .2s}
+.skip:focus{top:0}
+header.hero{background:radial-gradient(900px 420px at 85% -10%,rgba(242,177,131,.28),transparent 60%),radial-gradient(700px 380px at -10% 110%,rgba(232,106,44,.22),transparent 55%),linear-gradient(160deg,#1B4536,var(--pine) 55%,var(--pine2));padding-top:52px;padding-bottom:44px;border-bottom:4px solid var(--orange)}
+header.hero h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.01em;max-width:900px}
+header.hero p{font-size:clamp(17px,2.4vw,20px)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-meta span{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border:1.5px solid rgba(242,177,131,.55);border-radius:999px;color:#fff;font-weight:700;font-size:15px;background:rgba(255,255,255,.06)}
+.hero-meta b{color:var(--peach);font-size:19px}
+nav.menu{box-shadow:0 6px 18px rgba(14,42,34,.25);scrollbar-width:none}
+nav.menu::-webkit-scrollbar{display:none}
+nav.menu a{min-height:48px;transition:background .18s,border-color .18s,transform .12s}
+nav.menu a:hover{background:#1B4536;border-color:var(--peach)}
+nav.menu a:active{transform:scale(.97)}
+nav.menu a.active,nav.menu a[aria-current="page"]{background:var(--orange);border-color:var(--orange);color:#fff}
+main{padding-top:32px}
+h2{font-size:clamp(26px,4.5vw,36px);letter-spacing:-.01em;line-height:1.15}
+section{content-visibility:auto;contain-intrinsic-size:auto 600px}
+.card,.tile,.placecard,.syscard,.beat,details,.note,.countline,.cream,.pine,.diagram,.answer{box-shadow:var(--shadow-sm)}
+.card,.tile,.placecard,.syscard{transition:transform .18s,box-shadow .18s,border-color .18s}
+@media(hover:hover){.card:hover,.tile:hover,.placecard:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--peach)}}
+.open,.cta{min-height:52px;transition:background .18s,transform .12s,box-shadow .18s}
+.open:hover,.cta:hover{box-shadow:0 8px 20px rgba(200,80,20,.35)}
+.open:active,.cta:active{transform:scale(.98)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+details{border-radius:14px}
+summary{min-height:48px;list-style:none;position:relative;padding-right:40px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--cream);border:2px solid var(--pine);color:var(--pine);font-weight:800;font-size:20px;transition:transform .2s,background .2s}
+details[open] summary::after{content:"\2212";background:var(--orange);border-color:var(--orange);color:#fff}
+details[open]{border-color:var(--peach)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+table{border:none}
+thead th{position:sticky;top:0}
+tbody tr:nth-child(even){background:#FBF9F4}
+tbody tr:hover{background:#FFF4E8}
+.footnav a{min-height:48px;transition:background .18s,color .18s,transform .12s}
+.footnav a:hover{background:var(--pine);color:#fff}
+.footnav a:active{transform:scale(.97)}
+.footnav a[aria-current="page"]{background:var(--orange);border-color:var(--orange);color:#fff}
+footer{border-top:3px solid var(--peach);padding-top:8px}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+
+/* implementation: diagram, places, phases, filter tools, cards */
+section#cards{content-visibility:visible}
+.syscard{content-visibility:auto;contain-intrinsic-size:auto 340px;border-top:5px solid var(--peach)}
+.syscard:target{border-color:var(--orange);box-shadow:0 0 0 3px var(--peach),var(--shadow)}
+.diagram{border-radius:18px;padding:clamp(12px,3vw,24px);-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#fff,#FBF9F4)}
+.diagram svg{min-width:620px}
+.placecard{border-top:8px solid var(--pine)}
+.placecard:nth-child(3n+2){border-top-color:var(--orange)}
+.placecard:nth-child(3n){border-top-color:var(--peach)}
+.placelist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.placelist a{display:inline-flex;align-items:center;min-height:48px;padding:10px 14px;background:var(--cream);border:1.5px solid var(--line);border-radius:999px;text-decoration:none;font-size:15px;transition:border-color .15s,background .15s}
+.placelist a:hover{border-color:var(--orange);background:#FFF4E8}
+.phasecard{position:relative;border-top:none;border-left:8px solid var(--orange);counter-increment:phase}
+.phasecard::before{content:counter(phase);position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:999px;background:var(--pine);color:var(--peach);font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center}
+.grid.phases{counter-reset:phase}
+.tools{position:sticky;top:72px;z-index:5;background:rgba(247,245,240,.96);backdrop-filter:blur(6px);padding:12px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm)}
+.tools input[type=search],.tools select{min-height:52px}
+#card-count{background:var(--pine);color:#fff;padding:10px 16px;border-radius:999px;min-height:48px;display:inline-flex;align-items:center}
+#card-reset{font:inherit;font-weight:800;cursor:pointer;min-height:52px;padding:12px 20px;border-radius:12px;border:2px solid var(--pine);background:#fff;color:var(--pine)}
+#card-reset:hover{background:var(--pine);color:#fff}#card-reset:active{transform:scale(.98)}
+.answer{border-radius:20px;background:radial-gradient(700px 340px at 90% -20%,rgba(242,177,131,.3),transparent 60%),linear-gradient(160deg,#1B4536,var(--pine2));box-shadow:var(--shadow)}
+.answer .foldin{background:rgba(255,255,255,.08);color:#DCE8E1}
+.badge{box-shadow:0 3px 10px rgba(200,80,20,.35)}
+@media(max-width:560px){.tools{top:68px}.diagram svg{min-width:560px}}
+@media print{nav.menu,footer,.skip,.tools{display:none!important}body{background:#fff}section,.syscard{content-visibility:visible}}
 </style></head>
-<body>
+<body><a class="skip" href="#main">Skip to content</a>
 <header class="hero"><div class="brand">Grivet Outdoors · Memphis</div>
 <h1>How it implements <span class="badge">SAMPLE DATA</span></h1>
-<p>You already have systems — owner-built, non-AI, and they grew this operation from about 3 people to about 200 across 8 locations. This page is the full flow for how 142 coded AI prototypes would go <b>into</b> that operation: what each one does, where it sits, how it connects, what it replaces or sits beside, and what it needs from you to go live. Nothing here is connected to a Grivet system yet, and nothing on this page asks you to rip anything out.</p></header>
+<p>You already have systems — owner-built, non-AI, and they grew this operation from about 3 people to about 200 across 8 locations. This page is the full flow for how 142 coded AI prototypes would go <b>into</b> that operation: what each one does, where it sits, how it connects, what it replaces or sits beside, and what it needs from you to go live. Nothing here is connected to a Grivet system yet, and nothing on this page asks you to rip anything out.</p><div class="hero-meta" aria-label="At a glance"><span><b>142</b> system cards · SAMPLE data</span><span><b>0</b> scanners replaced</span><span><b>Read-only</b> first</span><span><b>1</b> pilot place, measured vs baseline</span></div></header>
 <nav class="menu" aria-label="Implementation sections">
 <a href="index.html">Home</a><a href="#scanners">Your Scanners Stay</a><a href="#assumed-stack">Assumed Stack</a><a href="#intro">How Implementation Works</a>
 <a href="#errors">Errors &amp; Control</a><a href="#exclusions">What This Does Not Include</a><a href="#places">Place by Place</a><a href="#architecture">How It Connects</a><a href="#honesty">Replacement Honesty</a><a href="#pilot-contract">Pilot &amp; Contract Shape</a>
 <a href="#cards">All 142 System Cards</a><a href="systems/index.html">142 Systems</a><a href="creative-space.html">Creative Space</a>
-<a href="mock-warehouse/index.html">Mock Warehouse</a></nav>
-<main>
+<a href="warehouse-3d/index.html">3D Warehouse</a><a href="mock-warehouse/index.html">Mock Warehouse</a><a href="implementation.html" aria-current="page">Implementation</a><a href="pitch.html">The Pitch</a></nav>
+<main id="main">
 
 <section id="scanners"><div class="answer">
 <div class="kicker" style="color:#F2B183">The scanner question, answered first</div>
@@ -206,7 +280,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:#5A665F;font-siz
 <div class="foldin"><p><b>Why read-only first.</b> We start by looking, not touching. The first step connects read-only, so nothing we build can break shipping, change a price, or oversell a pair. Read-only is also how we measure your operation as it actually runs today — that baseline is what every later claim gets judged against. Pilots that skip the baseline are the ones nobody can prove worked.</p><p class="src">Source: implementation-reality study F1 — Gartner 2024; McKinsey State of AI 2025; §4.1.</p></div>
 <div class="foldin"><p><b>Pilot first, with kill criteria agreed before we start.</b> One place, measured against your numbers, with a decision gate before anything expands. Published guidance on believable proposals is blunt: phased commitment and outcome-tied checkpoints beat discounts and promises. If the pilot misses its criteria, you stop — that's the structure, not a favor. Details in <a href="#pilot-contract">Pilot &amp; contract shape</a> below.</p><p class="src">Source: wave-5 vendor study §4, fold-in 9.</p></div>
 <div class="foldin"><p><b>Every number labeled: published, reported, assumed, or SAMPLE.</b> Vendor prices here are published list prices checked Dec 2026; where a vendor publishes no price we say "quote-required" instead of guessing; prototype data is SAMPLE until it's measured on your floor. Ask any vendor — including us — what their numbers were tested against.</p><p class="src">Source: wave-5 vendor study §2.1, fold-in 10.</p></div>
-<div class="grid">
+<div class="grid phases">
 <div class="card phasecard"><div class="kicker">Phase 0 · 88 systems start here</div><h3>Export watcher — no new hardware</h3>
 <p>A shared-folder/CSV export watcher reads what the current system already produces and turns it into scan-shaped events the Scribe can digest. Zero credentials, zero floor change, fully reversible. In parallel: scanner inventory, label audit, Wi-Fi dead-spot walk, and the GTIN→style/color/size/width master table started.</p>
 <p><b>Published cost anchor:</b> $0 hardware — staff time only. <b>Exit:</b> reconciled shadow data, data-quality gaps named, pilot station chosen with leadership, guardrails agreed.</p></div>
@@ -377,7 +451,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:#5A665F;font-siz
 <input type="search" id="card-search" placeholder="Search 142 systems — try &quot;returns&quot;, &quot;scan&quot;, &quot;store&quot;…" aria-label="Search systems">
 <select id="place-filter" aria-label="Filter by place"><option value="all">All places</option><option value="Receiving dock">Receiving dock</option><option value="Putaway &amp; inventory">Putaway &amp; inventory</option><option value="Pick floor">Pick floor</option><option value="Pack &amp; ship">Pack &amp; ship</option><option value="Returns bench">Returns bench</option><option value="The 8 stores">The 8 stores</option><option value="Channels &amp; marketplace">Channels &amp; marketplace</option><option value="Office &amp; owner">Office &amp; owner</option><option value="People, training &amp; safety">People, training &amp; safety</option></select>
 <select id="phase-filter" aria-label="Filter by phase"><option value="all">All phases</option><option value="0">Phase 0 · Read-only / export watcher</option><option value="1">Phase 1 · One-station pilot (login-bound)</option><option value="2">Phase 2 · Shared backend / managed fleet / APIs</option><option value="3">Phase 3 · Earned later (only if data proves it)</option></select>
-<span id="card-count" role="status"></span></div>
+<span id="card-count" role="status"></span><button id="card-reset" type="button">Clear filters</button></div>
 <div class="grid">
 <article class="syscard" id="sys-returns-grading-triage" data-place="Returns bench" data-phase="1" data-search="returns grading triage returns-grading-triage returns returns bench guided intake → a/b/c/d grade, route (restock / ebay / outlet / brand claim / liquidation), and line-by-line refund math: 15% restocking + $8.95 label, free label when the warehouse shipped the wrong thing. evidence packet, grader queue with override logging, and an ebay listing draft from the same intake.">
 <div class="rankline">#1 · Returns</div>
@@ -2239,7 +2313,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:#5A665F;font-siz
 </ul>
 <p class="sub">None of that blocks building: the flow is built around the assumed stack above, and each answer simply swaps a name or a column map when we see their floor. Until then, every number on this site stays labeled SAMPLE, every prototype stays unconnected, and nobody at Grivet has been contacted through this site.</p></section>
 </main>
-<footer><nav class="footnav" aria-label="Footer"><a href="index.html">Home</a><a href="#scanners">Your Scanners Stay</a><a href="#cards">All 142 Cards</a><a href="systems/index.html">142 Systems</a><a href="creative-space.html">Creative Space</a><a href="mock-warehouse/index.html">Mock Warehouse</a></nav>
+<footer><nav class="footnav" aria-label="Footer"><a href="index.html">Home</a><a href="warehouse-3d/index.html">3D Warehouse</a><a href="mock-warehouse/index.html">Mock Warehouse</a><a href="systems/index.html">142 Systems</a><a href="creative-space.html">Creative Space</a><a href="implementation.html" aria-current="page">Implementation</a><a href="pitch.html">The Pitch</a></nav>
 Built for Grivet Outdoors by Craig Jones. Sample-data prototypes — not connected to any Grivet system. Published price anchors are labeled with source date and are not quotes.</footer>
 <script>
 (function(){
@@ -2258,6 +2332,39 @@ function apply(){
 }
 [q,place,phase].forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
 apply();
+})();
+</script>
+
+<script>
+(function(){
+var r=document.getElementById("card-reset");
+if(r){r.addEventListener("click",function(){
+  var q=document.getElementById("card-search"),pl=document.getElementById("place-filter"),ph=document.getElementById("phase-filter");
+  if(q)q.value="";if(pl)pl.value="all";if(ph)ph.value="all";
+  [q,pl,ph].forEach(function(el){if(el){el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}});
+  if(q)q.focus();
+});}
+})();
+</script>
+
+<script>
+(function(){
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Scroll reveal (JS-added class only: no-JS stays fully visible) */
+if(!reduce&&"IntersectionObserver" in window){
+  var els=document.querySelectorAll("main section:not(#cards), .card, .tile, .placecard, .beat, details");
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.06,rootMargin:"0px 0px -4% 0px"});
+  els.forEach(function(el){el.classList.add("rv");io.observe(el);});
+}
+/* Sticky-nav active state for in-page anchors */
+var links=[].slice.call(document.querySelectorAll('nav.menu a[href^="#"]'));
+if(links.length&&"IntersectionObserver" in window){
+  var map={};links.forEach(function(a){map[a.getAttribute("href").slice(1)]=a;});
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){links.forEach(function(a){a.classList.remove("active");});var a=map[e.target.id];if(a){a.classList.add("active");a.scrollIntoView({block:"nearest",inline:"nearest",behavior:reduce?"auto":"smooth"});}}
+  });},{rootMargin:"-30% 0px -60% 0px"});
+  Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)so.observe(s);});
+}
 })();
 </script>
 </body></html>

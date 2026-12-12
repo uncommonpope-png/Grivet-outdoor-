@@ -5,53 +5,133 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grivet Outdoors — Warehouse Systems</title>
 <style>
+  :root{--green:#14342B;--green2:#0E2A22;--cream:#F7F5F0;--peach:#F2B183;--orange:#E86A2C;--ink:#1C2420;--mut:#3C4741;--line:#E2DED3;--shadow:0 2px 6px rgba(20,52,43,.08),0 10px 28px rgba(20,52,43,.10);--shadow-lg:0 4px 10px rgba(20,52,43,.12),0 18px 40px rgba(20,52,43,.18)}
   *{box-sizing:border-box}
-  body{margin:0;background:#F7F5F0;color:#1C2420;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.5}
-  header{background:#14342B;color:#fff;padding:28px 20px 22px}
-  header .brand{letter-spacing:.14em;font-size:14px;text-transform:uppercase;color:#F2B183;font-weight:700}
-  header h1{margin:6px 0 8px;font-size:34px;line-height:1.15}
-  header p{margin:0;max-width:760px;color:#DCE8E1}
-  .badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;vertical-align:middle;margin-left:10px}
-  main{max-width:1080px;margin:0 auto;padding:24px 16px 40px}
-  .note{background:#FFF4E8;border:1px solid #E86A2C;border-radius:12px;padding:16px 18px;margin-bottom:22px}
-  .pilot{background:#14342B;color:#fff;border-radius:14px;padding:20px;margin-bottom:26px}
-  .pilot h2{margin:0 0 8px;font-size:24px}
-  .pilot p{margin:0;color:#DCE8E1;max-width:820px}
-  .pilot a{color:#F2B183;font-weight:700}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
-  .card{background:#fff;border:1px solid #E2DED3;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
-  .card .rank{font-size:13px;font-weight:700;letter-spacing:.1em;color:#E86A2C;text-transform:uppercase}
-  .card h3{margin:0;font-size:22px;line-height:1.25}
-  .card p{margin:0;color:#3C4741}
-  .card .needs{font-size:15px;color:#5A665F;border-top:1px dashed #E2DED3;padding-top:10px}
-  .card .needs b{color:#1C2420}
-  .status{align-self:flex-start;background:#E7F3EC;color:#1E7A46;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
-  .open{margin-top:auto;display:inline-block;background:#E86A2C;color:#fff;text-decoration:none;font-weight:700;text-align:center;padding:14px 16px;border-radius:10px;min-height:52px}
-  .open:active{background:#C9551D}
-  footer{max-width:1080px;margin:0 auto;padding:0 16px 36px;color:#5A665F;font-size:15px}
-  .dash{margin-bottom:26px}.dash h2,.path h2,.golive h2{font-size:26px;margin:0 0 6px;color:#14342B}
-  .dash .sub,.path .sub,.golive .sub{color:#3C4741;margin:0 0 14px;max-width:820px}
+  html,body{overflow-x:clip}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.5}
+  a{-webkit-tap-highlight-color:transparent}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+  header{background:linear-gradient(160deg,var(--green) 0%,var(--green2) 100%);color:#fff;padding:36px 20px 30px}
+  header .brand{letter-spacing:.14em;font-size:14px;text-transform:uppercase;color:var(--peach);font-weight:700}
+  header h1{margin:8px 0 10px;font-size:38px;line-height:1.12;max-width:900px}
+  header p{margin:0;max-width:780px;color:#DCE8E1;font-size:19px}
+  .badge{display:inline-block;background:var(--orange);color:#fff;font-weight:700;font-size:13px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;vertical-align:middle;margin-left:10px;white-space:nowrap}
+  main{max-width:1120px;margin:0 auto;padding:24px 16px 40px}
+  .note{background:#FFF4E8;border:1px solid var(--orange);border-left:6px solid var(--orange);border-radius:12px;padding:16px 18px;margin-bottom:22px;box-shadow:var(--shadow)}
+  .pilot{background:linear-gradient(150deg,var(--green),var(--green2));color:#fff;border-radius:16px;padding:24px;margin-bottom:22px;box-shadow:var(--shadow)}
+  .pilot h2{margin:0 0 8px;font-size:25px;line-height:1.25}
+  .pilot p{margin:0;color:#DCE8E1;max-width:860px}
+  .pilot a{color:var(--peach);font-weight:700}
+  .pilot a:active{color:#fff}
+  /* category doors */
+  .doors{margin-bottom:26px}
+  .doors h2,.featured h2{font-size:26px;margin:0 0 4px;color:var(--green)}
+  .doors .sub,.featured .sub{color:var(--mut);margin:0 0 14px;max-width:820px}
+  .door-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .door{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff;border:1px solid var(--line);border-top:5px solid var(--green);border-radius:14px;padding:16px;min-height:96px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+  .door:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-top-color:var(--orange)}
+  .door:active{transform:scale(.98)}
+  .door .d-name{font-size:20px;font-weight:800;color:var(--green)}
+  .door .d-desc{font-size:15px;color:var(--mut)}
+  .door .d-count{margin-top:auto;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+  /* featured */
+  .featured{margin-bottom:26px}
+  .feat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .feat{display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,var(--green) 0%,var(--green2) 90%);color:#fff;border-radius:16px;padding:20px;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease}
+  .feat:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+  .feat:active{transform:scale(.985)}
+  .feat .f-kick{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--peach)}
+  .feat h3{margin:0;font-size:24px;line-height:1.2;color:#fff}
+  .feat p{margin:0;color:#DCE8E1;font-size:16px}
+  .feat .f-stat{background:rgba(255,255,255,.08);border-left:4px solid var(--orange);border-radius:8px;padding:8px 12px;font-size:15px;color:#fff}
+  .feat .f-open{margin-top:auto;font-weight:800;color:var(--peach);padding-top:6px}
+  /* sticky filter bar */
+  .filterbar{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.96);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:26px;box-shadow:var(--shadow)}
+  .filterbar .fb-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .filterbar label{font-weight:800;color:var(--green);font-size:16px}
+  .filterbar input[type=search]{flex:1 1 220px;min-height:52px;font:inherit;font-size:18px;padding:10px 14px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--ink)}
+  .filterbar input[type=search]::placeholder{color:#7A857E}
+  .fb-clear{min-height:52px;padding:10px 18px;font:inherit;font-weight:700;background:#fff;color:var(--green);border:2px solid var(--green);border-radius:12px;cursor:pointer;transition:background .15s ease,color .15s ease,transform .1s ease}
+  .fb-clear:hover{background:var(--green);color:#fff}
+  .fb-clear:active{transform:scale(.96)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{min-height:48px;padding:10px 16px;font:inherit;font-size:16px;font-weight:700;background:#fff;color:var(--green);border:2px solid var(--green);border-radius:999px;cursor:pointer;transition:background .15s ease,color .15s ease,transform .1s ease}
+  .chip:hover{background:#E7F3EC}
+  .chip:active{transform:scale(.95)}
+  .chip[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#fff}
+  .fb-count{margin:10px 2px 0;font-weight:700;color:var(--green);font-size:16px}
+  .empty{display:none;background:#fff;border:2px dashed var(--orange);border-radius:16px;padding:28px 20px;text-align:center;margin-bottom:26px}
+  .empty.show{display:block}
+  .empty h2{margin:0 0 6px;color:var(--green);font-size:24px}
+  .empty p{margin:0 0 14px;color:var(--mut)}
+  /* nav */
+  .nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .nav a{background:#fff;border:2px solid var(--green);color:var(--green);font-weight:700;text-decoration:none;padding:10px 14px;border-radius:999px;min-height:48px;display:inline-flex;align-items:center;transition:background .15s ease,color .15s ease,transform .1s ease}
+  .nav a:hover{background:var(--green);color:#fff}
+  .nav a:active{transform:scale(.96)}
+  /* dashboard / path / golive */
+  .dash{margin-bottom:26px}
+  .dash h2,.path h2,.golive h2{font-size:26px;margin:0 0 6px;color:var(--green)}
+  .dash .sub,.path .sub,.golive .sub{color:var(--mut);margin:0 0 14px;max-width:820px}
   .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-  .stat{background:#fff;border:1px solid #E2DED3;border-top:5px solid #E86A2C;border-radius:12px;padding:14px 16px}
-  .stat .sys{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E86A2C}
-  .stat .big{font-size:24px;font-weight:800;line-height:1.2;margin:4px 0}
-  .stat p{margin:0;color:#3C4741;font-size:16px}
-  .stat a{color:#14342B;font-weight:700;display:inline-block;padding:10px 14px;margin-top:8px;border:2px solid #14342B;border-radius:9px;text-decoration:none;min-height:44px}
-  .path{background:#fff;border:1px solid #E2DED3;border-radius:14px;padding:20px;margin-bottom:26px}
-  .phase{border-left:5px solid #14342B;padding:2px 0 2px 16px;margin:16px 0}
-  .phase.first{border-left-color:#E86A2C}
-  .phase h3{margin:0 0 4px;font-size:20px}
-  .phase p{margin:0 0 4px;color:#3C4741}
+  .stat{background:#fff;border:1px solid var(--line);border-top:5px solid var(--orange);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);content-visibility:auto;contain-intrinsic-size:auto 190px;transition:transform .15s ease,box-shadow .15s ease}
+  .stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .stat .sys{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+  .stat .big{font-size:23px;font-weight:800;line-height:1.25;margin:4px 0;color:var(--green)}
+  .stat p{margin:0;color:var(--mut);font-size:16px}
+  .stat a{color:var(--green);font-weight:700;display:inline-flex;align-items:center;padding:10px 16px;margin-top:10px;border:2px solid var(--green);border-radius:9px;text-decoration:none;min-height:48px;transition:background .15s ease,color .15s ease,transform .1s ease}
+  .stat a:hover{background:var(--green);color:#fff}
+  .stat a:active{transform:scale(.96)}
+  .path{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:26px;box-shadow:var(--shadow)}
+  .phase{border-left:5px solid var(--green);padding:2px 0 2px 16px;margin:16px 0}
+  .phase.first{border-left-color:var(--orange)}
+  .phase h3{margin:0 0 4px;font-size:20px;color:var(--green)}
+  .phase p{margin:0 0 4px;color:var(--mut)}
   .phase .needs{font-size:15px;color:#5A665F}
-  .golive{background:#fff;border:1px solid #E2DED3;border-radius:14px;padding:20px;margin:26px 0}
-  .golive ul{margin:0;padding-left:20px}.golive li{margin:8px 0;color:#3C4741}
-  .golive a{color:#14342B;font-weight:700}
-  .flow{margin:30px 0 14px}.flow h2{font-size:26px;margin:0 0 4px;color:#14342B}.flow p{margin:0;color:#3C4741;max-width:820px}
-  .card .wave{background:#FFF4E8;border-left:4px solid #E86A2C;padding:8px 10px;font-size:15px}
-  .card .headline{font-weight:700;color:#14342B}
-  .nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.nav a{background:#fff;border:2px solid #14342B;color:#14342B;font-weight:700;text-decoration:none;padding:10px 14px;border-radius:999px;min-height:44px}
-  @media(max-width:480px){.stats,.grid{grid-template-columns:1fr}header h1{font-size:30px}}
-  .grid>*,.stats>*{min-width:0}.card,.stat{overflow-wrap:break-word}img,table{max-width:100%}
+  .golive{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:26px 0;box-shadow:var(--shadow)}
+  .golive ul{margin:0;padding-left:20px}
+  .golive li{margin:10px 0;color:var(--mut)}
+  .golive a{color:var(--green);font-weight:700}
+  .golive a:active{color:var(--orange)}
+  /* flow sections + cards */
+  .flow{margin:34px 0 14px;scroll-margin-top:210px}
+  .flow h2{font-size:27px;margin:0 0 4px;color:var(--green)}
+  .flow p{margin:0;color:var(--mut);max-width:860px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);content-visibility:auto;contain-intrinsic-size:auto 420px;transition:transform .15s ease,box-shadow .15s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+  .card .rank{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--orange);text-transform:uppercase}
+  .card h3{margin:0;font-size:23px;line-height:1.25;color:var(--green)}
+  .card p{margin:0;color:var(--mut)}
+  .card .needs{font-size:15px;color:#5A665F;border-top:1px dashed var(--line);padding-top:10px}
+  .card .needs b{color:var(--ink)}
+  .card .wave{background:#FFF4E8;border-left:4px solid var(--orange);border-radius:8px;padding:8px 10px;font-size:15px}
+  .card .headline{font-weight:700;color:var(--green)}
+  .status{align-self:flex-start;background:#E7F3EC;color:#1E7A46;font-weight:700;font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid #BFE3CD}
+  .open{margin-top:auto;display:flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;text-decoration:none;font-weight:800;text-align:center;padding:14px 16px;border-radius:12px;min-height:56px;transition:background .15s ease,transform .1s ease}
+  .open:hover{background:#D95A1E}
+  .open:active{background:#C9551D;transform:scale(.97)}
+  .hidden-by-filter{display:none!important}
+  /* scroll reveal (JS adds .reveal then .in; no-JS = fully visible) */
+  .reveal{opacity:0;transform:translateY(14px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease}
+  footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:#5A665F;font-size:15px}
+  .grid>*,.stats>*,.door-grid>*,.feat-row>*{min-width:0}
+  .card,.stat,.feat,.door{overflow-wrap:break-word}
+  img,table{max-width:100%}
+  @media(max-width:560px){
+    .stats,.grid,.feat-row{grid-template-columns:1fr}
+    .door-grid{grid-template-columns:1fr 1fr}
+    header{padding:28px 16px 24px}header h1{font-size:31px}header p{font-size:17px}
+    .pilot,.path,.golive{padding:18px}
+    .flow{scroll-margin-top:250px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+  @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
 <body><nav style="background:#0E2A22;color:#fff;padding:10px 16px;display:flex;gap:14px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:16px"><a href="../index.html" style="color:#F2B183;font-weight:700;text-decoration:none">Grivet Warehouse AI — Home</a><a href="../warehouse-3d/index.html" style="color:#fff;text-decoration:none">3D Warehouse</a><a href="../mock-warehouse/index.html" style="color:#fff;text-decoration:none">Mock Warehouse</a><a href="../systems/index.html" style="color:#fff;text-decoration:none">142 Systems</a><a href="../creative-space.html" style="color:#fff;text-decoration:none">Creative Space</a></nav>
@@ -61,6 +141,52 @@
   <p>Working prototypes for a Memphis running-shoe operation at its current scale — roughly <b>200 employees across 8 locations</b>, feeding Shopify, Amazon, eBay, Walmart, and the stores — built around the scanner: <b>every scan reports to one Scribe agent</b> leadership can conversate with. Real logic on clearly labeled SAMPLE data; nothing is connected to Grivet's real systems yet.</p>
 </header>
 <main>
+
+  <section class="doors" aria-label="Browse systems by area">
+    <h2>Start with an area</h2>
+    <p class="sub">142 working systems, grouped by the part of the operation they serve. Tap a door to filter the full list below. Every system runs on clearly labeled <b>SAMPLE</b> data.</p>
+    <div class="door-grid">
+      <button type="button" class="door" data-door="scanner"><span class="d-name">Scanner &amp; Scribe</span><span class="d-desc">Every scan login-bound, one agent reading it all.</span><span class="d-count">31 systems</span></button>
+      <button type="button" class="door" data-door="returns"><span class="d-name">Returns</span><span class="d-desc">Grading, routing, refunds — the same call every bench.</span><span class="d-count">10 systems</span></button>
+      <button type="button" class="door" data-door="inventory"><span class="d-name">Inventory</span><span class="d-desc">Truth on the shelf: counts, dead stock, broken runs.</span><span class="d-count">22 systems</span></button>
+      <button type="button" class="door" data-door="picking"><span class="d-name">Picking &amp; Packing</span><span class="d-desc">Route, pick, pack, ship — errors caught at the bench.</span><span class="d-count">25 systems</span></button>
+      <button type="button" class="door" data-door="listings"><span class="d-name">Listings &amp; Channels</span><span class="d-desc">Shopify, Amazon, eBay, Walmart — clean before they post.</span><span class="d-count">22 systems</span></button>
+      <button type="button" class="door" data-door="training"><span class="d-name">People &amp; Training</span><span class="d-desc">Answers, sign-offs, schedules, safety.</span><span class="d-count">17 systems</span></button>
+      <button type="button" class="door" data-door="stores"><span class="d-name">Stores &amp; Customers</span><span class="d-desc">Eight locations, pickup, fit help, events.</span><span class="d-count">43 systems</span></button>
+      <button type="button" class="door" data-door="implementation"><span class="d-name">Implementation</span><span class="d-desc">Pilot gates, rollout, vendors, money, leadership.</span><span class="d-count">32 systems</span></button>
+    </div>
+  </section>
+
+  <section class="featured" aria-label="Featured systems">
+    <h2>Featured systems <span class="badge">SAMPLE DATA</span></h2>
+    <p class="sub">The six to open first: the scanner gate, the one agent over everything, the eBay buy side, and the three bench-and-digest systems that prove value fastest.</p>
+    <div class="feat-row">
+      <a class="feat" href="scanner-station/index.html"><span class="f-kick">Scan layer · provisional</span><h3>Scanner Station</h3><p>The gate every touch passes through: receive, put away, pick, pack-verify, grade, count. Each scan is login-bound and reported to the Scribe; wrong size, wrong bin, wrong width, and unknown barcodes stop at scan time.</p><p class="f-stat">SAMPLE session: 22 scans, 18 ok, 4 caught — $117.88 protected at SAMPLE cost assumptions.</p><span class="f-open">Open the working demo →</span></a>
+      <a class="feat" href="scribe-agent/index.html"><span class="f-kick">System 23 · Master agent</span><h3>Scribe Agent</h3><p>One agent leadership can conversate with in plain words — &ldquo;How many errors today, who made them, when?&rdquo; Every answer computed at ask-time and cited to records; unknown questions get an honest &ldquo;I don't have that.&rdquo;</p><p class="f-stat">SAMPLE day: 178 records collected across 22 systems, 12 findings, 6 anomaly flags.</p><span class="f-open">Open the working demo →</span></a>
+      <a class="feat" href="ebay-arbitrage-scanner/index.html"><span class="f-kick">#115 provisional · eBay buy side</span><h3>eBay Arbitrage Scanner</h3><p>Grivet already sells on eBay; this adds the buy side of the same market. Scan → margin after fees and shipping → one button prepares the relist draft → Scribe logs it. <b>No automated buying, ever</b> — a human reviews and taps buy on eBay themselves.</p><p class="f-stat">Every alert, human purchase, pass, and relist draft logged to the Scribe. SAMPLE data.</p><span class="f-open">Open the working demo →</span></a>
+      <a class="feat" href="returns-grading-triage/index.html"><span class="f-kick">System 1 · Returns</span><h3>Returns Grading Triage</h3><p>Guided intake to an A/B/C/D grade, a route — restock, eBay, outlet, brand claim, liquidation — and line-by-line refund math, with an evidence packet and grader override logging.</p><p class="f-stat">SAMPLE: 8 returns → 3 restock · 3 eBay · 1 claim · 1 liquidation; $658.50 of $1,160 SAMPLE retail recovered.</p><span class="f-open">Open the working demo →</span></a>
+      <a class="feat" href="inventory-truth-digest/index.html"><span class="f-kick">System 3 · Inventory</span><h3>Inventory Truth Digest</h3><p>Aging buckets, weeks-of-cover by size, broken size runs, ranked markdown candidates, oversell risk, and dead-stock capital — from one inventory export, thresholds adjustable live.</p><p class="f-stat">SAMPLE 185-SKU export: $12,104 SAMPLE dead-stock capital, 26 dead SKUs, 19 oversell-risk SKUs.</p><span class="f-open">Open the working demo →</span></a>
+      <a class="feat" href="warehouse-staff-assistant/index.html"><span class="f-kick">System 2 · The pilot</span><h3>Warehouse Staff Assistant</h3><p>The recommended first build. Staff ask plain questions; answers cite Grivet's own rules or say &ldquo;I don't know — ask a lead&rdquo; instead of guessing. Every question logged for leadership.</p><p class="f-stat">111 KB entries; seeded SAMPLE log: 8 of 10 questions answered, 2 honestly unanswered.</p><span class="f-open">Open the working demo →</span></a>
+    </div>
+  </section>
+
+  <div class="filterbar" id="filterbar">
+    <div class="fb-row">
+      <label for="sys-search">Search all 142 systems</label>
+      <input type="search" id="sys-search" placeholder="Try &ldquo;returns&rdquo;, &ldquo;scanner&rdquo;, &ldquo;eBay&rdquo;…" autocomplete="off">
+      <button type="button" class="fb-clear" id="sys-clear">Clear</button>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by area">
+      <button type="button" class="chip" data-cat="all" aria-pressed="true">All 142</button><button type="button" class="chip" data-cat="scanner" aria-pressed="false">Scanner &amp; Scribe · 31</button><button type="button" class="chip" data-cat="returns" aria-pressed="false">Returns · 10</button><button type="button" class="chip" data-cat="inventory" aria-pressed="false">Inventory · 22</button><button type="button" class="chip" data-cat="picking" aria-pressed="false">Picking &amp; Packing · 25</button><button type="button" class="chip" data-cat="listings" aria-pressed="false">Listings &amp; Channels · 22</button><button type="button" class="chip" data-cat="training" aria-pressed="false">People &amp; Training · 17</button><button type="button" class="chip" data-cat="stores" aria-pressed="false">Stores &amp; Customers · 43</button><button type="button" class="chip" data-cat="implementation" aria-pressed="false">Implementation · 32</button>
+    </div>
+    <p class="fb-count" id="sys-count" aria-live="polite">Showing 142 of 142 systems</p>
+  </div>
+
+  <div class="empty" id="sys-empty">
+    <h2>No systems match that</h2>
+    <p>Nothing in the 142 matches this search and area together. Try a shorter word, or clear the filter to see everything.</p>
+    <button type="button" class="fb-clear" id="sys-empty-clear">Show all 142 systems</button>
+  </div>
   <div class="note"><b>How to read this:</b> open any system and use it — intake flows, digests, checklists, and queues all work, and your entries save in this browser. Sample shoes, orders, and numbers are invented to exercise the logic. Each system's README says exactly what real data or access would take it live. <b>Count, honestly:</b> 142 system folders on disk. Numbering runs 1–72, 75–114, and 116–143 (73 and 74 were never used), the Scanner Station is unnumbered/provisional in the scan layer, and the eBay Arbitrage Scanner carries provisional #115 — so the highest number is 143 while the true total is 142.</div>
 
   <nav class="nav" aria-label="Warehouse flow">
@@ -269,7 +395,7 @@
 
   <section class="flow" id="scribe-system"><h2>Master agent — one door over everything</h2><p>System 23 sits above the warehouse flow, not inside it: the first 22 systems live inside this one agent today, the Scanner Station feed already collects into it in-browser, and systems 24–143 plus the eBay buy-side scanner are its named next sources as they go live.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#23 · Master agent</div>
       <h3>Scribe Agent</h3>
       <span class="status">Working prototype</span>
@@ -281,7 +407,7 @@
   </div>
   <section class="flow" id="inbound"><h2>Inbound — receiving &amp; putaway</h2><p>What comes in the door, checked against what was promised, then slotted where pickers can reach it.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#11 · Inbound</div>
       <h3>Receiving QC Station</h3>
       <span class="status">Working prototype</span>
@@ -291,7 +417,7 @@
       <a class="open" href="receiving-qc-station/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#12 · Inbound</div>
       <h3>Slotting &amp; Putaway Planner</h3>
       <span class="status">Working prototype</span>
@@ -304,7 +430,7 @@
   </div>
   <section class="flow" id="inventory"><h2>Inventory — truth, counts &amp; movement</h2><p>What is actually on the shelf, what it is worth sitting there, and where it should move.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#3 · Inventory</div>
       <h3>Inventory Truth Digest</h3>
       <span class="status">Working prototype</span>
@@ -314,7 +440,7 @@
       <a class="open" href="inventory-truth-digest/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#8 · Inventory</div>
       <h3>Cycle Count &amp; Variance</h3>
       <span class="status">Working prototype</span>
@@ -324,7 +450,7 @@
       <a class="open" href="cycle-count-variance/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory stores">
       <div class="rank">#15 · Inventory</div>
       <h3>Store Transfer Planner</h3>
       <span class="status">Working prototype</span>
@@ -334,7 +460,7 @@
       <a class="open" href="store-transfer-planner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory listings">
       <div class="rank">#17 · Inventory</div>
       <h3>Markdown Engine (MAP-safe)</h3>
       <span class="status">Working prototype</span>
@@ -347,7 +473,7 @@
   </div>
   <section class="flow" id="outbound"><h2>Outbound — route, pick, pack, ship</h2><p>Orders assigned to a node, verified at the bench, prepped for Amazon, errors hunted down.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="picking">
       <div class="rank">#13 · Outbound</div>
       <h3>Order Routing Simulator</h3>
       <span class="status">Working prototype</span>
@@ -357,7 +483,7 @@
       <a class="open" href="order-routing-simulator/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking">
       <div class="rank">#14 · Outbound</div>
       <h3>Pack Station Verifier</h3>
       <span class="status">Working prototype</span>
@@ -367,7 +493,7 @@
       <a class="open" href="pack-station-verifier/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking listings">
       <div class="rank">#5 · Amazon</div>
       <h3>FBA Prep QC Station</h3>
       <span class="status">Working prototype</span>
@@ -377,7 +503,7 @@
       <a class="open" href="fba-prep-qc/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking listings">
       <div class="rank">#7 · Quality</div>
       <h3>Pick-Error + Account-Health Digest</h3>
       <span class="status">Working prototype</span>
@@ -390,7 +516,7 @@
   </div>
   <section class="flow" id="returns"><h2>Returns</h2><p>Every return graded, routed, and priced the same way, whoever is on the bench.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="returns">
       <div class="rank">#1 · Returns</div>
       <h3>Returns Grading Triage</h3>
       <span class="status">Working prototype</span>
@@ -403,7 +529,7 @@
   </div>
   <section class="flow" id="people-planning"><h2>People &amp; planning</h2><p>Staff who can answer, train, and cover the week; demand and KPIs that plan the season.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#2 · Knowledge</div>
       <h3>Warehouse Staff Assistant</h3>
       <span class="status">Working prototype</span>
@@ -413,7 +539,7 @@
       <a class="open" href="warehouse-staff-assistant/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#6 · People</div>
       <h3>Onboarding &amp; Training Hub</h3>
       <span class="status">Working prototype</span>
@@ -423,7 +549,7 @@
       <a class="open" href="onboarding-training-hub/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#18 · People</div>
       <h3>Shift Scheduler</h3>
       <span class="status">Working prototype</span>
@@ -433,7 +559,7 @@
       <a class="open" href="shift-scheduler/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#16 · Planning</div>
       <h3>Seasonality &amp; Demand Planner</h3>
       <span class="status">Working prototype</span>
@@ -443,7 +569,7 @@
       <a class="open" href="seasonality-demand-planner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#19 · Planning</div>
       <h3>Warehouse KPI Dashboard</h3>
       <span class="status">Working prototype</span>
@@ -453,7 +579,7 @@
       <a class="open" href="kpi-dashboard/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#10 · Safety</div>
       <h3>Compliance &amp; Safety Inspections</h3>
       <span class="status">Working prototype</span>
@@ -466,7 +592,7 @@
   </div>
   <section class="flow" id="customer-marketplace"><h2>Customer &amp; marketplace</h2><p>Listings, prices, fit help, and reviews — answered before they become tickets or violations.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#4 · Marketplaces</div>
       <h3>Listing Pipeline + QA/MAP Checker</h3>
       <span class="status">Working prototype</span>
@@ -476,7 +602,7 @@
       <a class="open" href="listing-pipeline-qa/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#22 · Marketplaces</div>
       <h3>Price / MAP Monitor</h3>
       <span class="status">Working prototype</span>
@@ -486,7 +612,7 @@
       <a class="open" href="price-map-monitor/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#9 · Customers</div>
       <h3>Customer Deflection</h3>
       <span class="status">Working prototype</span>
@@ -496,7 +622,7 @@
       <a class="open" href="customer-deflection/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#20 · Customers</div>
       <h3>Fit &amp; Sizing Intake</h3>
       <span class="status">Working prototype</span>
@@ -506,7 +632,7 @@
       <a class="open" href="fit-sizing-intake/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#21 · Customers</div>
       <h3>Review Mining Board</h3>
       <span class="status">Working prototype</span>
@@ -521,7 +647,7 @@
 
   <section class="flow" id="wave3"><h2>Wave 3 — thirty more systems (24–53)</h2><p>Built at Grivet's current scale — ~200 employees, 8 locations — as an AI layer extending the owner's own systems: the gaps a 200-person operation feels that a 3-person one never did. Same standard as waves 1–2: real logic, labeled SAMPLE data, human decides.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="scanner picking">
       <div class="rank">#24 · Outbound</div>
       <h3>Barcode & Label Print Station</h3>
       <span class="status">Working prototype</span>
@@ -531,7 +657,7 @@
       <a class="open" href="barcode-label-station/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking">
       <div class="rank">#25 · Outbound</div>
       <h3>Cartonization & Dim-Weight Optimizer</h3>
       <span class="status">Working prototype</span>
@@ -541,7 +667,7 @@
       <a class="open" href="cartonization-dim-weight/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking">
       <div class="rank">#26 · Outbound</div>
       <h3>Carrier Rate Shopper</h3>
       <span class="status">Working prototype</span>
@@ -551,7 +677,7 @@
       <a class="open" href="carrier-rate-shopper/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking listings stores">
       <div class="rank">#27 · Customer & marketplace</div>
       <h3>Delivery Promise Calculator</h3>
       <span class="status">Working prototype</span>
@@ -561,7 +687,7 @@
       <a class="open" href="delivery-promise-calculator/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking">
       <div class="rank">#28 · Outbound</div>
       <h3>Address Validation & Order-Risk Flags</h3>
       <span class="status">Working prototype</span>
@@ -571,7 +697,7 @@
       <a class="open" href="address-order-risk/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#29 · Marketplaces</div>
       <h3>Chargeback & Dispute Evidence Packer</h3>
       <span class="status">Working prototype</span>
@@ -581,7 +707,7 @@
       <a class="open" href="chargeback-evidence-packer/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#30 · Amazon</div>
       <h3>Amazon Account-Health Monitor</h3>
       <span class="status">Working prototype</span>
@@ -591,7 +717,7 @@
       <a class="open" href="amazon-account-health/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#31 · eBay</div>
       <h3>eBay Listing Optimizer</h3>
       <span class="status">Working prototype</span>
@@ -601,7 +727,7 @@
       <a class="open" href="ebay-listing-optimizer/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#32 · Walmart</div>
       <h3>Walmart Listing Health Checker</h3>
       <span class="status">Working prototype</span>
@@ -611,7 +737,7 @@
       <a class="open" href="walmart-listing-health/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#33 · Shopify</div>
       <h3>Shopify Content Gap Finder</h3>
       <span class="status">Working prototype</span>
@@ -621,7 +747,7 @@
       <a class="open" href="shopify-content-gaps/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory stores">
       <div class="rank">#34 · Customers</div>
       <h3>Back-in-Stock & Size Alerts</h3>
       <span class="status">Working prototype</span>
@@ -631,7 +757,7 @@
       <a class="open" href="back-in-stock-alerts/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#35 · Customers</div>
       <h3>Preorder & Backorder Manager</h3>
       <span class="status">Working prototype</span>
@@ -641,7 +767,7 @@
       <a class="open" href="preorder-backorder-manager/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#36 · Inbound</div>
       <h3>Vendor Purchase-Order Tracker</h3>
       <span class="status">Working prototype</span>
@@ -651,7 +777,7 @@
       <a class="open" href="vendor-po-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#37 · Finance</div>
       <h3>Three-Way Invoice Match</h3>
       <span class="status">Working prototype</span>
@@ -661,7 +787,7 @@
       <a class="open" href="three-way-invoice-match/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking">
       <div class="rank">#38 · Finance</div>
       <h3>Freight & Carrier Claims Tracker</h3>
       <span class="status">Working prototype</span>
@@ -671,7 +797,7 @@
       <a class="open" href="freight-claims-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="returns">
       <div class="rank">#39 · Returns</div>
       <h3>Returns Abuse Detector</h3>
       <span class="status">Working prototype</span>
@@ -681,7 +807,7 @@
       <a class="open" href="returns-abuse-detector/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="returns">
       <div class="rank">#40 · Returns</div>
       <h3>Open-Box Grading Photo Guide</h3>
       <span class="status">Working prototype</span>
@@ -691,7 +817,7 @@
       <a class="open" href="open-box-photo-guide/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="returns inventory picking">
       <div class="rank">#41 · Inventory</div>
       <h3>Outlet & Liquidation Router</h3>
       <span class="status">Working prototype</span>
@@ -701,7 +827,7 @@
       <a class="open" href="outlet-liquidation-router/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#42 · People</div>
       <h3>Staff Productivity Board</h3>
       <span class="status">Working prototype</span>
@@ -711,7 +837,7 @@
       <a class="open" href="staff-productivity-board/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#43 · Safety</div>
       <h3>Heat & Ergonomics Monitor</h3>
       <span class="status">Working prototype</span>
@@ -721,7 +847,7 @@
       <a class="open" href="heat-ergonomics-monitor/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#44 · Facilities</div>
       <h3>Equipment Maintenance Tracker</h3>
       <span class="status">Working prototype</span>
@@ -731,7 +857,7 @@
       <a class="open" href="equipment-maintenance-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#45 · Facilities</div>
       <h3>Device Fleet Manager</h3>
       <span class="status">Working prototype</span>
@@ -741,7 +867,7 @@
       <a class="open" href="device-fleet-manager/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory implementation">
       <div class="rank">#46 · Inventory</div>
       <h3>Bin Location Audit & Relabel Planner</h3>
       <span class="status">Working prototype</span>
@@ -751,7 +877,7 @@
       <a class="open" href="bin-location-audit/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#47 · Inbound</div>
       <h3>Cross-Dock Flow Planner</h3>
       <span class="status">Working prototype</span>
@@ -761,7 +887,7 @@
       <a class="open" href="cross-dock-planner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory stores">
       <div class="rank">#48 · Inventory</div>
       <h3>Store Replenishment Min/Max Engine</h3>
       <span class="status">Working prototype</span>
@@ -771,7 +897,7 @@
       <a class="open" href="store-replenishment-engine/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#49 · Events</div>
       <h3>Race-Day & Run-Club Event Planner</h3>
       <span class="status">Working prototype</span>
@@ -781,7 +907,7 @@
       <a class="open" href="race-day-event-planner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#50 · Customers</div>
       <h3>Customer Win-Back Segmenter</h3>
       <span class="status">Working prototype</span>
@@ -791,7 +917,7 @@
       <a class="open" href="customer-winback-segmenter/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores implementation">
       <div class="rank">#51 · Finance</div>
       <h3>Gift Card & Store Credit Tracker</h3>
       <span class="status">Working prototype</span>
@@ -801,7 +927,7 @@
       <a class="open" href="gift-card-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#52 · Finance</div>
       <h3>Sales-Tax Nexus Tracker</h3>
       <span class="status">Working prototype</span>
@@ -811,7 +937,7 @@
       <a class="open" href="sales-tax-nexus-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking">
       <div class="rank">#53 · Outbound</div>
       <h3>Packaging & Waste Tracker</h3>
       <span class="status">Working prototype</span>
@@ -825,7 +951,7 @@
 
   <section class="flow" id="wave4"><h2>Wave 4 — nineteen more systems (54–72)</h2><p>Vendor compliance, claims, master data, pickup, loss prevention, labor, safety records, access, insurance, AI evaluation, baselines, buy-vs-buy decision packs, and customer visibility — the operating-system layer around the warehouse floor. Same standard: real logic, labeled SAMPLE data, human decides.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#54 · Wave 4</div>
       <h3>Vendor Compliance &amp; Deduction Tracker</h3>
       <span class="status">Working prototype</span>
@@ -835,7 +961,7 @@
       <a class="open" href="vendor-compliance-deduction-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="returns">
       <div class="rank">#55 · Wave 4</div>
       <h3>RTV / Brand Warranty Claim Packer</h3>
       <span class="status">Working prototype</span>
@@ -845,7 +971,7 @@
       <a class="open" href="rtv-brand-warranty-claim-packer/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#56 · Wave 4</div>
       <h3>Master-Data Governance Scorecard</h3>
       <span class="status">Working prototype</span>
@@ -855,7 +981,7 @@
       <a class="open" href="master-data-governance-scorecard/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking stores">
       <div class="rank">#57 · Wave 4</div>
       <h3>BOPIS / Will-Call Pickup Manager</h3>
       <span class="status">Working prototype</span>
@@ -865,7 +991,7 @@
       <a class="open" href="bopis-manager/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#58 · Wave 4</div>
       <h3>Loss-Prevention Exception Digest</h3>
       <span class="status">Working prototype</span>
@@ -875,7 +1001,7 @@
       <a class="open" href="loss-prevention-digest/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#59 · Wave 4</div>
       <h3>Peak Temp Labor Planner</h3>
       <span class="status">Working prototype</span>
@@ -885,7 +1011,7 @@
       <a class="open" href="peak-temp-labor-planner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#60 · Wave 4</div>
       <h3>OSHA Log &amp; Safety Recordkeeper</h3>
       <span class="status">Working prototype</span>
@@ -895,7 +1021,7 @@
       <a class="open" href="osha-safety-recordkeeper/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#61 · Wave 4</div>
       <h3>Photo Studio Queue</h3>
       <span class="status">Working prototype</span>
@@ -905,7 +1031,7 @@
       <a class="open" href="photo-studio-queue/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#62 · Wave 4</div>
       <h3>Access &amp; Offboarding Register</h3>
       <span class="status">Working prototype</span>
@@ -915,7 +1041,7 @@
       <a class="open" href="access-offboarding-register/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="returns">
       <div class="rank">#63 · Wave 4</div>
       <h3>Donation &amp; Disposal Packet</h3>
       <span class="status">Working prototype</span>
@@ -925,7 +1051,7 @@
       <a class="open" href="donation-disposal-packet/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#64 · Wave 4</div>
       <h3>Insurance Audit Packet</h3>
       <span class="status">Working prototype</span>
@@ -935,7 +1061,7 @@
       <a class="open" href="insurance-audit-packet/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#65 · Wave 4</div>
       <h3>AI Evaluation &amp; Observability Harness</h3>
       <span class="status">Working prototype</span>
@@ -945,7 +1071,7 @@
       <a class="open" href="ai-evaluation-harness/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#66 · Wave 4</div>
       <h3>Per-Pilot Baseline Pack</h3>
       <span class="status">Working prototype</span>
@@ -955,7 +1081,7 @@
       <a class="open" href="pilot-baseline-pack/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores implementation">
       <div class="rank">#67 · Wave 4</div>
       <h3>Sizing-Network Buy-Decision Pack</h3>
       <span class="status">Working prototype</span>
@@ -965,7 +1091,7 @@
       <a class="open" href="sizing-network-buy-decision/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="returns implementation">
       <div class="rank">#68 · Wave 4</div>
       <h3>Returns-Fraud-Vision Buy-Decision Pack</h3>
       <span class="status">Working prototype</span>
@@ -975,7 +1101,7 @@
       <a class="open" href="returns-fraud-vision-buy-decision/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#69 · Wave 4</div>
       <h3>Sample / Prototype / Seeding Registry</h3>
       <span class="status">Working prototype</span>
@@ -985,7 +1111,7 @@
       <a class="open" href="sample-seeding-registry/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#70 · Wave 4</div>
       <h3>Internal Comms &amp; Change Acknowledgment</h3>
       <span class="status">Working prototype</span>
@@ -995,7 +1121,7 @@
       <a class="open" href="internal-comms-change-ack/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores implementation">
       <div class="rank">#71 · Wave 4</div>
       <h3>Store Ops Audit Pack</h3>
       <span class="status">Working prototype</span>
@@ -1005,7 +1131,7 @@
       <a class="open" href="store-ops-audit-pack/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="returns stores">
       <div class="rank">#72 · Wave 4</div>
       <h3>Customer Return / Refund Status Visibility</h3>
       <span class="status">Working prototype</span>
@@ -1018,7 +1144,7 @@
 
   <section class="flow" id="scan-layer"><h2>The scan layer &amp; floor flow — scanner first (75–88)</h2><p>Headlined by the Scanner Station: every scan login-bound to the Scribe, gate catches at scan time. Around it, the floor-flow systems that read the same scan stream — path, voice, put-to-light, photo grading, heatmaps, dead bins, misplaced stock, waves, cutoffs, courier, ship-from-store, split prevention, box learning, damage patterns.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">Scan layer · provisional · Scan layer &amp; floor</div>
       <h3>Scanner Station — every scan to the Scribe</h3>
       <span class="status">Working prototype</span>
@@ -1028,7 +1154,7 @@
       <a class="open" href="scanner-station/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#75 · Scan layer &amp; floor</div>
       <h3>Scan-Path Optimizer</h3>
       <span class="status">Working prototype</span>
@@ -1038,7 +1164,7 @@
       <a class="open" href="scan-path-optimizer/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking training">
       <div class="rank">#76 · Scan layer &amp; floor</div>
       <h3>Voice-Pick Assistant Demo</h3>
       <span class="status">Working prototype</span>
@@ -1048,7 +1174,7 @@
       <a class="open" href="voice-pick-assistant/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking">
       <div class="rank">#77 · Scan layer &amp; floor</div>
       <h3>Put-to-Light Wall Simulator</h3>
       <span class="status">Working prototype</span>
@@ -1058,7 +1184,7 @@
       <a class="open" href="put-to-light-wall/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner returns">
       <div class="rank">#78 · Scan layer &amp; floor</div>
       <h3>Returns Photo Grader Queue</h3>
       <span class="status">Working prototype</span>
@@ -1068,7 +1194,7 @@
       <a class="open" href="returns-photo-grader-queue/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner inventory stores">
       <div class="rank">#79 · Scan layer &amp; floor</div>
       <h3>Size-Run Heatmap by Store</h3>
       <span class="status">Working prototype</span>
@@ -1078,7 +1204,7 @@
       <a class="open" href="size-run-heatmap/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner inventory">
       <div class="rank">#80 · Scan layer &amp; floor</div>
       <h3>Dead-Bin Finder</h3>
       <span class="status">Working prototype</span>
@@ -1088,7 +1214,7 @@
       <a class="open" href="dead-bin-finder/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner inventory">
       <div class="rank">#81 · Scan layer &amp; floor</div>
       <h3>Misplaced-Item Hunt</h3>
       <span class="status">Working prototype</span>
@@ -1098,7 +1224,7 @@
       <a class="open" href="misplaced-item-hunt/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking">
       <div class="rank">#82 · Scan layer &amp; floor</div>
       <h3>Order Wave Planner</h3>
       <span class="status">Working prototype</span>
@@ -1108,7 +1234,7 @@
       <a class="open" href="order-wave-planner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking">
       <div class="rank">#83 · Scan layer &amp; floor</div>
       <h3>Cutoff Countdown Board</h3>
       <span class="status">Working prototype</span>
@@ -1118,7 +1244,7 @@
       <a class="open" href="cutoff-countdown-board/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking stores">
       <div class="rank">#84 · Scan layer &amp; floor</div>
       <h3>Same-Day Store Courier Planner</h3>
       <span class="status">Working prototype</span>
@@ -1128,7 +1254,7 @@
       <a class="open" href="store-courier-planner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking stores">
       <div class="rank">#85 · Scan layer &amp; floor</div>
       <h3>Ship-from-Store Router</h3>
       <span class="status">Working prototype</span>
@@ -1138,7 +1264,7 @@
       <a class="open" href="ship-from-store-router/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking">
       <div class="rank">#86 · Scan layer &amp; floor</div>
       <h3>Split-Shipment Preventer</h3>
       <span class="status">Working prototype</span>
@@ -1148,7 +1274,7 @@
       <a class="open" href="split-shipment-preventer/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking">
       <div class="rank">#87 · Scan layer &amp; floor</div>
       <h3>Box-Size Learning from Pack Scans</h3>
       <span class="status">Working prototype</span>
@@ -1158,7 +1284,7 @@
       <a class="open" href="box-size-learning/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="scanner picking">
       <div class="rank">#88 · Scan layer &amp; floor</div>
       <h3>Damage-in-Transit Pattern Tracker</h3>
       <span class="status">Working prototype</span>
@@ -1171,7 +1297,7 @@
 
   <section class="flow" id="supply-people"><h2>Supply, stores &amp; people (89–97)</h2><p>Supplier lead times, brand allocation, launch drops, skill coverage, buddy matching, shift handover, the break-room board, pickup lockers, and the fitting-room runner.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="stores implementation">
       <div class="rank">#89 · Supply, stores &amp; people</div>
       <h3>Supplier Lead-Time Scorecard</h3>
       <span class="status">Working prototype</span>
@@ -1181,7 +1307,7 @@
       <a class="open" href="supplier-lead-time-scorecard/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="inventory stores">
       <div class="rank">#90 · Supply, stores &amp; people</div>
       <h3>Brand Allocation Tracker</h3>
       <span class="status">Working prototype</span>
@@ -1191,7 +1317,7 @@
       <a class="open" href="brand-allocation-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#91 · Supply, stores &amp; people</div>
       <h3>Launch-Day Release Manager</h3>
       <span class="status">Working prototype</span>
@@ -1201,7 +1327,7 @@
       <a class="open" href="launch-day-release-manager/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training stores">
       <div class="rank">#92 · Supply, stores &amp; people</div>
       <h3>Staff Skill Matrix + Cross-Training Planner</h3>
       <span class="status">Working prototype</span>
@@ -1211,7 +1337,7 @@
       <a class="open" href="staff-skill-matrix/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training stores">
       <div class="rank">#93 · Supply, stores &amp; people</div>
       <h3>New-Hire Buddy Matcher</h3>
       <span class="status">Working prototype</span>
@@ -1221,7 +1347,7 @@
       <a class="open" href="new-hire-buddy-matcher/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training stores">
       <div class="rank">#94 · Supply, stores &amp; people</div>
       <h3>Shift Handover Auto-Brief</h3>
       <span class="status">Working prototype</span>
@@ -1231,7 +1357,7 @@
       <a class="open" href="shift-handover-auto-brief/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training stores implementation">
       <div class="rank">#95 · Supply, stores &amp; people</div>
       <h3>Break-Room KPI TV Board</h3>
       <span class="status">Working prototype</span>
@@ -1241,7 +1367,7 @@
       <a class="open" href="break-room-kpi-tv-board/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="picking stores">
       <div class="rank">#96 · Supply, stores &amp; people</div>
       <h3>Customer Pickup Locker Manager</h3>
       <span class="status">Working prototype</span>
@@ -1251,7 +1377,7 @@
       <a class="open" href="pickup-locker-manager/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#97 · Supply, stores &amp; people</div>
       <h3>Fitting-Room-to-Warehouse Size Request Runner</h3>
       <span class="status">Working prototype</span>
@@ -1264,7 +1390,7 @@
 
   <section class="flow" id="customer-growth"><h2>Customer &amp; growth (98–108)</h2><p>Referrals, run club, team and corporate desks, gift wrap, price-match, competitor watch, and the listing-content loops that turn reviews, questions, returns, and width stock into honest product pages.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#98 · Customer &amp; growth</div>
       <h3>Medical Referral Partner Tracker</h3>
       <span class="status">Working prototype</span>
@@ -1274,7 +1400,7 @@
       <a class="open" href="medical-referral-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#99 · Customer &amp; growth</div>
       <h3>Run-Club Loyalty Engine</h3>
       <span class="status">Working prototype</span>
@@ -1284,7 +1410,7 @@
       <a class="open" href="run-club-loyalty-engine/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#100 · Customer &amp; growth</div>
       <h3>School / Team Bulk Order Desk</h3>
       <span class="status">Working prototype</span>
@@ -1294,7 +1420,7 @@
       <a class="open" href="team-bulk-order-desk/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#101 · Customer &amp; growth</div>
       <h3>Corporate Wellness Order Desk</h3>
       <span class="status">Working prototype</span>
@@ -1304,7 +1430,7 @@
       <a class="open" href="corporate-wellness-desk/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#102 · Customer &amp; growth</div>
       <h3>Gift-Wrap &amp; Note Station Queue</h3>
       <span class="status">Working prototype</span>
@@ -1314,7 +1440,7 @@
       <a class="open" href="gift-wrap-note-station/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings stores">
       <div class="rank">#103 · Customer &amp; growth</div>
       <h3>Price-Match Request Handler</h3>
       <span class="status">Working prototype</span>
@@ -1324,7 +1450,7 @@
       <a class="open" href="price-match-request-handler/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings stores">
       <div class="rank">#104 · Customer &amp; growth</div>
       <h3>Competitor Price Watcher</h3>
       <span class="status">Working prototype</span>
@@ -1334,7 +1460,7 @@
       <a class="open" href="competitor-price-watcher/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="listings stores">
       <div class="rank">#105 · Customer &amp; growth</div>
       <h3>Review-to-Listing Fix Loop</h3>
       <span class="status">Working prototype</span>
@@ -1344,7 +1470,7 @@
       <a class="open" href="review-to-listing-fix-loop/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#106 · Customer &amp; growth</div>
       <h3>Q&amp;A Answer Miner for Product Pages</h3>
       <span class="status">Working prototype</span>
@@ -1354,7 +1480,7 @@
       <a class="open" href="qa-answer-miner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="returns stores">
       <div class="rank">#107 · Customer &amp; growth</div>
       <h3>Size-Guide Auto-Updater from Returns Data</h3>
       <span class="status">Working prototype</span>
@@ -1364,7 +1490,7 @@
       <a class="open" href="size-guide-auto-updater/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#108 · Customer &amp; growth</div>
       <h3>Width-Availability Promise Checker</h3>
       <span class="status">Working prototype</span>
@@ -1377,7 +1503,7 @@
 
   <section class="flow" id="building-leadership"><h2>Building, money &amp; leadership (109–114)</h2><p>Space utilization, seasonal overflow, supplies reorder, utility cost, audit rehearsal, and the one-screen morning brief over the Scribe record.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="listings implementation">
       <div class="rank">#109 · Building &amp; leadership</div>
       <h3>Warehouse Space Utilization Mapper</h3>
       <span class="status">Working prototype</span>
@@ -1387,7 +1513,7 @@
       <a class="open" href="warehouse-space-utilization-mapper/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#110 · Building &amp; leadership</div>
       <h3>Seasonal Overflow Planner</h3>
       <span class="status">Working prototype</span>
@@ -1397,7 +1523,7 @@
       <a class="open" href="seasonal-overflow-planner/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#111 · Building &amp; leadership</div>
       <h3>Pallet &amp; Supplies Reorder Point System</h3>
       <span class="status">Working prototype</span>
@@ -1407,7 +1533,7 @@
       <a class="open" href="pallet-supplies-reorder/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#112 · Building &amp; leadership</div>
       <h3>Utility Cost Tracker</h3>
       <span class="status">Working prototype</span>
@@ -1417,7 +1543,7 @@
       <a class="open" href="utility-cost-tracker/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="training implementation">
       <div class="rank">#113 · Building &amp; leadership</div>
       <h3>Insurance &amp; Safety Audit Rehearsal</h3>
       <span class="status">Working prototype</span>
@@ -1427,7 +1553,7 @@
       <a class="open" href="insurance-safety-audit-rehearsal/index.html">Open system</a>
     </article>
 
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#114 · Building &amp; leadership</div>
       <h3>Owner Morning Brief</h3>
       <span class="status">Working prototype</span>
@@ -1440,7 +1566,7 @@
 
   <section class="flow" id="ebay-buy"><h2>eBay buy side — one-button income loop (#115, provisional)</h2><p>Grivet already sells on eBay; this adds the buy side of the same market. Scan → margin after fees/shipping → one button prepares the relist → Scribe logs it. <b>No automated buying, ever</b> — a human reviews and taps buy on eBay themselves.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="scanner listings">
       <div class="rank">#115 · provisional · eBay buy side</div>
       <h3>eBay Arbitrage Scanner</h3>
       <span class="status">Working prototype</span>
@@ -1453,7 +1579,7 @@
 
   <section class="flow" id="wave5"><h2>Wave 5 — new systems from deeper study (116–131)</h2><p>Built from the comparable-warehouse gap analysis after 114 systems: the scan layer's physical preconditions (Wi-Fi coverage, checkout/battery ritual, label quality), store-side execution across 8 locations (size hunt, exchange lane, launch queue), dock-door vendor compliance, peak-day flow control, and the leadership/coaching rhythm over the Scribe record — no shaming, denominators always. Then, research and building running simultaneously, the scanner-landscape study's remaining five (#127–131): the GTIN variant master every gate stands on, pack photo evidence, override reason mining, the ring-vs-handheld trial kit, and the RFID count pilot simulator — assumed stack names labeled assumed, published price anchors labeled, SAMPLE throughout.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="scanner listings">
       <div class="rank">#116 · Wave 5 — deeper-study gaps</div>
       <h3>Wi-Fi Dead-Zone Mapper for Scan Coverage</h3>
       <span class="status">Working prototype</span>
@@ -1462,7 +1588,7 @@
       <p class="needs"><b>To go live:</b> A walk-the-floor survey ritual (scanner or phone app) per site, repeated after racking/layout changes; Access-point inventory and controller access (read-only) for AP load/channel data; Agreed thresholds (signal/latency) with whoever owns the network; Scribe feed: zone scores + failed-scan counts per shift.</p>
       <a class="open" href="wifi-dead-zone-mapper/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#117 · Wave 5 — deeper-study gaps</div>
       <h3>Scanner Checkout &amp; Battery-Swap Board</h3>
       <span class="status">Working prototype</span>
@@ -1471,7 +1597,7 @@
       <p class="needs"><b>To go live:</b> Scanner asset IDs + cradle locations per site; Checkout ritual: scan badge + scan scanner (login-bound, feeds Scribe); Real battery drain rate per device model to replace the SAMPLE model; Spare-battery stock and who owns the cradle board.</p>
       <a class="open" href="scanner-checkout-battery-board/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#118 · Wave 5 — deeper-study gaps</div>
       <h3>Label Print Quality Checker</h3>
       <span class="status">Working prototype</span>
@@ -1480,7 +1606,7 @@
       <p class="needs"><b>To go live:</b> Printer inventory + label-stock types per station; A scan-back sampling ritual (scan every Nth label at print); Verifier/grade thresholds agreed per label type (carrier vs bin vs FNSKU); Ribbon/media stock levels tied to Pallet &amp; Supplies Reorder (#111).</p>
       <a class="open" href="label-print-quality-checker/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="inventory">
       <div class="rank">#119 · Wave 5 — deeper-study gaps</div>
       <h3>Shoebox Condition Grader</h3>
       <span class="status">Working prototype</span>
@@ -1489,7 +1615,7 @@
       <p class="needs"><b>To go live:</b> Box-condition photo standards per route (what &#x27;crushed&#x27; means, with boundary photos); Replacement-box stock by brand/size and who may re-box; Channel rules: FBA box requirements, eBay disclosure wording; Scribe feed: route counts by source (returns vs receiving vs store).</p>
       <a class="open" href="shoebox-condition-grader/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#120 · Wave 5 — deeper-study gaps</div>
       <h3>Size-Exchange Fast Lane</h3>
       <span class="status">Working prototype</span>
@@ -1498,7 +1624,7 @@
       <p class="needs"><b>To go live:</b> Exchange policy as actually honored (hold duration, ship-first vs return-first); Real-time stock by size/width across warehouse + stores; Customer messaging templates for reserve / no-stock / shipped states; Scribe feed: exchange rate by model-size (fit evidence for buying).</p>
       <a class="open" href="size-exchange-fast-lane/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="inventory stores">
       <div class="rank">#121 · Wave 5 — deeper-study gaps</div>
       <h3>Store-to-Store Size Hunt</h3>
       <span class="status">Working prototype</span>
@@ -1507,7 +1633,7 @@
       <p class="needs"><b>To go live:</b> Per-store on-hand by size/width with last-count timestamps; Hold/transfer rules: who can hold, how long, courier vs customer pickup; Width-true data (D vs 2E never substituted silently); Scribe feed: hunts, holds, and phantom-stock discoveries.</p>
       <a class="open" href="store-to-store-size-hunt/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner picking implementation">
       <div class="rank">#122 · Wave 5 — deeper-study gaps</div>
       <h3>Vendor Carton Compliance Scanner</h3>
       <span class="status">Working prototype</span>
@@ -1516,7 +1642,7 @@
       <p class="needs"><b>To go live:</b> ASN/PO feed per vendor and each brand&#x27;s carton/label rules; Dock scan ritual + photo evidence storage; Quarantine location and who may release it; Scribe feed: vendor compliance Pareto into deduction defense (#54).</p>
       <a class="open" href="vendor-carton-compliance-scanner/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="picking">
       <div class="rank">#123 · Wave 5 — deeper-study gaps</div>
       <h3>Peak-Day War Room</h3>
       <span class="status">Working prototype</span>
@@ -1525,7 +1651,7 @@
       <p class="needs"><b>To go live:</b> Live backlog + scan-rate feeds per station (Scanner Station events); Real carrier cutoff times per channel; Who may move staff between stations, and overtime/temp triggers; Scribe feed: projected misses as same-day alerts, not next-day reports.</p>
       <a class="open" href="peak-day-war-room/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="stores">
       <div class="rank">#124 · Wave 5 — deeper-study gaps</div>
       <h3>Launch-Day Queue Manager</h3>
       <span class="status">Working prototype</span>
@@ -1534,7 +1660,7 @@
       <p class="needs"><b>To go live:</b> Release rules per brand (limits, employee purchase policy, ID checks); Verification method that doesn&#x27;t punish real runners; Batch sizes per size run tied to actual allocation; Scribe feed: queue fairness log leadership can audit after launch.</p>
       <a class="open" href="launch-day-queue-manager/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#125 · Wave 5 — deeper-study gaps</div>
       <h3>Scribe Question of the Day</h3>
       <span class="status">Working prototype</span>
@@ -1543,7 +1669,7 @@
       <p class="needs"><b>To go live:</b> Who asks, who answers, what time — the daily rhythm owner; Scribe (#23) live feeds so answers cite real records; Escalation rule for overdue follow-ups; Question bank tuned to Grivet&#x27;s actual Monday numbers.</p>
       <a class="open" href="scribe-question-of-the-day/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner training">
       <div class="rank">#126 · Wave 5 — deeper-study gaps</div>
       <h3>Staff Scan-Accuracy Coaching Board (No Shaming)</h3>
       <span class="status">Working prototype</span>
@@ -1552,7 +1678,7 @@
       <p class="needs"><b>To go live:</b> Login-bound scan events only (Scanner Station feed) — no shared logins; Coaching conversation guide: private, specific, next-step focused; Thresholds agreed with leads; rates always shown with denominators; Scribe feed: coaching completion, never a public ranking.</p>
       <a class="open" href="scan-accuracy-coaching-board/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#127 · Wave 5 — scanner landscape</div>
       <h3>GTIN Variant Master</h3>
       <span class="status">Working prototype</span>
@@ -1561,7 +1687,7 @@
       <p class="needs"><b>To go live:</b> The real GTIN → style/color/size/width export from the owner-built system / Shopify (ASSUMED sources — swap names when on their floor), plus FNSKU mapping from Seller Central.; A named master-data governor: who may add/merge rows, and the rule that gate rejects (unknown/ambiguous code) route to that person, not to an override.; Width-code rules per brand as actually printed on end labels (label audit), including kids’ and unisex conventions.; Symbology/prefix rejection rules in the scanner profile (ASSUMED Zebra DataWedge on TC26 — swap names when on their floor) so wrong-family codes are refused at scan time.; Scribe feed: every master change + every unknown-code reject, so override mining (#129) can tell master-data gaps from label damage.</p>
       <a class="open" href="gtin-variant-master/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#128 · Wave 5 — scanner landscape</div>
       <h3>Pack Photo Evidence</h3>
       <span class="status">Working prototype</span>
@@ -1570,7 +1696,7 @@
       <p class="needs"><b>To go live:</b> Camera at each pack bench (companion-app photo step or fixed overhead camera) and photo storage indexed by order_id with retention matched to marketplace dispute windows.; Order feed (ASSUMED ShipStation / Shopify / seller centrals — swap names when on their floor) so the checklist opens on the real order being packed.; The hard rule agreed with leads: label does not print / carton does not close until both required photos exist — plus the recorded-override path for camera failure, mined by #129.; Dispute-packet template per channel (what Amazon/eBay/Walmart/chargeback reviewers actually ask for) and who assembles/sends it.; Scribe feed: photo-coverage % per station/shift and every blocked-order override.</p>
       <a class="open" href="pack-photo-evidence/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#129 · Wave 5 — scanner landscape</div>
       <h3>Override Reason Miner</h3>
       <span class="status">Working prototype</span>
@@ -1579,7 +1705,7 @@
       <p class="needs"><b>To go live:</b> Reason codes enforced at the gate: lead override requires a code from this list (plus free-text note), on the ASSUMED companion app / wedge-catch page — swap names when on their floor.; Login-bound identity (badge/PIN) so person rates are real; until then person view stays void for shared logins, exactly as shown.; Event-level feed to the Scribe (reason × station × brand × operator × week) replacing these SAMPLE aggregates.; Weekly review ritual: dominant category gets the fix budget; trend, not snapshot, decides whether it worked.; Agreed category mapping with leads — especially WIDTH_MISMATCH (training vs master-data) once #127 data exists.</p>
       <a class="open" href="override-reason-miner/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner">
       <div class="rank">#130 · Wave 5 — scanner landscape</div>
       <h3>Ring-vs-Handheld Trial Kit</h3>
       <span class="status">Working prototype</span>
@@ -1588,7 +1714,7 @@
       <p class="needs"><b>To go live:</b> One trial ring + host (ASSUMED RS5100 + TC26 — swap names when on their floor) and the handheld it would replace, same scanner profile/gate on both.; Crew volunteers across shifts and hand sizes; personal-issue hand wraps; glove/PPE conditions as actually worked.; Task scripts with fixed unit counts (pick / pack / returns grade) and a neutral timer/error counter.; Decision rule agreed before the trial: score weights, minimum evidence, and what a tie means (extend vs decide on cost/hygiene).; Scribe feed: trial verdict + per-task splits, so the fleet decision stays auditable after the devices are bought.</p>
       <a class="open" href="ring-vs-handheld-trial-kit/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner implementation">
       <div class="rank">#131 · Wave 5 — scanner landscape</div>
       <h3>RFID Count Pilot Simulator</h3>
       <span class="status">Working prototype</span>
@@ -1601,7 +1727,7 @@
 
   <section class="flow" id="wave5j"><h2>Wave 5J — more systems from the gap mine (132–143)</h2><p>Pope: "Build more systems as well." Every gap the studies surfaced became a coded system: implementation tooling itself (pilot go/no-go gate over the #66 baseline pack, station-by-station rollout tracker with a training gate), owner evaluation aids (vendor scorecard + three-year TCO on labeled published anchors — buy-instead honesty, quote-required flagged), floor change-management (supervisor huddle brief, team streaks, no shaming), data/security clocks (access review + credential rotation, data export &amp; exit inventory, assumed stack labeled assumed), channel specifics (Walmart WFS inbound planner, Amazon stranded/duplicate hunter, eBay promoted-listing ROI guardrail — human edits rates, nothing automated), marketplace fee leakage, and the foot-scan appointment book for the verified in-store fitting service.</p></section>
   <div class="grid">
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#132 · Wave 5J — implementation &amp; owner tools</div>
       <h3>Pilot Scorecard &amp; Go/No-Go Gate</h3>
       <span class="status">Working prototype</span>
@@ -1610,7 +1736,7 @@
       <p class="needs"><b>To go live:</b> Pre-registered metrics, baselines, targets, and minimum samples agreed before the pilot starts (from #66); Real pilot feeds per metric (Scribe records), not hand-typed results; Named decision owner and decision date; what GO funds (rollout path + cost); Kill criteria leadership will actually honor.</p>
       <a class="open" href="pilot-scorecard-go-no-go/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#133 · Wave 5J — implementation &amp; owner tools</div>
       <h3>Rollout Station-by-Station Tracker</h3>
       <span class="status">Working prototype</span>
@@ -1619,7 +1745,7 @@
       <p class="needs"><b>To go live:</b> Station/location list across warehouse + 8 stores and which system lands where, in what order; Training completion feed from #6 sign-offs (login-bound, not attendance); Wi-Fi survey per station (#116) and super-user named per shift; Peak-freeze calendar leadership honors.</p>
       <a class="open" href="rollout-station-tracker/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#134 · Wave 5J — implementation &amp; owner tools</div>
       <h3>Vendor Comparison Scorecard (Published Pricing)</h3>
       <span class="status">Working prototype</span>
@@ -1628,7 +1754,7 @@
       <p class="needs"><b>To go live:</b> Grivet&#x27;s real order/shipment/return volumes to price the right tier (not the headline tier); Which slices leadership would actually buy vs build (sync, shipping, portal, helpdesk, WMS, MDM); Contract terms in writing: renewal escalator, notice window, export/exit rights; Reference calls with same-scale footwear/marketplace sellers.</p>
       <a class="open" href="vendor-comparison-scorecard/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="implementation">
       <div class="rank">#135 · Wave 5J — implementation &amp; owner tools</div>
       <h3>Three-Year TCO Calculator (Labeled Anchors)</h3>
       <span class="status">Working prototype</span>
@@ -1637,7 +1763,7 @@
       <p class="needs"><b>To go live:</b> Real volumes (orders, shipments, returns, labels/month) to land in the right pricing band; Written quotes incl. implementation, onboarding, and renewal terms; Internal loaded rate and honest hours/month to run each option; Exit costs: data export, contract notice, re-implementation.</p>
       <a class="open" href="tco-calculator/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="training">
       <div class="rank">#136 · Wave 5J — floor change-management</div>
       <h3>Supervisor Huddle Brief (Team Streaks, No Shaming)</h3>
       <span class="status">Working prototype</span>
@@ -1646,7 +1772,7 @@
       <p class="needs"><b>To go live:</b> Yesterday&#x27;s station record from Scanner Station/Scribe (team-level aggregation); Huddle time and owner per shift; five minutes, standing, same time daily; Shout-out habit: streaks and catches celebrated publicly, coaching stays private (#126).</p>
       <a class="open" href="supervisor-huddle-brief/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="stores implementation">
       <div class="rank">#137 · Wave 5J — data &amp; security</div>
       <h3>Access Review &amp; Credential Rotation Board</h3>
       <span class="status">Working prototype</span>
@@ -1655,7 +1781,7 @@
       <p class="needs"><b>To go live:</b> Account inventory: Shopify, Amazon, eBay, Walmart, shipping, email, scanner admin (assumed stack labeled assumed); Owner role per account and who may approve access changes; MFA enrollment and named (never shared) logins per person; Review cadence leadership signs (quarterly suggested).</p>
       <a class="open" href="access-review-credential-rotation/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="inventory implementation">
       <div class="rank">#138 · Wave 5J — data &amp; security</div>
       <h3>Data Export &amp; Exit Inventory</h3>
       <span class="status">Working prototype</span>
@@ -1664,7 +1790,7 @@
       <p class="needs"><b>To go live:</b> Real system list replacing the assumed stack, with contract/notice terms per vendor; A tested export per system (file in hand, opened, row count sanity-checked); Where exports land (Grivet-owned storage) and who owns the ritual; Exit clause read before renewal, not after.</p>
       <a class="open" href="data-export-exit-inventory/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#139 · Wave 5J — channel specifics</div>
       <h3>Walmart WFS Inbound Planner</h3>
       <span class="status">Working prototype</span>
@@ -1673,7 +1799,7 @@
       <p class="needs"><b>To go live:</b> Walmart Seller Center inbound rules confirmed in-account (prep, labeling, appointment); WFS on-hand + sell-through export per variant (waist×inseam); Target weeks of cover leadership agrees per category; Carton/pack standards for workwear.</p>
       <a class="open" href="walmart-wfs-inbound-planner/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="inventory listings">
       <div class="rank">#140 · Wave 5J — channel specifics</div>
       <h3>Amazon Stranded &amp; Duplicate Inventory Hunter</h3>
       <span class="status">Working prototype</span>
@@ -1682,7 +1808,7 @@
       <p class="needs"><b>To go live:</b> Seller Central exports: stranded, suppressed, aged, and SKU→ASIN mapping (read-only); Removal-order policy: when removal beats storage, who approves; Re-entry path: removal → returns grading (#1) → eBay/outlet/restock; Weekly sweep owner.</p>
       <a class="open" href="amazon-stranded-inventory-hunter/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#141 · Wave 5J — money</div>
       <h3>Marketplace Fee Leakage Finder</h3>
       <span class="status">Working prototype</span>
@@ -1691,7 +1817,7 @@
       <p class="needs"><b>To go live:</b> Settlement/fee reports per channel (Amazon, eBay, Walmart, Shopify) as exports; Grivet&#x27;s own expected fee schedule per channel/category to reconcile against; Dispute windows and evidence shape per marketplace, confirmed in-account; Who files, who approves write-offs under a threshold.</p>
       <a class="open" href="marketplace-fee-leakage-finder/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="listings">
       <div class="rank">#142 · Wave 5J — channel specifics</div>
       <h3>eBay Promoted-Listing ROI Guardrail</h3>
       <span class="status">Working prototype</span>
@@ -1700,7 +1826,7 @@
       <p class="needs"><b>To go live:</b> Promoted-listings report export (impressions, clicks, attributed sales, ad spend); Per-listing margin input from Grivet&#x27;s own cost/fee numbers; Holdout habit: pause a control set before claiming incrementality; Who may change ad rates, and the ceiling leadership sets.</p>
       <a class="open" href="ebay-promoted-listing-roi/index.html">Open system</a>
     </article>
-    <article class="card">
+    <article class="card" data-cats="scanner stores">
       <div class="rank">#143 · Wave 5J — store specifics</div>
       <h3>Foot-Scan Appointment Book (8 Stores)</h3>
       <span class="status">Working prototype</span>
@@ -1863,5 +1989,107 @@
 <footer>
   Prototypes with sample data at Grivet's current scale (~200 employees, 8 locations; older public headcount figures are stale) — not connected to any Grivet system, the GSK kernel slot in System 23 is a designed connection point and not connected, and a Seshat trained on Grivet data waits until after hiring. Nothing here posts, sends, or changes anything outside this browser. Entries save locally on this device only. Built from the December 2026 warehouse study; marketplace thresholds and prep rules should be verified in Seller Central / Seller Hub before operational use.
 </footer>
+
+<script>
+(function(){
+  "use strict";
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var total = cards.length;
+  var search = document.getElementById("sys-search");
+  var countEl = document.getElementById("sys-count");
+  var emptyEl = document.getElementById("sys-empty");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var activeCat = "all";
+
+  // Precompute search text: rank + title + description paragraphs.
+  cards.forEach(function(card){
+    var parts = [];
+    var rank = card.querySelector(".rank");
+    var title = card.querySelector("h3");
+    if (rank) parts.push(rank.textContent);
+    if (title) parts.push(title.textContent);
+    Array.prototype.forEach.call(card.querySelectorAll("p"), function(p){ parts.push(p.textContent); });
+    card._searchText = parts.join(" ").toLowerCase();
+    card._cats = (card.getAttribute("data-cats") || "").split(/\s+/);
+  });
+
+  // Pair each flow header with the grid that follows it.
+  var flows = Array.prototype.slice.call(document.querySelectorAll(".flow")).map(function(flow){
+    var grid = flow.nextElementSibling;
+    while (grid && !grid.classList.contains("grid")) grid = grid.nextElementSibling;
+    return { flow: flow, grid: grid };
+  });
+
+  function apply(){
+    var q = search.value.trim().toLowerCase();
+    var terms = q ? q.split(/\s+/) : [];
+    var shown = 0;
+    cards.forEach(function(card){
+      var okCat = activeCat === "all" || card._cats.indexOf(activeCat) !== -1;
+      var okText = terms.every(function(t){ return card._searchText.indexOf(t) !== -1; });
+      var show = okCat && okText;
+      card.classList.toggle("hidden-by-filter", !show);
+      if (show) shown++;
+    });
+    flows.forEach(function(pair){
+      if (!pair.grid) return;
+      var any = pair.grid.querySelector(".card:not(.hidden-by-filter)");
+      pair.flow.classList.toggle("hidden-by-filter", !any);
+      pair.grid.classList.toggle("hidden-by-filter", !any);
+    });
+    countEl.textContent = "Showing " + shown + " of " + total + " systems" +
+      (activeCat === "all" && !q ? "" : " — filtered");
+    emptyEl.classList.toggle("show", shown === 0);
+    return shown;
+  }
+
+  function setCat(cat){
+    activeCat = cat;
+    chips.forEach(function(chip){
+      chip.setAttribute("aria-pressed", chip.getAttribute("data-cat") === cat ? "true" : "false");
+    });
+    apply();
+  }
+
+  function reset(){
+    search.value = "";
+    setCat("all");
+  }
+
+  search.addEventListener("input", apply);
+  document.getElementById("sys-clear").addEventListener("click", function(){ reset(); search.focus(); });
+  document.getElementById("sys-empty-clear").addEventListener("click", reset);
+  chips.forEach(function(chip){
+    chip.addEventListener("click", function(){ setCat(chip.getAttribute("data-cat")); });
+  });
+
+  // Category doors: filter, then scroll to the first visible system group.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-door]"), function(door){
+    door.addEventListener("click", function(){
+      search.value = "";
+      setCat(door.getAttribute("data-door"));
+      var target = document.querySelector(".flow:not(.hidden-by-filter)") ||
+                   document.getElementById("filterbar");
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  // Scroll reveal — only when motion is welcome and IO exists.
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -6% 0px" });
+    document.querySelectorAll(".door, .feat, .pilot, .flow, .path, .golive").forEach(function(el){
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
+
+  apply();
+})();
+</script>
 </body>
 </html>
