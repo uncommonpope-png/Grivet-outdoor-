@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grivet Outdoors — Walk the 3D Warehouse</title>
+<meta name="description" content="Walk Grivet's warehouse in 3D. Tap any station to see the AI systems that live there, flip systems on and off in-world, every scan to the Scribe. Sample data, real logic.">
+<meta property="og:title" content="Grivet Outdoors — Walk the 3D Warehouse">
+<meta property="og:description" content="Their warehouse, in 3D: receiving, racking, pick, pack, returns, stores dock, eBay desk, Scribe core. Tap a station, flip the systems, watch the floor change. Sample data, real logic.">
+<meta property="og:image" content="https://uncommonpope-png.github.io/Grivet-outdoor-/hero.jpg">
+<meta name="theme-color" content="#0E2A22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%2314342B%27/%3E%3Crect x=%2727%27 y=%2716%27 width=%2710%27 height=%2732%27 fill=%27%23E86A2C%27/%3E%3C/svg%3E">
+<style>
+:root{--pine:#0E2A22;--pine2:#14342B;--sand:#F2B183;--orange:#E86A2C;--ink:#10201a;--paper:#f7f3ec;--good:#2e9e6b;--bad:#d64541}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1f18;color:#fff}
+#scene{position:fixed;inset:0;touch-action:none}
+canvas{display:block}
+.bar{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(180deg,rgba(10,32,25,.92),rgba(10,32,25,.75));backdrop-filter:blur(6px)}
+#topbar{top:0;flex-wrap:wrap}
+#topbar .brand{font-weight:800;color:var(--sand);white-space:nowrap;font-size:15px}
+#topbar nav{display:flex;gap:6px;flex-wrap:wrap}
+#topbar a{color:#fff;text-decoration:none;font-size:13px;padding:6px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;white-space:nowrap}
+#topbar a:active,#topbar a:hover{background:rgba(242,177,131,.25)}
+.badge{background:var(--orange);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.04em}
+#chips{display:none!important;position:fixed;top:52px;left:8px;right:8px;z-index:15;gap:6px;flex-wrap:wrap;pointer-events:none}
+.chip{background:rgba(10,32,25,.82);border:1px solid rgba(242,177,131,.45);border-radius:10px;padding:5px 9px;font-size:12px;line-height:1.25}
+.chip b{display:block;font-size:15px;color:var(--sand)}
+.chip.bad b{color:#ff9d97}.chip.good b{color:#8fe3bb}
+#modeLine{display:none;position:fixed;top:104px;left:8px;z-index:15;background:rgba(10,32,25,.82);border-radius:10px;padding:6px 10px;font-size:12.5px;max-width:min(92vw,560px)}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,32,25,.94);border-top:2px solid rgba(242,177,131,.5);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#dock .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:#1b4234;color:#fff;padding:9px 12px;font-size:13.5px;min-height:42px}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--orange);border-color:var(--orange);font-weight:800}
+button.on{background:var(--good);border-color:var(--good);font-weight:700}
+button.off{opacity:.75}
+#scanBtn{font-weight:800}
+#scanBtn.on{background:var(--good)}#scanBtn.off{background:#5a3a32}
+#toggles{display:none;margin-top:8px;max-height:34vh;overflow:auto}
+#toggles.open{display:block}
+#toggles .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#toggles button{font-size:12px;padding:8px;text-align:left;min-height:40px}
+#toggles button .st{float:right;font-weight:800}
+.panel{position:fixed;z-index:30;right:8px;top:52px;width:min(430px,calc(100vw - 16px));max-height:calc(100dvh - 170px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:16px;display:none}
+.panel.open{display:block}
+.panel h2{margin:0 28px 4px 0;font-size:20px;color:var(--pine2)}
+.panel h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#8a5a33}
+.panel p{font-size:14px;line-height:1.45;margin:6px 0}
+.panel .x{position:absolute;top:8px;right:8px;background:#e8ded0;color:var(--ink);border:none;width:36px;height:36px;border-radius:50%;font-weight:800}
+.sys{border:1px solid #ddd0bd;border-left:5px solid #bbb;border-radius:10px;padding:9px 11px;margin:8px 0;background:#fff}
+.sys.on{border-left-color:var(--good)}.sys.off{border-left-color:var(--bad)}
+.sys b{font-size:14.5px}.sys .st{float:right;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eee}
+.sys.on .st{background:#dff3e8;color:#17603f}.sys.off .st{background:#fbe3e1;color:#8c2b27}
+.sys p{font-size:13px;margin:4px 0}
+.sys .impl{font-size:12.5px;color:#4c4438;background:#faf5ea;border-radius:8px;padding:7px 9px}
+.panel a.btnlink{display:inline-block;margin:4px 6px 4px 0;padding:9px 12px;border-radius:10px;background:var(--pine2);color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.panel a.btnlink.alt{background:#fff;color:var(--pine2);border:1px solid var(--pine2)}
+#tourCard{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:118px;width:min(640px,calc(100vw - 16px));background:rgba(247,243,236,.97);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:none}
+#tourCard.open{display:block}
+#tourCard h2{margin:0 0 4px;font-size:18px;color:var(--pine2)}
+#tourCard p{margin:4px 0 10px;font-size:14.5px;line-height:1.45}
+#tourCard .row{display:flex;gap:6px;align-items:center}
+#tourCard .step{margin-left:auto;font-size:12px;color:#776}
+#walkPad{position:fixed;z-index:18;left:10px;bottom:118px;display:none;grid-template-columns:52px 52px 52px;gap:6px}
+#walkPad.open{display:grid}
+#walkPad button{height:52px;font-size:18px;background:rgba(20,52,43,.85)}
+#race{position:fixed;z-index:16;left:50%;transform:translateX(-50%);top:52px;width:min(680px,calc(100vw - 16px));background:rgba(10,32,25,.88);border:1px solid rgba(242,177,131,.5);border-radius:14px;padding:8px 12px;font-size:12.5px}
+#race .rrow{display:flex;align-items:center;gap:8px;margin:4px 0}
+#race .rlab{width:150px;flex:none;font-weight:700}
+#race .track{flex:1;height:14px;background:rgba(255,255,255,.14);border-radius:7px;overflow:hidden}
+#race .fill{height:100%;width:0%;border-radius:7px;transition:width .3s linear}
+#race .rnum{width:118px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+#race .rhead{display:flex;justify-content:space-between;font-weight:800;color:var(--sand)}
+@media (max-width:640px){#modeLine{display:none}#topbar nav{flex-wrap:nowrap;overflow-x:auto;max-width:100vw}#dock button{padding:8px 9px;font-size:12.5px;min-height:38px}#race{top:96px}#race .rlab{width:104px}#race .rnum{width:92px}#chips{display:none}#modeLine{top:auto;bottom:150px}}
+#hint{position:fixed;z-index:14;right:8px;bottom:118px;background:rgba(10,32,25,.8);border-radius:10px;padding:6px 10px;font-size:12px;max-width:46vw;text-align:right}
+#scribeLog{font-size:13.5px;line-height:1.45}
+#scribeLog .q{font-weight:700;color:var(--pine2);margin-top:10px}
+.chipbtn{background:#fff;color:var(--pine2);border:1px solid #cbb894;margin:3px 3px 3px 0;font-size:12.5px;min-height:38px}
+@media (max-width:640px){#chips{top:88px}#modeLine{top:150px}.panel{top:88px;max-height:calc(100dvh - 220px)}#tourCard{bottom:150px}#race{position:fixed;z-index:16;left:50%;transform:translateX(-50%);top:52px;width:min(680px,calc(100vw - 16px));background:rgba(10,32,25,.88);border:1px solid rgba(242,177,131,.5);border-radius:14px;padding:8px 12px;font-size:12.5px}
+#race .rrow{display:flex;align-items:center;gap:8px;margin:4px 0}
+#race .rlab{width:150px;flex:none;font-weight:700}
+#race .track{flex:1;height:14px;background:rgba(255,255,255,.14);border-radius:7px;overflow:hidden}
+#race .fill{height:100%;width:0%;border-radius:7px;transition:width .3s linear}
+#race .rnum{width:118px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+#race .rhead{display:flex;justify-content:space-between;font-weight:800;color:var(--sand)}
+@media (max-width:640px){#modeLine{display:none}#topbar nav{flex-wrap:nowrap;overflow-x:auto;max-width:100vw}#dock button{padding:8px 9px;font-size:12.5px;min-height:38px}#race{top:96px}#race .rlab{width:104px}#race .rnum{width:92px}#chips{display:none}#modeLine{top:auto;bottom:150px}}
+#hint{display:none}}
+</style>
+</head>
+<body>
+<div id="scene" aria-label="3D mock Grivet warehouse. Drag to orbit, tap a glowing station ring to open its systems."></div>
+
+<header class="bar" id="topbar">
+  <span class="brand">Grivet Outdoors · 3D Warehouse</span><span class="badge">SAMPLE DATA</span>
+  <nav aria-label="Site">
+    <a href="../systems/index.html">142 Systems</a>
+    <a href="../implementation.html">How It Implements</a>
+    <a href="../pitch.html">The Pitch</a>
+    <a href="../creative-space.html">Creative Space</a>
+    <a href="../mock-warehouse/index.html">2D Mock</a>
+    <a href="../index.html">Home</a>
+  </nav>
+</header>
+
+<div id="race" aria-live="polite"></div>
+<div id="chips" aria-live="polite"></div>
+<div id="modeLine">Loading the floor…</div>
+<div id="hint">Drag to orbit · pinch to zoom<br>Tap a glowing ring = station systems</div>
+
+<section class="panel" id="stationPanel" aria-live="polite"></section>
+<section class="panel" id="scribePanel" aria-live="polite"></section>
+
+<div id="tourCard" role="dialog" aria-label="Guided tour">
+  <h2 id="tourTitle"></h2><p id="tourText"></p>
+  <div class="row">
+    <button id="tourPrev" type="button">← Back</button>
+    <button id="tourNext" type="button" class="primary">Next →</button>
+    <button id="tourExit" type="button">Exit tour</button>
+    <span class="step" id="tourStep"></span>
+  </div>
+</div>
+
+<div id="walkPad" aria-label="Walk controls">
+  <span></span><button data-walk="f" type="button" aria-label="Walk forward">▲</button><span></span>
+  <button data-walk="l" type="button" aria-label="Walk left">◀</button>
+  <button data-walk="b" type="button" aria-label="Walk back">▼</button>
+  <button data-walk="r" type="button" aria-label="Walk right">▶</button>
+</div>
+
+<footer id="dock">
+  <div class="row">
+    <button id="tourBtn" type="button" class="primary">▶ Tour</button>
+    <button id="scanBtn" type="button" class="on">Every scan → Scribe: ON</button>
+    <button id="presetToday" type="button">Today</button>
+    <button id="presetAll" type="button">All on</button>
+    <button id="presetPilot" type="button">Pilot</button>
+    <button id="togglesBtn" type="button" aria-expanded="false">Systems</button>
+    <button id="walkBtn" type="button">Walk</button>
+    <button id="scribeBtn" type="button">Scribe</button>
+    <button id="qualityBtn" type="button">Quality: Auto</button>
+  </div>
+  <div id="toggles"><div class="grid" id="toggleGrid"></div>
+    <p style="font-size:12px;margin:8px 2px 2px;opacity:.85">22 systems drive this floor live (seed 222, same engine as the 2D mock). The full catalog is 142 — <a href="../systems/index.html" style="color:var(--sand)">open it</a>. Sample data, real logic. Assumed scanner stack labeled in implementation; your guns stay.</p>
+  </div>
+</footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="assets/catalog.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+'use strict';
+/* Grivet 3D Warehouse — wave 6. SAMPLE/MOCK only. Driven by the same
+   engine as the 2D mock (seed 222). Nothing connected to Grivet. */
+var $=function(id){return document.getElementById(id)};
+var params=new URLSearchParams(location.search);
+var state={systems:{},scanToScribe:true,preset:'ai',result:null,manual:null,tour:-1,walk:false,quality:'auto',fps:0};
+MW_ALL_SYSTEMS.forEach(function(k){state.systems[k]=true});
+if(params.get('preset')==='manual'){MW_ALL_SYSTEMS.forEach(function(k){state.systems[k]=false});state.scanToScribe=false;state.preset='manual'}
+if(params.get('preset')==='pilot'){MW_ALL_SYSTEMS.forEach(function(k){state.systems[k]=(k==='staffAssistant')});state.scanToScribe=true;state.preset='pilot'}
+
+var SYS_META={
+ returnsGrading:{n:'Returns Grading Triage',d:'Grades every returned pair at the bench and does the refund math exact — restocking fee, label, wear — so refunds stop leaking and good pairs go back to stock fast.',i:'Connects: return scan + bench tablet. Replaces: eyeball grading and hand math. Needs: your returns policy confirmed (policy page vs FAQ conflict flagged).'},
+ inventoryDigest:{n:'Inventory Truth Digest',d:'Reads stock exports and finds aging pairs, broken size runs, and where channels are about to oversell the same shoe.',i:'Connects: export watcher first, read-only. Sits beside: your inventory system. Needs: a scheduled export.'},
+ staffAssistant:{n:'Warehouse Staff Assistant',d:'Answers floor questions from your own policies, cited — and says “I don’t know, ask a lead” instead of making things up.',i:'Connects: policy docs you approve. Replaces: waiting on a lead for repeat questions. Needs: your SOPs/policies.'},
+ listingQA:{n:'Listing Pipeline + QA/MAP',d:'Checks every listing before publish — title, size/width taxonomy, MAP floor — so bad listings never go live.',i:'Connects: Shopify + seller centrals, read-only first. Sits beside: your listing flow. Needs: channel access under your accounts.'},
+ fbaPrepQC:{n:'FBA Prep QC',d:'Box-content and label checklists for Amazon FBA cartons; sign-off blocks on a critical fail.',i:'Connects: prep-station scans. Replaces: memory-based prep checks. Needs: your FBA shipment list.'},
+ training:{n:'Onboarding Training Hub',d:'Modules, sign-offs, and a grading calibration quiz so 200 people grade and pick the same way.',i:'Connects: roster + sign-off records. Sits beside: your trainers. Needs: your SOPs and leads.'},
+ pickErrorDigest:{n:'Pick-Error + Account-Health',d:'Digests every pick error by person, station, and channel — repeat errors decline because they are seen daily.',i:'Connects: pick scans to the Scribe. Replaces: learning about errors from customers. Needs: login-bound scans.'},
+ cycleCounts:{n:'Cycle Count & Variance',d:'Blind counts, assignments, accuracy trend — wrong counts found before they become oversells.',i:'Connects: count scans. Sits beside: your stock counts. Needs: bin map (assumed, swap on floor).'},
+ deflection:{n:'Customer Deflection',d:'Sizing answers and delay templates that stop “where is my order / what size” tickets before they start.',i:'Connects: storefront Q&A + order status. Sits beside: your service inbox. Needs: sizing data with evidence guards.'},
+ compliance:{n:'Compliance & Inspection',d:'Incident log, certification tracker, audit export — any critical fail fails the walk, no pencil-whipping.',i:'Connects: inspection checklists. Replaces: paper walks. Needs: your safety requirements.'},
+ receivingQC:{n:'Receiving QC Station',d:'Inbound defects and variances caught at the dock door, before bad stock enters the bins.',i:'Connects: receiving scans + PO list. Replaces: discover-it-later. Needs: vendor PO/ASN data.'},
+ slotting:{n:'Slotting & Putaway Planner',d:'Fast movers live near pack; putaway paths shorten; pick minutes drop.',i:'Connects: pick history + bin map. Sits beside: your layout — you approve moves. Needs: bin locations.'},
+ orderRouting:{n:'Order Routing Simulator',d:'Routes each order to warehouse or store by stock, cutoff, and cost — fewer late and split shipments.',i:'Connects: orders + stock by location. Sits beside: your order flow. Needs: 8-location stock truth.'},
+ packVerifier:{n:'Pack Station Verifier',d:'The gate: scanned size/width checked against the order before the box seals. Wrong pair stopped at pack, not at the customer’s door.',i:'Connects: pack-verify scan on your existing guns. Replaces: spot-checks. Needs: order variant feed.'},
+ transferPlanner:{n:'Store Transfer Planner',d:'Suggests warehouse↔store transfers across all 8 locations before stockouts and oversells.',i:'Connects: stock by location. Sits beside: your transfer habits. Needs: location stock exports.'},
+ seasonality:{n:'Seasonality & Demand Planner',d:'Flags stock risk early — race season, launch days, peak — from your own demand shape.',i:'Connects: order history. Sits beside: your buying. Needs: sales history export.'},
+ markdown:{n:'Markdown Engine',d:'Aging units flagged for markdown with value-at-risk — never below the MAP floor.',i:'Connects: aging + MAP rules. Sits beside: your pricing calls. Needs: brand MAP terms.'},
+ scheduler:{n:'Shift Scheduler',d:'Right people on the right queue, training-gated assignments enforced — no uncertified hands on grading.',i:'Connects: roster + sign-offs. Replaces: whiteboard scheduling. Needs: staff roster.'},
+ kpi:{n:'KPI Dashboard',d:'One honest scoreboard from the Scribe’s record — same numbers leadership and floor both see.',i:'Connects: Scribe event record. Replaces: spreadsheet archaeology. Needs: scan feed on.'},
+ fitIntake:{n:'Fit & Sizing Intake',d:'Turns some returns into size exchanges instead of refunds, with a minimum-evidence guard and a medical boundary.',i:'Connects: returns intake + fit data. Sits beside: store fitting expertise. Needs: fit/return reasons.'},
+ reviewMining:{n:'Review Mining Board',d:'Mines reviews daily for themes — wrong size shipped, refund friction — and routes fixes to listings and floor.',i:'Connects: public reviews + channel feedback. Sits beside: your reputation work. Needs: nothing to start.'},
+ priceMapMonitor:{n:'Price & MAP Monitor',d:'Catches MAP-price listing errors specifically and alerts before a brand notices.',i:'Connects: listings + MAP terms. Sits beside: your pricing. Needs: brand MAP terms.'}
+};
+var STATIONS={
+ receiving:{n:'Receiving Dock',pos:[-46,0,-18],cam:[-30,14,6],look:[-46,2,-18],sys:['receivingQC','inventoryDigest'],
+  d:'Vendor cartons land here. Today every beep ends at the beep. With the layer on, each receiving scan is recorded to the Scribe and defects are caught at the door.'},
+ racking:{n:'Racking & Bins',pos:[-6,0,-22],cam:[16,20,8],look:[-8,3,-22],sys:['slotting','cycleCounts','inventoryDigest'],
+  d:'Size and width runs for the brands Grivet carries (sample boxes). Slotting puts fast movers near pack; cycle counts keep bin truth honest.'},
+ pick:{n:'Pick Floor',pos:[6,0,2],cam:[24,15,22],look:[2,2,0],sys:['pickErrorDigest','staffAssistant','training'],
+  d:'Pickers scan every pair. Login-bound scans mean “who made the error, and when” is a fact, not an argument — and the gate can catch a wrong width at the shelf.'},
+ pack:{n:'Pack Stations — The Gate',pos:[34,0,-8],cam:[22,13,12],look:[36,2,-8],sys:['packVerifier','compliance'],
+  d:'The cheapest moment to stop a wrong pair is before the box seals. Watch the gate ring: green catch, red ship. Flip systems off and red boxes leave the building.'},
+ returns:{n:'Returns Bench',pos:[36,0,18],cam:[22,13,34],look:[38,2,18],sys:['returnsGrading','fitIntake'],
+  d:'Returns are the number-one online complaint. Grading triage does exact refund math and routes good pairs back to stock; the queue stack shrinks when it is on.'},
+ stores:{n:'Stores Dock — 8 Locations',pos:[-8,0,30],cam:[8,16,48],look:[-10,2,30],sys:['transferPlanner','orderRouting'],
+  d:'Eight locations, one stock truth. Transfers and routing stop the warehouse and stores from selling the same last pair twice.'},
+ ebay:{n:'eBay Desk — Buy Side',pos:[44,0,30],cam:[30,12,44],look:[46,2,30],sys:['listingQA','priceMapMonitor','reviewMining'],
+  d:'Grivet already sells strong on eBay. The buy-side scanner adds the other direction: underpriced pairs flagged with margin after fees, relist prepared, one button — a human taps buy. No automated buying, ever.'},
+ fba:{n:'FBA Prep Corner',pos:[46,0,-26],cam:[32,13,-8],look:[47,2,-26],sys:['fbaPrepQC','compliance'],
+  d:'Amazon FBA cartons prepped and QC-checked; sign-off blocks on a critical fail so account health is protected before the truck.'},
+ scribe:{n:'Office Overlook — Scribe Core',pos:[40,7,6],cam:[16,17,26],look:[42,7,4],sys:['kpi','scheduler','seasonality','markdown','deflection'],
+  d:'One master agent leadership conversates with. Every scan flows here as light when recording is on; when it is off, the core goes grey and the Scribe honestly cannot see. A trained-on-Grivet assistant comes only after hiring — your data, your hardware.'}
+};
+/* ================= simulation + UI ================= */
+var HALL={left:-38,right:38,w:68,d:88,h:15};
+var LOCAL={receiving:[-14,-36],racking:[-4,-12],pick:[2,10],pack:[27,2],returns:[27,24],stores:[-14,36],ebay:[12,34],fba:[27,-32],scribe:[8,4]};
+Object.keys(STATIONS).forEach(function(k){STATIONS[k].local=LOCAL[k]});
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function runSim(){
+  var base={seed:222,days:7,ordersPerDay:700,returnsRate:0.18,staffLevel:1,scenario:'standard'};
+  state.manual=runSimulation(Object.assign({},base,{mode:'manual'}));
+  var on=MW_ALL_SYSTEMS.filter(function(k){return state.systems[k]}).length;
+  state.result=runSimulation(Object.assign({},base,{mode:'custom',systems:Object.assign({},state.systems),scanToScribe:state.scanToScribe}));
+  state.systemsOn=on;
+  updateHUD();applySceneState();
+}
+function scoreChips(){
+  var m=state.manual.score,a=state.result.score;
+  var rows=[
+    ['Shipped',fmt(a.ordersShipped)+' / '+fmt(m.ordersShipped),'good'],
+    ['Late',fmt(a.ordersLate)+' / '+fmt(m.ordersLate),a.ordersLate<m.ordersLate?'good':'bad'],
+    ['Errors shipped',fmt(a.errorsShipped)+' / '+fmt(m.errorsShipped),a.errorsShipped<m.errorsShipped?'good':'bad'],
+    ['Oversells',fmt(a.oversells)+' / '+fmt(m.oversells),''],
+    ['Scans recorded',fmt(a.scansRecorded)+' / '+fmt(a.scansTotal),a.scansRecorded?'good':'bad'],
+    ['Gate catches',fmt(a.scanGateCatches),'good'],
+    ['Returns cycle',a.returnsCycleHrsAvg.toFixed(0)+'h / '+m.returnsCycleHrsAvg.toFixed(0)+'h','']
+  ];
+  $('chips').innerHTML=rows.map(function(r){return '<div class="chip '+r[2]+'"><b>'+r[1]+'</b>'+r[0]+' (ours / today)</div>'}).join('');
+}
+function updateHUD(){
+  scoreChips();
+  $('modeLine').innerHTML='<b>Same people. Same building. Our layer on top.</b> Left: their floor today. Right: same floor + '+
+    state.systemsOn+' of 22 systems'+(state.scanToScribe?', every scan → Scribe':'')+'. Sample week, seed 222 — identical orders both sides.';
+  var sb=$('scanBtn');sb.textContent='Scan → Scribe: '+(state.scanToScribe?'ON':'OFF');
+  sb.className=state.scanToScribe?'on':'off';sb.id='scanBtn';
+  document.querySelectorAll('#toggleGrid button').forEach(function(b){
+    var k=b.getAttribute('data-k'),on=state.systems[k];
+    b.className=on?'on':'off';b.querySelector('.st').textContent=on?'ON':'OFF';
+  });
+}
+function buildToggles(){
+  $('toggleGrid').innerHTML=MW_ALL_SYSTEMS.map(function(k){
+    return '<button type="button" data-k="'+k+'">'+SYS_META[k].n+'<span class="st"></span></button>'}).join('');
+  document.querySelectorAll('#toggleGrid button').forEach(function(b){
+    b.addEventListener('click',function(){var k=b.getAttribute('data-k');state.systems[k]=!state.systems[k];state.preset='custom';runSim()});
+  });
+}
+function setPreset(p){
+  state.preset=p;
+  if(p==='manual'){MW_ALL_SYSTEMS.forEach(function(k){state.systems[k]=false});state.scanToScribe=false}
+  if(p==='ai'){MW_ALL_SYSTEMS.forEach(function(k){state.systems[k]=true});state.scanToScribe=true}
+  if(p==='pilot'){MW_ALL_SYSTEMS.forEach(function(k){state.systems[k]=(k==='staffAssistant')});state.scanToScribe=true}
+  runSim();
+}
+$('presetToday').addEventListener('click',function(){setPreset('manual')});
+$('presetAll').addEventListener('click',function(){setPreset('ai')});
+$('presetPilot').addEventListener('click',function(){setPreset('pilot')});
+$('scanBtn').addEventListener('click',function(){state.scanToScribe=!state.scanToScribe;runSim()});
+$('togglesBtn').addEventListener('click',function(){
+  var t=$('toggles'),open=t.classList.toggle('open');
+  $('togglesBtn').setAttribute('aria-expanded',open?'true':'false');
+});
+/* station panel */
+function openStation(key,side){
+  var st=STATIONS[key],p=$('stationPanel');
+  var sysHtml=st.sys.map(function(k){
+    var on=side==='right'&&state.systems[k];
+    return '<div class="sys '+(on?'on':'off')+'"><span class="st">'+(side==='left'?'TODAY — MANUAL':(on?'ON':'OFF'))+'</span><b>'+SYS_META[k].n+'</b><p>'+SYS_META[k].d+'</p><div class="impl"><b>How it implements:</b> '+SYS_META[k].i+'</div></div>';
+  }).join('');
+  p.innerHTML='<button class="x" type="button" aria-label="Close">×</button>'+
+    '<h2>'+st.n+'</h2><p><b>'+(side==='left'?'Their floor today':'Same floor + our layer')+'</b> · Sample data, real logic</p><p>'+st.d+'</p>'+
+    '<h3>Systems that live here</h3>'+sysHtml+
+    '<h3>Go deeper</h3><a class="btnlink" href="../systems/index.html">142-system catalog</a>'+
+    '<a class="btnlink alt" href="../implementation.html">Implementation flow</a>'+
+    '<a class="btnlink alt" href="../pitch.html">The pitch</a>'+
+    '<a class="btnlink alt" href="../creative-space.html">Creative space</a>';
+  p.classList.add('open');$('scribePanel').classList.remove('open');
+  p.querySelector('.x').addEventListener('click',function(){p.classList.remove('open')});
+  flyToStation(key,side);
+}
+/* Scribe Q&A */
+function scribeAnswer(q){
+  var a=state.result.score,m=state.manual.score,blind=!state.scanToScribe||state.systemsOn===0;
+  if(q==='errors'){
+    if(blind)return 'I cannot see scan-level truth right now — recording is off on the right floor, so errors only surface when customers complain. Flip “Every scan → Scribe” on and ask me again. (Sample)';
+    return 'This sample week: '+fmt(a.errorsShipped)+' errors shipped with the layer on, versus '+fmt(m.errorsShipped)+' on today’s floor. The gate caught '+fmt(a.scanGateCatches)+' wrong pairs at scan time. Every catch carries who, where, and when in the scan record. (Sample)';
+  }
+  if(q==='scans'){
+    if(!state.scanToScribe)return 'Scans still beep on the floor — '+fmt(a.scansTotal)+' this sample week — but none are recorded, so I am blind. That is today’s floor. (Sample)';
+    return fmt(a.scansRecorded)+' of '+fmt(a.scansTotal)+' scans recorded to me this sample week. Ask me who picked an order and I answer from the record, with citations. (Sample)';
+  }
+  if(q==='returns')return 'Returns cycle averages '+a.returnsCycleHrsAvg.toFixed(0)+' hours with grading on, versus '+m.returnsCycleHrsAvg.toFixed(0)+' hours today — same returns arriving, faster door-to-refund, exact refund math. (Sample)';
+  if(q==='oversell')return 'Oversells: '+fmt(a.oversells)+' with inventory truth and routing on, versus '+fmt(m.oversells)+' today. Same demand both sides — the difference is one stock truth across 8 locations. (Sample)';
+  if(q==='revenue')return 'I don’t have Grivet’s revenue and I won’t invent it. I report what the floor record shows: orders, errors, scans, queues. Money figures come from Grivet’s own systems after hiring.';
+  return 'Ask me about errors, scans, returns, or oversells — I answer from the sample floor record and say so when I cannot see.';
+}
+function openScribe(){
+  var p=$('scribePanel');
+  p.innerHTML='<button class="x" type="button" aria-label="Close">×</button><h2>Talk to the Master Scribe</h2>'+
+   '<p>One agent leadership conversates with. Scribe collects · Seshat keeps the record · GSK is the designed connection point, <b>not connected</b>. Trained-on-Grivet assistant: after hiring only, your data, your hardware.</p>'+
+   ['errors|How many errors this sample week?','scans|What do the scans say?','returns|What about returns?','oversell|Any oversells?','revenue|What is revenue?']
+   .map(function(s){var x=s.split('|');return '<button type="button" class="chipbtn" data-q="'+x[0]+'">'+x[1]+'</button>'}).join('')+
+   '<div id="scribeLog"></div>'+
+   '<h3>Go deeper</h3><a class="btnlink" href="../systems/index.html">142-system catalog</a><a class="btnlink alt" href="../implementation.html">Implementation</a>';
+  p.classList.add('open');$('stationPanel').classList.remove('open');
+  p.querySelector('.x').addEventListener('click',function(){p.classList.remove('open')});
+  p.querySelectorAll('.chipbtn').forEach(function(b){
+    b.addEventListener('click',function(){
+      var log=$('scribeLog');
+      log.innerHTML+='<div class="q">Owner: '+b.textContent+'</div><p><b>Scribe:</b> '+scribeAnswer(b.getAttribute('data-q'))+'</p>';
+      log.scrollTop=log.scrollHeight;
+    });
+  });
+}
+$('scribeBtn').addEventListener('click',openScribe);
+
+/* ================= 3D scene ================= */
+var scene,camera,renderer,controls,composer=null,bloomPass=null,raycaster=new THREE.Raycaster();
+var halls={},stationHits=[],pulses=[],camTween=null,qualityLevel=2; /*2 high 1 med 0 low*/
+var BRAND_COLORS=[0x33566e,0xb56a41,0x4a7a5e,0x8e443c,0x5d4a6e,0x3d6b62,0x8a7434,0x3c4a56,0xa05a36,0x2f4f63];
+var BRANDS=['HOKA','Brooks','Altra','Saucony','On','New Balance','Merrell','Oboz'];
+function canvasTex(w,h,draw){
+  var c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  var t=new THREE.CanvasTexture(c);t.anisotropy=4;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function signTex(text,sub,bg,fg){
+  return canvasTex(1024,256,function(g,w,h){
+    g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);
+    /* Grivet monkey mark (nominative, pitch to Grivet) */
+    g.save();g.translate(105,h/2);g.fillStyle=fg;
+    g.beginPath();g.arc(-52,-18,26,0,7);g.arc(52,-18,26,0,7);g.fill();
+    g.beginPath();g.arc(0,0,58,0,7);g.fill();
+    g.fillStyle=bg;g.beginPath();g.ellipse(0,16,38,30,0,0,7);g.fill();
+    g.beginPath();g.arc(-20,-14,9,0,7);g.arc(20,-14,9,0,7);g.fill();
+    g.strokeStyle=bg;g.lineWidth=7;g.beginPath();g.arc(0,14,20,0.25,2.9);g.stroke();g.restore();
+    g.fillStyle=fg;g.textAlign='center';var fs=92;g.font='800 '+fs+'px system-ui,sans-serif';while(g.measureText(text).width>w-90&&fs>30){fs-=6;g.font='800 '+fs+'px system-ui,sans-serif'}
+    g.fillText(text,w/2+70,sub?118:152);
+    if(sub){var fs2=52;g.font='600 '+fs2+'px system-ui,sans-serif';while(g.measureText(sub).width>w-90&&fs2>24){fs2-=4;g.font='600 '+fs2+'px system-ui,sans-serif'}g.fillText(sub,w/2+70,196)}
+  });
+}
+function labelSprite(text,scale,color){
+  var tex=canvasTex(512,128,function(g,w,h){
+    g.fillStyle='rgba(10,32,25,0.85)';g.beginPath();g.roundRect(6,18,w-12,h-36,26);g.fill();
+    g.strokeStyle=color||'#F2B183';g.lineWidth=4;g.stroke();
+    g.fillStyle='#fff';g.textAlign='center';g.font='800 46px system-ui,sans-serif';g.fillText(text,w/2,82);
+  });
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+  sp.scale.set(11*(scale||1),2.75*(scale||1),1);return sp;
+}
+var MATS={};
+function mat(color,rough,metal){
+  var k=color+'_'+(rough||0.85)+'_'+(metal||0);
+  if(!MATS[k])MATS[k]=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.85:rough,metalness:metal||0});
+  return MATS[k];
+}
+function box(parent,w,h,d,color,x,y,z,opts){
+  opts=opts||{};
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),opts.mat||mat(color,opts.rough,opts.metal));
+  m.position.set(x,y,z);if(opts.ry)m.rotation.y=opts.ry;if(opts.rz)m.rotation.z=opts.rz;if(opts.rx)m.rotation.x=opts.rx;
+  m.castShadow=opts.cast!==false;m.receiveShadow=true;m.userData.static=!opts.dynamic;parent.add(m);return m;
+}
+function cyl(parent,rt,rb,h,color,x,y,z,opts){
+  opts=opts||{};
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,opts.seg||14),opts.mat||mat(color,opts.rough,opts.metal));
+  m.position.set(x,y,z);if(opts.rz)m.rotation.z=opts.rz;if(opts.rx)m.rotation.x=opts.rx;
+  m.castShadow=opts.cast!==false;m.receiveShadow=true;m.userData.static=!opts.dynamic;parent.add(m);return m;
+}
+function buildWorker(parent,vest,skin,withScanner,ring){
+  var g=new THREE.Group();g.userData.noMerge=true;
+  var legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-0.22,1.05,0);legR.position.set(0.22,1.05,0);
+  box(legL,0.34,1.05,0.38,0x2c3e50,0,-0.52,0);box(legR,0.34,1.05,0.38,0x2c3e50,0,-0.52,0);
+  box(legL,0.36,0.16,0.62,0xe86a2c,0,-1.0,0.1);box(legR,0.36,0.16,0.62,0x1b4f72,0,-1.0,0.1);
+  g.add(legL,legR);
+  box(g,0.95,1.15,0.55,vest,0,1.65,0,{rough:0.7});
+  box(g,0.97,0.16,0.57,0xf7dc6f,0,1.55,0,{rough:0.5});
+  var head=new THREE.Mesh(new THREE.SphereGeometry(0.34,18,14),mat(skin,0.65));
+  head.position.y=2.55;head.castShadow=true;g.add(head);
+  cyl(g,0.37,0.39,0.2,0x14342b,0,2.82,0);box(g,0.5,0.07,0.42,0x14342b,0,2.74,0.42);
+  var armL=new THREE.Group(),armR=new THREE.Group();
+  armL.position.set(-0.58,2.1,0);armR.position.set(0.58,2.1,0);
+  box(armL,0.28,1.0,0.3,vest,0,-0.45,0);box(armR,0.28,1.0,0.3,vest,0,-0.45,0);
+  g.add(armL,armR);
+  var beam=null,flash=null;
+  if(withScanner){
+    armR.rotation.x=-1.05;
+    var gun=new THREE.Group();gun.position.set(0,-0.95,0.12);armR.add(gun);
+    box(gun,0.2,0.24,0.62,0x1a1a1a,0,0.1,0.1,{rough:0.4});
+    box(gun,0.17,0.5,0.2,0x222222,0,-0.22,-0.12,{rx:0.35,rough:0.4});
+    var scr=box(gun,0.16,0.2,0.03,0x0b2a1e,0,0.24,-0.16,{cast:false});
+    scr.material=new THREE.MeshStandardMaterial({color:0x0b2a1e,emissive:0x2e9e6b,emissiveIntensity:1.6});
+    box(gun,0.12,0.1,0.06,0xe86a2c,0,0.16,0.42,{cast:false});
+    var beamMat=new THREE.MeshBasicMaterial({color:0xff2a1e,transparent:true,opacity:0.75});
+    beam=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,3.4,6),beamMat);
+    beam.rotation.x=Math.PI/2;beam.position.set(0,0.1,2.1);beam.visible=false;gun.add(beam);
+    flash=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(128,128,function(c2){var gr=c2.createRadialGradient(64,64,2,64,64,62);gr.addColorStop(0,'rgba(255,80,60,1)');gr.addColorStop(1,'rgba(255,80,60,0)');c2.fillStyle=gr;c2.fillRect(0,0,128,128)}),transparent:true,depthWrite:false}));
+    flash.scale.set(1.4,1.4,1);flash.position.set(0,0.1,3.8);flash.visible=false;gun.add(flash);
+  }
+  if(ring){
+    armL.rotation.x=-0.9;
+    var rg=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.07,8,18),mat(0x1a1a1a,0.4));
+    rg.position.set(0,-0.95,0.15);rg.rotation.x=1.2;armL.add(rg);
+    box(armL,0.3,0.14,0.34,0x222222,0,-0.8,0.18,{rough:0.4});
+  }
+  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,beam:beam,flash:flash,phase:Math.random()*6.28};
+  parent.add(g);return g;
+}
+function buildHall(side){
+  var isRight=side==='right';
+  var g=new THREE.Group();g.position.x=HALL[side];scene.add(g);
+  var H={group:g,side:side,workers:[],movers:[],queuePiles:{}};
+  var W=HALL.w,D=HALL.d,Hh=HALL.h;
+  /* floor with markings */
+  var floorTex=canvasTex(1024,1024,function(c2,w,h){
+    c2.fillStyle=isRight?'#7e8880':'#747a72';c2.fillRect(0,0,w,h);
+    for(var i=0;i<2600;i++){c2.fillStyle='rgba(0,0,0,'+(Math.random()*0.08)+')';c2.fillRect(Math.random()*w,Math.random()*h,3,3)}
+    c2.strokeStyle='rgba(60,60,60,.55)';c2.lineWidth=3;
+    for(var x=0;x<=w;x+=128){c2.beginPath();c2.moveTo(x,0);c2.lineTo(x,h);c2.stroke();c2.beginPath();c2.moveTo(0,x);c2.lineTo(w,x);c2.stroke()}
+    c2.strokeStyle='#e8b93c';c2.lineWidth=12;c2.strokeRect(40,40,w-80,h-80);
+    c2.strokeStyle='rgba(232,185,60,.8)';c2.lineWidth=8;
+    c2.beginPath();c2.moveTo(40,h*0.62);c2.lineTo(w-40,h*0.62);c2.stroke();
+    c2.beginPath();c2.moveTo(w*0.72,40);c2.lineTo(w*0.72,h-40);c2.stroke();
+  });
+  floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(2,2);
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:floorTex,roughness:0.92}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;g.add(floor);
+  /* walls: low solid + window strip + top band; open roof with trusses */
+  var wallC=isRight?0xd8d2c4:0xcac4b4;
+  function wall(wd,x,z,ry,low){
+    var grp=new THREE.Group();grp.position.set(x,0,z);grp.rotation.y=ry;g.add(grp);
+    box(grp,wd,low?3.2:7,0.5,wallC,0,low?1.6:3.5,0,{cast:false});
+    var win=new THREE.Mesh(new THREE.BoxGeometry(wd,3.4,0.18),
+      new THREE.MeshStandardMaterial({color:0x9fc6d8,roughness:0.15,metalness:0.4,transparent:true,opacity:0.5}));
+    win.position.y=8.8;if(!low)grp.add(win);
+    if(!low)box(grp,wd,4.4,0.5,0x14342b,0,12.8,0,{cast:false});
+    for(var i=-wd/2+4;i<wd/2;i+=8)box(grp,0.55,low?3.2:Hh,0.55,0x5d6d7e,i,low?1.6:Hh/2,0.35,{metal:0.5,rough:0.45});
+    return grp;
+  }
+  wall(W,0,-D/2,0);wall(W,0,D/2,Math.PI,true);wall(D,-W/2,0,Math.PI/2,true);wall(D,W/2,0,-Math.PI/2,true);
+  for(var tz=-D/2+8;tz<D/2;tz+=16){
+    box(g,W,0.34,0.34,0x707b7c,0,Hh-0.4,tz,{metal:0.6,rough:0.4,cast:false});
+    box(g,W,0.28,0.28,0x95a5a6,0,Hh-1.7,tz,{metal:0.6,rough:0.4,cast:false});
+    for(var tx=-W/2+5;tx<W/2;tx+=8.5)box(g,0.22,1.4,0.22,0x95a5a6,tx,Hh-1.05,tz,{cast:false});
+    /* high-bay lights */
+    for(var lx=-W/2+9;lx<W/2;lx+=17){
+      cyl(g,0.85,1.05,0.55,0x2c3e50,lx,Hh-2.3,tz,{metal:0.5,rough:0.35});
+      var bulb=new THREE.Mesh(new THREE.CircleGeometry(0.8,18),
+        new THREE.MeshBasicMaterial({color:isRight?0xfff2d8:0xe8e4d2}));
+      bulb.rotation.x=Math.PI/2;bulb.position.set(lx,Hh-2.6,tz);g.add(bulb);
+    }
+  }
+  /* signage */
+  var sign=new THREE.Mesh(new THREE.PlaneGeometry(38,9.5),
+    new THREE.MeshBasicMaterial({map:signTex('GRIVET OUTDOORS',isRight?'SAME FLOOR + OUR LAYER':'THEIR FLOOR TODAY','#0E2A22','#F2B183')}));
+  sign.position.set(0,10.6,-D/2+0.6);g.add(sign);
+  var sign2=new THREE.Mesh(new THREE.PlaneGeometry(30,7.5),
+    new THREE.MeshBasicMaterial({map:signTex(isRight?'EVERY SCAN → SCRIBE':'SAMPLE MOCK WAREHOUSE',isRight?'142 SYSTEMS · ONE AGENT':'NO AI SYSTEMS TODAY','#14342B','#FFFFFF')}));
+  sign2.position.set(0,10.6,D/2-0.6);sign2.rotation.y=Math.PI;g.add(sign2);
+  /* dock doors back (receiving) + front (stores/ship) */
+  function dockDoor(x,z,ry,label){
+    var grp=new THREE.Group();grp.position.set(x,0,z);grp.rotation.y=ry;g.add(grp);
+    box(grp,7.5,7,0.4,0x808b96,0,3.5,0,{metal:0.55,rough:0.4});
+    for(var i=0;i<6;i++)box(grp,7.5,0.18,0.46,0x616a72,0,0.8+i*1.15,0,{cast:false});
+    box(grp,7.9,0.5,1.6,0x2c3e50,0,0.25,0.8);
+    var sp=labelSprite(label,0.72);sp.position.set(0,8.2,1.2);grp.add(sp);
+    return grp;
+  }
+  dockDoor(-22,-D/2+0.4,0,'RECEIVING 1');dockDoor(-12,-D/2+0.4,0,'RECEIVING 2');dockDoor(-2,-D/2+0.4,0,'RECEIVING 3');
+  dockDoor(-20,D/2-0.4,Math.PI,'STORES');dockDoor(-9,D/2-0.4,Math.PI,'SHIP');dockDoor(2,D/2-0.4,Math.PI,'SHIP 2');
+  /* racking + shoeboxes (instanced) */
+  var rowX=[-26,-15.5,-5,5.5,16],rackZ0=-27,rackZ1=3,levels=[1.1,3.1,5.1,7.1];
+  var uprightGeo=new THREE.BoxGeometry(0.32,8.6,0.32);
+  var beamGeo=new THREE.BoxGeometry(0.24,0.34,rackZ1-rackZ0);
+  var upCount=rowX.length*2*9,beamCount=rowX.length*2*levels.length;
+  var ups=new THREE.InstancedMesh(uprightGeo,mat(0x1b4f72,0.45,0.55),upCount);
+  var beams=new THREE.InstancedMesh(beamGeo,mat(0xe86a2c,0.5,0.4),beamCount);
+  var dummy=new THREE.Object3D(),ui=0,bi=0;
+  rowX.forEach(function(rx){
+    [-1.7,1.7].forEach(function(off){
+      for(var i=0;i<9;i++){dummy.position.set(rx+off,4.3,rackZ0+i*(rackZ1-rackZ0)/8);dummy.rotation.set(0,0,0);dummy.updateMatrix();ups.setMatrixAt(ui++,dummy.matrix)}
+      levels.forEach(function(ly){dummy.position.set(rx+off,ly,(rackZ0+rackZ1)/2);dummy.updateMatrix();beams.setMatrixAt(bi++,dummy.matrix)});
+    });
+  });
+  ups.castShadow=beams.castShadow=true;g.add(ups,beams);
+  var boxCount=0,boxPos=[];
+  rowX.forEach(function(rx){levels.forEach(function(ly){
+    for(var z=rackZ0+1.2;z<rackZ1-0.8;z+=1.55){if(Math.random()<0.88){boxPos.push([rx+(Math.random()-0.5)*1.6,ly+0.62,z]);boxCount++}}
+  })});
+  var shoeGeo=new THREE.BoxGeometry(1.35,1.05,2.5);
+  var shoes=new THREE.InstancedMesh(shoeGeo,new THREE.MeshStandardMaterial({roughness:0.8}),boxCount);
+  var labelGeo=new THREE.PlaneGeometry(1.05,0.62);
+  var sizes=['8','8.5','9','9.5','10','10.5','11','12','13','W 7','W 8','W 9'];
+  var labelMeshes=sizes.slice(0,6).map(function(sz){
+    var tex=canvasTex(256,152,function(c2,w,h){
+      c2.fillStyle='#f7f3ec';c2.fillRect(0,0,w,h);c2.fillStyle='#10201a';c2.textAlign='center';
+      c2.font='800 64px system-ui';c2.fillText(sz,w/2,72);
+      c2.font='700 30px system-ui';c2.fillStyle='#8a5a33';c2.fillText('M / WIDE',w/2,122);
+    });
+    var im=new THREE.InstancedMesh(labelGeo,new THREE.MeshBasicMaterial({map:tex}),Math.ceil(boxCount/6)+2);
+    im.count=0;g.add(im);return im;
+  });
+  var col=new THREE.Color();
+  boxPos.forEach(function(p,i){
+    dummy.position.set(p[0],p[1],p[2]);dummy.rotation.set(0,0,0);dummy.updateMatrix();
+    shoes.setMatrixAt(i,dummy.matrix);
+    col.setHex(BRAND_COLORS[i%BRAND_COLORS.length]);shoes.setColorAt(i,col);
+    var lm=labelMeshes[i%6];
+    dummy.position.set(p[0],p[1],p[2]+1.26);dummy.updateMatrix();
+    lm.setMatrixAt(lm.count++,dummy.matrix);
+  });
+  shoes.castShadow=true;g.add(shoes);
+  /* aisle end signs with brands */
+  rowX.forEach(function(rx,i){
+    var sp=labelSprite(BRANDS[i%BRANDS.length].toUpperCase()+' · AISLE '+(i+1),0.8);
+    sp.position.set(rx,9.6,rackZ1+1.6);g.add(sp);
+  });
+  /* pack benches + conveyor */
+  H.packBenches=[];
+  for(var pb=0;pb<4;pb++){
+    var pz=-8+pb*6.5,bench=new THREE.Group();bench.position.set(27,0,pz);g.add(bench);
+    box(bench,5.5,0.28,2.6,0x8d6e63,0,2.15,0);box(bench,5.5,1.9,2.3,0x5d6d7e,0,1.05,0);
+    box(bench,1.7,1.15,0.12,0x1a1a1a,-1.6,3.15,-0.7,{rx:-0.12});
+    var mon=box(bench,1.55,1.0,0.05,0x0b2a1e,-1.6,3.15,-0.63,{rx:-0.12,cast:false});
+    mon.material=new THREE.MeshStandardMaterial({color:0x0b2a1e,emissive:isRight?0x1e7a52:0x3a4a42,emissiveIntensity:1.2});
+    box(bench,1.35,1.05,2.5,BRAND_COLORS[pb%10],0.9,2.85,0);
+    box(bench,1.9,1.3,1.9,0xb08968,2.1,2.95,0.2);
+    H.packBenches.push(bench);
+  }
+  var conv=new THREE.Group();conv.position.set(20.5,0,2);g.add(conv);
+  box(conv,2.2,0.35,34,0x2c3e50,0,2.0,0,{metal:0.5,rough:0.4});
+  box(conv,1.9,0.12,34,0x1a1a1a,0,2.22,0);
+  for(var cl=-16;cl<=16;cl+=4){box(conv,0.25,2.0,0.25,0x5d6d7e,-0.95,1.0,cl);box(conv,0.25,2.0,0.25,0x5d6d7e,0.95,1.0,cl)}
+  H.conveyorBoxes=[];
+  for(var cb=0;cb<9;cb++){
+    var cbm=box(conv,1.35,1.05,2.3,BRAND_COLORS[cb%10],0,2.85,-16+cb*4,{dynamic:true});
+    H.conveyorBoxes.push(cbm);
+  }
+  /* returns bench + queue pile */
+  var rb=new THREE.Group();rb.position.set(27,0,24);g.add(rb);
+  box(rb,6,0.28,3,0x8d6e63,0,2.15,0);box(rb,6,1.9,2.6,0x5d6d7e,0,1.05,0);
+  box(rb,1.7,1.15,0.12,0x1a1a1a,1.8,3.15,-0.8,{rx:-0.12});
+  var rsp=labelSprite('RETURNS',0.85);rsp.position.set(0,6.4,0);rb.add(rsp);
+  H.queuePiles.returns=makePile(g,20,30,26,isRight?0x2e9e6b:0xc0392b);
+  H.queuePiles.receiving=makePile(g,-14,-30,34,0xb08968);
+  H.queuePiles.ship=makePile(g,-4,34,20,0x1b4f72);
+  /* office mezzanine + desks (eBay desk) */
+  var mez=new THREE.Group();mez.position.set(24,0,36);g.add(mez);
+  box(mez,17,0.5,13,0x707b7c,0,6.2,0,{metal:0.4,rough:0.5});
+  for(var mp=-7;mp<=7;mp+=3.5)box(mez,0.45,6.2,0.45,0x5d6d7e,mp,3.1,-6);
+  box(mez,17,1.0,0.18,0xf2b183,0,7.0,-6.4,{cast:false});
+  for(var dk=0;dk<3;dk++){
+    box(mez,4.4,0.24,2.0,0x8d6e63,-5+dk*5.2,7.35,2.5);
+    box(mez,1.8,1.2,0.12,0x1a1a1a,-5+dk*5.2,8.35,3.1,{rx:-0.1});
+    var dm=box(mez,1.65,1.05,0.05,0x0b2a1e,-5+dk*5.2,8.35,3.02,{rx:-0.1,cast:false});
+    dm.material=new THREE.MeshStandardMaterial({color:0x0b2a1e,emissive:isRight?0x2563eb:0x3a4a42,emissiveIntensity:1.1});
+  }
+  var osp=labelSprite(isRight?'OFFICE · SCRIBE':'OFFICE',0.85);osp.position.set(0,11.4,0);mez.add(osp);
+  var esp=labelSprite('eBAY DESK',0.75);esp.position.set(12,5.6,34);g.add(esp);
+  box(g,5,0.24,2.2,0x8d6e63,12,2.1,34);box(g,5,1.9,2.0,0x5d6d7e,12,1.0,34);
+  box(g,1.35,1.05,2.5,0x2e9e6b,10.8,2.78,34);box(g,1.35,1.05,2.5,0xe86a2c,12.6,2.78,34);
+  /* FBA corner */
+  var fsp=labelSprite('FBA PREP',0.8);fsp.position.set(27,6.2,-32);g.add(fsp);
+  box(g,6,0.28,3,0x8d6e63,27,2.15,-32);box(g,6,1.9,2.6,0x5d6d7e,27,1.05,-32);
+  for(var fp=0;fp<4;fp++)box(g,2.1,1.7,2.1,0xb08968,21.5+fp*0.2,0.85+fp*0.02,-27+fp*2.6);
+  /* named stores (verified locations; Bink's/Cumberland per prior research) */
+  ['COOPER YOUNG','EAST MEMPHIS','GERMANTOWN','OLIVE BRANCH','OUTLET','BINK’S','CUMBERLAND TRANSIT'].forEach(function(nm,i){
+    var sp=labelSprite(nm,0.62,'#7fe3b0');sp.position.set(-27+i*7.4,6.8,40.5);g.add(sp);
+  });
+  /* zone signs */
+  [['RECEIVING',-14,-36],['PICK FLOOR',2,12],['PACK',27,-13],['STORES DOCK',-14,32]].forEach(function(z){
+    var sp=labelSprite(z[0],0.9);sp.position.set(z[1],8.6,z[2]);g.add(sp);
+  });
+  /* carts + totes + pallets */
+  for(var ct=0;ct<5;ct++){
+    var cart=new THREE.Group();cart.position.set(-20+ct*9,0,14+(ct%2)*4);cart.rotation.y=ct*0.7;g.add(cart);
+    box(cart,2.6,0.18,1.7,0x95a5a6,0,0.65,0,{metal:0.6,rough:0.35});
+    box(cart,2.2,0.9,1.4,0x2471a3,0,1.2,0);box(cart,1.35,1.05,2.2,BRAND_COLORS[ct%10],0,2.2,0);
+    [[-1.1,-0.7],[1.1,-0.7],[-1.1,0.7],[1.1,0.7]].forEach(function(wp){cyl(cart,0.3,0.3,0.18,0x1a1a1a,wp[0],0.3,wp[1],{rz:Math.PI/2})});
+    cyl(cart,0.06,0.06,1.7,0x95a5a6,-1.45,1.4,0,{rx:Math.PI/2,metal:0.6});
+  }
+  for(var pl=0;pl<7;pl++){
+    var px=-28+(pl%4)*7,pz2=24+Math.floor(pl/4)*7;
+    box(g,3.4,0.35,3.4,0xa67c52,px,0.2,pz2);
+    for(var lv=0;lv<3;lv++)box(g,1.35,1.05,2.5,BRAND_COLORS[(pl+lv)%10],px-0.8+(lv%2)*1.6,0.95+lv*1.1,pz2);
+  }
+  /* forklift */
+  var fk=new THREE.Group();fk.userData.noMerge=true;g.add(fk);
+  box(fk,2.2,1.6,3.6,0xf39c12,0,1.35,0,{rough:0.45});
+  box(fk,2.0,1.9,1.9,0x2c3e50,0,3.1,-0.5);
+  box(fk,0.28,5.6,0.28,0x2c3e50,-0.85,2.9,1.95,{metal:0.5});box(fk,0.28,5.6,0.28,0x2c3e50,0.85,2.9,1.95,{metal:0.5});
+  box(fk,0.32,0.12,2.6,0x95a5a6,-0.6,0.35,3.2,{metal:0.6});box(fk,0.32,0.12,2.6,0x95a5a6,0.6,0.35,3.2,{metal:0.6});
+  box(fk,3.2,0.3,3.2,0xa67c52,0,0.62,3.4);
+  box(fk,1.35,1.05,2.5,0x1b4f72,-0.75,1.3,3.4);box(fk,1.35,1.05,2.5,0xe86a2c,0.75,1.3,3.4);
+  [[-1.05,1.25],[1.05,1.25],[-1.05,-1.35],[1.05,-1.35]].forEach(function(wp){cyl(fk,0.55,0.55,0.4,0x1a1a1a,wp[0],0.55,wp[1],{rz:Math.PI/2})});
+  var beacon=cyl(fk,0.22,0.28,0.4,0xff7f2a,0,4.35,-0.5,{cast:false});
+  beacon.material=new THREE.MeshStandardMaterial({color:0xff7f2a,emissive:0xff6a00,emissiveIntensity:2});
+  H.forklift=fk;
+  /* workers */
+  var skins=[0x8d5524,0xc68642,0xe0ac69,0xf1c27d,0x6b4423];
+  var vests=[0xe86a2c,0xf7dc6f,0x2e9e6b,0x2471a3];
+  function addWorker(x,z,ry,role,path){
+    var w=buildWorker(g,vests[H.workers.length%4],skins[H.workers.length%5],true,H.workers.length%3===0);
+    w.position.set(x,0,z);w.rotation.y=ry;
+    w.userData.role=role;w.userData.path=path||null;w.userData.home=[x,z,ry];
+    H.workers.push(w);return w;
+  }
+  addWorker(-18,-31,0.4,'receive');addWorker(-9,-30,-0.5,'receive');
+  rowX.forEach(function(rx,i){
+    addWorker(rx+3.4,-16+i*3,Math.PI,'pick',[[-24,-20],[24,-20],[24,8],[-24,8]]);
+  });
+  for(var pw=0;pw<4;pw++)addWorker(24.2,-8+pw*6.5,Math.PI/2,'pack');
+  addWorker(24,24,Math.PI/2,'returns');addWorker(24,-32,Math.PI/2,'fba');
+  addWorker(-14,31,0,'stores');addWorker(12,31.8,0,'ebay');
+  addWorker(0,16,2.6,'pick',[[-24,14],[18,14],[18,-24],[-24,-24]]);
+  /* gate ring at pack + error/ship exit boxes */
+  var gate=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.16,10,40),
+    new THREE.MeshBasicMaterial({color:0x2e9e6b,transparent:true,opacity:0.9}));
+  gate.rotation.x=Math.PI/2;gate.position.set(27,4.6,2);g.add(gate);H.gate=gate;
+  H.exitBoxes=[];
+  for(var eb=0;eb<7;eb++){
+    var ebm=box(g,1.35,1.05,2.5,0xc0392b,-9,0.85,38+eb*0.1,{dynamic:true});
+    ebm.visible=false;H.exitBoxes.push(ebm);
+  }
+  /* station nodes */
+  H.nodes={};
+  Object.keys(STATIONS).forEach(function(key){
+    var lp=STATIONS[key].local;
+    var node=new THREE.Group();node.userData.noMerge=true;node.position.set(lp[0],key==='scribe'?13.5:5.4,lp[1]);g.add(node);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,0.13,10,36),
+      new THREE.MeshBasicMaterial({color:isRight?0xf2b183:0x9aa39d,transparent:true,opacity:isRight?0.95:0.55}));
+    ring.rotation.x=Math.PI/2;node.add(ring);
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(1.25,28),
+      new THREE.MeshBasicMaterial({color:isRight?0xe86a2c:0x707b7c,transparent:true,opacity:isRight?0.5:0.3,side:THREE.DoubleSide}));
+    disc.rotation.x=-Math.PI/2;node.add(disc);
+    var hit=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,7,10),
+      new THREE.MeshBasicMaterial({visible:false}));
+    hit.position.y=-1.5;hit.userData.station=key;hit.userData.side=side;node.add(hit);
+    stationHits.push(hit);H.nodes[key]={node:node,ring:ring};
+  });
+  if(isRight){
+    /* Scribe core */
+    var core=new THREE.Group();core.userData.noMerge=true;core.position.set(8,13.5,4);g.add(core);
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(1.7,28,22),
+      new THREE.MeshStandardMaterial({color:0x14342b,emissive:0x2e9e6b,emissiveIntensity:1.5,roughness:0.25}));
+    core.add(orb);
+    var rings=[];
+    for(var ri=0;ri<3;ri++){
+      var rr=new THREE.Mesh(new THREE.TorusGeometry(2.7+ri*0.55,0.09,8,48),
+        new THREE.MeshBasicMaterial({color:ri===1?0xf2b183:0x2e9e6b,transparent:true,opacity:0.9}));
+      rr.rotation.set(ri*1.05,ri*0.7,0);core.add(rr);rings.push(rr);
+    }
+    var coreLight=new THREE.PointLight(0x7fe3b0,900,85,1.9);core.add(coreLight);
+    var csp=labelSprite('SCRIBE CORE',0.95,'#2e9e6b');csp.position.y=3.6;core.add(csp);
+    H.core={group:core,orb:orb,rings:rings,light:coreLight};
+    /* Scribe token walking the floor */
+    var tok=new THREE.Group();tok.userData.noMerge=true;g.add(tok);
+    var tbody=new THREE.Mesh(new THREE.CapsuleGeometry(0.55,1.1,6,14),
+      new THREE.MeshStandardMaterial({color:0x14342b,emissive:0x2e9e6b,emissiveIntensity:0.9,roughness:0.3}));
+    tbody.position.y=1.6;tok.add(tbody);
+    var thead=new THREE.Mesh(new THREE.SphereGeometry(0.42,18,14),
+      new THREE.MeshStandardMaterial({color:0xf2b183,emissive:0xe86a2c,emissiveIntensity:0.7}));
+    thead.position.y=3.0;tok.add(thead);
+    var tring=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.1,8,32),new THREE.MeshBasicMaterial({color:0x2e9e6b}));
+    tring.rotation.x=Math.PI/2;tring.position.y=0.25;tok.add(tring);
+    H.token=tok;
+  }else{
+    /* paper board: today’s record */
+    var board=new THREE.Group();board.position.set(8,0,4);g.add(board);
+    box(board,7,4.6,0.3,0xf7f3ec,0,3.6,0);
+    for(var sn=0;sn<14;sn++)box(board,0.85,0.85,0.06,[0xf7dc6f,0xf5b7b1,0xaed6f1][sn%3],
+      -2.8+(sn%5)*1.4,2.3+Math.floor(sn/5)*1.35,0.22,{cast:false});
+    box(board,0.3,2.4,0.3,0x5d6d7e,-3,1.2,0);box(board,0.3,2.4,0.3,0x5d6d7e,3,1.2,0);
+    var bsp=labelSprite('PAPER + MEMORY',0.8,'#9aa39d');bsp.position.y=7.2;board.add(bsp);
+  }
+  halls[side]=H;return H;
+}
+function makePile(parent,x,z,max,color){
+  var grp=new THREE.Group();grp.userData.noMerge=true;grp.position.set(x,0,z);parent.add(grp);
+  var items=[];
+  for(var i=0;i<max;i++){
+    var layer=Math.floor(i/8),slot=i%8;
+    var m=box(grp,1.5,1.1,2.4,i%4===0?color:BRAND_COLORS[i%10],
+      (slot%4-1.5)*1.7,0.6+layer*1.15,Math.floor(slot/4)*2.7-1.35,{ry:(i%3-1)*0.09});
+    items.push(m);
+  }
+  grp.userData.items=items;return grp;
+}
+function setPile(grp,frac){
+  var n=Math.round(grp.userData.items.length*Math.max(0.06,Math.min(1,frac)));
+  grp.userData.items.forEach(function(m,i){m.visible=i<n});
+}
+
+/* ================= init + animation ================= */
+var clock,raceT=0,RACE_LEN=90,scanClock=0,pulseClock=0;
+function initScene(){
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x5f8296);
+  scene.fog=new THREE.Fog(0x5f8296,270,560);
+  camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,0.1,600);
+  camera.position.set(0,46,98);if(innerWidth/innerHeight<1){camera.position.set(0,64,132);camera.fov=58;camera.updateProjectionMatrix()}
+  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.9;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  $('scene').appendChild(renderer.domElement);
+  if(THREE.RoomEnvironment){
+    var pm=new THREE.PMREMGenerator(renderer);
+    scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.5;
+  }
+  scene.add(new THREE.HemisphereLight(0xdfeaf2,0x4a4238,0.5));
+  var sun=new THREE.DirectionalLight(0xfff1d6,1.85);
+  sun.position.set(70,95,55);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-115;sun.shadow.camera.right=115;
+  sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;
+  sun.shadow.camera.far=280;sun.shadow.bias=-0.0006;
+  scene.add(sun);scene.userData.sun=sun;
+  var fill=new THREE.DirectionalLight(0xbcd6e8,0.55);fill.position.set(-80,50,-60);scene.add(fill);
+  /* ground apron + center spine */
+  var apron=new THREE.Mesh(new THREE.PlaneGeometry(340,240),mat(0x6f7a72,1));
+  apron.rotation.x=-Math.PI/2;apron.position.y=-0.06;apron.receiveShadow=true;scene.add(apron);
+  var spine=new THREE.Group();scene.add(spine);
+  box(spine,3.2,16,92,0x14342b,0,8,0);
+  var spineSign=new THREE.Mesh(new THREE.PlaneGeometry(31,7.8),
+    new THREE.MeshBasicMaterial({map:signTex('SAME ORDERS','SAME PEOPLE · SAME BUILDING · OUR LAYER ON TOP','#0E2A22','#F2B183')}));
+  spineSign.position.set(0,20.5,0);scene.add(spineSign);
+  var vs=labelSprite('VS',1.1,'#E86A2C');vs.position.set(0,12.5,44);scene.add(vs);
+  
+function mergeStatic(root){
+  if(!THREE.BufferGeometryUtils)return;
+  root.updateMatrixWorld(true);
+  var inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
+  var groups={},remove=[];
+  root.traverse(function(o){
+    if(o.userData&&o.userData.noMerge)o.userData._skip=true;
+  });
+  function walk(o,skip){
+    var s=skip||(o.userData&&o.userData.noMerge);
+    if(!s&&o.isMesh&&o.userData.static&&!o.isInstancedMesh){
+      var key=o.material.uuid+'|'+(o.castShadow?'1':'0');
+      if(!groups[key])groups[key]={mat:o.material,cast:o.castShadow,geos:[]};
+      var geo=o.geometry.clone();
+      var m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+      geo.applyMatrix4(m);
+      groups[key].geos.push(geo);remove.push(o);
+    }
+    (o.children||[]).slice().forEach(function(c){walk(c,s)});
+  }
+  walk(root,false);
+  remove.forEach(function(o){o.parent.remove(o)});
+  Object.keys(groups).forEach(function(k){
+    var gr=groups[k];if(!gr.geos.length)return;
+    try{
+      var merged=THREE.BufferGeometryUtils.mergeGeometries(gr.geos,false);
+      if(!merged)return;
+      var mesh=new THREE.Mesh(merged,gr.mat);
+      mesh.castShadow=gr.cast;mesh.receiveShadow=true;root.add(mesh);
+    }catch(e){}
+  });
+}
+buildHall('left');buildHall('right');mergeStatic(halls.left.group);mergeStatic(halls.right.group);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.target.set(0,4,0);controls.enableDamping=true;controls.dampingFactor=0.06;
+  controls.maxPolarAngle=Math.PI*0.495;controls.minDistance=6;controls.maxDistance=240;
+  /* bloom (quality-gated) */
+  try{
+    composer=new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene,camera));
+    bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.34,0.65,0.86);
+    composer.addPass(bloomPass);
+    composer.addPass(new THREE.OutputPass());
+  }catch(e){composer=null}
+  clock=new THREE.Clock();
+  addEventListener('resize',function(){
+    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+    if(composer)composer.setSize(innerWidth,innerHeight);
+  });
+  setQuality(state.quality==='auto'?(innerWidth<760?1:2):state.quality);
+}
+function setQuality(q){
+  qualityLevel=q;
+  var dpr=q===2?Math.min(devicePixelRatio||1,1.9):q===1?Math.min(devicePixelRatio||1,1.4):1;
+  renderer.setPixelRatio(dpr);
+  if(composer)composer.setPixelRatio(dpr);
+  renderer.shadowMap.enabled=q>0;
+  if(scene.userData.sun)scene.userData.sun.castShadow=q>0;
+  scene.traverse(function(o){if(o.material)o.material.needsUpdate=true});
+}
+function applySceneState(){
+  if(!halls.right)return;
+  var m=state.manual.score,a=state.result.score;
+  var on=state.systemsOn>0;
+  /* queues: returns pile shrinks with grading; receiving/ship piles by flow */
+  setPile(halls.left.queuePiles.returns,0.92);
+  setPile(halls.right.queuePiles.returns,Math.max(0.15,0.92*(a.returnsCycleHrsAvg/Math.max(1,m.returnsCycleHrsAvg))));
+  setPile(halls.left.queuePiles.receiving,0.8);
+  setPile(halls.right.queuePiles.receiving,state.systems.receivingQC?0.35:0.8);
+  setPile(halls.left.queuePiles.ship,0.45);
+  setPile(halls.right.queuePiles.ship,Math.min(1,0.45*(a.ordersShipped/Math.max(1,m.ordersShipped))+0.25));
+  /* error boxes exiting: left many, right by errors shipped ratio */
+  halls.left.exitBoxes.forEach(function(b,i){b.visible=i<6});
+  var errN=Math.round(6*(a.errorsShipped/Math.max(1,m.errorsShipped)));
+  halls.right.exitBoxes.forEach(function(b,i){b.visible=i<errN});
+  /* gate + core */
+  halls.left.gate.material.color.setHex(0xd64541);
+  halls.right.gate.material.color.setHex(state.systems.packVerifier||state.scanToScribe?0x2e9e6b:0xd64541);
+  if(halls.right.core){
+    var lit=state.scanToScribe;
+    halls.right.core.orb.material.emissive.setHex(lit?0x2e9e6b:0x3a4a42);
+    halls.right.core.orb.material.emissiveIntensity=lit?1.7:0.25;
+    halls.right.core.light.intensity=lit?950:60;
+    halls.right.token.visible=lit;
+  }
+  raceT=0;
+}
+function spawnPulse(from){
+  if(!state.scanToScribe||pulses.length>42)return;
+  var corePos=new THREE.Vector3(HALL.right+8,13.5,4);
+  var s=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,8),
+    new THREE.MeshBasicMaterial({color:0x8fe3bb,transparent:true,opacity:0.95}));
+  s.position.copy(from);scene.add(s);
+  pulses.push({m:s,from:from.clone(),to:corePos,t:0,dur:0.9+Math.random()*0.5});
+}
+function animateWorkers(H,t,dt,speedMul,scanRate){
+  H.workers.forEach(function(w,i){
+    var u=w.userData;
+    if(u.path){
+      var path=u.path,seg=Math.floor(t*0.055*speedMul+u.phase)%path.length;
+      var nxt=path[(seg+1)%path.length],cur=path[seg];
+      var f=(t*0.055*speedMul+u.phase)%1;
+      var x=cur[0]+(nxt[0]-cur[0])*f,z=cur[1]+(nxt[1]-cur[1])*f;
+      w.position.x=x;w.position.z=z;
+      w.rotation.y=Math.atan2(nxt[0]-cur[0],nxt[1]-cur[1]);
+      var sw=Math.sin(t*7*speedMul+u.phase)*0.55;
+      u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw*0.7;
+      w.position.y=Math.abs(Math.sin(t*7*speedMul+u.phase))*0.09;
+    }else{
+      w.position.y=Math.abs(Math.sin(t*2.2+u.phase))*0.05;
+      u.armL.rotation.x=Math.sin(t*2.6+u.phase)*0.35-0.4;
+      u.legL.rotation.x=0;u.legR.rotation.x=0;
+    }
+    if(u.beam){
+      var cyc=(t*scanRate+u.phase)%3;
+      var firing=cyc<0.32;
+      u.beam.visible=firing;if(u.flash)u.flash.visible=firing;
+      if(firing&&H.side==='right'&&Math.random()<dt*2.2){
+        var wp=new THREE.Vector3();w.getWorldPosition(wp);wp.y=2.6;
+        spawnPulse(wp);
+      }
+    }
+  });
+  /* forklift loop */
+  var fk=H.forklift,ft=(t*0.045*speedMul)%1;
+  var fx=-26+52*Math.abs(ft*2-1),fz=20+Math.sin(ft*6.28)*7;
+  fk.position.set(fx,0,fz);
+  fk.rotation.y=(ft<0.5?Math.PI/2:-Math.PI/2)+Math.cos(ft*6.28)*0.18;
+  /* conveyor */
+  H.conveyorBoxes.forEach(function(b,i){
+    b.position.z=-16+((i*4+t*3.4*speedMul)%36);
+  });
+  /* gate pulse */
+  var gs=1+Math.sin(t*4)*0.07;H.gate.scale.set(gs,gs,1);
+  H.gate.material.opacity=0.65+Math.sin(t*4)*0.3;
+  Object.keys(H.nodes).forEach(function(k,i){
+    var n=H.nodes[k];n.node.position.y=(k==='scribe'?13.5:5.4)+Math.sin(t*2+i)*0.28;
+    n.ring.rotation.z=t*0.8+i;
+  });
+}
+function updateRace(dt){
+  raceT=Math.min(RACE_LEN,raceT+dt);
+  var f=raceT/RACE_LEN;
+  var m=state.manual.score,a=state.result.score;
+  function row(lab,leftV,rightV,leftMax,lc,rc,unit){
+    var lp=Math.min(100,leftV/leftMax*100),rp=Math.min(100,rightV/leftMax*100);
+    return '<div class="rrow"><span class="rlab">'+lab+'</span>'+
+      '<span class="track"><span class="fill" style="display:block;background:'+lc+';width:'+lp+'%"></span></span>'+
+      '<span class="rnum">'+fmt(leftV)+unit+'</span></div>'+
+      '<div class="rrow"><span class="rlab"></span>'+
+      '<span class="track"><span class="fill" style="display:block;background:'+rc+';width:'+rp+'%"></span></span>'+
+      '<span class="rnum">'+fmt(rightV)+unit+'</span></div>';
+  }
+  var day=Math.min(7,1+Math.floor(f*7));
+  $('race').innerHTML='<div class="rhead"><span>THE RACE — same orders, sample week</span><span>Day '+day+' / 7</span></div>'+
+    row('Shipped',m.ordersShipped*f,a.ordersShipped*f,Math.max(m.ordersShipped,a.ordersShipped),'#9aa39d','#2e9e6b','')+
+    row('Errors out',m.errorsShipped*f,a.errorsShipped*f,Math.max(1,m.errorsShipped),'#d64541','#2e9e6b','')+
+    '<div style="opacity:.9">Late '+fmt(a.ordersLate*f)+' vs '+fmt(m.ordersLate*f)+' · Oversells '+fmt(a.oversells*f)+' vs '+fmt(m.oversells*f)+' · Returns cycle '+a.returnsCycleHrsAvg.toFixed(0)+'h vs '+m.returnsCycleHrsAvg.toFixed(0)+'h · Scans recorded '+fmt(a.scansRecorded*f)+' (ours) vs 0 today. Top bar = today, bottom = our layer. Seed 222.</div><div style="opacity:.85">'+
+    (raceT>=RACE_LEN?'Week complete — flip a system and race again.':'')+'</div>';
+}
+var fpsAcc=0,fpsN=0,fpsTimer=0;
+function loop(){
+  requestAnimationFrame(loop);
+  var dt=Math.min(0.05,clock.getDelta()),t=clock.elapsedTime;
+  fpsAcc+=dt;fpsN++;fpsTimer+=dt;
+  if(fpsTimer>2.5){
+    state.fps=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;fpsTimer=0;
+    if(state.quality==='auto'&&state.fps<26&&qualityLevel>0)setQuality(qualityLevel-1);
+  }
+  var rightSpeed=0.82+0.1*(state.systemsOn/22)+(state.systems.slotting?0.12:0);
+  animateWorkers(halls.left,t,dt,0.78,0.55);
+  animateWorkers(halls.right,t,dt,rightSpeed,state.scanToScribe?1.15:0.55);
+  if(halls.right.core){
+    halls.right.core.rings.forEach(function(r,i){r.rotation.x+=dt*(0.5+i*0.22);r.rotation.y+=dt*0.4});
+    halls.right.core.group.position.y=13.5+Math.sin(t*1.4)*0.35;
+    var tok=halls.right.token;
+    if(tok.visible){
+      var stops=[[-14,-30],[0,-8],[8,10],[24,2],[24,20],[0,28]];
+      var seg=Math.floor(t*0.09)%stops.length,nxt=stops[(seg+1)%stops.length],cur=stops[seg];
+      var f=(t*0.09)%1;
+      tok.position.set(cur[0]+(nxt[0]-cur[0])*f,Math.abs(Math.sin(t*5))*0.16,cur[1]+(nxt[1]-cur[1])*f);
+    }
+  }
+  for(var i=pulses.length-1;i>=0;i--){
+    var p=pulses[i];p.t+=dt/p.dur;
+    if(p.t>=1){scene.remove(p.m);pulses.splice(i,1);continue}
+    p.m.position.lerpVectors(p.from,p.to,p.t);
+    p.m.position.y+=Math.sin(p.t*Math.PI)*2.2*dt*8;
+    p.m.material.opacity=0.95*(1-p.t*0.4);
+  }
+  updateRace(dt);
+  if(camTween){
+    camTween.t+=dt/camTween.dur;
+    var k=Math.min(1,camTween.t),e=1-Math.pow(1-k,3);
+    camera.position.lerpVectors(camTween.fromP,camTween.toP,e);
+    controls.target.lerpVectors(camTween.fromT,camTween.toT,e);
+    if(k>=1)camTween=null;
+  }
+  if(state.walk)updateWalk(dt);
+  controls.update();
+  if(composer&&qualityLevel===2)composer.render();else renderer.render(scene,camera);
+  window.__W3D={fps:state.fps,systemsOn:state.systemsOn,scanToScribe:state.scanToScribe,
+    score:state.result?state.result.score:null,manual:state.manual?state.manual.score:null,
+    drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,quality:qualityLevel};
+}
+
+/* ================= interaction: camera, tour, walk, demos ================= */
+function flyTo(px,py,pz,tx,ty,tz,dur){
+  camTween={t:0,dur:dur||1.9,fromP:camera.position.clone(),toP:new THREE.Vector3(px,py,pz),
+    fromT:controls.target.clone(),toT:new THREE.Vector3(tx,ty,tz)};
+}
+function flyToStation(key,side){
+  var lp=STATIONS[key].local,cx=HALL[side];
+  var y=key==='scribe'?17:9.5;
+  flyTo(cx+lp[0]*0.55,y,lp[1]+30,cx+lp[0],3,lp[1],1.7);
+}
+var SLUGS={returnsGrading:'returns-grading-triage',inventoryDigest:'inventory-truth-digest',
+ staffAssistant:'warehouse-staff-assistant',listingQA:'listing-pipeline-qa',fbaPrepQC:'fba-prep-qc',
+ training:'onboarding-training-hub',pickErrorDigest:'pick-error-account-health',cycleCounts:'cycle-count-variance',
+ deflection:'customer-deflection',compliance:'compliance-inspection',receivingQC:'receiving-qc-station',
+ slotting:'slotting-putaway-planner',orderRouting:'order-routing-simulator',packVerifier:'pack-station-verifier',
+ transferPlanner:'store-transfer-planner',seasonality:'seasonality-demand-planner',markdown:'markdown-engine',
+ scheduler:'shift-scheduler',kpi:'kpi-dashboard',fitIntake:'fit-sizing-intake',reviewMining:'review-mining-board',
+ priceMapMonitor:'price-map-monitor'};
+var soloCache={};
+function soloDelta(k){
+  if(soloCache[k])return soloCache[k];
+  var sys={};MW_ALL_SYSTEMS.forEach(function(x){sys[x]=(x===k)});
+  var r=runSimulation({seed:222,days:7,ordersPerDay:700,returnsRate:0.18,staffLevel:1,mode:'custom',systems:sys,scanToScribe:true});
+  soloCache[k]=r.score;return r.score;
+}
+function deltaHtml(k){
+  var m=state.manual.score,s=soloDelta(k);
+  function row(lab,a,b,unit,dec){
+    var d=b-a,sign=d>0?'+':'';
+    return '<tr><td>'+lab+'</td><td>'+a.toFixed(dec)+unit+'</td><td>'+b.toFixed(dec)+unit+'</td><td><b>'+sign+d.toFixed(dec)+unit+'</b></td></tr>';
+  }
+  return '<div class="impl"><b>With vs without — this system alone</b> (sample week, seed 222, identical orders; scan recording on):'+
+   '<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px">'+
+   '<tr><th style="text-align:left"></th><th style="text-align:left">Today</th><th style="text-align:left">With it</th><th style="text-align:left">Moves</th></tr>'+
+   row('Errors shipped',m.errorsShipped,s.errorsShipped,'',0)+
+   row('Late orders',m.ordersLate,s.ordersLate,'',0)+
+   row('Oversells',m.oversells,s.oversells,'',0)+
+   row('Returns cycle',m.returnsCycleHrsAvg,s.returnsCycleHrsAvg,'h',1)+
+   row('Staff hours',m.staffHours,s.staffHours,'',0)+
+   '</table>Assumptions are the mock engine’s labeled SAMPLE rates — your real exports replace them.</div>';
+}
+function openStation(key,side){
+  var st=STATIONS[key],p=$('stationPanel');
+  var sysHtml=st.sys.map(function(k){
+    var on=side==='right'&&state.systems[k],slug=SLUGS[k];
+    return '<div class="sys '+(on?'on':'off')+'"><span class="st">'+(side==='left'?'TODAY — MANUAL':(on?'ON':'OFF'))+'</span><b>'+SYS_META[k].n+'</b>'+
+     '<p>'+SYS_META[k].d+'</p><div class="impl"><b>How it implements:</b> '+SYS_META[k].i+'</div>'+deltaHtml(k)+
+     '<p><button type="button" class="chipbtn" data-demo="'+slug+'">▶ Run live demo here</button>'+
+     '<button type="button" class="chipbtn" data-code="'+slug+'">Show the code</button>'+
+     '<a class="chipbtn" style="display:inline-block;text-decoration:none;padding:9px 12px" href="../systems/'+slug+'/index.html">Open full demo</a></p>'+
+     '<div class="demoSlot" id="demo-'+slug+'"></div></div>';
+  }).join('');
+  p.innerHTML='<button class="x" type="button" aria-label="Close">×</button>'+
+    '<h2>'+st.n+'</h2><p><b>'+(side==='left'?'Their floor today':'Same floor + our layer')+'</b> · Sample data, real logic — demos below actually run.</p><p>'+st.d+'</p>'+
+    '<h3>Systems that live here — watch them work</h3>'+sysHtml+
+    '<h3>Go deeper</h3><a class="btnlink" href="../systems/index.html">142-system catalog</a>'+
+    '<a class="btnlink alt" href="../implementation.html">Implementation flow</a>'+
+    '<a class="btnlink alt" href="../pitch.html">The pitch</a>'+
+    '<a class="btnlink alt" href="../creative-space.html">Creative space</a>';
+  p.classList.add('open');$('scribePanel').classList.remove('open');
+  p.querySelector('.x').addEventListener('click',function(){p.classList.remove('open')});
+  p.querySelectorAll('[data-demo]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var slug=b.getAttribute('data-demo'),slot=$('demo-'+slug);
+      slot.innerHTML='<iframe title="Live demo" src="../systems/'+slug+'/index.html" style="width:100%;height:440px;border:1px solid #cbb894;border-radius:10px;background:#fff"></iframe>';
+      slot.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+  });
+  p.querySelectorAll('[data-code]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var slug=b.getAttribute('data-code'),slot=$('demo-'+slug);
+      slot.innerHTML='<p style="font-size:13px">Loading the actual code…</p>';
+      fetch('../systems/'+slug+'/index.html').then(function(r){return r.text()}).then(function(html){
+        var scripts=[],re=/<script[^>]*>([\s\S]*?)<\/script>/g,mm;
+        while((mm=re.exec(html))&&scripts.join('').length<9000)scripts.push(mm[1].trim());
+        var code=(scripts.join('\n\n')||html).slice(0,9000);
+        slot.innerHTML='<pre style="white-space:pre-wrap;word-break:break-word;background:#10201a;color:#c8f2da;border-radius:10px;padding:10px;font-size:11px;max-height:380px;overflow:auto">'+
+          code.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre><p style="font-size:12px">Actual logic from the live demo file (first 9,000 characters). Full file: open the demo and view source.</p>';
+      }).catch(function(){slot.innerHTML='<p style="font-size:13px">Code view needs the site served over http(s) — open the full demo and view source.</p>'});
+    });
+  });
+  flyToStation(key,side);
+}
+/* tap stations */
+var downAt=null;
+function bindPicking(){
+  var el=renderer.domElement;
+  el.addEventListener('pointerdown',function(e){downAt=[e.clientX,e.clientY,Date.now()]});
+  el.addEventListener('pointerup',function(e){
+    if(!downAt||state.walk)return;
+    var dx=e.clientX-downAt[0],dy=e.clientY-downAt[1];
+    if(dx*dx+dy*dy>36||Date.now()-downAt[2]>450)return;
+    var ndc=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+    raycaster.setFromCamera(ndc,camera);
+    var hits=raycaster.intersectObjects(stationHits,false);
+    if(hits.length)openStation(hits[0].object.userData.station,hits[0].object.userData.side);
+  });
+}
+/* guided tour — the pitch, walking */
+var TOUR=[
+ {t:'Two floors, same orders',x:'Left: Grivet’s floor today — owner-built systems that grew this company from about 3 people to about 200. Right: the same floor, same people, with our AI layer on top. Identical sample orders race through both. Watch the bars.',cam:[0,46,98],look:[0,2,-4]},
+ {t:'Receiving — catch it at the door',x:'Vendor cartons land and every scan is recorded to the Scribe on the right. Defects caught at the dock never reach the bins. Their guns stay in their hands — we add the memory the beep never had.',cam:[-2,17,-2],look:[24,3,-34],station:'receiving'},
+ {t:'Racking — one stock truth',x:'Size and width runs across the brands Grivet carries. Slotting puts fast movers near pack; cycle counts and inventory truth stop channels selling the same last pair twice.',cam:[14,19,16],look:[34,4,-14],station:'racking'},
+ {t:'Pick floor — every scan, a fact',x:'Login-bound scans: who picked, what size and width, which bin, when. Errors become facts with receipts — not arguments, not customer complaints.',cam:[26,15,34],look:[40,2,8],station:'pick'},
+ {t:'Pack — the gate',x:'The cheapest moment to stop a wrong pair is before the box seals. Green ring: caught. On today’s floor, red boxes leave the building. Flip the pack verifier off below and watch the right floor change.',cam:[40,14,28],look:[65,3,2],station:'pack'},
+ {t:'Returns — exact math, faster refunds',x:'Returns are the top online complaint. Grading triage does the refund math exact and routes good pairs back to stock. See the queue stack: tall on the left, shrinking on the right.',cam:[42,14,46],look:[65,3,24],station:'returns'},
+ {t:'Stores dock — 8 locations, one truth',x:'Warehouse and stores stop overselling each other. Transfers suggested before stockouts, routing by cutoff and stock.',cam:[8,17,62],look:[24,3,36],station:'stores'},
+ {t:'eBay desk — the buy side',x:'Grivet already sells strong on eBay. Our scanner adds buying underpriced pairs in the same market: margin after fees, relist prepared, one button — a human taps buy. No automated buying, ever.',cam:[34,13,56],look:[50,3,34],station:'ebay'},
+ {t:'Scribe core — conversate with the floor',x:'Every scan flows here as light. Leadership asks one agent: how many errors today, who, and when — answered from the record, honest when it cannot see. Try Ask the Scribe. A trained-on-Grivet assistant comes only after hiring, on your data and hardware.',cam:[18,20,38],look:[46,12,4],station:'scribe'},
+ {t:'The pilot',x:'Nothing ripped out. Read-only first, one measured pilot slice, kill criteria agreed up front, your data stays yours. Flip systems below and race the week again — then open any station and run its live demo.',cam:[0,46,98],look:[0,2,-4]}
+];
+function tourGo(i){
+  state.tour=Math.max(0,Math.min(TOUR.length-1,i));
+  var s=TOUR[state.tour];
+  $('tourTitle').textContent=s.t;$('tourText').textContent=s.x;
+  $('tourStep').textContent=(state.tour+1)+' / '+TOUR.length;
+  $('tourCard').classList.add('open');
+  flyTo(s.cam[0],s.cam[1],s.cam[2],s.look[0],s.look[1],s.look[2],2.2);
+  if(s.station)setTimeout(function(){if(state.tour>=0)openStationKeepCam(s.station)},1400);
+}
+function openStationKeepCam(key){
+  var keepP=camera.position.clone(),keepT=controls.target.clone();
+  openStation(key,'right');
+  camTween=null;camera.position.copy(keepP);controls.target.copy(keepT);
+}
+$('tourBtn').addEventListener('click',function(){tourGo(0)});
+$('tourNext').addEventListener('click',function(){if(state.tour>=TOUR.length-1){endTour()}else tourGo(state.tour+1)});
+$('tourPrev').addEventListener('click',function(){tourGo(state.tour-1)});
+$('tourExit').addEventListener('click',endTour);
+function endTour(){state.tour=-1;$('tourCard').classList.remove('open')}
+/* walk mode */
+var walkKeys={},walkYaw=0,walkPitch=0,walkPos=new THREE.Vector3(38,3.1,40);
+function setWalk(on){
+  state.walk=on;controls.enabled=!on;
+  $('walkPad').classList.toggle('open',on);
+  $('walkBtn').textContent=on?'Orbit':'Walk';
+  if(on){walkPos.set(HALL.right,3.1,40);walkYaw=Math.PI;walkPitch=-0.05;$('modeLine').style.display='block';
+    $('modeLine').innerHTML='<b>Walk mode:</b> drag to look, pad or WASD to move. You are on the right floor — tap Orbit to fly again.'}
+  else{$('modeLine').style.display='none';flyTo(0,46,98,0,2,-4,1.8)}
+}
+$('walkBtn').addEventListener('click',function(){setWalk(!state.walk)});
+document.querySelectorAll('#walkPad button').forEach(function(b){
+  var k=b.getAttribute('data-walk');
+  b.addEventListener('pointerdown',function(e){e.preventDefault();walkKeys[k]=true});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){walkKeys[k]=false})});
+});
+addEventListener('keydown',function(e){walkKeys[e.key.toLowerCase()]=true});
+addEventListener('keyup',function(e){walkKeys[e.key.toLowerCase()]=false});
+function bindWalkLook(){
+  var el=renderer.domElement,drag=null;
+  el.addEventListener('pointerdown',function(e){if(state.walk)drag=[e.clientX,e.clientY]});
+  el.addEventListener('pointermove',function(e){
+    if(!state.walk||!drag)return;
+    walkYaw-=(e.clientX-drag[0])*0.005;
+    walkPitch=Math.max(-1.1,Math.min(1.1,walkPitch-(e.clientY-drag[1])*0.005));
+    drag=[e.clientX,e.clientY];
+  });
+  el.addEventListener('pointerup',function(){drag=null});
+}
+function updateWalk(dt){
+  var sp=17*dt,f=new THREE.Vector3(Math.sin(walkYaw),0,Math.cos(walkYaw));
+  var r=new THREE.Vector3(f.z,0,-f.x);
+  if(walkKeys.f||walkKeys.w)walkPos.addScaledVector(f,-sp);
+  if(walkKeys.b||walkKeys.s)walkPos.addScaledVector(f,sp);
+  if(walkKeys.l||walkKeys.a)walkPos.addScaledVector(r,sp);
+  if(walkKeys.r||walkKeys.d)walkPos.addScaledVector(r,-sp);
+  walkPos.x=Math.max(-70,Math.min(70,walkPos.x));
+  walkPos.z=Math.max(-42,Math.min(42,walkPos.z));
+  walkPos.y=3.1;
+  camera.position.copy(walkPos);
+  var look=walkPos.clone().add(new THREE.Vector3(
+    Math.sin(walkYaw)*Math.cos(walkPitch),Math.sin(walkPitch),Math.cos(walkYaw)*Math.cos(walkPitch)).multiplyScalar(-10));
+  camera.lookAt(look);controls.target.copy(look);
+}
+/* quality */
+$('qualityBtn').addEventListener('click',function(){
+  var order=['auto',2,1,0],labels={auto:'Auto','2':'High','1':'Med','0':'Low'};
+  var cur=String(state.quality),next=order[(order.indexOf(cur==='auto'?'auto':Number(cur))+1)%order.length];
+  state.quality=next;
+  $('qualityBtn').textContent='Quality: '+labels[String(next)];
+  setQuality(next==='auto'?(innerWidth<760?1:2):next);
+});
+/* init */
+buildToggles();
+initScene();
+bindPicking();bindWalkLook();
+runSim();
+loop();
+if(params.get('tour')==='1')setTimeout(function(){tourGo(0)},600);
+if(params.get('station'))setTimeout(function(){openStation(params.get('station'),'right')},700);
+if(params.get('cam')){
+  var c=params.get('cam').split(',').map(Number);
+  if(c.length===6)setTimeout(function(){flyTo(c[0],c[1],c[2],c[3],c[4],c[5],0.1)},300);
+}
+
+</script>
+</body>
+</html>
