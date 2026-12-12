@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Review & Credential Rotation Board — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 137 · Access Review & Credential Rotation Board<span class="badge">SAMPLE DATA</span></h1>
+<p>Who can touch what, reviewed on a clock: every channel/ops account scored on shared logins, MFA, review age, rotation age, and pending leavers — access risk as a board, not a surprise. No passwords are ever stored here.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE: 2 accounts critical (shared login / no MFA / stale review), 1 due, 0 passwords stored — by design.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Account (sample)</th><th>Users</th><th>Review / rotation age</th><th>Risk</th><th>State</th><th>Fix first</th></tr><th>Action</th></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Account<input id="f_account" type="text" value="Account (sample)"></label><label>Users<input id="f_users" type="number" value="3"></label><label>Days since review<input id="f_lastReviewDays" type="number" value="120"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Assumed-stack + implementation studies: shared logins kill accountability (§2.3) and scoped, revocable credentials are the go-live shape for every API. #access-offboarding handles leavers; periodic review + rotation is unbuilt.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data unless a published anchor is labeled as such. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Account inventory: Shopify, Amazon, eBay, Walmart, shipping, email, scanner admin (assumed stack labeled assumed); Owner role per account and who may approve access changes; MFA enrollment and named (never shared) logins per person; Review cadence leadership signs (quarterly suggested).</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+function money(n){return '$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});}
+/*LOGIC*/
+function riskScore(r){var s=0;if(r.sharedLogin)s+=30;if(!r.mfa)s+=25;if(r.lastReviewDays>180)s+=30;else if(r.lastReviewDays>90)s+=20;if(r.lastRotationDays>180)s+=15;if(r.leaversPending>0)s+=10;return Math.min(100,s);}
+function riskState(r){var s=riskScore(r);if(s>=50)return 'critical';if(s>=25)return 'due';return 'ok';}
+function fixFirst(r){if(r.sharedLogin)return 'kill shared login — named users';if(!r.mfa)return 'enroll MFA';if(r.leaversPending>0)return 'remove pending leavers';if(r.lastReviewDays>90)return 'run access review';if(r.lastRotationDays>180)return 'rotate credential';return 'none';}
+/*ENDLOGIC*/
+var SEED=[
+{id:'A-01',account:'Amazon Seller Central (sample)',ownerRole:'Channels lead',users:6,lastReviewDays:210,lastRotationDays:240,sharedLogin:true,mfa:false,leaversPending:1,done:false},
+{id:'A-02',account:'Shopify admin (sample)',ownerRole:'E-commerce lead',users:9,lastReviewDays:45,lastRotationDays:60,sharedLogin:false,mfa:true,leaversPending:0,done:false},
+{id:'A-03',account:'eBay seller account (sample)',ownerRole:'eBay lead',users:4,lastReviewDays:160,lastRotationDays:200,sharedLogin:true,mfa:true,leaversPending:0,done:false},
+{id:'A-04',account:'Walmart Seller Center (sample)',ownerRole:'Channels lead',users:3,lastReviewDays:120,lastRotationDays:90,sharedLogin:false,mfa:false,leaversPending:0,done:false},
+{id:'A-05',account:'Scanner admin console (sample)',ownerRole:'Warehouse lead',users:12,lastReviewDays:30,lastRotationDays:45,sharedLogin:false,mfa:true,leaversPending:2,done:false},
+{id:'A-06',account:'Shipping platform (sample, assumed)',ownerRole:'Warehouse lead',users:8,lastReviewDays:20,lastRotationDays:30,sharedLogin:false,mfa:true,leaversPending:0,done:false}];
+var KEY='grivet-wave5j-access-review-credential-rotation-v1', FEED='grivet-access-review-credential-rotation-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:137,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ var cards=(function(){return [[rows.filter(function(r){return riskState(r)==='critical'}).length+' critical','shared login / no MFA / stale','bad'],[rows.filter(function(r){return riskState(r)==='due'}).length+' due','review or rotation clock expired','warn'],[rows.reduce(function(a,r){return a+r.leaversPending},0)+' leavers pending','access outliving employment',''],['0 secrets stored','metadata only, by design','good']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){var s=riskState(r);return ['<b>'+esc(r.account)+'</b><br><span class=small>'+esc(r.ownerRole)+'</span>',r.users,r.lastReviewDays+'d / '+r.lastRotationDays+'d',riskScore(r)+'/100',pill(s==='critical'?'red':s==='due'?'amber':'green',s),esc(fixFirst(r))];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Mark reviewed + rotated')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){r.lastReviewDays=0;r.lastRotationDays=0;r.leaversPending=0;r.done=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.account=document.getElementById('f_account').value;f.users=document.getElementById('f_users').value;f.lastReviewDays=document.getElementById('f_lastReviewDays').value;
+ var rec=(function(f){return {id:'A-'+Date.now()%100000,account:f.account,ownerRole:'Lead (sample)',users:+f.users,lastReviewDays:+f.lastReviewDays,lastRotationDays:+f.lastReviewDays,sharedLogin:false,mfa:false,leaversPending:0,done:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='access-review-credential-rotation-sample.csv';a.click();};
+render();
+</script></body></html>

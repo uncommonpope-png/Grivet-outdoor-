@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box-Size Learning from Pack Scans — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 87 · Box-Size Learning from Pack Scans<span class="badge">SAMPLE DATA</span></h1>
+<p>Learn from suggested-vs-actual box scans: justified overrides fix the carton rule, unjustified oversize finds wasted cube and empty bench slots.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>What pack scans teach the carton rule (sample)</h2>
+<p class="sub">System 25 suggests a box; this system learns from what packers actually scanned. An override with fill over 85% is <strong>justified</strong> — the rule was wrong. An oversize pick at low fill is <strong>unjustified</strong> — wasted cube, and possibly an empty suggested-box slot at the bench. The feedback loop adjusts the suggestion per order profile.</p>
+<div class="cards" id="cards"></div><div id="verdict"></div></section>
+<section><h2>Override patterns</h2>
+<h3>By order profile</h3>
+<div class="tblwrap"><table><thead><tr><th>Profile</th><th class="n">Pack scans</th><th class="n">Overrides</th><th class="n">Override rate</th><th class="n">Justified oversize</th><th class="n">Unjustified oversize</th><th class="n">Wasted cube (in³)</th></tr></thead><tbody id="byProfile"></tbody></table></div>
+<h3>By suggested box</h3>
+<div class="tblwrap"><table><thead><tr><th>Suggested</th><th class="n">Times suggested</th><th class="n">Overrides</th><th class="n">Override rate</th><th class="n">Justified</th><th class="n">Unjustified</th></tr></thead><tbody id="bySuggested"></tbody></table></div>
+<h3>Learned suggestion check</h3>
+<div class="controls">
+<label>Profile<select id="profSel"><option>single shoe</option><option>shoe + socks</option><option>multi-item</option><option>apparel</option></select></label>
+<label>Base suggestion<select id="baseSel"></select></label>
+<button id="checkBtn" class="secondary">What should we suggest?</button></div>
+<p class="small" id="checkOut"></p></section>
+<section><h2>Record a pack scan</h2>
+<p class="sub">At pack time the suggested box and the scanned actual box are both captured — that pair is the training signal. Add sample scans and watch the patterns move.</p>
+<div class="controls">
+<label>Profile<select id="newProfile"><option>single shoe</option><option>shoe + socks</option><option>multi-item</option><option>apparel</option></select></label>
+<label>Suggested box<select id="newSuggested"></select></label>
+<label>Actual box scanned<select id="newActual"></select></label>
+<label>Fill % (est.)<input id="newFill" type="number" value="70" min="1" max="100"></label>
+<button id="addScan">Record pack scan</button></div>
+<p class="small" id="addMsg"></p></section>
+<section><h2>Scanner station</h2>
+<p class="sub">Scanner-first: scan (or type) a code and press Enter. Each scan is recorded as an event on feed <strong>packscan.learn</strong>, which feeds <strong>Scribe (System 23)</strong> — Scribe collects, a human decides. Scanning a packed parcel replays its suggested-vs-actual pair into the learning feed.</p>
+<div class="controls"><label>Scan code<input id="scanCode" placeholder="PK-8701" autocomplete="off"></label>
+<button id="scanBtn">Record scan</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="scanMsg"></p><div id="scanLog"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every order, time, rate and cost figure is invented and labeled SAMPLE — not real Grivet data, carrier terms, or prices. Nothing is connected, sent, or deployed. An AI layer extending the owner's own systems; a human approves every action. A Seshat trained on Grivet data is a post-hiring step only. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var BOXES=[
+ {name:"Mailer S",vol:324},{name:"Box A",vol:840},{name:"Box B",vol:1536},
+ {name:"Box C",vol:2520},{name:"Box D",vol:3840},{name:"Box E",vol:6048}];
+function boxRank(name){for(var i=0;i<BOXES.length;i++)if(BOXES[i].name===name)return i;return -1;}
+var SEED_EVENTS=(function(){var out=[];var profiles=["single shoe","shoe + socks","multi-item","apparel"];
+ /* Deterministic sample pattern: "shoe + socks" is systematically suggested
+    too small (justified overrides); "apparel" is habitually over-boxed. */
+ for(var i=0;i<96;i++){var p=profiles[i%4];var suggested,actual,fill;
+  if(p==="single shoe"){suggested="Box A";actual=i%9===0?"Box B":"Box A";fill=62+(i%20);}
+  else if(p==="shoe + socks"){suggested="Box A";actual=i%5<3?"Box B":"Box A";fill=actual==="Box B"?88+(i%8):71+(i%10);}
+  else if(p==="multi-item"){suggested="Box C";actual=i%7===0?"Box D":(i%11===0?"Box B":"Box C");fill=58+(i%30);}
+  else{suggested="Box B";actual=i%5<2?"Box C":"Box B";fill=38+(i%18);}
+  out.push({id:"PK-"+(8701+i),profile:p,station:"Pack "+(1+(i%3)),
+   suggested:suggested,actual:actual,fillPct:fill});}
+ return out;})();
+function classifyEvent(e){
+ var sr=boxRank(e.suggested),ar=boxRank(e.actual);
+ if(sr<0||ar<0)return{kind:"unknown-box"};
+ if(ar===sr)return{kind:"as-suggested"};
+ if(ar<sr)return{kind:"downsized",justified:e.fillPct<=85};
+ var justified=e.fillPct>85;
+ return{kind:"oversized",justified:justified,
+  wasteVol:justified?0:BOXES[ar].vol-BOXES[sr].vol};}
+function analyzeEvents(events){
+ var rows=events.map(function(e){var c=classifyEvent(e);
+  return{event:e,kind:c.kind,justified:!!c.justified,wasteVol:c.wasteVol||0};});
+ var overrides=rows.filter(function(r){return r.kind!=="as-suggested";});
+ var unjust=rows.filter(function(r){return r.kind==="oversized"&&!r.justified;});
+ function group(keyFn){var m={};
+  rows.forEach(function(r){var k=keyFn(r.event);
+   if(!m[k])m[k]={key:k,n:0,overrides:0,justified:0,unjustified:0,wasteVol:0};
+   var g=m[k];g.n++;if(r.kind!=="as-suggested")g.overrides++;
+   if(r.kind==="oversized"&&r.justified)g.justified++;
+   if(r.kind==="oversized"&&!r.justified){g.unjustified++;g.wasteVol+=r.wasteVol;}});
+  return Object.keys(m).map(function(k){var g=m[k];
+   g.overrideRate=g.n?g.overrides/g.n:0;return g;})
+   .sort(function(a,b){return b.overrideRate-a.overrideRate;});}
+ var byProfile=group(function(e){return e.profile;});
+ var bySuggested=group(function(e){return e.suggested;});
+ var recommendations=[];
+ byProfile.forEach(function(g){
+  if(g.n>=10&&g.overrideRate>=0.4&&g.justified>=g.unjustified)
+   recommendations.push({profile:g.key,action:"suggest-one-size-up",
+    why:g.key+": packers override "+Math.round(g.overrideRate*100)+"% of suggestions and most overrides are justified (fill over 85%) — the suggestion rule is wrong for this profile, not the packers."});
+  else if(g.n>=10&&g.unjustified>=5&&g.unjustified>g.justified)
+   recommendations.push({profile:g.key,action:"coach-and-restock",
+    why:g.key+": "+g.unjustified+" unjustified oversize picks — check the suggested box is actually stocked at the bench before coaching anyone."});});
+ var wasteVol=unjust.reduce(function(s,r){return s+r.wasteVol;},0);
+ return{total:rows.length,overrides:overrides.length,
+  overrideRate:rows.length?overrides.length/rows.length:0,
+  unjustifiedOversize:unjust.length,wasteVol:wasteVol,
+  wasteDimLbSample:wasteVol/139,
+  byProfile:byProfile,bySuggested:bySuggested,recommendations:recommendations};}
+function adjustedSuggestion(profile,baseBox,analysis){
+ var rec=analysis.recommendations.filter(function(r){
+  return r.profile===profile&&r.action==="suggest-one-size-up";})[0];
+ if(!rec)return{box:baseBox,changed:false,
+  why:"No learned adjustment for "+profile+" yet — keep suggesting "+baseBox+"."};
+ var r=boxRank(baseBox);
+ if(r<0||r>=BOXES.length-1)return{box:baseBox,changed:false,why:"Already at the largest sample box."};
+ return{box:BOXES[r+1].name,changed:true,
+  why:"Learned from pack scans: "+profile+" orders suggested "+baseBox+" are overridden with justification — suggest "+BOXES[r+1].name+" instead."};}
+
+/*LOGIC_END*/
+var KEY="grivet-box-size-learning-v1";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n,d){return Number(n).toFixed(d===undefined?1:d);}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function loadState(seedFn){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return seedFn();}
+function renderScans(){var el=$("scanLog");if(!el)return;
+ el.innerHTML=state.scans.length?state.scans.slice(-8).reverse().map(function(s){
+  return '<p class="small" style="margin:4px 0">'+esc(s.at)+' · <strong>'+esc(s.code)+'</strong> — '+esc(s.verdict)+'</p>';}).join("")
+  :'<p class="small">No scans yet this session. Every scan is an event on the feed named below.</p>';}
+function logScan(code,verdict){state.scans.push({code:code,verdict:verdict,at:new Date().toLocaleTimeString()});save();renderScans();}
+
+
+function seed(){return{v:1,events:JSON.parse(JSON.stringify(SEED_EVENTS)),scans:[],nextId:8800};}
+var state=loadState(seed);var analysis=null;
+function boxOptions(){return BOXES.map(function(b){return "<option>"+b.name+"</option>";}).join("");}
+$("baseSel").innerHTML=boxOptions();$("newSuggested").innerHTML=boxOptions();$("newActual").innerHTML=boxOptions();
+function groupRows(groups,showWaste){return groups.map(function(g){
+ return "<tr><td><strong>"+esc(g.key)+'</strong></td><td class="n">'+g.n+'</td><td class="n">'+g.overrides+
+  '</td><td class="n">'+fmt(g.overrideRate*100,0)+'%</td><td class="n">'+g.justified+'</td><td class="n">'+g.unjustified+
+  (showWaste?'</td><td class="n">'+g.wasteVol.toLocaleString():"")+"</td></tr>";}).join("");}
+function render(){analysis=analyzeEvents(state.events);var a=analysis;
+ $("cards").innerHTML=
+  '<div class="card"><div class="v">'+a.total+'</div><div class="l">pack scans learned from (sample)</div></div>'+
+  '<div class="card '+(a.overrideRate>0.25?"warn":"")+'"><div class="v">'+fmt(a.overrideRate*100,0)+'%</div><div class="l">suggestions overridden by packers</div></div>'+
+  '<div class="card '+(a.unjustifiedOversize?"warn":"good")+'"><div class="v">'+a.unjustifiedOversize+'</div><div class="l">unjustified oversize picks</div></div>'+
+  '<div class="card"><div class="v">'+a.wasteVol.toLocaleString()+' in³</div><div class="l">wasted cube ≈ '+fmt(a.wasteDimLbSample,1)+' sample dim-lb (÷139, verify divisor)</div></div>';
+ $("verdict").innerHTML=a.recommendations.length?a.recommendations.map(function(r){
+   return '<div class="note"><strong>'+esc(r.action)+':</strong> '+esc(r.why)+"</div>";}).join("")
+  :'<div class="note"><strong>No pattern strong enough to change the rule yet.</strong> Keep collecting pack scans.</div>';
+ $("byProfile").innerHTML=groupRows(a.byProfile,true);
+ $("bySuggested").innerHTML=groupRows(a.bySuggested,false);
+ renderScans();}
+$("checkBtn").onclick=function(){
+ var r=adjustedSuggestion($("profSel").value,$("baseSel").value,analysis);
+ $("checkOut").innerHTML=(r.changed?'<span class="ok">Suggest '+esc(r.box)+'.</span> ':'<span>Suggest '+esc(r.box)+'.</span> ')+esc(r.why);};
+$("addScan").onclick=function(){var fill=Number($("newFill").value);
+ if(!(fill>=1&&fill<=100)){$("addMsg").innerHTML='<span class="err">Refused: fill must be 1–100%.</span>';return;}
+ var e={id:"PK-"+(state.nextId++),profile:$("newProfile").value,station:"Pack 1",
+  suggested:$("newSuggested").value,actual:$("newActual").value,fillPct:fill};
+ state.events.push(e);save();render();
+ var c=classifyEvent(e);
+ $("addMsg").innerHTML='<span class="ok">'+e.id+" recorded: "+c.kind+(c.kind==="oversized"?(c.justified?" (justified)":" (unjustified)"):"")+".</span>";
+ logScan(e.id,"pack scan "+e.suggested+" -> "+e.actual+" ("+c.kind+")");};
+function doScan(){var code=$("scanCode").value.trim().toUpperCase();if(!code)return;
+ var e=state.events.filter(function(x){return x.id===code;})[0];
+ var verdict=e?code+": "+e.profile+", suggested "+e.suggested+", actual "+e.actual+", fill "+e.fillPct+"% — "+classifyEvent(e).kind+"."
+  :code+" not in the pack-scan feed — scan it at the pack station first.";
+ $("scanMsg").innerHTML=e?'<span class="ok">'+esc(verdict)+"</span>":'<span class="err">'+esc(verdict)+"</span>";
+ logScan(code,verdict);$("scanCode").value="";$("scanCode").focus();}
+$("scanBtn").onclick=doScan;
+$("scanCode").addEventListener("keydown",function(e){if(e.key==="Enter")doScan();});
+$("resetBtn").onclick=function(){state=seed();save();render();};
+render();
+
+</script>
+</body></html>

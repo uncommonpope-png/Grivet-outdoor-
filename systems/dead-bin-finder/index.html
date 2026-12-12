@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead-Bin Finder — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 80 · Dead-Bin Finder<span class="badge">SAMPLE DATA</span></h1>
+<p>Bins with stock and no scan movement, ranked by age-weighted SAMPLE value at risk, turned into a walkable audit list with an action per age band.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Dead-bin finder — SAMPLE 120-bin map</h2>
+<p class="sub">A bin with stock and no scan movement is capital asleep: not selling, not counted, not promised correctly. This finds them from last-scan age, ranks by SAMPLE value at risk weighted by age, and turns them into a walkable audit list with an action per age band.</p>
+<div class="controls"><label>Dead after (days, no scan)<select id="thresh"><option>60</option><option selected>90</option><option>120</option><option>180</option></select></label>
+<button id="csvBtn" class="secondary">Export audit list CSV</button></div>
+<div class="cards" id="cards"></div></section>
+<section><h2>Dead bins — highest risk first</h2><div class="tblwrap" id="dead"></div>
+<p class="small">Audited marks save in this browser (localStorage). Unit costs are SAMPLE values for ranking only.</p></section>
+<section><h2>Why this layer</h2><p class="sub">The scanners already know when every bin last moved. Aging reports look at stock; this looks at <em>places</em> — a bin nobody has touched in 200 days is either forgotten stock, a broken listing, or a label nobody can scan, and each answer has a different fix.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every bin, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+var MODELS=["Velocity Runner","Trail Beast GTX","Court Classic","Tempo Racer","Cloud Walker","Marathon Pro"];
+var SIZES=["8","8.5","9","9.5","10","10.5","11","12"];
+function makeBins(n,seed){
+  var r=rng(seed||80080),aisles="ABCDEFGH",out=[];
+  for(var i=0;i<(n||120);i++){
+    var aisle=aisles[i%8],bay=1+Math.floor(i/8)%15,level=1+(i%3);
+    var qty=Math.floor(r()*16);
+    /* Mixed ages: most bins move, a tail has not scanned in months. */
+    var roll=r(),days=roll<0.55?Math.floor(r()*45):roll<0.8?45+Math.floor(r()*75):120+Math.floor(r()*260);
+    out.push({bin:aisle+"-"+String(bay).padStart(2,"0")+"-"+level,
+      model:MODELS[Math.floor(r()*MODELS.length)],size:SIZES[Math.floor(r()*SIZES.length)],
+      width:r()<0.3?"2E":"D",qty:qty,lastScanDaysAgo:days,
+      unitCostSample:35+Math.floor(r()*55)}); /* SAMPLE unit cost, labeled */
+  }
+  return out;
+}
+function classify(bin,threshold){
+  threshold=threshold||90;
+  if(bin.qty<=0)return bin.lastScanDaysAgo>=threshold?"empty-dead":"empty";
+  if(bin.lastScanDaysAgo>=threshold)return"dead";
+  if(bin.lastScanDaysAgo>=Math.floor(threshold*2/3))return"watch";
+  return"active";
+}
+function valueAtRisk(bin){return bin.qty*bin.unitCostSample}
+function riskScore(bin){return Math.round(valueAtRisk(bin)*Math.min(bin.lastScanDaysAgo,365)/180)}
+function actionFor(bin){
+  if(bin.lastScanDaysAgo>=270)return"Pull to outlet/liquidation review (System 41) after physical verify";
+  if(bin.lastScanDaysAgo>=180)return"Verify count, then markdown review (System 17)";
+  if(bin.lastScanDaysAgo>=90)return"Verify count + check listing is live on all channels";
+  return"Watch \u2014 recheck next cycle";
+}
+function deadBins(bins,threshold){
+  return bins.filter(function(b){return classify(b,threshold)==="dead"})
+    .map(function(b){return Object.assign({},b,{value:valueAtRisk(b),score:riskScore(b),action:actionFor(b)})})
+    .sort(function(a,b){return b.score-a.score});
+}
+function auditList(bins,threshold){
+  /* Walkable order: aisle by aisle, worst first inside the aisle. */
+  return deadBins(bins,threshold).sort(function(a,b){
+    if(a.bin[0]!==b.bin[0])return a.bin<b.bin?-1:1;return b.score-a.score});
+}
+function summary(bins,threshold){
+  var dead=deadBins(bins,threshold);
+  return{totalBins:bins.length,deadCount:dead.length,
+    deadPct:Math.round(100*dead.length/bins.length),
+    pairs:dead.reduce(function(a,b){return a+b.qty},0),
+    valueSample:dead.reduce(function(a,b){return a+b.value},0),
+    watch:bins.filter(function(b){return classify(b,threshold)==="watch"}).length,
+    emptyDead:bins.filter(function(b){return classify(b,threshold)==="empty-dead"}).length,
+    oldest:dead.length?Math.max.apply(null,dead.map(function(b){return b.lastScanDaysAgo})):0};
+}
+
+/*LOGIC_END*/
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var bins=makeBins(120),threshold=90;
+var KEY="grivet80-audited-v1",audited={};
+try{audited=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){audited={}}
+function money(n){return "$"+n.toLocaleString("en-US")}
+function render(){
+  var s=summary(bins,threshold),dead=deadBins(bins,threshold);
+  document.getElementById("cards").innerHTML=
+    card(s.deadCount+" of "+s.totalBins,"Dead bins (no scan in "+threshold+"+ days, stock present)","bad")+
+    card(s.pairs,"Pairs sitting in dead bins","warn")+
+    card(money(s.valueSample),"SAMPLE value at risk (sample unit costs)","warn")+
+    card(s.oldest+" days","Oldest dead bin since last scan","bad")+
+    card(s.watch,"Watch bins approaching the line","")+
+    card(s.emptyDead,"Empty bins with no scan (relabel/reuse candidates)","");
+  document.getElementById("dead").innerHTML="<table><tr><th>Bin</th><th>Item (SAMPLE)</th><th class='n'>Pairs</th><th class='n'>Days since scan</th><th class='n'>SAMPLE value</th><th>Action</th><th></th></tr>"+
+    dead.slice(0,25).map(function(b){
+      return "<tr><td><strong>"+b.bin+"</strong></td><td>"+esc(b.model)+" "+b.size+" "+b.width+"</td><td class='n'>"+b.qty+"</td><td class='n'>"+b.lastScanDaysAgo+"</td><td class='n'>"+money(b.value)+"</td><td>"+esc(b.action)+"</td>"+
+      "<td><button class='small-btn "+(audited[b.bin]?"secondary":"ghost")+"' data-bin='"+b.bin+"'>"+(audited[b.bin]?"Audited \u2713":"Mark audited")+"</button></td></tr>"}).join("")+"</table>"+
+    (dead.length>25?"<p class='small'>Showing top 25 of "+dead.length+" by risk score. CSV carries the full walkable list.</p>":"");
+  document.querySelectorAll("[data-bin]").forEach(function(b){b.onclick=function(){
+    audited[b.dataset.bin]=!audited[b.dataset.bin];localStorage.setItem(KEY,JSON.stringify(audited));render()}});
+}
+function card(v,l,cls){return "<div class='card "+cls+"'><div class='v'>"+v+"</div><div class='l'>"+l+"</div></div>"}
+document.getElementById("thresh").onchange=function(e){threshold=parseInt(e.target.value,10);render()};
+document.getElementById("csvBtn").onclick=function(){
+  var rows=[["bin","model","size","width","pairs","days_since_scan","sample_value","action"]];
+  auditList(bins,threshold).forEach(function(b){rows.push([b.bin,b.model,b.size,b.width,b.qty,b.lastScanDaysAgo,b.value,b.action])});
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="dead-bin-audit-SAMPLE.csv";a.click();URL.revokeObjectURL(a.href)};
+render();
+
+</script></body></html>

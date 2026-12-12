@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Size-Run Heatmap by Store — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}td.heat-out{background:#F6D5D2;font-weight:800}td.heat-last{background:#FBE3B9;font-weight:700}td.heat-low{background:#FFF1E4}td.heat-healthy{background:#E2F0E6}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 79 · Size-Run Heatmap by Store<span class="badge">SAMPLE DATA</span></h1>
+<p>Size/width availability heat across all 8 stores, broken core-run flags, and donor hints — see the missing 9.5 before the customer does.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Size-run heatmap — 8 stores, SAMPLE stock</h2>
+<p class="sub">Core sizes (9–10.5, marked *) are where most feet are. A run is <strong>broken</strong> when two or more core sizes are out while the store still holds the model — the customer finds their shoe, not their size, and leaves. Heat: <span class="pill red">0 out</span> <span class="pill amber">1 last pair</span> <span class="pill orange">2 low</span> <span class="pill green">3+ healthy</span></p>
+<div class="cards" id="cards"></div>
+<div class="controls"><label>Model<select id="modelSel"></select></label>
+<label>Width<select id="widthSel"></select></label></div>
+<div class="tblwrap" id="heat"></div></section>
+<section><h2>Broken-run flags — worst first, with donor hints</h2>
+<p class="sub">Donor hint = another store holding 4+ pairs of the missing size. It is a hint for the transfer planner (System 15), not a transfer order — reserve rules live there.</p>
+<div class="tblwrap" id="flags"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every bin, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+var STORES=["Store 1 \u2014 Memphis (SAMPLE)","Store 2 (SAMPLE)","Store 3 (SAMPLE)","Store 4 (SAMPLE)","Store 5 (SAMPLE)","Store 6 (SAMPLE)","Store 7 (SAMPLE)","Store 8 (SAMPLE)"];
+var MODELS=["Velocity Runner","Trail Beast GTX","Court Classic","Tempo Racer"];
+var SIZES=["7","7.5","8","8.5","9","9.5","10","10.5","11","12","13"];
+var CORE=["9","9.5","10","10.5"];
+var WIDTHS=["D","2E"];
+function makeStock(seed){
+  var r=rng(seed||79079),stock={};
+  STORES.forEach(function(store){stock[store]={};
+    MODELS.forEach(function(m){stock[store][m]={};
+      WIDTHS.forEach(function(w){stock[store][m][w]={};
+        SIZES.forEach(function(sz){
+          var core=CORE.indexOf(sz)>=0;
+          var q=Math.floor(r()*(core?7:4));
+          if(r()<0.16)q=0; /* planted holes so broken runs exist to find */
+          stock[store][m][w][sz]=q;
+        })})})});
+  return stock;
+}
+function cellState(q){return q<=0?"out":q===1?"last":q===2?"low":"healthy"}
+function coreAvailability(stock,store,model,width){
+  var have=CORE.filter(function(sz){return stock[store][model][width][sz]>0}).length;
+  return{have:have,of:CORE.length,pct:Math.round(100*have/CORE.length)};
+}
+function isBrokenRun(stock,store,model,width){
+  var row=stock[store][model][width];
+  var coreMissing=CORE.filter(function(sz){return row[sz]<=0});
+  var edgeHave=SIZES.filter(function(sz){return CORE.indexOf(sz)<0&&row[sz]>0}).length;
+  return coreMissing.length>=2||(coreMissing.length===CORE.length&&edgeHave>0);
+}
+function brokenRuns(stock){
+  var out=[];
+  STORES.forEach(function(store){MODELS.forEach(function(m){WIDTHS.forEach(function(w){
+    if(isBrokenRun(stock,store,m,w)){
+      var row=stock[store][m][w];
+      out.push({store:store,model:m,width:w,
+        missingCore:CORE.filter(function(sz){return row[sz]<=0}),
+        avail:coreAvailability(stock,store,m,w)});
+    }})})});
+  return out.sort(function(a,b){return a.avail.pct-b.avail.pct});
+}
+function donorHint(stock,store,model,width,size){
+  var best=null;
+  STORES.forEach(function(s){if(s===store)return;
+    var q=stock[s][model][width][size];
+    if(q>=4&&(!best||q>best.qty))best={store:s,qty:q}});
+  return best;
+}
+function storeSummary(stock){
+  return STORES.map(function(store){
+    var pcts=[];MODELS.forEach(function(m){WIDTHS.forEach(function(w){
+      pcts.push(coreAvailability(stock,store,m,w).pct)})});
+    var avg=Math.round(pcts.reduce(function(a,b){return a+b},0)/pcts.length);
+    return{store:store,corePct:avg,
+      broken:brokenRuns(stock).filter(function(b){return b.store===store}).length};
+  }).sort(function(a,b){return a.corePct-b.corePct});
+}
+
+/*LOGIC_END*/
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var stock=makeStock();
+var KEY="grivet79-view-v1",view={model:MODELS[0],width:"D"};
+try{view=Object.assign(view,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+function render(){
+  localStorage.setItem(KEY,JSON.stringify(view));
+  var broken=brokenRuns(stock),summ=storeSummary(stock);
+  document.getElementById("cards").innerHTML=
+    card(broken.length,"Broken core runs (of "+(STORES.length*MODELS.length*WIDTHS.length)+" model/width/store runs)","bad")+
+    card(summ[0].corePct+"%","Weakest store core availability<br>"+esc(summ[0].store),"warn")+
+    card(summ[summ.length-1].corePct+"%","Strongest store core availability<br>"+esc(summ[summ.length-1].store),"good")+
+    card("8 stores","SAMPLE stock snapshot, 4 models \u00d7 11 sizes \u00d7 2 widths","");
+  var head="<tr><th>Store</th>"+SIZES.map(function(sz){
+    return "<th class='n'>"+sz+(CORE.indexOf(sz)>=0?"*":"")+"</th>"}).join("")+"<th class='n'>Core</th></tr>";
+  var rows=STORES.map(function(store){
+    var cells=SIZES.map(function(sz){var q=stock[store][view.model][view.width][sz];
+      return "<td class='n heat-"+cellState(q)+"'>"+q+"</td>"}).join("");
+    var av=coreAvailability(stock,store,view.model,view.width);
+    var flag=isBrokenRun(stock,store,view.model,view.width)?" <span class='pill red'>BROKEN</span>":"";
+    return "<tr><td>"+esc(store)+flag+"</td>"+cells+"<td class='n'><strong>"+av.have+"/"+av.of+"</strong></td></tr>"}).join("");
+  document.getElementById("heat").innerHTML="<table>"+head+rows+"</table>";
+  document.getElementById("flags").innerHTML="<table><tr><th>Store</th><th>Model</th><th>Width</th><th>Missing core sizes</th><th>Donor hint (SAMPLE stock)</th></tr>"+
+    broken.slice(0,14).map(function(b){
+      var hints=b.missingCore.map(function(sz){var d=donorHint(stock,b.store,b.model,b.width,sz);
+        return sz+(d?" \u2190 "+esc(d.store.split(" \u2014")[0])+" ("+d.qty+")":" \u2190 none")}).join("<br>");
+      return "<tr><td>"+esc(b.store)+"</td><td>"+esc(b.model)+"</td><td>"+b.width+"</td><td>"+b.missingCore.join(", ")+"</td><td>"+hints+"</td></tr>"}).join("")+"</table>";
+}
+function card(v,l,cls){return "<div class='card "+cls+"'><div class='v'>"+v+"</div><div class='l'>"+l+"</div></div>"}
+var ms=document.getElementById("modelSel");
+ms.innerHTML=MODELS.map(function(m){return "<option"+(m===view.model?" selected":"")+">"+m+"</option>"}).join("");
+ms.onchange=function(){view.model=ms.value;render()};
+var ws=document.getElementById("widthSel");
+ws.innerHTML=WIDTHS.map(function(w){return "<option"+(w===view.width?" selected":"")+">"+w+"</option>"}).join("");
+ws.onchange=function(){view.width=ws.value;render()};
+render();
+
+</script></body></html>

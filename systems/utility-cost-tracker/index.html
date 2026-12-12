@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utility Cost Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:220px}.controls input[type=checkbox]{width:24px;height:24px;min-height:24px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.blind{background:#F3E9E9;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 112 · Utility Cost Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>Power and water are per-order costs nobody sees until the bill lands. This tracks sample zone-level usage, prices it at clearly labeled sample rates, divides by orders, and flags anomalies — the charging bank left on all weekend, the water line that never sleeps — while they are still cheap to fix.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Utility cost per order (SAMPLE rates)</h2>
+<p class="sub">Rates below are <strong>sample planning rates</strong>, editable — replace with the real tariff before believing any dollar figure. Usage is sample meter data by zone.</p>
+<div class="controls">
+<label>Orders/day: <span id="ordersVal"></span><input type="range" id="orders" min="400" max="4000" step="50"></label>
+<label>Sample power rate ($/kWh)<input type="number" id="kwhRate" min="0.01" max="2" step="0.01"></label>
+<label>Sample water rate ($/1,000 L)<input type="number" id="waterRate" min="0.1" max="50" step="0.1"></label>
+<button id="resetBtn" class="ghost">Reset</button>
+<button id="csvBtn" class="secondary">Download zones (.csv)</button>
+</div>
+<div class="cards" id="cards"></div>
+<div id="zones"></div>
+</section>
+<section>
+<h2>Anomaly flags (SAMPLE 14-day zone series)</h2>
+<p class="sub">Each zone's daily kWh is compared with its own median; a day more than 35% over median (and a robust z-score over 3) is flagged. Sample series contain two planted anomalies — find them below before reading the verdict.</p>
+<div id="anomalies"></div>
+</section>
+<section>
+<h2>What-if savings (SAMPLE math)</h2>
+<div id="whatif"></div>
+<div class="note">Savings are arithmetic on sample usage at sample rates — a ranking tool for where to look first, not a promise. Meter the zone, then decide.</div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every usage figure and rate is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* Sample zone usage per operating day. */
+var ZONES=[
+ {id:"pick",label:"Pick aisles (lighting + conveyors)",kwhDay:412,waterDay:60,driver:"orders"},
+ {id:"pack",label:"Pack stations",kwhDay:268,waterDay:45,driver:"orders"},
+ {id:"receiving",label:"Receiving / dock doors",kwhDay:196,waterDay:30,driver:"inbound"},
+ {id:"returns",label:"Returns processing",kwhDay:121,waterDay:85,driver:"returns"},
+ {id:"charging",label:"Forklift / device charging",kwhDay:340,waterDay:0,driver:"fleet"},
+ {id:"hvac",label:"HVAC + general lighting",kwhDay:905,waterDay:120,driver:"building"},
+ {id:"office",label:"Office / break rooms",kwhDay:154,waterDay:640,driver:"people"},
+ {id:"wash",label:"Wash / cleaning / restrooms (warehouse)",kwhDay:88,waterDay:980,driver:"people"}
+];
+var DEFAULTS={orders:1650,kwhRate:0.14,waterRate:4.20}; /* SAMPLE rates */
+/* Sample 14-day kWh series per zone; charging d12 and hvac d9 are planted anomalies. */
+var SERIES={
+ pick:[405,418,398,425,412,390,360,408,420,402,415,428,410,419],
+ pack:[262,271,258,276,268,251,228,265,273,260,269,278,266,272],
+ charging:[332,345,338,351,340,318,296,336,349,341,355,512,344,348],
+ hvac:[892,915,878,928,905,864,820,898,1320,912,895,930,902,918],
+ office:[149,157,152,160,154,141,118,151,158,153,156,161,152,157]
+};
+function round2(n){return Math.round(n*100)/100;}
+function zoneCosts(orders,kwhRate,waterRate){
+ if(!(orders>0))throw new Error("orders must be positive");
+ var rows=ZONES.map(function(z){
+  var power=round2(z.kwhDay*kwhRate), water=round2(z.waterDay/1000*waterRate);
+  return {id:z.id,label:z.label,driver:z.driver,kwhDay:z.kwhDay,waterDay:z.waterDay,
+   powerCost:power,waterCost:water,total:round2(power+water),
+   perOrder:Math.round((power+water)/orders*10000)/10000};
+ });
+ var totalKwh=rows.reduce(function(s,r){return s+r.kwhDay;},0);
+ var totalWater=rows.reduce(function(s,r){return s+r.waterDay;},0);
+ var totalCost=round2(rows.reduce(function(s,r){return s+r.total;},0));
+ rows.forEach(function(r){r.share=totalCost?r.total/totalCost:0;});
+ rows.sort(function(a,b){return b.total-a.total;});
+ return {rows:rows,totalKwh:totalKwh,totalWater:totalWater,totalCost:totalCost,
+  perOrder:Math.round(totalCost/orders*10000)/10000,
+  kwhPerOrder:Math.round(totalKwh/orders*100)/100};
+}
+function median(a){var s=a.slice().sort(function(x,y){return x-y;});
+ var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function detectAnomalies(series){
+ var flags=[];
+ Object.keys(series).forEach(function(id){
+  var a=series[id], med=median(a);
+  var devs=a.map(function(x){return Math.abs(x-med);});
+  var mad=median(devs)||1;
+  a.forEach(function(x,i){
+   var robustZ=0.6745*(x-med)/mad;
+   if(x>med*1.35&&robustZ>3){
+    flags.push({zone:id,day:i+1,kwh:x,median:med,overPct:Math.round((x/med-1)*100),
+     robustZ:Math.round(robustZ*10)/10});
+   }
+  });
+ });
+ return flags.sort(function(a,b){return b.overPct-a.overPct;});
+}
+/* Sample what-ifs: fractional cut to a zone, priced at the sample rate. */
+var WHATIFS=[
+ {id:"led-pick",label:"LED + occupancy sensors, pick aisles (sample −30% zone kWh)",zone:"pick",cut:0.30},
+ {id:"charge-shift",label:"Charge off-peak + auto shutoff (sample −18% charging kWh)",zone:"charging",cut:0.18},
+ {id:"hvac-setback",label:"HVAC night/weekend setback (sample −12% HVAC kWh)",zone:"hvac",cut:0.12},
+ {id:"leak-fix",label:"Fix wash-area water waste (sample −25% zone water)",zone:"wash",cut:0.25}
+];
+var OPERATING_DAYS_YEAR=300; /* sample */
+function whatIfs(kwhRate,waterRate){
+ return WHATIFS.map(function(w){
+  var z=ZONES.filter(function(x){return x.id===w.zone;})[0];
+  var saveDay=(w.id==="leak-fix"?z.waterDay/1000*waterRate:z.kwhDay*kwhRate)*w.cut;
+  return {id:w.id,label:w.label,saveDay:round2(saveDay),
+   saveYear:round2(saveDay*OPERATING_DAYS_YEAR)};
+ }).sort(function(a,b){return b.saveYear-a.saveYear;});
+}
+/*LOGIC_END*/
+var KEY="grivet-utility-cost-tracker-state-v1";
+var state={orders:DEFAULTS.orders,kwhRate:DEFAULTS.kwhRate,waterRate:DEFAULTS.waterRate};
+try{var saved=JSON.parse(localStorage.getItem(KEY));if(saved)state=saved;}catch(e){}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+function render(){
+ $("orders").value=state.orders;$("kwhRate").value=state.kwhRate;$("waterRate").value=state.waterRate;
+ $("ordersVal").textContent=state.orders.toLocaleString()+" sample orders/day";
+ var r=zoneCosts(state.orders,state.kwhRate,state.waterRate);
+ var flags=detectAnomalies(SERIES);
+ $("cards").innerHTML=[
+  {v:money(r.perOrder),l:"sample utility cost per order (sample rates)",c:""},
+  {v:money(r.totalCost)+"/day",l:r.totalKwh.toLocaleString()+" kWh + "+r.totalWater.toLocaleString()+" L water (SAMPLE)",c:""},
+  {v:r.kwhPerOrder+" kWh",l:"sample power per order",c:""},
+  {v:flags.length,l:"anomaly flags in sample 14-day series",c:flags.length?"warn":"good"}
+ ].map(function(c){return '<div class="card '+c.c+'"><div class="v">'+c.v+'</div><div class="l">'+c.l+"</div></div>";}).join("");
+ $("zones").innerHTML='<div class="tblwrap"><table><tr><th>Zone (SAMPLE)</th><th class="n">kWh/day</th><th class="n">Water L/day</th><th class="n">Cost/day</th><th class="n">Share</th><th class="n">$/order</th></tr>'+
+  r.rows.map(function(z){
+   return "<tr><td><strong>"+esc(z.label)+"</strong><br><span class='small'>driver: "+esc(z.driver)+'</span></td><td class="n">'+z.kwhDay+'</td><td class="n">'+z.waterDay+'</td><td class="n">'+money(z.total)+'</td><td class="n">'+Math.round(z.share*100)+'%</td><td class="n">'+money(z.perOrder)+"</td></tr>";
+  }).join("")+"</table></div>";
+ var zoneLabel=function(id){return ZONES.filter(function(z){return z.id===id;})[0].label;};
+ $("anomalies").innerHTML=flags.length?flags.map(function(f){
+  var excess=Math.round((f.kwh-f.median)*state.kwhRate*100)/100;
+  return '<div class="note"><strong>'+esc(zoneLabel(f.zone))+"</strong> — sample day "+f.day+": "+f.kwh+" kWh vs median "+f.median+" (+"+f.overPct+"%, robust z "+f.robustZ+"). Excess ≈ "+money(excess)+" at the sample rate. Check: equipment left on, setpoint change, or meter error — in that order.</div>";
+ }).join(""):'<p class="sub">No anomalies at current thresholds.</p>';
+ $("whatif").innerHTML='<div class="tblwrap"><table><tr><th>What-if (SAMPLE)</th><th class="n">Save/day</th><th class="n">Save/year (300 sample days)</th></tr>'+
+  whatIfs(state.kwhRate,state.waterRate).map(function(w){
+   return "<tr><td>"+esc(w.label)+'</td><td class="n">'+money(w.saveDay)+'</td><td class="n">'+money(w.saveYear)+"</td></tr>";
+  }).join("")+"</table></div>";
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+ window._result=r;
+}
+$("orders").addEventListener("input",function(){state.orders=Number($("orders").value);render();});
+$("kwhRate").addEventListener("change",function(){state.kwhRate=Math.max(0.01,Number($("kwhRate").value)||DEFAULTS.kwhRate);render();});
+$("waterRate").addEventListener("change",function(){state.waterRate=Math.max(0.1,Number($("waterRate").value)||DEFAULTS.waterRate);render();});
+$("resetBtn").addEventListener("click",function(){state={orders:DEFAULTS.orders,kwhRate:DEFAULTS.kwhRate,waterRate:DEFAULTS.waterRate};render();});
+$("csvBtn").addEventListener("click",function(){
+ var r=window._result;
+ var csv="zone,kwh_day,water_l_day,cost_day,share,per_order\n"+
+  r.rows.map(function(z){return ['"'+z.label+'"',z.kwhDay,z.waterDay,z.total,z.share.toFixed(3),z.perOrder].join(",");}).join("\n")+
+  "\n# SAMPLE DATA + SAMPLE RATES - Grivet System 112\n";
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="utility-zones-sample.csv";a.click();URL.revokeObjectURL(a.href);
+});
+render();
+</script></body></html>

@@ -745,4 +745,137 @@ function renderAging(){
   <p><small>Seeded SAMPLE returns carry fixed SAMPLE receipt dates in Dec 2026, so ages grow from those dates; new intakes stamp the real submission time. A return with no receipt timestamp shows "unknown" — its age is never invented.</small></p>`;
 }
 renderStep();
-</script></body></html>
+</script>
+<style>
+.w5card{background:#fff;border:2px solid #14342B;border-radius:14px;padding:18px;margin:16px auto;max-width:1080px;box-sizing:border-box}
+.w5card h2{color:#14342B;margin:.2em 0}.w5badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;font-size:13px}
+.w5tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}.w5tbl table{width:100%;border-collapse:collapse;min-width:520px}
+.w5tbl td,.w5tbl th{padding:8px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.w5grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.w5stat{border:1px solid #ddd6c9;border-radius:12px;padding:12px}.w5stat b{display:block;font-size:1.35rem;color:#14342B}
+.w5card label{display:block;font-weight:650;margin:10px 0 4px}.w5card input{width:100%;min-height:48px;font:inherit;padding:8px;border:2px solid #9aa79f;border-radius:10px;box-sizing:border-box}
+.w5card button{min-height:50px;font:inherit;font-weight:750;padding:10px 18px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:8px 6px 8px 0}
+.w5note{border-left:8px solid #E86A2C;background:#FFF3EA;padding:10px 14px;border-radius:8px;overflow-wrap:anywhere}
+.w5card small{color:#4c5a52}
+</style>
+
+<section class="w5card" id="w5-returns" aria-label="Wave 5 deepening SAMPLE">
+<span class="w5badge">SAMPLE — WAVE 5 DEEPENING</span>
+<h2>Grader drift over time + policy-conflict cost</h2>
+<p>Grounded in the Dec 11 warehouse-functions study: Grivet's own pages disagree — the FAQ
+reads like worn returns are welcome, the refund-policy page says lifetime unworn-only,
+15% restocking + $8.95 label, store credit after 30 days. Grading discretion inside that
+gap is where refund complaints are born. This panel measures (a) whether graders drift
+harsher/softer over time and where they disagree, and (b) the dollar expectation gap
+between the two readings. <b>All records SAMPLE; fees are the published-policy figures
+already encoded above; complaint/handling inputs are labeled SAMPLE assumptions.</b></p>
+<div class="w5grid">
+<div><label for="w5rComplaint">SAMPLE assumption: % of conflict-exposed returns that become a complaint contact</label>
+<input id="w5rComplaint" type="number" min="0" max="100" step="1" value="10"></div>
+<div><label for="w5rMinutes">SAMPLE assumption: handling minutes per complaint contact</label>
+<input id="w5rMinutes" type="number" min="0" step="1" value="18"></div>
+</div>
+<button type="button" id="w5rRun">Recompute from current queue (SAMPLE)</button>
+<div id="w5rOut" aria-live="polite"></div>
+</section>
+<script>
+/*W5PURE-START returns*/
+function w5GraderDrift(records){
+  var list=(records||[]).filter(function(r){return r&&r.result&&r.result.grade;}).slice();
+  list.sort(function(a,b){return String(a.receivedAt||"").localeCompare(String(b.receivedAt||""))||String(a.id).localeCompare(String(b.id));});
+  function initialOf(r){return (r.overrides&&r.overrides.length)?r.overrides[0].from:r.result.grade;}
+  function half(rows){
+    var dist={A:0,B:0,C:0,D:0},ov=0;
+    rows.forEach(function(r){dist[r.result.grade]=(dist[r.result.grade]||0)+1;if(r.overrides&&r.overrides.length)ov++;});
+    var n=rows.length;
+    return {n:n,dist:dist,aSharePct:n?Math.round(1000*dist.A/n)/10:null,
+      overridePct:n?Math.round(1000*ov/n)/10:null,overrides:ov};
+  }
+  var mid=Math.floor(list.length/2);
+  var early=half(list.slice(0,mid)),late=half(list.slice(mid));
+  var boundary={},per={};
+  list.forEach(function(r,ix){
+    var ini=initialOf(r),fin=r.result.grade;
+    if(ini!==fin)boundary[ini+"->"+fin]=(boundary[ini+"->"+fin]||0)+1;
+    var g=r.gradedBy||"grader not recorded";
+    per[g]=per[g]||{grader:g,n:0,earlyN:0,lateN:0,earlyA:0,lateA:0,changed:0};
+    per[g].n++;if(ini!==fin)per[g].changed++;
+    if(ix<mid){per[g].earlyN++;if(fin==="A")per[g].earlyA++;}else{per[g].lateN++;if(fin==="A")per[g].lateA++;}
+  });
+  var perGrader=Object.keys(per).map(function(k){var g=per[k];
+    g.earlyASharePct=g.earlyN?Math.round(1000*g.earlyA/g.earlyN)/10:null;
+    g.lateASharePct=g.lateN?Math.round(1000*g.lateA/g.lateN)/10:null;
+    g.aShareDeltaPp=(g.earlyASharePct!=null&&g.lateASharePct!=null)?Math.round(10*(g.lateASharePct-g.earlyASharePct))/10:null;
+    /* Drift flag needs a minimum n in BOTH halves — small samples never accuse. */
+    g.driftFlag=(g.earlyN>=2&&g.lateN>=2&&g.aShareDeltaPp!=null&&Math.abs(g.aShareDeltaPp)>=25)
+      ?(g.aShareDeltaPp<0?"grading harsher (A-share down)":"grading softer (A-share up)"):"";
+    return g;}).sort(function(a,b){return b.n-a.n||a.grader.localeCompare(b.grader);});
+  return {total:list.length,early:early,late:late,
+    aShareDeltaPp:(early.aSharePct!=null&&late.aSharePct!=null)?Math.round(10*(late.aSharePct-early.aSharePct))/10:null,
+    overrideDeltaPp:(early.overridePct!=null&&late.overridePct!=null)?Math.round(10*(late.overridePct-early.overridePct))/10:null,
+    boundary:Object.keys(boundary).map(function(k){return{pair:k,count:boundary[k]};}).sort(function(a,b){return b.count-a.count;}),
+    perGrader:perGrader,
+    honestNote:list.length<10?"Only "+list.length+" SAMPLE record(s): halves are tiny — read direction, not proof. Drift flags require n>=2 per half per grader.":"Halves split by receipt date; equal-n halves, not calendar weeks."};
+}
+function w5PolicyConflictCost(records,opts){
+  opts=opts||{};
+  var restockRate=(typeof opts.restockingRate==="number")?opts.restockingRate:0.15;
+  var labelFee=(typeof opts.labelFee==="number")?opts.labelFee:8.95;
+  var complaintPct=Math.max(0,Math.min(100,Number(opts.complaintRatePct)||0));
+  var handlingMin=Math.max(0,Number(opts.handlingMinutes)||0);
+  var noFee={wrong_item:1,wrong_size_sent:1,defective:1,damaged_in_transit:1};
+  var rows=(records||[]).map(function(r){
+    var price=Number(r.price)||0;
+    var fees=noFee[r.reason]?0:Math.round((price*restockRate+labelFee)*100)/100;
+    var exposed=!!(r.wornOutdoors||r.reason==="worn"||(Number(r.daysSincePurchase)>30));
+    var held=!!(r.wornOutdoors&&Number(r.daysSincePurchase)>30);
+    return {id:r.id,price:price,reason:r.reason||"",feesUnderPolicy:fees,
+      refundPolicyReading:Math.round((price-fees)*100)/100,
+      refundFaqReading:price, /* FAQ reading: welcomed back, no fee surprise */
+      expectationGap:fees,conflictExposed:exposed,heldForLead:held};
+  });
+  var exposed=rows.filter(function(r){return r.conflictExposed;});
+  var gap=rows.reduce(function(s,r){return s+r.expectationGap;},0);
+  var gapExposed=exposed.reduce(function(s,r){return s+r.expectationGap;},0);
+  var expectedContacts=Math.round(exposed.length*complaintPct)/100;
+  return {rows:rows,total:rows.length,conflictExposed:exposed.length,
+    heldForLead:rows.filter(function(r){return r.heldForLead;}).length,
+    totalExpectationGap:Math.round(gap*100)/100,
+    exposedExpectationGap:Math.round(gapExposed*100)/100,
+    avgGapPerExposed:exposed.length?Math.round(gapExposed/exposed.length*100)/100:null,
+    sampleAssumptions:{complaintRatePct:complaintPct,handlingMinutes:handlingMin,
+      expectedComplaintContacts:expectedContacts,
+      expectedHandlingMinutes:Math.round(expectedContacts*handlingMin*10)/10},
+    note:"SAMPLE: expectation gap = fees the policy page deducts that an FAQ-first customer did not expect (15% + $8.95 published figures; no-fee reasons excluded). Complaint rate/minutes are editable SAMPLE assumptions, not Grivet data."};
+}
+/*W5PURE-END returns*/
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function money(n){return "$"+Number(n||0).toFixed(2);}
+  function render(){
+    var q=(typeof queue!=="undefined"&&Array.isArray(queue))?queue:[];
+    var d=w5GraderDrift(q);
+    var c=w5PolicyConflictCost(q,{complaintRatePct:Number(document.getElementById("w5rComplaint").value),
+      handlingMinutes:Number(document.getElementById("w5rMinutes").value)});
+    var h='<div class="w5grid">'
+      +'<div class="w5stat"><small>SAMPLE returns analyzed</small><b>'+d.total+'</b></div>'
+      +'<div class="w5stat"><small>A-grade share, early half → late half</small><b>'+(d.early.aSharePct==null?"—":d.early.aSharePct+"%")+' → '+(d.late.aSharePct==null?"—":d.late.aSharePct+"%")+'</b><small>delta '+(d.aShareDeltaPp==null?"—":d.aShareDeltaPp+" pp")+'</small></div>'
+      +'<div class="w5stat"><small>Override rate, early → late</small><b>'+(d.early.overridePct==null?"—":d.early.overridePct+"%")+' → '+(d.late.overridePct==null?"—":d.late.overridePct+"%")+'</b></div>'
+      +'<div class="w5stat"><small>Conflict-exposed returns (worn or &gt;30 days)</small><b>'+c.conflictExposed+' of '+c.total+'</b><small>'+c.heldForLead+' held-for-lead (worn + &gt;30d)</small></div>'
+      +'<div class="w5stat"><small>Total expectation gap (SAMPLE $)</small><b>'+money(c.totalExpectationGap)+'</b><small>avg '+money(c.avgGapPerExposed||0)+' per exposed return</small></div>'
+      +'<div class="w5stat"><small>Expected complaint handling (SAMPLE assumptions)</small><b>'+c.sampleAssumptions.expectedComplaintContacts+' contacts</b><small>'+c.sampleAssumptions.expectedHandlingMinutes+' handling minutes</small></div></div>';
+    h+='<h3>Where graders disagree (initial → final grade)</h3>';
+    h+=d.boundary.length?'<div class="w5tbl"><table><tr><th>Boundary</th><th>Count</th><th>Read</th></tr>'
+      +d.boundary.map(function(b){return '<tr><td>'+esc(b.pair)+'</td><td>'+b.count+'</td><td><small>Photo-standard this boundary first — it is the calibration target.</small></td></tr>';}).join("")+'</table></div>'
+      :'<p>No grade changes in the current SAMPLE queue.</p>';
+    h+='<h3>Per-grader drift (SAMPLE names, minimum-n guarded)</h3><div class="w5tbl"><table><tr><th>Grader</th><th>n</th><th>A-share early</th><th>A-share late</th><th>Changed</th><th>Flag</th></tr>'
+      +d.perGrader.map(function(g){return '<tr><td>'+esc(g.grader)+'</td><td>'+g.n+'</td><td>'+(g.earlyASharePct==null?"—":g.earlyASharePct+"% (n="+g.earlyN+")")+'</td><td>'+(g.lateASharePct==null?"—":g.lateASharePct+"% (n="+g.lateN+")")+'</td><td>'+g.changed+'</td><td>'+esc(g.driftFlag||"—")+'</td></tr>';}).join("")+'</table></div>';
+    h+='<p class="w5note">'+esc(d.honestNote)+' '+esc(c.note)+'</p>';
+    document.getElementById("w5rOut").innerHTML=h;
+  }
+  document.getElementById("w5rRun").addEventListener("click",render);
+  render();
+})();
+</script>
+
+</body></html>

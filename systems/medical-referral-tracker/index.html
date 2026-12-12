@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical Referral Partner Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:2px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.boundary{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+pre{background:#14342B;color:#fff;padding:14px;border-radius:10px;overflow-x:auto;font-size:15px;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 98 · Medical Referral Partner Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>Grivet stores sit inside a referral loop: podiatrists and physical therapists send patients in for a proper fit, and fitters send customers back out when something looks beyond shoes. This tracks the partners and the handoffs — who was referred, with consent, and whether the follow-up happened — and nothing medical.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Boundary first</h2>
+<div class="boundary"><strong>No medical advice, ever.</strong> Staff do not diagnose, assess, or recommend treatment. This system stores no diagnosis, no condition, and no health notes — only partner directory info, referral direction, consent, and follow-up status. If a customer describes pain or a medical concern, the script is: suggest they talk to their clinician or a partner practice, and offer the partner list. When in doubt, refer out.</div>
+<div class="cards" id="cards"></div>
+<p class="small" id="msg">All partners and referrals below are SAMPLE / invented. State saves in this browser.</p>
+<div class="controls"><button id="resetBtn" class="ghost">Reset sample</button></div></section>
+<section><h2>Referral partners (SAMPLE directory)</h2><div id="partners"></div></section>
+<section><h2>Referral flow</h2><p class="sub">Outbound = Grivet suggests a partner to a customer. Inbound = partner sent someone in for fitting. Sharing any customer detail with a partner requires recorded consent — the advance button enforces it. Follow-up only confirms the fitting/visit happened, never what was found.</p><div id="refs"></div></section>
+<section><h2>Follow-up queue</h2><div id="follow"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, order and rule is invented and labeled SAMPLE; no Grivet revenue figure and no invented price appears anywhere. Nothing is connected, deployed or sent. An AI layer that extends the owner's own systems, not a replacement for them; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+function seedState(){return {v:1,
+ partners:[
+  {id:"MP-1",name:"Sample Podiatry Practice A",type:"Podiatry",area:"East Memphis (SAMPLE)",contact:"Front desk (SAMPLE)",cardsInStock:true,lastTouchDays:12},
+  {id:"MP-2",name:"Sample Physical Therapy B",type:"Physical therapy",area:"Germantown (SAMPLE)",contact:"Clinic coordinator (SAMPLE)",cardsInStock:true,lastTouchDays:45},
+  {id:"MP-3",name:"Sample Podiatry Practice C",type:"Podiatry",area:"Olive Branch (SAMPLE)",contact:"Front desk (SAMPLE)",cardsInStock:false,lastTouchDays:80},
+  {id:"MP-4",name:"Sample Sports PT D",type:"Physical therapy",area:"Collierville (SAMPLE)",contact:"Lead therapist (SAMPLE)",cardsInStock:true,lastTouchDays:6},
+  {id:"MP-5",name:"Sample Foot & Ankle Clinic E",type:"Podiatry",area:"Downtown (SAMPLE)",contact:"Referral line (SAMPLE)",cardsInStock:false,lastTouchDays:120},
+  {id:"MP-6",name:"Sample PT & Wellness F",type:"Physical therapy",area:"Cooper-Young (SAMPLE)",contact:"Front desk (SAMPLE)",cardsInStock:true,lastTouchDays:30}
+ ],
+ referrals:[
+  {id:"RF-1",partnerId:"MP-1",direction:"inbound",customer:"Sample Customer A",consent:true,status:"fitted",daysAgo:3,followUpDueDays:-1},
+  {id:"RF-2",partnerId:"MP-2",direction:"inbound",customer:"Sample Customer B",consent:true,status:"booked",daysAgo:2,followUpDueDays:5},
+  {id:"RF-3",partnerId:"MP-4",direction:"outbound",customer:"Sample Customer C",consent:true,status:"shared",daysAgo:6,followUpDueDays:1},
+  {id:"RF-4",partnerId:"MP-3",direction:"outbound",customer:"Sample Customer D",consent:false,status:"suggested",daysAgo:1,followUpDueDays:7},
+  {id:"RF-5",partnerId:"MP-1",direction:"inbound",customer:"Sample Customer E",consent:true,status:"fitted",daysAgo:10,followUpDueDays:-8},
+  {id:"RF-6",partnerId:"MP-6",direction:"inbound",customer:"Sample Customer F",consent:true,status:"no-show",daysAgo:14,followUpDueDays:-7},
+  {id:"RF-7",partnerId:"MP-5",direction:"outbound",customer:"Sample Customer G",consent:true,status:"shared",daysAgo:20,followUpDueDays:-13},
+  {id:"RF-8",partnerId:"MP-2",direction:"outbound",customer:"Sample Customer H",consent:false,status:"suggested",daysAgo:4,followUpDueDays:3},
+  {id:"RF-9",partnerId:"MP-4",direction:"inbound",customer:"Sample Customer I",consent:true,status:"followed-up",daysAgo:21,followUpDueDays:-14}
+ ]};}
+var FLOW={suggested:"shared",shared:"followed-up",booked:"fitted",fitted:"followed-up","no-show":"followed-up","followed-up":null};
+/* Hard boundary: health detail fields are refused outright, not just hidden. */
+var FORBIDDEN=["diagnosis","condition","symptom","treatment","medicalNotes","healthNotes"];
+function validateReferral(r){
+ FORBIDDEN.forEach(function(f){if(r[f]!=null&&r[f]!=="")throw new Error("Field '"+f+"' is not stored here — no medical detail in this system.");});
+ if(r.direction!=="inbound"&&r.direction!=="outbound")throw new Error("Direction must be inbound or outbound.");
+ return true;
+}
+function advance(state,id){
+ var r=state.referrals.filter(function(x){return x.id===id;})[0];
+ if(!r)throw new Error(id+" not found.");
+ validateReferral(r);
+ var next=FLOW[r.status];
+ if(!next)throw new Error(id+" is already followed-up — flow complete.");
+ if(r.status==="suggested"&&next==="shared"&&!r.consent)
+  throw new Error("No recorded consent — customer detail cannot be shared with the partner. Give the customer the partner's card instead.");
+ r.status=next;return r;
+}
+function recordConsent(state,id){
+ var r=state.referrals.filter(function(x){return x.id===id;})[0];
+ if(!r)throw new Error(id+" not found.");r.consent=true;return r;
+}
+function partnerStats(state){
+ return state.partners.map(function(p){
+  var refs=state.referrals.filter(function(r){return r.partnerId===p.id;});
+  return {partner:p,total:refs.length,
+   inbound:refs.filter(function(r){return r.direction==="inbound";}).length,
+   outbound:refs.filter(function(r){return r.direction==="outbound";}).length,
+   stale:p.lastTouchDays>60,needsCards:!p.cardsInStock};
+ }).sort(function(a,b){return b.total-a.total;});
+}
+function followUpQueue(state){
+ return state.referrals.filter(function(r){return r.status!=="followed-up";})
+  .sort(function(a,b){return a.followUpDueDays-b.followUpDueDays;});
+}
+function referralStats(state){
+ var q=followUpQueue(state);
+ return {partners:state.partners.length,referrals:state.referrals.length,
+  inbound:state.referrals.filter(function(r){return r.direction==="inbound";}).length,
+  outbound:state.referrals.filter(function(r){return r.direction==="outbound";}).length,
+  awaitingConsent:state.referrals.filter(function(r){return r.status==="suggested"&&!r.consent;}).length,
+  followUpOverdue:q.filter(function(r){return r.followUpDueDays<0;}).length,
+  stalePartners:state.partners.filter(function(p){return p.lastTouchDays>60;}).length,
+  needsCards:state.partners.filter(function(p){return !p.cardsInStock;}).length};
+}
+
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-medical-referral-tracker-v1";
+var state=null;
+try{state=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!state||!state.v)state=seedState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function cards(el,arr){$(el).innerHTML=arr.map(function(c){return "<div class='card "+(c[2]||"")+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+function msg(t){var m=$("msg");if(m)m.textContent=t;}
+
+function pname(id){var p=state.partners.filter(function(x){return x.id===id;})[0];return p?p.name:id;}
+function render(){
+ var st=referralStats(state);
+ cards("cards",[[st.partners,"SAMPLE partners ("+st.stalePartners+" stale >60d)",st.stalePartners?"warn":"good"],
+  [st.inbound+" in / "+st.outbound+" out","referral direction (SAMPLE)"],
+  [st.awaitingConsent,"awaiting consent — cannot share",st.awaitingConsent?"warn":"good"],
+  [st.followUpOverdue,"follow-ups overdue",st.followUpOverdue?"bad":"good"]]);
+ $("partners").innerHTML=tbl(["Partner (SAMPLE)","Type","Area","Referrals","Cards at partner","Last touch"],
+  partnerStats(state).map(function(x){return "<tr><td><strong>"+esc(x.partner.name)+"</strong><br><span class='small'>"+esc(x.partner.contact)+"</span></td><td>"+esc(x.partner.type)+"</td><td>"+esc(x.partner.area)+"</td><td>"+x.total+" ("+x.inbound+" in / "+x.outbound+" out)</td><td>"+(x.needsCards?pill("restock cards","amber"):pill("stocked","green"))+"</td><td>"+x.partner.lastTouchDays+"d ago"+(x.stale?" "+pill("stale","red"):"")+"</td></tr>";}));
+ $("refs").innerHTML=tbl(["Referral","Partner","Direction","Customer (SAMPLE)","Consent","Status","Action"],
+  state.referrals.map(function(r){return "<tr><td><strong>"+r.id+"</strong><br><span class='small'>"+r.daysAgo+"d ago</span></td><td>"+esc(pname(r.partnerId))+"</td><td>"+pill(r.direction,r.direction==="inbound"?"green":"orange")+"</td><td>"+esc(r.customer)+"</td><td>"+(r.consent?pill("recorded","green"):pill("none","red"))+"</td><td>"+esc(r.status)+"</td><td>"+
+   (!r.consent?"<button data-act='consent' data-id='"+r.id+"' class='ghost'>Record consent</button>":"")+
+   (FLOW[r.status]?"<button data-act='advance' data-id='"+r.id+"'>Advance → "+FLOW[r.status]+"</button>":"")+"</td></tr>";}));
+ var q=followUpQueue(state);
+ $("follow").innerHTML=q.length?tbl(["Referral","Partner","Status","Follow-up due","What follow-up means"],
+  q.map(function(r){return "<tr><td><strong>"+r.id+"</strong> "+esc(r.customer)+"</td><td>"+esc(pname(r.partnerId))+"</td><td>"+esc(r.status)+"</td><td>"+(r.followUpDueDays<0?pill(Math.abs(r.followUpDueDays)+"d overdue","red"):pill("in "+r.followUpDueDays+"d","amber"))+"</td><td>Confirm fitting/visit happened only — never ask what was found.</td></tr>";}))
+  :"<p class='sub'>No open follow-ups.</p>";
+}
+function handle(act,id){
+ try{
+  if(act==="consent"){recordConsent(state,id);save();render();msg("Consent recorded for "+id+".");}
+  else if(act==="advance"){var r=advance(state,id);save();render();msg(id+" → "+r.status+".");}
+ }catch(e){msg(e.message);}
+}
+
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ handle(b.getAttribute("data-act"),b.getAttribute("data-id"));
+});
+var rb=$("resetBtn");if(rb)rb.addEventListener("click",function(){state=seedState();save();render();msg("Sample data reset.");});
+render();
+</script></body></html>

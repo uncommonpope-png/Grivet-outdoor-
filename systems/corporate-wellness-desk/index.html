@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate Wellness Order Desk — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:2px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.boundary{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+pre{background:#14342B;color:#fff;padding:14px;border-radius:10px;overflow-x:auto;font-size:15px;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 101 · Corporate Wellness Order Desk<span class="badge">SAMPLE DATA</span></h1>
+<p>Employers buy wellness in bulk: a fitting event at the office, shoes for staff on their feet all day, one invoice at the end. This desk runs that pipeline — employer orders, fitting-event capacity, and an invoicing workflow that won't invoice an event that hasn't happened.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Employer pipeline (SAMPLE)</h2>
+<p class="sub">No prices or amounts are invented here — this tracks workflow state, headcounts, capacity and invoice readiness. Amounts live in Grivet's real invoicing system. An invoice can only be marked ready when the fitting event is complete, headcount is confirmed, and a PO/reference is on file.</p>
+<div class="cards" id="cards"></div>
+<div class="controls"><button id="resetBtn" class="ghost">Reset sample</button></div>
+<p class="small" id="msg">State saves in this browser.</p></section>
+<section><h2>Employer orders &amp; fitting events</h2><div id="orders"></div></section>
+<section><h2>Invoicing workflow</h2><div id="invoices"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, order and rule is invented and labeled SAMPLE; no Grivet revenue figure and no invented price appears anywhere. Nothing is connected, deployed or sent. An AI layer that extends the owner's own systems, not a replacement for them; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var SLOT_MIN=15,EVENT_HOURS=4; /* SAMPLE fitting-event shape */
+function seedState(){return {v:1,orders:[
+ {id:"CW-1",employer:"Sample Hospital Dept (SAMPLE)",contact:"HR lead (SAMPLE)",headcount:60,confirmedHeadcount:58,fitters:4,eventStatus:"complete",po:"PO-SAMPLE-1",invoiceStatus:"sent",invoiceAgeDays:34},
+ {id:"CW-2",employer:"Sample Logistics Co (SAMPLE)",contact:"Ops manager (SAMPLE)",headcount:120,confirmedHeadcount:null,fitters:8,eventStatus:"scheduled",po:"PO-SAMPLE-2",invoiceStatus:"not-started",invoiceAgeDays:0},
+ {id:"CW-3",employer:"Sample School District (SAMPLE)",contact:"Wellness coord. (SAMPLE)",headcount:45,confirmedHeadcount:45,fitters:3,eventStatus:"complete",po:null,invoiceStatus:"draft",invoiceAgeDays:5},
+ {id:"CW-4",employer:"Sample Hotel Group (SAMPLE)",contact:"HR lead (SAMPLE)",headcount:80,confirmedHeadcount:76,fitters:5,eventStatus:"complete",po:"PO-SAMPLE-4",invoiceStatus:"ready",invoiceAgeDays:2},
+ {id:"CW-5",employer:"Sample Manufacturer (SAMPLE)",contact:"Plant manager (SAMPLE)",headcount:200,confirmedHeadcount:null,fitters:8,eventStatus:"quoted",po:null,invoiceStatus:"not-started",invoiceAgeDays:0},
+ {id:"CW-6",employer:"Sample Clinic Network (SAMPLE)",contact:"Admin (SAMPLE)",headcount:35,confirmedHeadcount:35,fitters:3,eventStatus:"complete",po:"PO-SAMPLE-6",invoiceStatus:"paid",invoiceAgeDays:0},
+ {id:"CW-7",employer:"Sample Retail Chain (SAMPLE)",contact:"HR lead (SAMPLE)",headcount:90,confirmedHeadcount:88,fitters:6,eventStatus:"scheduled",po:"PO-SAMPLE-7",invoiceStatus:"not-started",invoiceAgeDays:0},
+ {id:"CW-8",employer:"Sample City Department (SAMPLE)",contact:"Wellness coord. (SAMPLE)",headcount:50,confirmedHeadcount:50,fitters:4,eventStatus:"complete",po:"PO-SAMPLE-8",invoiceStatus:"sent",invoiceAgeDays:12}
+]};}
+function slotCapacity(order){return order.fitters*Math.floor(EVENT_HOURS*60/SLOT_MIN);}
+function capacityVerdict(order){
+ var cap=slotCapacity(order);
+ if(order.headcount>cap)return {ok:false,cap:cap,short:order.headcount-cap,
+  note:"Headcount "+order.headcount+" exceeds "+cap+" fitting slots ("+order.fitters+" fitters x "+EVENT_HOURS+"h, SAMPLE shape) — add fitters or a second day."};
+ return {ok:true,cap:cap,short:0,note:"Fits: "+order.headcount+" people, "+cap+" slots."};
+}
+function invoiceBlockers(order){
+ var b=[];
+ if(order.eventStatus!=="complete")b.push("fitting event not complete ("+order.eventStatus+")");
+ if(order.confirmedHeadcount==null)b.push("headcount not confirmed");
+ if(!order.po)b.push("no PO / reference on file");
+ return b;
+}
+var INV_FLOW={"not-started":"draft",draft:"ready",ready:"sent",sent:"paid",paid:null};
+function advanceInvoice(state,id){
+ var o=find(state,id),next=INV_FLOW[o.invoiceStatus];
+ if(!next)throw new Error(id+" invoice already paid — workflow complete.");
+ if(next==="ready"||next==="sent"){
+  var b=invoiceBlockers(o);
+  if(b.length)throw new Error("Cannot move to "+next+": "+b.join("; ")+".");
+ }
+ o.invoiceStatus=next;if(next==="sent")o.invoiceAgeDays=0;return o;
+}
+function completeEvent(state,id,confirmed){
+ var o=find(state,id);
+ if(o.eventStatus==="complete")throw new Error(id+" event already complete.");
+ if(!(confirmed>=0))throw new Error("Confirmed headcount required to complete an event.");
+ o.eventStatus="complete";o.confirmedHeadcount=confirmed;return o;
+}
+function agingBucket(days){
+ if(days<=0)return "current";if(days<=30)return "1-30d";if(days<=60)return "31-60d";return "60d+";
+}
+function find(state,id){var o=state.orders.filter(function(x){return x.id===id;})[0];if(!o)throw new Error(id+" not found.");return o;}
+function deskStats(state){
+ var sent=state.orders.filter(function(o){return o.invoiceStatus==="sent";});
+ return {orders:state.orders.length,
+  eventsPending:state.orders.filter(function(o){return o.eventStatus!=="complete";}).length,
+  overCapacity:state.orders.filter(function(o){return !capacityVerdict(o).ok;}).length,
+  invoiceBlocked:state.orders.filter(function(o){return o.invoiceStatus!=="paid"&&invoiceBlockers(o).length;}).length,
+  sentUnpaid:sent.length,
+  sentOver30:sent.filter(function(o){return o.invoiceAgeDays>30;}).length,
+  totalHeadcount:state.orders.reduce(function(a,o){return a+o.headcount;},0)};
+}
+
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-corporate-wellness-desk-v1";
+var state=null;
+try{state=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!state||!state.v)state=seedState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function cards(el,arr){$(el).innerHTML=arr.map(function(c){return "<div class='card "+(c[2]||"")+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+function msg(t){var m=$("msg");if(m)m.textContent=t;}
+
+function render(){
+ var st=deskStats(state);
+ cards("cards",[[st.orders,"SAMPLE employer orders"],[st.totalHeadcount,"employees across orders (SAMPLE)"],
+  [st.overCapacity,"events over fitting capacity",st.overCapacity?"bad":"good"],
+  [st.sentOver30,"sent invoices unpaid >30d",st.sentOver30?"warn":"good"]]);
+ $("orders").innerHTML=tbl(["Employer (SAMPLE)","Headcount","Fitters","Slots (SAMPLE shape)","Capacity","Event","PO on file","Action"],
+  state.orders.map(function(o){var v=capacityVerdict(o);return "<tr><td><strong>"+esc(o.employer)+"</strong><br><span class='small'>"+esc(o.contact)+"</span></td><td>"+o.headcount+(o.confirmedHeadcount!=null?" ("+o.confirmedHeadcount+" confirmed)":"")+"</td><td>"+o.fitters+"</td><td>"+v.cap+"</td><td>"+(v.ok?pill("fits","green"):pill("short "+v.short,"red"))+"</td><td>"+esc(o.eventStatus)+"</td><td>"+(o.po?pill("yes","green"):pill("missing","red"))+"</td><td>"+
+   (o.eventStatus!=="complete"?"<button data-act='complete' data-id='"+o.id+"'>Complete event</button>":"")+"</td></tr>";}));
+ $("invoices").innerHTML=tbl(["Order","Employer","Invoice status","Age","Blockers","Action"],
+  state.orders.map(function(o){var b=invoiceBlockers(o);return "<tr><td><strong>"+o.id+"</strong></td><td>"+esc(o.employer)+"</td><td>"+pill(o.invoiceStatus,o.invoiceStatus==="paid"?"green":o.invoiceStatus==="sent"?"amber":"grey")+"</td><td>"+(o.invoiceStatus==="sent"?o.invoiceAgeDays+"d ("+agingBucket(o.invoiceAgeDays)+")":"—")+"</td><td>"+(b.length?esc(b.join("; ")):"none")+"</td><td>"+
+   (INV_FLOW[o.invoiceStatus]?"<button data-act='invoice' data-id='"+o.id+"'>Advance → "+INV_FLOW[o.invoiceStatus]+"</button>":"")+"</td></tr>";}))+
+  "<p class='small'>Amounts are deliberately absent — they belong in Grivet's invoicing system, not invented in a prototype.</p>";
+}
+function handle(act,id){
+ try{
+  if(act==="complete"){var o=find(state,id);completeEvent(state,id,o.headcount);save();render();msg(id+" event complete, headcount confirmed at "+o.headcount+" (SAMPLE).");}
+  else if(act==="invoice"){var o2=advanceInvoice(state,id);save();render();msg(id+" invoice → "+o2.invoiceStatus+".");}
+ }catch(e){msg(e.message);}
+}
+
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ handle(b.getAttribute("data-act"),b.getAttribute("data-id"));
+});
+var rb=$("resetBtn");if(rb)rb.addEventListener("click",function(){state=seedState();save();render();msg("Sample data reset.");});
+render();
+</script></body></html>

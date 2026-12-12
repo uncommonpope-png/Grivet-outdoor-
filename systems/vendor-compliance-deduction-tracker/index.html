@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor Compliance & Deduction Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.guard{background:#EEF5F0;border-left:5px solid #1E7A46;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 54 · Vendor Compliance & Deduction Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: every brand/channel routing, labeling, packing and MAP rule in one file, violations logged against the rule they broke, and deductions tracked against their dispute windows with an evidence pack per deduction — because deductions are won on evidence, not argument. <strong>Rules and dispute windows below are sample placeholders: replace them with each partner's actual routing guide and terms.</strong> All dollars are SAMPLE.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Deduction exposure at a glance (SAMPLE $)</h2>
+<p class="sub">Sample deductions taken by brands / channel partners for labeling, routing, packing, ASN and MAP violations. Deductions are won on evidence, not argument — the dispute countdown and the evidence pack are the point. <strong>Dispute windows are sample placeholders: verify each partner's actual terms.</strong></p>
+<div class="cards" id="cards"></div><div id="urgentNote"></div></section>
+<section><h2>Dispute queue — soonest window first</h2>
+<div class="controls"><label>Filter vendor<select id="filterVendor"><option value="">All vendors</option></select></label>
+<button id="exportCsv" class="ghost">Export deductions (.csv)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Evidence checks and status changes save in this browser. Windows are SAMPLE placeholders — verify real terms before disputing.</p>
+<div id="queue"></div></section>
+<section><h2>Deduction detail — evidence pack</h2><div id="detail"></div></section>
+<section><h2>Root-cause Pareto (open + disputing, SAMPLE $)</h2><div id="pareto"></div></section>
+<section><h2>Rule file (SAMPLE rules — replace with real routing guides)</h2><div id="rules"></div></section>
+<section><h2>Violation log</h2><div id="violations"></div></section>
+<section><h2>Add a deduction (sample entry)</h2>
+<div class="controls"><label>Vendor<select id="newVendor"></select></label>
+<label>Reason<select id="newReason"></select></label>
+<label>Shipment ref<input id="newShipment" placeholder="SHP-SAMPLE-7100"></label>
+<label>Amount (SAMPLE $)<input type="number" id="newAmount" min="1" step="0.01" placeholder="500.00"></label>
+<label>Days since notice<input type="number" id="newDays" value="0" min="0" max="365"></label>
+<label>Dispute window (sample days)<input type="number" id="newWindow" value="45" min="1" max="365"></label>
+<button id="addBtn">Add deduction</button></div>
+<p class="small">New deductions start open with an empty evidence pack. The window is a sample placeholder until the partner's real terms replace it.</p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every record, name and amount on this page is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected to any Grivet system, nothing is sent or filed, and nobody has been contacted. An AI trained on Grivet's own data is a post-hiring step only — not a current capability and not assumed here. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   ALL vendors, rules, windows and dollars are SAMPLE placeholders —
+   real routing guides / deduction terms must replace them. */
+var VENDORS=["Brand A (SAMPLE)","Brand B (SAMPLE)","Brand C (SAMPLE)","Channel Partner D (SAMPLE)"];
+var RULE_AREAS=["Labeling","Routing","Packing","ASN / paperwork","Channel / MAP"];
+var RULES=[
+ {id:"R-01",vendor:0,area:"Labeling",rule:"Carton label: PO + style/color/size on two adjacent sides (SAMPLE rule)",severity:"high"},
+ {id:"R-02",vendor:0,area:"Routing",rule:"Ship only via approved carrier/service on the routing guide (SAMPLE rule)",severity:"high"},
+ {id:"R-03",vendor:0,area:"Packing",rule:"One style/color per carton; mixed cartons flagged on packing list (SAMPLE rule)",severity:"medium"},
+ {id:"R-04",vendor:1,area:"ASN / paperwork",rule:"ASN transmitted before truck departure; carton count must match (SAMPLE rule)",severity:"high"},
+ {id:"R-05",vendor:1,area:"Labeling",rule:"UPC on every unit, scannable at arm's length (SAMPLE rule)",severity:"medium"},
+ {id:"R-06",vendor:2,area:"Channel / MAP",rule:"No advertised price below MAP outside approved promo windows (SAMPLE rule)",severity:"high"},
+ {id:"R-07",vendor:2,area:"Packing",rule:"Footwear cartons: tissue + form keeper, no crushed-box reship (SAMPLE rule)",severity:"low"},
+ {id:"R-08",vendor:3,area:"Routing",rule:"Appointment booked 48h ahead; late arrival rebooks, not dock-crashes (SAMPLE rule)",severity:"medium"},
+ {id:"R-09",vendor:3,area:"ASN / paperwork",rule:"Bill of lading shows carton count + pallet count separately (SAMPLE rule)",severity:"medium"}
+];
+var REASONS=["Labeling non-compliance","Routing violation","Packing violation","ASN / count mismatch","Late shipment","MAP / channel violation","Short shipment claim"];
+var EVIDENCE54=["Photos of carton labels / packing","Packing list & PO copy","Carrier tracking + appointment record","ASN transmission record","Deduction notice copy"];
+var STATUSES54=["open","disputing","won","lost","accepted"];
+/* daysAgo = deduction notice age; windowDays = SAMPLE dispute window. */
+var DEDUCTIONS=[
+ {id:"DED-101",vendor:0,reason:0,amount:1240.00,daysAgo:41,windowDays:45,status:"open",shipment:"SHP-SAMPLE-7001",evidence:[true,true,true,false,true]},
+ {id:"DED-102",vendor:0,reason:1,amount:860.50,daysAgo:12,windowDays:45,status:"disputing",shipment:"SHP-SAMPLE-7014",evidence:[true,true,true,true,true]},
+ {id:"DED-103",vendor:1,reason:3,amount:2315.00,daysAgo:58,windowDays:60,status:"open",shipment:"SHP-SAMPLE-7022",evidence:[false,true,false,true,true]},
+ {id:"DED-104",vendor:2,reason:5,amount:475.25,daysAgo:8,windowDays:30,status:"open",shipment:"SHP-SAMPLE-7030",evidence:[true,false,true,false,true]},
+ {id:"DED-105",vendor:0,reason:2,amount:390.00,daysAgo:96,windowDays:45,status:"lost",shipment:"SHP-SAMPLE-6988",evidence:[true,true,true,true,true]},
+ {id:"DED-106",vendor:3,reason:4,amount:612.75,daysAgo:20,windowDays:60,status:"disputing",shipment:"SHP-SAMPLE-7041",evidence:[true,true,true,true,true]},
+ {id:"DED-107",vendor:1,reason:0,amount:980.00,daysAgo:33,windowDays:60,status:"open",shipment:"SHP-SAMPLE-7055",evidence:[true,true,false,false,true]},
+ {id:"DED-108",vendor:2,reason:6,amount:1745.40,daysAgo:71,windowDays:90,status:"open",shipment:"SHP-SAMPLE-7063",evidence:[true,true,true,true,false]},
+ {id:"DED-109",vendor:0,reason:0,amount:1240.00,daysAgo:140,windowDays:45,status:"won",shipment:"SHP-SAMPLE-6902",evidence:[true,true,true,true,true]},
+ {id:"DED-110",vendor:3,reason:3,amount:528.90,daysAgo:5,windowDays:60,status:"open",shipment:"SHP-SAMPLE-7077",evidence:[false,false,true,false,true]},
+ {id:"DED-111",vendor:1,reason:2,amount:305.60,daysAgo:49,windowDays:60,status:"accepted",shipment:"SHP-SAMPLE-6995",evidence:[true,true,true,false,true]},
+ {id:"DED-112",vendor:2,reason:5,amount:475.25,daysAgo:26,windowDays:30,status:"open",shipment:"SHP-SAMPLE-7089",evidence:[true,true,true,false,true]}
+];
+var VIOLATIONS=[
+ {id:"VIO-201",vendor:0,ruleId:"R-01",daysAgo:3,shipment:"SHP-SAMPLE-7090",corrected:false},
+ {id:"VIO-202",vendor:0,ruleId:"R-01",daysAgo:17,shipment:"SHP-SAMPLE-7071",corrected:true},
+ {id:"VIO-203",vendor:0,ruleId:"R-01",daysAgo:44,shipment:"SHP-SAMPLE-7001",corrected:true},
+ {id:"VIO-204",vendor:1,ruleId:"R-04",daysAgo:6,shipment:"SHP-SAMPLE-7093",corrected:false},
+ {id:"VIO-205",vendor:1,ruleId:"R-04",daysAgo:29,shipment:"SHP-SAMPLE-7022",corrected:true},
+ {id:"VIO-206",vendor:2,ruleId:"R-06",daysAgo:9,shipment:"SHP-SAMPLE-7089",corrected:false},
+ {id:"VIO-207",vendor:2,ruleId:"R-06",daysAgo:31,shipment:"SHP-SAMPLE-7030",corrected:true},
+ {id:"VIO-208",vendor:3,ruleId:"R-08",daysAgo:14,shipment:"SHP-SAMPLE-7041",corrected:true},
+ {id:"VIO-209",vendor:0,ruleId:"R-03",daysAgo:22,shipment:"SHP-SAMPLE-7066",corrected:true},
+ {id:"VIO-210",vendor:1,ruleId:"R-05",daysAgo:38,shipment:"SHP-SAMPLE-7055",corrected:false}
+];
+function money(n){return "$"+Number(n).toFixed(2);}
+function disputeInfo(d){
+  var daysLeft=d.windowDays-d.daysAgo, band;
+  if(d.status!=="open")band=d.status;
+  else if(daysLeft<0)band="expired";
+  else if(daysLeft<=7)band="critical";
+  else if(daysLeft<=21)band="soon";
+  else band="ok";
+  return {daysLeft:daysLeft,band:band};
+}
+function evidenceInfo54(d){
+  var done=d.evidence.filter(Boolean).length;
+  return {done:done,total:EVIDENCE54.length,pct:Math.round(done/EVIDENCE54.length*100),
+    complete:done===EVIDENCE54.length,
+    missing:EVIDENCE54.filter(function(_,i){return !d.evidence[i];})};
+}
+/* Disputes are won on evidence: cannot file a dispute with an
+   incomplete evidence pack or after the (sample) window closes. */
+function canDispute(d){
+  if(d.status!=="open")return {ok:false,reason:"Deduction is "+d.status+" — only open deductions can move to disputing."};
+  var info=disputeInfo(d);
+  if(info.daysLeft<0)return {ok:false,reason:"Sample dispute window closed "+(-info.daysLeft)+"d ago — accept or escalate to a human; verify the real window first."};
+  var ev=evidenceInfo54(d);
+  if(!ev.complete)return {ok:false,reason:"Evidence pack incomplete ("+ev.done+"/"+ev.total+") — missing: "+ev.missing.join("; ")+"."};
+  return {ok:true,reason:"Evidence complete and inside the sample window — ready to dispute."};
+}
+function pareto54(deds,keyFn,labelFn){
+  var map={};
+  (deds||[]).forEach(function(d){var k=keyFn(d);
+    if(!map[k])map[k]={key:k,label:labelFn(d),count:0,dollars:0};
+    map[k].count++;map[k].dollars=+(map[k].dollars+d.amount).toFixed(2);});
+  var rows=Object.keys(map).map(function(k){return map[k];})
+    .sort(function(a,b){return b.dollars-a.dollars;});
+  var total=rows.reduce(function(s,r){return s+r.dollars;},0);
+  var run=0;
+  rows.forEach(function(r){run+=r.dollars;r.sharePct=total?+(r.dollars/total*100).toFixed(1):0;
+    r.cumPct=total?+(run/total*100).toFixed(1):0;});
+  return rows;
+}
+function summary54(deds){
+  deds=deds||[];
+  var open=deds.filter(function(d){return d.status==="open";});
+  var disputing=deds.filter(function(d){return d.status==="disputing";});
+  var won=deds.filter(function(d){return d.status==="won";});
+  var closed=deds.filter(function(d){return d.status==="won"||d.status==="lost"||d.status==="accepted";});
+  var exposure=open.concat(disputing).reduce(function(s,d){return s+d.amount;},0);
+  var wonDollars=won.reduce(function(s,d){return s+d.amount;},0);
+  var closedDollars=closed.reduce(function(s,d){return s+d.amount;},0);
+  var urgent=open.filter(function(d){var b=disputeInfo(d).band;return b==="critical"||b==="expired";});
+  return {total:deds.length,open:open.length,disputing:disputing.length,
+    exposure:+exposure.toFixed(2),urgent:urgent.length,
+    urgentDollars:+urgent.reduce(function(s,d){return s+d.amount;},0).toFixed(2),
+    wonDollars:+wonDollars.toFixed(2),
+    winRatePct:closedDollars?+(wonDollars/closedDollars*100).toFixed(1):null,
+    byReason:pareto54(open.concat(disputing),function(d){return d.reason;},function(d){return REASONS[d.reason];}),
+    byVendor:pareto54(open.concat(disputing),function(d){return d.vendor;},function(d){return VENDORS[d.vendor];})};
+}
+function disputeQueue(deds){
+  return (deds||[]).filter(function(d){return d.status==="open";})
+    .map(function(d){return {ded:d,info:disputeInfo(d),evidence:evidenceInfo54(d)};})
+    .sort(function(a,b){return a.info.daysLeft-b.info.daysLeft;});
+}
+/* Repeat violation = same rule broken 3+ times in the sample log:
+   that is a process fix, not another one-off correction. */
+function violationSummary(vios){
+  var byRule={};
+  (vios||[]).forEach(function(v){
+    if(!byRule[v.ruleId])byRule[v.ruleId]={ruleId:v.ruleId,count:0,open:0,vendor:v.vendor};
+    byRule[v.ruleId].count++;if(!v.corrected)byRule[v.ruleId].open++;});
+  var rows=Object.keys(byRule).map(function(k){var r=byRule[k];
+    r.repeat=r.count>=3;return r;}).sort(function(a,b){return b.count-a.count;});
+  return {total:(vios||[]).length,
+    open:(vios||[]).filter(function(v){return !v.corrected;}).length,
+    repeats:rows.filter(function(r){return r.repeat;}),byRule:rows};
+}
+function validateDeduction(input){
+  if(VENDORS[input.vendor]==null)return {ok:false,reason:"Pick a vendor / channel partner."};
+  if(REASONS[input.reason]==null)return {ok:false,reason:"Pick a deduction reason."};
+  var amt=Number(input.amount);
+  if(!isFinite(amt)||amt<=0||amt>1000000)return {ok:false,reason:"Amount (SAMPLE $) must be over $0."};
+  var days=Number(input.daysAgo),win=Number(input.windowDays);
+  if(!isFinite(days)||days<0||days>365||Math.floor(days)!==days)return {ok:false,reason:"Days since notice must be a whole number 0–365."};
+  if(!isFinite(win)||win<1||win>365||Math.floor(win)!==win)return {ok:false,reason:"Dispute window (sample days) must be a whole number 1–365."};
+  if(!String(input.shipment||"").trim())return {ok:false,reason:"Enter the shipment reference."};
+  return {ok:true,ded:{vendor:Number(input.vendor),reason:Number(input.reason),
+    amount:+amt.toFixed(2),daysAgo:days,windowDays:win,status:"open",
+    shipment:String(input.shipment).trim(),
+    evidence:EVIDENCE54.map(function(){return false;})}};
+}
+function deductionsCsv(deds){
+  var rows=[["deduction_id","vendor_sample","reason","shipment","status","amount_sample","days_since_notice","sample_window_days","days_left","evidence_pct"]];
+  (deds||[]).forEach(function(d){rows.push([d.id,VENDORS[d.vendor],REASONS[d.reason],d.shipment,
+    d.status,d.amount.toFixed(2),d.daysAgo,d.windowDays,disputeInfo(d).daysLeft,evidenceInfo54(d).pct]);});
+  return rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={VENDORS:VENDORS,RULES:RULES,REASONS:REASONS,
+ EVIDENCE54:EVIDENCE54,DEDUCTIONS:DEDUCTIONS,VIOLATIONS:VIOLATIONS,money:money,disputeInfo:disputeInfo,
+ evidenceInfo54:evidenceInfo54,canDispute:canDispute,pareto54:pareto54,summary54:summary54,
+ disputeQueue:disputeQueue,violationSummary:violationSummary,validateDeduction:validateDeduction,
+ deductionsCsv:deductionsCsv};}
+
+/*LOGIC_END*/
+/* ---------- Browser UI ---------- */
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(cls,label,value,sub){return "<div class='card "+cls+"'><div class='l'>"+esc(label)+"</div><div class='v'>"+esc(value)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head+"</tr>"+rows+"</table></div>";}
+function bind(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),function(b){b.onclick=function(){fn(b);};});}
+
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-vendor-compliance-";
+ var state={added:[],evidence:{},status:{},selected:"DED-101",nextId:200};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function deds(){return DEDUCTIONS.concat(state.added).map(function(d){
+   var c={};Object.keys(d).forEach(function(k){c[k]=d[k];});
+   if(state.evidence[c.id])c.evidence=state.evidence[c.id].slice();
+   if(state.status[c.id])c.status=state.status[c.id];return c;});}
+ function bandPill(info){
+   var map={expired:["WINDOW CLOSED (SAMPLE)","red"],critical:[info.daysLeft+"D TO DISPUTE","red"],
+     soon:[info.daysLeft+"D TO DISPUTE","amber"],ok:[info.daysLeft+"D TO DISPUTE","green"],
+     disputing:["DISPUTING","orange"],won:["WON","green"],lost:["LOST","grey"],accepted:["ACCEPTED","grey"]};
+   var m=map[info.band]||[info.band,"grey"];return pill(m[0],m[1]);}
+ function render(){
+   save();var all=deds(),sum=summary54(all),vs=violationSummary(VIOLATIONS);
+   document.getElementById("cards").innerHTML=
+     card("","Open + disputing exposure",money(sum.exposure),"SAMPLE $ · "+(sum.open+sum.disputing)+" deductions")+
+     card(sum.urgent?"bad":"good","Urgent disputes",String(sum.urgent),money(sum.urgentDollars)+" SAMPLE · ≤7d or window closed")+
+     card("good","Won back",money(sum.wonDollars),"SAMPLE $ recovered by dispute")+
+     card("","Win rate (closed $)",sum.winRatePct==null?"—":sum.winRatePct+"%","of closed sample dollars")+
+     card(vs.repeats.length?"warn":"good","Repeat-rule violations",String(vs.repeats.length),"same rule broken 3+ times — process fix, not one-off");
+   var q=disputeQueue(all).filter(function(r){return r.info.band==="critical"||r.info.band==="expired";});
+   document.getElementById("urgentNote").innerHTML=q.length?
+     "<div class='note'><strong>Dispute these first:</strong> "+q.map(function(r){
+       return esc(r.ded.id)+" ("+esc(REASONS[r.ded.reason])+", "+money(r.ded.amount)+" SAMPLE) — "+
+       (r.info.daysLeft<0?"sample window closed "+(-r.info.daysLeft)+"d ago":r.info.daysLeft+"d left")+
+       ", evidence "+r.evidence.done+"/"+r.evidence.total;}).join(" · ")+
+     ". Verify each partner's actual dispute terms — windows here are sample placeholders.</div>":"";
+   renderQueue(all);renderDetail(all);renderPareto(sum);renderRules();renderViolations(vs);
+ }
+ function renderQueue(all){
+   var fv=document.getElementById("filterVendor").value;
+   var rows=all.filter(function(d){return fv===""||String(d.vendor)===fv;})
+     .slice().sort(function(a,b){
+       var ao=a.status==="open"?0:1,bo=b.status==="open"?0:1;
+       if(ao!==bo)return ao-bo;return disputeInfo(a).daysLeft-disputeInfo(b).daysLeft;});
+   document.getElementById("queue").innerHTML=rows.length?tbl(
+     "<th>Deduction</th><th>Vendor / shipment</th><th>Reason</th><th>Status</th><th class='n'>Amount (SAMPLE $)</th><th>Dispute window (verify terms)</th><th class='n'>Evidence</th><th></th>",
+     rows.map(function(d){var info=disputeInfo(d),ev=evidenceInfo54(d);
+       return "<tr><td><strong>"+esc(d.id)+"</strong></td><td>"+esc(VENDORS[d.vendor])+
+        "<br><span class='small'>"+esc(d.shipment)+"</span></td><td>"+esc(REASONS[d.reason])+"</td>"+
+        "<td>"+esc(d.status)+"</td><td class='n'>"+money(d.amount)+"</td><td>"+bandPill(info)+
+        "<br><span class='small'>notice "+d.daysAgo+"d ago · "+d.windowDays+"d sample window</span></td>"+
+        "<td class='n'>"+ev.done+"/"+ev.total+" ("+ev.pct+"%)</td>"+
+        "<td><button class='ghost' data-ded='"+esc(d.id)+"'>Detail</button></td></tr>";}).join(""))
+     :"<p class='sub'>No deductions match that filter.</p>";
+   bind("[data-ded]",function(b){state.selected=b.getAttribute("data-ded");render();
+     document.getElementById("detail").scrollIntoView({behavior:"smooth"});});
+ }
+ function renderDetail(all){
+   var d=null;all.forEach(function(x){if(x.id===state.selected)d=x;});if(!d)d=all[0];
+   var info=disputeInfo(d),ev=evidenceInfo54(d),gate=canDispute(d);
+   document.getElementById("detail").innerHTML=
+     "<h3>"+esc(d.id)+" — "+esc(REASONS[d.reason])+" · "+esc(VENDORS[d.vendor])+" · "+money(d.amount)+" (SAMPLE $) "+bandPill(info)+"</h3>"+
+     "<p class='sub'>Shipment "+esc(d.shipment)+" · notice "+d.daysAgo+"d ago · sample dispute window "+d.windowDays+
+     "d. <strong>Verify the partner's real terms.</strong> Status: "+esc(d.status)+".</p>"+
+     tbl("<th>Evidence pack</th><th>Have it?</th>",EVIDENCE54.map(function(item,i){
+       return "<tr><td>"+esc(item)+"</td><td><button class='"+(d.evidence[i]?"secondary":"ghost")+
+        "' data-ev='"+i+"'>"+(d.evidence[i]?"✓ Have it":"Mark have it")+"</button></td></tr>";}).join(""))+
+     "<div class='controls'><button data-dispute='1'>File dispute (mark disputing)</button>"+
+     "<button class='ghost' data-accept='1'>Accept deduction</button></div>"+
+     "<p class='small'>Evidence "+ev.done+"/"+ev.total+" ("+ev.pct+"%)"+(ev.complete?" — complete.":" — missing: "+esc(ev.missing.join("; "))+".")+
+     " Dispute gate: "+esc(gate.reason)+"</p>";
+   bind("[data-ev]",function(b){var e=d.evidence.slice();var i=Number(b.getAttribute("data-ev"));
+     e[i]=!e[i];state.evidence[d.id]=e;render();});
+   bind("[data-dispute]",function(){var r=canDispute(d);
+     document.getElementById("msg").textContent=d.id+": "+r.reason;
+     if(r.ok){state.status[d.id]="disputing";render();}});
+   bind("[data-accept]",function(){if(d.status==="open"){state.status[d.id]="accepted";
+     document.getElementById("msg").textContent=d.id+" accepted — root cause still goes in the Pareto.";render();}});
+ }
+ function paretoTable(title,rows){
+   var max=Math.max.apply(null,rows.map(function(r){return r.dollars;}).concat([1]));
+   return "<h3>"+esc(title)+"</h3>"+tbl("<th>Group</th><th class='n'>Count</th><th class='n'>SAMPLE $</th><th class='n'>Share</th><th class='n'>Cumulative</th><th></th>",
+     rows.map(function(r){return "<tr><td>"+esc(r.label)+"</td><td class='n'>"+r.count+"</td><td class='n'>"+
+       money(r.dollars)+"</td><td class='n'>"+r.sharePct+"%</td><td class='n'>"+r.cumPct+"%</td>"+
+       "<td><div class='bar' style='width:"+Math.max(2,r.dollars/max*100)+"%'></div></td></tr>";}).join(""));
+ }
+ function renderPareto(sum){
+   document.getElementById("pareto").innerHTML=paretoTable("By reason",sum.byReason)+paretoTable("By vendor",sum.byVendor)+
+     "<p class='small'>Fix the top reason's process and the exposure shrinks at the source; disputing one by one is the expensive way.</p>";
+ }
+ function renderRules(){
+   document.getElementById("rules").innerHTML=tbl("<th>Rule</th><th>Vendor</th><th>Area</th><th>Rule (SAMPLE)</th><th>Severity</th>",
+     RULES.map(function(r){return "<tr><td><strong>"+esc(r.id)+"</strong></td><td>"+esc(VENDORS[r.vendor])+
+       "</td><td>"+esc(r.area)+"</td><td>"+esc(r.rule)+"</td><td>"+
+       pill(r.severity.toUpperCase(),r.severity==="high"?"red":r.severity==="medium"?"amber":"grey")+"</td></tr>";}).join(""));
+ }
+ function renderViolations(vs){
+   var ruleById={};RULES.forEach(function(r){ruleById[r.id]=r;});
+   document.getElementById("violations").innerHTML=
+     "<p class='sub'>"+vs.total+" sample violations logged, "+vs.open+" not yet corrected. "+
+     (vs.repeats.length?"<strong>Repeat rule:</strong> "+vs.repeats.map(function(r){
+       return esc(r.ruleId)+" broken "+r.count+"× ("+esc(VENDORS[r.vendor])+")";}).join(" · ")+
+       " — that is a process fix (label station, checklist, training), not another one-off correction.":"No repeat-rule pattern in the sample log.")+"</p>"+
+     tbl("<th>Violation</th><th>Vendor</th><th>Rule</th><th>Shipment</th><th class='n'>Days ago</th><th>Corrected?</th>",
+     VIOLATIONS.map(function(v){return "<tr><td><strong>"+esc(v.id)+"</strong></td><td>"+esc(VENDORS[v.vendor])+
+       "</td><td>"+esc(v.ruleId)+" · "+esc(ruleById[v.ruleId].area)+"</td><td>"+esc(v.shipment)+
+       "</td><td class='n'>"+v.daysAgo+"</td><td>"+(v.corrected?pill("CORRECTED","green"):pill("OPEN","amber"))+"</td></tr>";}).join(""));
+ }
+ function fill(id,items){document.getElementById(id).innerHTML=items.map(function(t,i){
+   return "<option value='"+i+"'>"+esc(t)+"</option>";}).join("");}
+ fill("newVendor",VENDORS);fill("newReason",REASONS);
+ document.getElementById("filterVendor").innerHTML="<option value=''>All vendors</option>"+VENDORS.map(function(v,i){
+   return "<option value='"+i+"'>"+esc(v)+"</option>";}).join("");
+ document.getElementById("filterVendor").onchange=render;
+ document.getElementById("addBtn").onclick=function(){
+   var r=validateDeduction({vendor:document.getElementById("newVendor").value,
+     reason:document.getElementById("newReason").value,shipment:document.getElementById("newShipment").value,
+     amount:document.getElementById("newAmount").value,daysAgo:document.getElementById("newDays").value,
+     windowDays:document.getElementById("newWindow").value});
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   r.ded.id="DED-"+(state.nextId++);state.added.push(r.ded);
+   document.getElementById("msg").textContent="Added "+r.ded.id+" as open (saved locally). Verify the real dispute window.";render();};
+ document.getElementById("exportCsv").onclick=function(){
+   download("vendor-deductions-SAMPLE.csv",deductionsCsv(deds()),"text/csv");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={added:[],evidence:{},status:{},selected:"DED-101",nextId:200};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+
+</script></body></html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch-Day Release Manager — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 91 · Launch-Day Release Manager<span class="badge">SAMPLE DATA</span></h1>
+<p>Limited-drop planning: channel allocation, wave releases, a queue scored for bot/abuse signals with human review, sell-through pacing, and scanner-verified pickup.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Launch-day release plan (SAMPLE)</h2>
+<p class="sub">A limited drop planned before the doors open: pairs split by channel, released in waves so one script burst cannot take the whole drop, queue entries scored for bot/abuse signals — <strong>flags go to a human, nobody is auto-banned</strong> — and sell-through pacing watched between waves.</p>
+<div class="cards" id="cards"></div><div id="alloc"></div><div id="waves"></div></section>
+<section><h2>Queue review — abuse flags, human decides</h2>
+<p class="sub">Signals a platform already sees: account age, prior orders, entries per device/address, checkout speed. A family sharing an address is not a bot; that is why a person reviews every flag.</p>
+<div id="queue"></div></section>
+<section><h2>Sell-through pacing</h2>
+<div class="controls">
+<label>Pairs sold so far<input type="number" id="sold" value="64" min="0" max="180"></label>
+<label>Minutes since release<input type="number" id="elapsed" value="22" min="0" max="600"></label>
+<button id="paceBtn" class="secondary">Check pacing</button></div>
+<p class="small" id="paceMsg"></p>
+<h3>Pickup scan check (scanner-first)</h3>
+<p class="sub">A release pair leaves only when the pickup code scans against its queue entry — try <strong>PK-9101</strong> for Q-9101. Reused codes are blocked.</p>
+<div class="controls">
+<label>Queue entry<select id="pickEntry"></select></label>
+<label>Pickup code<input type="text" id="pickCode" value="PK-9101"></label>
+<button id="pickBtn">Scan pickup</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="pickMsg">Pickup scans save in this browser.</p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count and date here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing sends, nobody has been contacted. An AI layer extending the systems Grivet already runs; a Seshat trained on Grivet's data is a post-hiring step only, not a current capability. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Limited-drop planning: allocation by channel, a fair queue, bot/abuse
+   flags for HUMAN review (never an auto-ban), and sell-through pacing.
+   Scanner-first at pickup: a release pair leaves only on a scanned pickup
+   code matched to the queue entry. All SAMPLE. No prices in this logic. */
+var DROP={model:"Marathon Elite Racer — Launch Colorway (SAMPLE)",totalPairs:180,
+ channels:[{id:"store",name:"In-store (8 locations)",sharePct:50},
+           {id:"shopify",name:"Shopify",sharePct:30},
+           {id:"app",name:"App / early access",sharePct:20}],
+ waves:3,waveMinutes:20};
+/* Queue entries: signals are counts/flags a platform already sees.
+   accountDays, priorOrders, entriesFromDevice, entriesFromAddress,
+   checkoutSeconds (inhumanly fast = script signal). */
+var QUEUE=[
+ {id:"Q-9101",channel:"shopify",size:"10",accountDays:720,priorOrders:14,device:1,address:1,checkoutSeconds:95},
+ {id:"Q-9102",channel:"shopify",size:"10.5",accountDays:2,priorOrders:0,device:6,address:4,checkoutSeconds:9},
+ {id:"Q-9103",channel:"store",size:"11",accountDays:365,priorOrders:6,device:1,address:1,checkoutSeconds:140},
+ {id:"Q-9104",channel:"app",size:"9.5",accountDays:540,priorOrders:22,device:1,address:2,checkoutSeconds:80},
+ {id:"Q-9105",channel:"shopify",size:"10",accountDays:1,priorOrders:0,device:9,address:7,checkoutSeconds:6},
+ {id:"Q-9106",channel:"shopify",size:"12",accountDays:180,priorOrders:3,device:2,address:1,checkoutSeconds:110},
+ {id:"Q-9107",channel:"store",size:"10",accountDays:90,priorOrders:2,device:1,address:1,checkoutSeconds:160},
+ {id:"Q-9108",channel:"app",size:"10.5",accountDays:30,priorOrders:1,device:3,address:3,checkoutSeconds:25},
+ {id:"Q-9109",channel:"shopify",size:"11",accountDays:800,priorOrders:31,device:1,address:1,checkoutSeconds:88},
+ {id:"Q-9110",channel:"shopify",size:"10",accountDays:4,priorOrders:0,device:5,address:5,checkoutSeconds:12},
+ {id:"Q-9111",channel:"store",size:"13",accountDays:610,priorOrders:9,device:1,address:1,checkoutSeconds:175},
+ {id:"Q-9112",channel:"app",size:"10",accountDays:12,priorOrders:0,device:2,address:1,checkoutSeconds:45}
+];
+function r1(x){return Math.round(x*10)/10;}
+/* Channel allocation: shares of the pool, largest remainder, sums exactly. */
+function channelAllocation(drop){
+  var total=drop.totalPairs;
+  var exact=drop.channels.map(function(c){return total*c.sharePct/100;});
+  var base=exact.map(function(x){return Math.floor(x);});
+  var left=total-base.reduce(function(a,b){return a+b;},0);
+  var order=exact.map(function(x,i){return {i:i,frac:x-Math.floor(x)};})
+    .sort(function(a,b){return b.frac-a.frac||a.i-b.i;});
+  for(var k=0;k<order.length&&left>0;k++){base[order[k].i]++;left--;}
+  return drop.channels.map(function(c,i){return {id:c.id,name:c.name,sharePct:c.sharePct,pairs:base[i]};});
+}
+/* Abuse score 0–100 with named reasons. Flags route to a human; the score
+   alone never cancels anyone — a family sharing an address is not a bot. */
+function abuseScore(e){
+  var score=0,reasons=[];
+  if(e.accountDays<7){score+=25;reasons.push("account "+e.accountDays+"d old");}
+  else if(e.accountDays<30){score+=10;reasons.push("account under 30d");}
+  if(e.priorOrders===0){score+=15;reasons.push("no prior orders");}
+  if(e.device>=5){score+=30;reasons.push(e.device+" entries from one device");}
+  else if(e.device>=3){score+=15;reasons.push(e.device+" entries from one device");}
+  if(e.address>=4){score+=20;reasons.push(e.address+" entries from one address");}
+  else if(e.address>=3){score+=10;reasons.push(e.address+" entries from one address");}
+  if(e.checkoutSeconds<15){score+=25;reasons.push("checkout in "+e.checkoutSeconds+"s (script-fast)");}
+  else if(e.checkoutSeconds<30){score+=10;reasons.push("checkout in "+e.checkoutSeconds+"s");}
+  score=Math.min(100,score);
+  var band=score>=60?"hold-for-review":score>=35?"review":"clear";
+  return {score:score,band:band,reasons:reasons};
+}
+function queueReview(queue){
+  return (queue||[]).map(function(e){var a=abuseScore(e);
+    return {entry:e,score:a.score,band:a.band,reasons:a.reasons};})
+    .sort(function(a,b){return b.score-a.score;});
+}
+/* Waves: release in tranches so one script burst cannot take the drop and
+   staff can watch pacing between waves. Last wave takes the remainder. */
+function wavePlan(totalPairs,waves,waveMinutes){
+  waves=Math.max(1,Math.floor(waves)||1);
+  var per=Math.floor(totalPairs/waves),out=[];
+  for(var i=0;i<waves;i++){
+    var pairs=i===waves-1?totalPairs-per*(waves-1):per;
+    out.push({wave:i+1,atMinute:i*(waveMinutes||20),pairs:pairs,
+      cumulative:per*i+pairs});
+  }
+  return out;
+}
+/* Pacing: given sold + elapsed, project sellout and say whether to hold the
+   next wave, release it, or slow down. Pure arithmetic, human decides. */
+function pacing(totalPairs,sold,elapsedMinutes){
+  sold=Math.max(0,Math.min(totalPairs,sold));
+  if(elapsedMinutes<=0||sold===0)return {sold:sold,remaining:totalPairs-sold,ratePerMin:null,
+    projectedSelloutMinute:null,advice:sold>=totalPairs?"sold-out":"not-started"};
+  var rate=sold/elapsedMinutes;
+  var remaining=totalPairs-sold;
+  var sellout=elapsedMinutes+remaining/rate;
+  var advice=remaining===0?"sold-out":rate>totalPairs/15?"too-fast-hold-next-wave"
+    :rate<totalPairs/180?"slow-consider-early-wave":"on-pace";
+  return {sold:sold,remaining:remaining,ratePerMin:r1(rate),
+    projectedSelloutMinute:Math.round(sellout),advice:advice,
+    soldPct:r1(sold/totalPairs*100)};
+}
+/* Pickup scan check: code must match the queue entry and not be reused. */
+function validatePickup(entry,code,usedCodes){
+  if(!entry)return {ok:false,reason:"Pick a queue entry."};
+  var expected="PK-"+entry.id.slice(2);
+  if(String(code||"").trim().toUpperCase()!==expected)
+    return {ok:false,reason:"Pickup code does not match "+entry.id+" — pair stays on the shelf."};
+  if((usedCodes||[]).indexOf(expected)>=0)
+    return {ok:false,reason:"Code "+expected+" already scanned — possible duplicate pickup, get a lead."};
+  return {ok:true,code:expected,reason:"Pickup scan accepted for "+entry.id+" (size "+entry.size+")."};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={DROP:DROP,QUEUE:QUEUE,
+ channelAllocation:channelAllocation,abuseScore:abuseScore,queueReview:queueReview,
+ wavePlan:wavePlan,pacing:pacing,validatePickup:validatePickup};}
+
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(l,v,sub,cls){return "<div class='card "+(cls||"")+"'><div class='l'>"+esc(l)+"</div><div class='v'>"+esc(v)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+
+
+var LS="grivet-91-";var state={usedCodes:[]};
+try{var sv=JSON.parse(localStorage.getItem(LS+"state")||"null");if(sv)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+function render(){save();
+ var alloc=channelAllocation(DROP),rev=queueReview(QUEUE);
+ var holds=rev.filter(function(r){return r.band==="hold-for-review";});
+ var reviews=rev.filter(function(r){return r.band==="review";});
+ document.getElementById("cards").innerHTML=
+  card("Drop size (SAMPLE pairs)",DROP.totalPairs,DROP.model)+
+  card("Release waves",DROP.waves,"every "+DROP.waveMinutes+" minutes")+
+  card("Queue entries scored",QUEUE.length,holds.length+" hold-for-review · "+reviews.length+" review",holds.length?"warn":"good")+
+  card("Pickups scanned",state.usedCodes.length,"codes cannot be reused");
+ document.getElementById("alloc").innerHTML="<h3>Channel allocation</h3>"+
+  "<div class='tblwrap'><table><tr><th>Channel</th><th class='n'>Share</th><th class='n'>Pairs</th></tr>"+
+  alloc.map(function(c){return "<tr><td><strong>"+esc(c.name)+"</strong></td><td class='n'>"+c.sharePct+
+   "%</td><td class='n'><strong>"+c.pairs+"</strong></td></tr>";}).join("")+"</table></div>";
+ document.getElementById("waves").innerHTML="<h3>Wave plan</h3>"+
+  "<div class='tblwrap'><table><tr><th>Wave</th><th class='n'>Releases at</th><th class='n'>Pairs</th><th class='n'>Cumulative</th></tr>"+
+  wavePlan(DROP.totalPairs,DROP.waves,DROP.waveMinutes).map(function(w){
+   return "<tr><td>Wave "+w.wave+"</td><td class='n'>minute "+w.atMinute+"</td><td class='n'>"+w.pairs+
+    "</td><td class='n'>"+w.cumulative+"</td></tr>";}).join("")+"</table></div>";
+ document.getElementById("queue").innerHTML=
+  "<div class='tblwrap'><table><tr><th>Entry</th><th>Channel / size</th><th class='n'>Score</th><th>Band</th><th>Why flagged</th></tr>"+
+  rev.map(function(r){var cls=r.band==="hold-for-review"?"red":r.band==="review"?"amber":"green";
+   return "<tr><td><strong>"+esc(r.entry.id)+"</strong></td><td>"+esc(r.entry.channel)+" · size "+esc(r.entry.size)+
+    "</td><td class='n'>"+r.score+"</td><td>"+pill(r.band.replace(/-/g," ").toUpperCase(),cls)+"</td><td>"+
+    esc(r.reasons.join("; ")||"no signals")+"</td></tr>";}).join("")+"</table></div>";
+ document.getElementById("pickEntry").innerHTML=QUEUE.map(function(e){
+   return "<option value='"+esc(e.id)+"'>"+esc(e.id)+" — size "+esc(e.size)+" ("+esc(e.channel)+")</option>";}).join("");
+}
+document.getElementById("paceBtn").onclick=function(){
+ var p=pacing(DROP.totalPairs,Number(document.getElementById("sold").value)||0,
+   Number(document.getElementById("elapsed").value)||0);
+ var advice={"sold-out":"Sold out — close the queue and work the waitlist (system 90).",
+  "not-started":"No sales yet — pacing starts with the first scan.",
+  "too-fast-hold-next-wave":"Selling script-fast — hold the next wave and review the queue flags first.",
+  "slow-consider-early-wave":"Slow — consider releasing the next wave early or widening the channel split.",
+  "on-pace":"On pace — release the next wave on schedule."}[p.advice];
+ document.getElementById("paceMsg").textContent=p.sold+" of "+DROP.totalPairs+" sold ("+(p.soldPct||0)+
+  "%)"+(p.ratePerMin?" at "+p.ratePerMin+" pairs/min, projected sellout at minute "+p.projectedSelloutMinute:"")+
+  ". "+advice;};
+document.getElementById("pickBtn").onclick=function(){
+ var id=document.getElementById("pickEntry").value,e=null;
+ QUEUE.forEach(function(x){if(x.id===id)e=x;});
+ var r=validatePickup(e,document.getElementById("pickCode").value,state.usedCodes);
+ document.getElementById("pickMsg").textContent=r.reason+(r.ok?" (saved locally)":"");
+ if(r.ok){state.usedCodes.push(r.code);render();}};
+document.getElementById("resetBtn").onclick=function(){state={usedCodes:[]};
+ document.getElementById("pickMsg").textContent="Reset to sample data.";render();};
+render();
+
+}
+</script></body></html>

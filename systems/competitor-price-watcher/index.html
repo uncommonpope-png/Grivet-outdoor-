@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Competitor Price Watcher — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:76px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8;color:#14532D}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.bar{height:14px;background:#E9E2D2;border-radius:6px;min-width:70px}.bar i{display:block;height:14px;background:#E86A2C;border-radius:6px}
+.heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.heat div{border-radius:12px;padding:12px;border:1px solid #ddd6c9}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Competitor Price Watcher <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Tracked sample SKUs against SAMPLE competitor observations entered by hand from public pages. Flags where Grivet is undercut, where a match is MAP-safe, and where the right move is to hold at the floor and flag it — never to chase a price below MAP. This tool does not scrape anything: no site is visited, no price is fetched. All observations are SAMPLE DATA.</p>
+
+<section class="card"><h2>Honest limits — read first</h2>
+<p class="small"><b>Public pages only, entered by hand.</b> This prototype contains sample observations typed in as if a person had read a competitor's public product page. It does not scrape, crawl, or fetch any site, and it makes no claim that any price shown here is real or current. A live version must respect each site's terms and robots rules; where automated checking isn't permitted, the honest design is the one shown here — a person (or a feed the retailer is entitled to use) records what a public page shows, with the date. Competitor prices also move, hide behind carts/coupons, and vary by size — a cheaper headline price with no stock in the customer's width is not a cheaper shoe. Shipping is included in the comparison below; tax is not modeled.</p></section>
+<section class="card"><h2>Watcher board (sample observations)</h2><div id="stats"></div>
+<div class="tblwrap"><table id="board"><thead><tr><th>SKU (sample)</th><th>Our price</th><th>Sample MAP floor</th><th>Best competitor (incl. shipping)</th><th>Gap</th><th>Flag</th><th>MAP-safe response</th></tr></thead><tbody></tbody></table></div>
+<p class="small">Flag rules (sample thresholds): <b>UNDERCUT–MATCHABLE</b> = in-stock competitor total below ours but at/above the MAP floor, so matching is MAP-safe. <b>BELOW-MAP ELSEWHERE — HOLD</b> = competitor total under the floor; do not follow below MAP — hold at the floor and flag it as a possible brand-policy matter for a human to raise. <b>STALE</b> = newest usable observation over 7 days old; re-check before acting. Out-of-stock observations never drive a match. Gaps under $2 are treated as noise (shipping/rounding), not a price war.</p></section>
+<section class="card"><h2>Record a public-page observation (manual entry)</h2>
+<div class="grid">
+<div><label>SKU</label><select id="fSku"></select></div>
+<div><label>Competitor (sample label)</label><input id="fComp" value="Competitor A (sample)"></div>
+<div><label>Advertised price ($, sample)</label><input id="fPrice" type="number" step="0.01" value="119.95"></div>
+<div><label>Shipping ($)</label><input id="fShip" type="number" step="0.01" value="0"></div>
+<div><label>In stock in core sizes/widths?</label><select id="fStock"><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label>Days ago observed</label><input id="fDays" type="number" value="0" min="0"></div>
+</div><div id="preview"></div>
+<p><button class="orange" id="addBtn">Record observation</button> <span id="addMsg" class="small"></span></p>
+<p class="small">Design intent: the person records what a public page showed and when. Nothing here visits a competitor site.</p></section>
+<section class="card"><h2>Export watcher digest</h2><pre id="digest"></pre>
+<p><button class="orange" id="dlBtn">Download digest (.txt)</button></p></section>
+
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — hand-entered sample observations, nothing scraped or fetched, no price here is real or current.</footer>
+<script>
+"use strict";
+
+/* ---------- Pure logic (tested in Node) ---------- */
+var STALE_DAYS=7,NOISE_CENTS=200;
+function cents(n){return Math.round(Number(n||0)*100);}
+function analyzeSku(sku,observations){
+ var mine=(observations||[]).filter(function(o){return o.sku===sku.sku;});
+ var usable=mine.filter(function(o){return o.inStock&&cents(o.price)>0;});
+ var best=null;
+ usable.forEach(function(o){var total=cents(o.price)+cents(o.shipping||0);
+  if(!best||total<best.totalCents)best={obs:o,totalCents:total};});
+ var ours=cents(sku.ourPrice),map=cents(sku.mapFloor);
+ if(!best)return{sku:sku.sku,flag:"NO_USABLE_OBSERVATION",best:null,gap:0,stale:false,
+  response:"No in-stock competitor observation on file — record one from a public page before drawing any conclusion."};
+ var gap=ours-best.totalCents;
+ var stale=Number(best.obs.daysAgo)>STALE_DAYS;
+ var flag,response;
+ if(gap<=NOISE_CENTS){flag="IN_LINE";response="Within $2 of the best in-stock competitor total — noise, not a price war. Hold.";}
+ else if(map>0&&best.totalCents<map){flag="BELOW_MAP_ELSEWHERE_HOLD";
+  response="Competitor total is below the sample MAP floor. Do NOT follow below MAP: hold at "+("$"+(map/100).toFixed(2))+" at most, and flag for a human to raise with the brand if it persists.";}
+ else{flag="UNDERCUT_MATCHABLE";
+  response="Undercut by $"+(gap/100).toFixed(2)+" and the competitor total is at/above the MAP floor — matching to $"+(best.totalCents/100).toFixed(2)+" is MAP-safe (human approves any change).";}
+ if(stale)response+=" Observation is "+best.obs.daysAgo+" days old (STALE) — re-check the public page before acting.";
+ return{sku:sku.sku,flag:flag,best:{competitor:best.obs.competitor,price:best.obs.price,shipping:best.obs.shipping||0,
+  total:best.totalCents/100,daysAgo:best.obs.daysAgo},gap:gap/100,stale:stale,response:response};
+}
+function watcherBoard(skus,observations){
+ var rows=skus.map(function(s){var a=analyzeSku(s,observations);a.model=s.model;a.ourPrice=s.ourPrice;a.mapFloor=s.mapFloor;return a;});
+ var rank={BELOW_MAP_ELSEWHERE_HOLD:0,UNDERCUT_MATCHABLE:1,NO_USABLE_OBSERVATION:2,IN_LINE:3};
+ rows.sort(function(a,b){return (rank[a.flag]-rank[b.flag])||(b.gap-a.gap);});
+ var s={total:rows.length,matchable:0,belowMap:0,inLine:0,noData:0,stale:0};
+ rows.forEach(function(r){if(r.flag==="UNDERCUT_MATCHABLE")s.matchable++;
+  else if(r.flag==="BELOW_MAP_ELSEWHERE_HOLD")s.belowMap++;
+  else if(r.flag==="IN_LINE")s.inLine++;else s.noData++;if(r.stale)s.stale++;});
+ return{rows:rows,summary:s};
+}
+function digestText(skus,observations,dateStr){
+ var b=watcherBoard(skus,observations);
+ var lines=["GRIVET OUTDOORS — Warehouse Systems",
+ "COMPETITOR PRICE WATCHER DIGEST (SAMPLE DATA — hand-entered sample observations from public pages; nothing scraped, no price here is real or current)",
+ "Generated: "+(dateStr||""),
+ b.summary.total+" tracked sample SKUs · "+b.summary.matchable+" undercut-matchable · "+b.summary.belowMap+" below-MAP elsewhere (hold) · "+b.summary.inLine+" in line · "+b.summary.noData+" no usable observation · "+b.summary.stale+" stale",""];
+ b.rows.forEach(function(r){lines.push("["+r.flag+(r.stale?" · STALE":"")+"] "+r.model+" ("+r.sku+") ours $"+Number(r.ourPrice).toFixed(2)+" · sample MAP $"+Number(r.mapFloor).toFixed(2)+
+  (r.best?" · best competitor "+r.best.competitor+" $"+r.best.total.toFixed(2)+" incl. shipping ("+r.best.daysAgo+"d ago) · gap $"+r.gap.toFixed(2):" · no usable observation"));
+  lines.push("  "+r.response);});
+ lines.push("","Public pages only, manual entry. Respect each site's terms; where automated checking is not permitted, a person records what the page shows.");
+ return lines.join("\n");
+}
+var SAMPLE_SKUS=[
+ {sku:"BRK-ADR24-10-2E",model:"Brooks Adrenaline GTS 24",ourPrice:139.95,mapFloor:111.96},
+ {sku:"HOK-CLI9-9-D",model:"Hoka Clifton 9",ourPrice:144.95,mapFloor:115.96},
+ {sku:"ASI-KAY31-11-4E",model:"ASICS Gel-Kayano 31",ourPrice:164.95,mapFloor:131.96},
+ {sku:"SAU-RID17-85-B",model:"Saucony Ride 17",ourPrice:139.95,mapFloor:111.96},
+ {sku:"NB-88014-12-2E",model:"New Balance 880v14",ourPrice:139.95,mapFloor:111.96},
+ {sku:"BRK-GHO16-10-D",model:"Brooks Ghost 16",ourPrice:139.95,mapFloor:111.96},
+ {sku:"HOK-BON8-13-2E",model:"Hoka Bondi 8",ourPrice:164.95,mapFloor:131.96},
+ {sku:"ALT-TOR7-95-D",model:"Altra Torin 7",ourPrice:149.95,mapFloor:119.96},
+ {sku:"ASI-GT12-105-2E",model:"ASICS GT-2000 12",ourPrice:139.95,mapFloor:111.96},
+ {sku:"SAU-TRI21-11-D",model:"Saucony Triumph 21",ourPrice:159.95,mapFloor:127.96},
+ {sku:"HOK-CLI9-8-B",model:"Hoka Clifton 9 (women's)",ourPrice:144.95,mapFloor:115.96},
+ {sku:"NB-108013-10-4E",model:"New Balance 1080v13",ourPrice:164.95,mapFloor:131.96}
+];
+function O(sku,competitor,price,shipping,inStock,daysAgo){return{sku:sku,competitor:competitor,price:price,shipping:shipping,inStock:inStock,daysAgo:daysAgo};}
+var SAMPLE_OBSERVATIONS=[
+ O("BRK-ADR24-10-2E","Competitor A (sample)",119.95,0,true,1),
+ O("BRK-ADR24-10-2E","Competitor B (sample)",129.95,6.95,true,2),
+ O("HOK-CLI9-9-D","Competitor A (sample)",99.95,0,true,1),
+ O("ASI-KAY31-11-4E","Competitor C (sample)",159.95,0,true,3),
+ O("SAU-RID17-85-B","Competitor B (sample)",109.95,9.95,true,12),
+ O("NB-88014-12-2E","Competitor A (sample)",139.95,0,true,2),
+ O("BRK-GHO16-10-D","Competitor C (sample)",119.95,0,false,1),
+ O("BRK-GHO16-10-D","Competitor A (sample)",138.95,0,true,4),
+ O("HOK-BON8-13-2E","Competitor B (sample)",119.95,0,true,2),
+ O("ALT-TOR7-95-D","Competitor A (sample)",134.95,7.95,true,5),
+ O("ASI-GT12-105-2E","Competitor C (sample)",139.95,0,true,1),
+ O("SAU-TRI21-11-D","Competitor B (sample)",127.96,0,true,6),
+ O("NB-108013-10-4E","Competitor A (sample)",149.95,0,true,9)
+];
+if(typeof module!=="undefined"&&module.exports){module.exports={analyzeSku:analyzeSku,watcherBoard:watcherBoard,
+ digestText:digestText,SAMPLE_SKUS:SAMPLE_SKUS,SAMPLE_OBSERVATIONS:SAMPLE_OBSERVATIONS,STALE_DAYS:STALE_DAYS};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("board")){
+
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function money(n){return "$"+Number(n||0).toFixed(2);}
+ function loadState(key,fresh){var s;try{s=JSON.parse(localStorage.getItem(key))||null;}catch(e){s=null;}return s&&s.__v? s:fresh();}
+ function download(name,text){var b=new Blob([text],{type:"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+
+ var KEY="grivet-competitor-price-watcher-state-v1";
+ function fresh(){return{__v:1,observations:JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS))};}
+ var state=loadState(KEY,fresh);if(!state.observations)state=fresh();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ var FL={UNDERCUT_MATCHABLE:["UNDERCUT — MATCHABLE","warn"],BELOW_MAP_ELSEWHERE_HOLD:["BELOW MAP ELSEWHERE — HOLD","fail"],
+  IN_LINE:["IN LINE",""],NO_USABLE_OBSERVATION:["NO USABLE OBSERVATION","warn"]};
+ function render(){
+  var b=watcherBoard(SAMPLE_SKUS,state.observations),s=b.summary;
+  document.getElementById("stats").innerHTML="<p><b>"+s.total+"</b> tracked sample SKUs · <span class='warn'>"+s.matchable+" undercut-matchable</span> · <span class='fail'>"+s.belowMap+" below-MAP elsewhere (hold)</span> · "+s.inLine+" in line · "+s.noData+" no usable observation · "+s.stale+" stale</p>";
+  document.querySelector("#board tbody").innerHTML=b.rows.map(function(r){var f=FL[r.flag];
+   return "<tr><td><b>"+esc(r.model)+"</b><br><span class='small'>"+esc(r.sku)+"</span></td><td>"+money(r.ourPrice)+"</td><td>"+money(r.mapFloor)+"</td>"+
+   "<td>"+(r.best?esc(r.best.competitor)+"<br><b>"+money(r.best.total)+"</b> ("+money(r.best.price)+" + "+money(r.best.shipping)+" ship, "+r.best.daysAgo+"d ago)":"—")+"</td>"+
+   "<td>"+(r.best?money(r.gap):"—")+"</td><td><span class='pill "+f[1]+"'>"+f[0]+"</span>"+(r.stale?" <span class='pill warn'>STALE</span>":"")+"</td><td>"+esc(r.response)+"</td></tr>";}).join("");
+  document.getElementById("digest").textContent=digestText(SAMPLE_SKUS,state.observations,new Date().toISOString().slice(0,10));
+ }
+ var sel=document.getElementById("fSku");
+ sel.innerHTML=SAMPLE_SKUS.map(function(s){return "<option value='"+esc(s.sku)+"'>"+esc(s.model)+" — "+esc(s.sku)+"</option>";}).join("");
+ function preview(){
+  var sku=SAMPLE_SKUS.filter(function(s){return s.sku===sel.value;})[0];
+  var obs={sku:sel.value,competitor:document.getElementById("fComp").value,price:Number(document.getElementById("fPrice").value),
+   shipping:Number(document.getElementById("fShip").value),inStock:document.getElementById("fStock").value==="yes",
+   daysAgo:Number(document.getElementById("fDays").value)};
+  var a=analyzeSku(sku,state.observations.concat([obs]));
+  document.getElementById("preview").innerHTML="<p class='small'>If recorded, this SKU would flag <b>"+esc(FL[a.flag][0])+"</b> — "+esc(a.response)+"</p>";
+ }
+ ["fSku","fComp","fPrice","fShip","fStock","fDays"].forEach(function(id){document.getElementById(id).addEventListener("input",preview);});
+ document.getElementById("addBtn").onclick=function(){
+  state.observations.push({sku:sel.value,competitor:document.getElementById("fComp").value||"Competitor (sample)",
+   price:Number(document.getElementById("fPrice").value),shipping:Number(document.getElementById("fShip").value),
+   inStock:document.getElementById("fStock").value==="yes",daysAgo:Math.max(0,Number(document.getElementById("fDays").value)||0)});
+  save();render();preview();document.getElementById("addMsg").textContent="Recorded as a manual public-page observation (sample).";};
+ document.getElementById("dlBtn").onclick=function(){download("grivet-competitor-watcher-digest-sample.txt",digestText(SAMPLE_SKUS,state.observations,new Date().toISOString().slice(0,10)));};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();save();render();preview();};
+ render();preview();
+}
+
+</script></body></html>

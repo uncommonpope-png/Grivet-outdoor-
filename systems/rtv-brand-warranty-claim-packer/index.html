@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTV / Brand Warranty Claim Packer — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.guard{background:#EEF5F0;border-left:5px solid #1E7A46;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 55 · RTV / Brand Warranty Claim Packer<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: defective items split defect-vs-wear at grading, packed into a per-brand claim packet (defect + label photos, style/color/size, proof of purchase), authorized before anything ships, and tracked until the credit lands — so brand defects stop being eaten by the returns pile. <strong>Brand terms below are sample placeholders: verify each brand's actual defect window and packet requirements.</strong> All dollars are SAMPLE.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>RTV pile at a glance (SAMPLE $)</h2>
+<p class="sub">Sample defective items headed back to brands. The split that matters is defect vs wear: true defects are the brand's money, wear is not a claim, and undetermined items block the pile until a lead calls them. <strong>Each brand's real defect window and packet requirements replace these samples.</strong></p>
+<div class="cards" id="cards"></div><div id="stuckNote"></div></section>
+<section><h2>Claim queue — verdicts first, then oldest held</h2>
+<div class="controls"><label>Filter brand<select id="filterBrand"><option value="">All brands</option></select></label>
+<button id="exportCsv" class="ghost">Export RTV items (.csv)</button>
+<button id="exportMd" class="ghost">Export credit log (.md)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Packet checks and status changes save in this browser.</p>
+<div id="queue"></div></section>
+<section><h2>Item detail — claim packet</h2><div id="detail"></div></section>
+<section><h2>Aging &amp; credit recovery by brand</h2><div id="aging"></div></section>
+<section><h2>Add an item (sample entry)</h2>
+<div class="controls"><label>Brand<select id="newBrand"></select></label>
+<label>Style<input id="newStyle" placeholder="Trail Runner X (SAMPLE)"></label>
+<label>Color<input id="newColor" placeholder="Black/Red"></label>
+<label>Size<input id="newSize" placeholder="10.5"></label>
+<label>Defect / condition<input id="newDefect" placeholder="Sole delamination"></label>
+<label>Verdict<select id="newVerdict"></select></label>
+<label>Expected credit (SAMPLE $)<input type="number" id="newCredit" min="0" step="0.01" placeholder="118.00"></label>
+<button id="addBtn">Add item</button></div>
+<p class="small">Wear verdicts enter as wear-no-claim with $0 expected credit — they never become brand claims here.</p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every record, name and amount on this page is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected to any Grivet system, nothing is sent or filed, and nobody has been contacted. An AI trained on Grivet's own data is a post-hiring step only — not a current capability and not assumed here. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   ALL brands, items, credits and windows are SAMPLE placeholders —
+   each brand's real defect/RTV terms must replace them. */
+var BRANDS55=["Brand A (SAMPLE)","Brand B (SAMPLE)","Brand C (SAMPLE)","Brand E (SAMPLE)"];
+var VERDICTS=["defect","wear","undetermined"];
+var STATUSES55=["intake","documenting","awaiting-auth","authorized","shipped","credit-received","denied","wear-no-claim"];
+var EVIDENCE55=["Photo of the defect","Photo of size/style label","Style / color / size recorded","Proof of purchase / sale date","Grading note (defect vs wear)","Brand authorization request sent"];
+/* daysHeld = days since the item entered the RTV pile.
+   creditExpected/Received are SAMPLE dollars. */
+var ITEMS55=[
+ {id:"RTV-301",brand:0,style:"Trail Runner X (SAMPLE)",color:"Black/Red",size:"10.5",defect:"Sole delamination at toe",verdict:"defect",daysHeld:12,status:"documenting",creditExpected:118.00,creditReceived:0,evidence:[true,true,true,true,true,false]},
+ {id:"RTV-302",brand:0,style:"Trail Runner X (SAMPLE)",color:"Grey",size:"9",defect:"Upper tear at flex point",verdict:"undetermined",daysHeld:26,status:"intake",creditExpected:118.00,creditReceived:0,evidence:[true,false,true,false,false,false]},
+ {id:"RTV-303",brand:1,style:"Road Racer 2 (SAMPLE)",color:"White",size:"8",defect:"Air unit deflated",verdict:"defect",daysHeld:41,status:"awaiting-auth",creditExpected:142.50,creditReceived:0,evidence:[true,true,true,true,true,true]},
+ {id:"RTV-304",brand:1,style:"Road Racer 2 (SAMPLE)",color:"Blue",size:"11",defect:"Heel counter collapse",verdict:"defect",daysHeld:63,status:"authorized",creditExpected:142.50,creditReceived:0,evidence:[true,true,true,true,true,true]},
+ {id:"RTV-305",brand:2,style:"Court Classic (SAMPLE)",color:"White/Gum",size:"10",defect:"Stitching failure at eyestay",verdict:"defect",daysHeld:88,status:"shipped",creditExpected:86.00,creditReceived:0,evidence:[true,true,true,true,true,true]},
+ {id:"RTV-306",brand:2,style:"Court Classic (SAMPLE)",color:"Black",size:"7.5",defect:"Outsole worn smooth",verdict:"wear",daysHeld:15,status:"wear-no-claim",creditExpected:0,creditReceived:0,evidence:[true,true,true,true,true,false]},
+ {id:"RTV-307",brand:3,style:"Hiker Mid (SAMPLE)",color:"Brown",size:"12",defect:"Waterproof membrane leak",verdict:"defect",daysHeld:104,status:"shipped",creditExpected:164.00,creditReceived:0,evidence:[true,true,true,true,true,true]},
+ {id:"RTV-308",brand:3,style:"Hiker Mid (SAMPLE)",color:"Olive",size:"9.5",defect:"Lace hook pulled out",verdict:"defect",daysHeld:132,status:"credit-received",creditExpected:164.00,creditReceived:164.00,evidence:[true,true,true,true,true,true]},
+ {id:"RTV-309",brand:0,style:"Spike Plate (SAMPLE)",color:"Volt",size:"9",defect:"Plate crack at forefoot",verdict:"defect",daysHeld:19,status:"documenting",creditExpected:97.25,creditReceived:0,evidence:[true,true,false,true,false,false]},
+ {id:"RTV-310",brand:1,style:"Trainer Daily (SAMPLE)",color:"Navy",size:"10",defect:"Midsole creasing + odor",verdict:"wear",daysHeld:7,status:"wear-no-claim",creditExpected:0,creditReceived:0,evidence:[true,true,true,true,true,false]},
+ {id:"RTV-311",brand:2,style:"Sandal Trail (SAMPLE)",color:"Tan",size:"8.5",defect:"Strap anchor separation",verdict:"defect",daysHeld:52,status:"awaiting-auth",creditExpected:64.00,creditReceived:0,evidence:[true,true,true,true,true,true]},
+ {id:"RTV-312",brand:3,style:"Boot Winter (SAMPLE)",color:"Charcoal",size:"11.5",defect:"Zipper failure",verdict:"undetermined",daysHeld:34,status:"intake",creditExpected:149.00,creditReceived:0,evidence:[false,true,true,false,false,false]},
+ {id:"RTV-313",brand:0,style:"Trail Runner X (SAMPLE)",color:"Black/Red",size:"10",defect:"Sole delamination at heel",verdict:"defect",daysHeld:151,status:"denied",creditExpected:118.00,creditReceived:0,evidence:[true,true,true,false,true,true]},
+ {id:"RTV-314",brand:1,style:"Road Racer 2 (SAMPLE)",color:"White",size:"8.5",defect:"Air unit deflated",verdict:"defect",daysHeld:97,status:"credit-received",creditExpected:142.50,creditReceived:120.00,evidence:[true,true,true,true,true,true]}
+];
+function money(n){return "$"+Number(n).toFixed(2);}
+function packetInfo(item){
+  var done=item.evidence.filter(Boolean).length;
+  return {done:done,total:EVIDENCE55.length,pct:Math.round(done/EVIDENCE55.length*100),
+    complete:done===EVIDENCE55.length,
+    missing:EVIDENCE55.filter(function(_,i){return !item.evidence[i];})};
+}
+function isOpen55(item){return ["credit-received","denied","wear-no-claim"].indexOf(item.status)<0;}
+/* Flow gates: wear never becomes a claim; authorization needs a defect
+   verdict + complete packet; shipping needs authorization first —
+   brands deny boxes that arrive without an RA number. */
+function canTransition55(item,next){
+  if(STATUSES55.indexOf(next)<0)return {ok:false,reason:"Unknown status."};
+  if(!isOpen55(item))return {ok:false,reason:"Item is "+item.status+" — closed items don't reopen here."};
+  if(item.verdict==="wear"&&next!=="wear-no-claim")
+    return {ok:false,reason:"Verdict is wear, not defect — wear is not a brand claim. Route to wear-no-claim."};
+  if(next==="awaiting-auth"||next==="authorized"){
+    if(item.verdict!=="defect")
+      return {ok:false,reason:"Verdict is "+item.verdict+" — a lead must call defect vs wear before this goes to the brand."};
+    var p=packetInfo(item);
+    if(!p.complete)return {ok:false,reason:"Claim packet incomplete ("+p.done+"/"+p.total+") — missing: "+p.missing.join("; ")+"."};
+  }
+  if(next==="shipped"&&item.status!=="authorized")
+    return {ok:false,reason:"Not authorized yet — brands deny boxes shipped without authorization. Get the RA first."};
+  if(next==="credit-received"&&item.status!=="shipped")
+    return {ok:false,reason:"Credit can only be reconciled after the item ships to the brand."};
+  return {ok:true,reason:"Status updated."};
+}
+function aging55(items){
+  var buckets={"0–30d":0,"31–60d":0,"61–90d":0,"91d+":0};
+  var dollars={"0–30d":0,"31–60d":0,"61–90d":0,"91d+":0};
+  (items||[]).filter(isOpen55).forEach(function(it){
+    var k=it.daysHeld<=30?"0–30d":it.daysHeld<=60?"31–60d":it.daysHeld<=90?"61–90d":"91d+";
+    buckets[k]++;dollars[k]=+(dollars[k]+it.creditExpected).toFixed(2);});
+  return {buckets:buckets,dollars:dollars};
+}
+function summary55(items){
+  items=items||[];
+  var open=items.filter(isOpen55);
+  var defects=items.filter(function(i){return i.verdict==="defect";});
+  var wear=items.filter(function(i){return i.verdict==="wear";});
+  var undet=items.filter(function(i){return i.verdict==="undetermined";});
+  var received=items.filter(function(i){return i.status==="credit-received";});
+  var shipped=items.filter(function(i){return i.status==="shipped";});
+  var expectedOpen=open.reduce(function(s,i){return s+i.creditExpected;},0);
+  var recovered=received.reduce(function(s,i){return s+i.creditReceived;},0);
+  var expectedClosed=received.concat(items.filter(function(i){return i.status==="denied";}))
+    .reduce(function(s,i){return s+i.creditExpected;},0);
+  return {total:items.length,open:open.length,defects:defects.length,wear:wear.length,
+    undetermined:undet.length,shippedAwaitingCredit:shipped.length,
+    expectedOpen:+expectedOpen.toFixed(2),recovered:+recovered.toFixed(2),
+    recoveryRatePct:expectedClosed?+(recovered/expectedClosed*100).toFixed(1):null,
+    stuck:open.filter(function(i){return i.daysHeld>60;}).length,
+    byBrand:BRANDS55.map(function(name,b){
+      var rows=items.filter(function(i){return i.brand===b;});
+      return {brand:name,items:rows.length,
+        open:rows.filter(isOpen55).length,
+        expectedOpen:+rows.filter(isOpen55).reduce(function(s,i){return s+i.creditExpected;},0).toFixed(2),
+        recovered:+rows.reduce(function(s,i){return s+i.creditReceived;},0).toFixed(2)};
+    }).filter(function(r){return r.items>0;})};
+}
+/* Work queue: undetermined verdicts first (they block everything),
+   then oldest held — the pile is where credit goes to die. */
+function workQueue55(items){
+  return (items||[]).filter(isOpen55).slice().sort(function(a,b){
+    var au=a.verdict==="undetermined"?0:1,bu=b.verdict==="undetermined"?0:1;
+    if(au!==bu)return au-bu;return b.daysHeld-a.daysHeld;});
+}
+function validateItem55(input){
+  if(BRANDS55[input.brand]==null)return {ok:false,reason:"Pick a brand."};
+  if(VERDICTS.indexOf(input.verdict)<0)return {ok:false,reason:"Pick a verdict: defect, wear, or undetermined."};
+  if(!String(input.style||"").trim())return {ok:false,reason:"Enter the style."};
+  if(!String(input.size||"").trim())return {ok:false,reason:"Enter the size."};
+  if(!String(input.defect||"").trim())return {ok:false,reason:"Describe the defect / condition."};
+  var credit=Number(input.creditExpected);
+  if(input.verdict==="wear")credit=0;
+  if(!isFinite(credit)||credit<0||credit>100000)return {ok:false,reason:"Expected credit (SAMPLE $) must be $0 or more."};
+  return {ok:true,item:{brand:Number(input.brand),style:String(input.style).trim(),
+    color:String(input.color||"").trim()||"—",size:String(input.size).trim(),
+    defect:String(input.defect).trim(),verdict:input.verdict,daysHeld:0,
+    status:input.verdict==="wear"?"wear-no-claim":"intake",
+    creditExpected:+credit.toFixed(2),creditReceived:0,
+    evidence:EVIDENCE55.map(function(){return false;})}};
+}
+function itemsCsv55(items){
+  var rows=[["rtv_id","brand_sample","style","color","size","defect","verdict","status","days_held","credit_expected_sample","credit_received_sample","packet_pct"]];
+  (items||[]).forEach(function(i){rows.push([i.id,BRANDS55[i.brand],i.style,i.color,i.size,i.defect,
+    i.verdict,i.status,i.daysHeld,i.creditExpected.toFixed(2),i.creditReceived.toFixed(2),packetInfo(i).pct]);});
+  return rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={BRANDS55:BRANDS55,VERDICTS:VERDICTS,
+ STATUSES55:STATUSES55,EVIDENCE55:EVIDENCE55,ITEMS55:ITEMS55,money:money,packetInfo:packetInfo,
+ isOpen55:isOpen55,canTransition55:canTransition55,aging55:aging55,summary55:summary55,
+ workQueue55:workQueue55,validateItem55:validateItem55,itemsCsv55:itemsCsv55};}
+
+/*LOGIC_END*/
+/* ---------- Browser UI ---------- */
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(cls,label,value,sub){return "<div class='card "+cls+"'><div class='l'>"+esc(label)+"</div><div class='v'>"+esc(value)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head+"</tr>"+rows+"</table></div>";}
+function bind(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),function(b){b.onclick=function(){fn(b);};});}
+
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-rtv-claims-";
+ var state={added:[],evidence:{},status:{},verdict:{},selected:"RTV-302",nextId:400};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function items(){return ITEMS55.concat(state.added).map(function(it){
+   var c={};Object.keys(it).forEach(function(k){c[k]=it[k];});
+   if(state.evidence[c.id])c.evidence=state.evidence[c.id].slice();
+   if(state.status[c.id])c.status=state.status[c.id];
+   if(state.verdict[c.id])c.verdict=state.verdict[c.id];return c;});}
+ function verdictPill(v){return pill(v.toUpperCase(),v==="defect"?"orange":v==="wear"?"grey":"amber");}
+ function render(){
+   save();var all=items(),sum=summary55(all);
+   document.getElementById("cards").innerHTML=
+     card("","Open RTV items",String(sum.open),money(sum.expectedOpen)+" expected credit (SAMPLE $)")+
+     card(sum.undetermined?"warn":"good","Undetermined verdicts",String(sum.undetermined),"defect vs wear not yet called — blocks the pile")+
+     card("","Shipped, awaiting credit",String(sum.shippedAwaitingCredit),"credit aging starts at ship date")+
+     card("good","Credit recovered",money(sum.recovered),"SAMPLE $ · "+(sum.recoveryRatePct==null?"—":sum.recoveryRatePct+"%")+" of closed expected")+
+     card(sum.stuck?"bad":"good","Held over 60 days",String(sum.stuck),"open items aging in the pile");
+   var stuck=workQueue55(all).filter(function(i){return i.daysHeld>60;});
+   document.getElementById("stuckNote").innerHTML=stuck.length?
+     "<div class='note'><strong>Aging in the pile:</strong> "+stuck.map(function(i){
+       return esc(i.id)+" ("+esc(BRANDS55[i.brand])+", "+i.daysHeld+"d, "+esc(i.status)+", "+money(i.creditExpected)+" SAMPLE)";}).join(" · ")+
+     ". Old defects get harder to prove — document and authorize before the brand's window (verify real terms) closes.</div>":"";
+   renderQueue(all);renderDetail(all);renderAging(all,sum);
+ }
+ function renderQueue(all){
+   var fb=document.getElementById("filterBrand").value;
+   var open=workQueue55(all).filter(function(i){return fb===""||String(i.brand)===fb;});
+   var closed=all.filter(function(i){return !isOpen55(i);})
+     .filter(function(i){return fb===""||String(i.brand)===fb;});
+   function row(i){var p=packetInfo(i);
+     return "<tr><td><strong>"+esc(i.id)+"</strong><br><span class='small'>"+esc(BRANDS55[i.brand])+"</span></td>"+
+      "<td>"+esc(i.style)+"<br><span class='small'>"+esc(i.color)+" · size "+esc(i.size)+"</span></td>"+
+      "<td>"+esc(i.defect)+"</td><td>"+verdictPill(i.verdict)+"</td><td>"+esc(i.status.replace(/-/g," "))+"</td>"+
+      "<td class='n'>"+i.daysHeld+"d</td><td class='n'>"+money(i.creditExpected)+
+      (i.creditReceived?"<br><span class='small'>received "+money(i.creditReceived)+"</span>":"")+"</td>"+
+      "<td class='n'>"+p.done+"/"+p.total+"</td>"+
+      "<td><button class='ghost' data-item='"+esc(i.id)+"'>Detail</button></td></tr>";}
+   var head="<th>Item</th><th>Style</th><th>Defect / condition</th><th>Verdict</th><th>Status</th><th class='n'>Held</th><th class='n'>Credit (SAMPLE $)</th><th class='n'>Packet</th><th></th>";
+   document.getElementById("queue").innerHTML=
+     (open.length?tbl(head,open.map(row).join("")):"<p class='sub'>No open items for that filter.</p>")+
+     (closed.length?"<h3>Closed</h3>"+tbl(head,closed.map(row).join("")):"");
+   bind("[data-item]",function(b){state.selected=b.getAttribute("data-item");render();
+     document.getElementById("detail").scrollIntoView({behavior:"smooth"});});
+ }
+ function renderDetail(all){
+   var it=null;all.forEach(function(x){if(x.id===state.selected)it=x;});if(!it)it=all[0];
+   var p=packetInfo(it);
+   document.getElementById("detail").innerHTML=
+     "<h3>"+esc(it.id)+" — "+esc(it.style)+" · "+esc(it.color)+" · size "+esc(it.size)+" "+verdictPill(it.verdict)+"</h3>"+
+     "<p class='sub'>"+esc(BRANDS55[it.brand])+" · "+esc(it.defect)+" · held "+it.daysHeld+"d · status "+esc(it.status.replace(/-/g," "))+
+     " · expected credit "+money(it.creditExpected)+" (SAMPLE $). <strong>Verify the brand's real defect terms.</strong></p>"+
+     tbl("<th>Claim packet</th><th>Have it?</th>",EVIDENCE55.map(function(item,i){
+       return "<tr><td>"+esc(item)+"</td><td><button class='"+(it.evidence[i]?"secondary":"ghost")+
+        "' data-ev='"+i+"'>"+(it.evidence[i]?"✓ Have it":"Mark have it")+"</button></td></tr>";}).join(""))+
+     "<div class='controls'>"+
+     "<label>Lead verdict<select id='verdictSel'>"+VERDICTS.map(function(v){
+       return "<option value='"+v+"'"+(v===it.verdict?" selected":"")+">"+v+"</option>";}).join("")+"</select></label>"+
+     ["documenting","awaiting-auth","authorized","shipped","credit-received","wear-no-claim"].map(function(s){
+       return "<button class='ghost' data-status='"+s+"'>Mark "+s.replace(/-/g," ")+"</button>";}).join("")+"</div>"+
+     "<p class='small'>Packet "+p.done+"/"+p.total+" ("+p.pct+"%)"+(p.complete?" — complete.":" — missing: "+esc(p.missing.join("; "))+".")+
+     " Shipping is blocked until authorized; wear never becomes a claim.</p>";
+   bind("[data-ev]",function(b){var e=it.evidence.slice();var i=Number(b.getAttribute("data-ev"));
+     e[i]=!e[i];state.evidence[it.id]=e;render();});
+   document.getElementById("verdictSel").onchange=function(){
+     state.verdict[it.id]=this.value;
+     document.getElementById("msg").textContent=it.id+" verdict set to "+this.value+" (saved locally).";render();};
+   bind("[data-status]",function(b){var next=b.getAttribute("data-status");
+     var r=canTransition55(it,next);
+     document.getElementById("msg").textContent=it.id+": "+r.reason;
+     if(r.ok){state.status[it.id]=next;render();}});
+ }
+ function renderAging(all,sum){
+   var ag=aging55(all);
+   var maxB=Math.max.apply(null,Object.keys(ag.buckets).map(function(k){return ag.buckets[k];}).concat([1]));
+   document.getElementById("aging").innerHTML=
+     "<h3>Open-item aging (days held)</h3>"+
+     tbl("<th>Bucket</th><th class='n'>Items</th><th class='n'>Expected credit (SAMPLE $)</th><th></th>",
+     Object.keys(ag.buckets).map(function(k){
+       return "<tr><td>"+esc(k)+"</td><td class='n'>"+ag.buckets[k]+"</td><td class='n'>"+money(ag.dollars[k])+
+        "</td><td><div class='bar' style='width:"+Math.max(2,ag.buckets[k]/maxB*100)+"%'></div></td></tr>";}).join(""))+
+     "<h3>Credit by brand (SAMPLE $)</h3>"+
+     tbl("<th>Brand</th><th class='n'>Items</th><th class='n'>Open</th><th class='n'>Expected open</th><th class='n'>Recovered</th>",
+     sum.byBrand.map(function(r){return "<tr><td>"+esc(r.brand)+"</td><td class='n'>"+r.items+"</td><td class='n'>"+
+       r.open+"</td><td class='n'>"+money(r.expectedOpen)+"</td><td class='n'>"+money(r.recovered)+"</td></tr>";}).join(""));
+ }
+ function fill(id,items,values){document.getElementById(id).innerHTML=items.map(function(t,i){
+   return "<option value='"+esc(values?values[i]:i)+"'>"+esc(t)+"</option>";}).join("");}
+ fill("newBrand",BRANDS55);fill("newVerdict",VERDICTS,VERDICTS);
+ document.getElementById("filterBrand").innerHTML="<option value=''>All brands</option>"+BRANDS55.map(function(b,i){
+   return "<option value='"+i+"'>"+esc(b)+"</option>";}).join("");
+ document.getElementById("filterBrand").onchange=render;
+ document.getElementById("addBtn").onclick=function(){
+   var r=validateItem55({brand:document.getElementById("newBrand").value,
+     style:document.getElementById("newStyle").value,color:document.getElementById("newColor").value,
+     size:document.getElementById("newSize").value,defect:document.getElementById("newDefect").value,
+     verdict:document.getElementById("newVerdict").value,creditExpected:document.getElementById("newCredit").value});
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   r.item.id="RTV-"+(state.nextId++);state.added.push(r.item);
+   document.getElementById("msg").textContent="Added "+r.item.id+" ("+r.item.status+", saved locally).";render();};
+ document.getElementById("exportCsv").onclick=function(){
+   download("rtv-items-SAMPLE.csv",itemsCsv55(items()),"text/csv");};
+ document.getElementById("exportMd").onclick=function(){
+   var all=items(),sum=summary55(all);
+   download("rtv-credit-log-SAMPLE.md","# RTV credit log (SAMPLE $ — verify brand terms)\n\n"+
+     "Open: "+sum.open+" items, "+money(sum.expectedOpen)+" expected (SAMPLE). Recovered: "+
+     money(sum.recovered)+" (SAMPLE), recovery rate "+(sum.recoveryRatePct==null?"—":sum.recoveryRatePct+"%")+".\n\n"+
+     all.map(function(i){return "- "+i.id+" · "+BRANDS55[i.brand]+" · "+i.style+" size "+i.size+" · "+i.verdict+
+       " · "+i.status+" · held "+i.daysHeld+"d · expected "+money(i.creditExpected)+
+       " (SAMPLE), received "+money(i.creditReceived);}).join("\n"),"text/markdown");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={added:[],evidence:{},status:{},verdict:{},selected:"RTV-302",nextId:400};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+
+</script></body></html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put-to-Light Wall Simulator — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.slot{border:2px solid #C9C2B2;border-radius:12px;padding:10px;background:#F7F5F0;min-height:104px}.slot.lit{border-color:#E86A2C;background:#FFF1E4;box-shadow:0 0 0 3px #F2C49B}.slot.complete{border-color:#1E7A46;background:#EAF4EE}.slot.packed{opacity:.55}.slotno{font-size:24px;font-weight:800;color:#14342B}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 77 · Put-to-Light Wall Simulator<span class="badge">SAMPLE DATA</span></h1>
+<p>Sort-wall slots light by scan, order completion tracked live, and a mis-sort is a hard stop — the slot logic proven in simulation before any light hardware exists.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Put-to-light sort wall — SAMPLE 24-slot wall</h2>
+<p class="sub">Batch-picked items arrive unsorted; each scan lights the one slot whose order needs that exact model/size/width. Green means the order is complete and ready to pack. A mis-sort or duplicate scan is a hard stop — the wall refuses further scans until a human clears it with a reason, because one wrong pair in a slot ships to the wrong customer.</p>
+<div class="cards" id="cards"></div>
+<div class="note" id="msg"></div>
+<div class="controls"><button id="scanGood">Scan next needed item</button>
+<button id="scanWrong" class="ghost">Scan a wrong item (mis-sort)</button>
+<label>Clear-stop reason<input id="clearReason" placeholder="e.g. item returned to batch tote"></label>
+<button id="clearBtn" class="secondary">Clear hard stop</button>
+<button id="resetBtn" class="ghost">Reset SAMPLE wall</button></div>
+<div class="wall" id="wall"></div>
+<p class="small">Wall state saves in this browser (localStorage).</p></section>
+<section><h2>Why this layer</h2><p class="sub">Put-to-light turns one batch pick into many correct orders without re-walking aisles per order. The simulator proves the slot logic and the mis-sort hard-stop before any light hardware is quoted; the same logic drives real lights later.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every bin, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+var MODELS=["Velocity Runner","Trail Beast GTX","Court Classic","Tempo Racer","Cloud Walker","Marathon Pro"];
+var SIZES=["8","8.5","9","9.5","10","10.5","11","12"];
+function skuKey(it){return it.model+"|"+it.size+"|"+it.width}
+function makeWall(slots,seed){
+  var r=rng(seed||77077),out=[];
+  for(var i=0;i<(slots||24);i++){
+    var needs=[],k=2+Math.floor(r()*4);
+    for(var j=0;j<k;j++)needs.push({model:MODELS[Math.floor(r()*MODELS.length)],
+      size:SIZES[Math.floor(r()*SIZES.length)],width:r()<0.3?"2E":"D"});
+    out.push({slot:i+1,order_id:"SAMPLE-ORD-"+(4300+i*3+Math.floor(r()*3)),
+      needs:needs,filled:[],state:"open"}); /* open | complete | packed */
+  }
+  return{slots:out,stopped:null,scans:0,misSorts:0,completedOrders:0,lastLit:null};
+}
+function remaining(slot){var f=slot.filled.map(skuKey);
+  return slot.needs.filter(function(n){var i=f.indexOf(skuKey(n));if(i>=0){f.splice(i,1);return false}return true})}
+function isComplete(slot){return remaining(slot).length===0}
+/* Scan one item at the wall. Mis-sort and duplicate scans are HARD STOPS:
+   nothing else scans until a human clears with a reason. */
+function scanItem(wall,item){
+  if(wall.stopped)return{ok:false,msg:"Wall stopped: "+wall.stopped.reason+" Clear it before scanning."};
+  wall.scans++;
+  var target=null;
+  for(var i=0;i<wall.slots.length;i++){var s=wall.slots[i];
+    if(s.state!=="open")continue;
+    if(remaining(s).some(function(n){return skuKey(n)===skuKey(item)})){target=s;break}}
+  if(!target){
+    var dup=wall.slots.some(function(s){return s.filled.some(function(f){return skuKey(f)===skuKey(item)})});
+    wall.misSorts++;
+    wall.stopped={reason:(dup?"Duplicate scan \u2014 ":"Mis-sort \u2014 ")+item.model+" "+item.size+" "+item.width+" belongs to no open slot.",item:item};
+    wall.lastLit=null;
+    return{ok:false,stop:true,msg:wall.stopped.reason+" Hard stop."};
+  }
+  target.filled.push(item);wall.lastLit=target.slot;
+  if(isComplete(target)){target.state="complete";wall.completedOrders++;
+    return{ok:true,slot:target.slot,complete:true,msg:"Slot "+target.slot+" lit \u2014 order "+target.order_id+" complete. Pack it."}}
+  return{ok:true,slot:target.slot,msg:"Slot "+target.slot+" lit. "+remaining(target).length+" item(s) still needed for "+target.order_id+"."};
+}
+function clearStop(wall,reason){
+  if(!wall.stopped)return{ok:false,msg:"Wall is not stopped."};
+  if(!reason||!String(reason).trim())return{ok:false,msg:"A reason is required to clear a hard stop."};
+  wall.stopped=null;return{ok:true,msg:"Stop cleared ("+reason+"). Scanning resumes."};
+}
+function packSlot(wall,slotNo){
+  var s=wall.slots.filter(function(x){return x.slot===slotNo})[0];
+  if(!s||s.state!=="complete")return{ok:false,msg:"Only a complete slot can be packed."};
+  s.state="packed";if(wall.lastLit===slotNo)wall.lastLit=null;
+  return{ok:true,msg:"Slot "+slotNo+" packed and freed ("+s.order_id+")."};
+}
+function wallStats(wall){
+  var open=wall.slots.filter(function(s){return s.state==="open"}).length;
+  var complete=wall.slots.filter(function(s){return s.state==="complete"}).length;
+  var packed=wall.slots.filter(function(s){return s.state==="packed"}).length;
+  var itemsNeeded=wall.slots.reduce(function(a,s){return a+remaining(s).length},0);
+  return{open:open,complete:complete,packed:packed,itemsNeeded:itemsNeeded,
+    scans:wall.scans,misSorts:wall.misSorts,
+    accuracy:wall.scans?Math.round(100*(wall.scans-wall.misSorts)/wall.scans):100};
+}
+function nextNeededItem(wall){
+  for(var i=0;i<wall.slots.length;i++)if(wall.slots[i].state==="open"){
+    var rem=remaining(wall.slots[i]);if(rem.length)return rem[0]}
+  return null;
+}
+
+/*LOGIC_END*/
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var KEY="grivet77-wall-v1",wall,msg="Scan an item to light its slot.";
+try{wall=JSON.parse(localStorage.getItem(KEY))}catch(e){wall=null}
+if(!wall||!wall.slots)wall=makeWall(24);
+function save(){localStorage.setItem(KEY,JSON.stringify(wall))}
+function render(){
+  var st=wallStats(wall);
+  document.getElementById("cards").innerHTML=
+    card(st.open,"Open slots","")+card(st.complete,"Complete \u2014 pack now","good")+
+    card(st.packed,"Packed & freed","good")+card(st.itemsNeeded,"Items still needed","warn")+
+    card(st.accuracy+"%","Scan accuracy ("+st.misSorts+" hard stops / "+st.scans+" scans)","warn");
+  document.getElementById("msg").innerHTML="<strong>"+esc(msg)+"</strong>"+(wall.stopped?" <span class='pill red'>HARD STOP</span>":"");
+  document.getElementById("wall").innerHTML=wall.slots.map(function(s){
+    var rem=remaining(s),cls=s.state==="complete"?"complete":(s.state==="packed"?"packed":(wall.lastLit===s.slot?"lit":""));
+    return "<div class='slot "+cls+"'><div class='slotno'>"+s.slot+"</div><div class='small'>"+s.order_id+"</div>"+
+      "<div>"+s.filled.length+" / "+s.needs.length+" items</div>"+
+      (s.state==="complete"?"<button class='small-btn' data-pack='"+s.slot+"'>Pack & free</button>":
+       s.state==="packed"?"<span class='pill grey'>PACKED</span>":
+       "<div class='small'>needs: "+rem.map(function(n){return esc(n.model.split(" ")[0])+" "+n.size+n.width}).join(", ")+"</div>")+"</div>"}).join("");
+  document.querySelectorAll("[data-pack]").forEach(function(b){b.onclick=function(){msg=packSlot(wall,parseInt(b.dataset.pack,10)).msg;render()}});
+  save();
+}
+function card(v,l,cls){return "<div class='card "+cls+"'><div class='v'>"+v+"</div><div class='l'>"+l+"</div></div>"}
+document.getElementById("scanGood").onclick=function(){var it=nextNeededItem(wall);
+  msg=it?scanItem(wall,it).msg:"No open slots need items.";render()};
+document.getElementById("scanWrong").onclick=function(){
+  msg=scanItem(wall,{model:"Nonexistent Model",size:"13",width:"4E"}).msg;render()};
+document.getElementById("clearBtn").onclick=function(){
+  msg=clearStop(wall,document.getElementById("clearReason").value).msg;
+  document.getElementById("clearReason").value="";render()};
+document.getElementById("resetBtn").onclick=function(){wall=makeWall(24,77077+Math.floor(Math.random()*9999));msg="Fresh SAMPLE wall.";render()};
+render();
+
+</script></body></html>

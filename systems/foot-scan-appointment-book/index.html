@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foot-Scan Appointment Book (8 Stores) — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 143 · Foot-Scan Appointment Book (8 Stores)<span class="badge">SAMPLE DATA</span></h1>
+<p>Free foot scanning is verified at every Memphis-area location and praised in reviews — this books it like the asset it is: slots per store, fitter coverage, scan-device health gate, waitlist, and follow-up due, so fitting knowledge connects to the online operation.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE Saturday: 3 slots full with waitlists, 1 device-down risk flagged before customers arrive, 7 follow-ups due.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Store slot (sample)</th><th>Fitter</th><th>Booked</th><th>Fill</th><th>State</th><th>Follow-ups</th></tr><th>Action</th></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Store slot<input id="f_store" type="text" value="Store (sample slot)"></label><label>Slot<input id="f_slot" type="text" value="Sat 15:00"></label><label>Capacity<input id="f_capacity" type="number" value="6"></label><label>Booked<input id="f_booked" type="number" value="2"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Channels study: store fitting/community is the biggest invisible asset, not yet connected online. Fit-sizing intake covers the fitting record; the appointment book across stores is unbuilt.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data unless a published anchor is labeled as such. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Real slot capacity, fitter roster, and scan-device inventory per store; Booking channel decision (phone/in-store first; online only if leadership wants it); Follow-up script: fit notes to customer + size/width record with consent; No-show policy that stays friendly.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+function money(n){return '$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});}
+/*LOGIC*/
+function fillPct(r){return r.capacity?Math.round(100*r.booked/r.capacity):0;}
+function slotState(r){if(!r.deviceOk)return 'device down — fix or reschedule';if(r.booked>=r.capacity&&r.waitlist>0)return 'full + waitlist';if(r.booked>=r.capacity)return 'full';if(fillPct(r)>=70)return 'filling';return 'open';}
+function openSlots(r){return Math.max(0,r.capacity-r.booked);}
+/*ENDLOGIC*/
+var SEED=[
+{id:'B-01',store:'East Memphis (sample slot)',slot:'Sat 10:00',fitter:'Fitter A (sample)',booked:6,capacity:6,waitlist:3,deviceOk:true,followUpsDue:2,done:false},
+{id:'B-02',store:'Germantown (sample slot)',slot:'Sat 11:00',fitter:'Fitter B (sample)',booked:5,capacity:6,waitlist:0,deviceOk:true,followUpsDue:1,done:false},
+{id:'B-03',store:'Olive Branch (sample slot)',slot:'Sat 10:00',fitter:'Fitter C (sample)',booked:4,capacity:4,waitlist:2,deviceOk:true,followUpsDue:3,done:false},
+{id:'B-04',store:'Cooper-Young outlet (sample slot)',slot:'Sat 12:00',fitter:'Fitter D (sample)',booked:3,capacity:4,waitlist:0,deviceOk:false,followUpsDue:1,done:false},
+{id:'B-05',store:'East Memphis (sample slot)',slot:'Sat 13:00',fitter:'Fitter A (sample)',booked:2,capacity:6,waitlist:0,deviceOk:true,followUpsDue:0,done:false},
+{id:'B-06',store:'Germantown (sample slot)',slot:'Sat 14:00',fitter:'Fitter B (sample)',booked:6,capacity:6,waitlist:1,deviceOk:true,followUpsDue:0,done:false}];
+var KEY='grivet-wave5j-foot-scan-appointment-book-v1', FEED='grivet-foot-scan-appointment-book-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:143,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ var cards=(function(){return [[rows.filter(function(r){return slotState(r)==='full + waitlist'}).length+' full + waitlist','demand exceeds Saturday slots','good'],[rows.reduce(function(a,r){return a+openSlots(r)},0)+' open slots','bookable today (SAMPLE)',''],[rows.filter(function(r){return !r.deviceOk}).length+' device-down risk','flagged before doors open','bad'],[rows.reduce(function(a,r){return a+r.followUpsDue},0)+' follow-ups due','fit notes back to customers','warn']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){var s=slotState(r);return ['<b>'+esc(r.store)+'</b> '+esc(r.slot),esc(r.fitter),r.booked+'/'+r.capacity+(r.waitlist?' (+'+r.waitlist+' wait)':''),fillPct(r)+'%',pill(s.indexOf('device')===0?'red':s.indexOf('full')===0?'amber':s==='open'?'green':'grey',s),r.followUpsDue];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Book walk-in / waitlist')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){if(r.booked<r.capacity)r.booked++;else r.waitlist++;r.done=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.store=document.getElementById('f_store').value;f.slot=document.getElementById('f_slot').value;f.capacity=document.getElementById('f_capacity').value;f.booked=document.getElementById('f_booked').value;
+ var rec=(function(f){return {id:'B-'+Date.now()%100000,store:f.store,slot:f.slot,fitter:'Fitter (sample)',booked:+f.booked,capacity:+f.capacity,waitlist:0,deviceOk:true,followUpsDue:0,done:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='foot-scan-appointment-book-sample.csv';a.click();};
+render();
+</script></body></html>

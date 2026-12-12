@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketplace Fee Leakage Finder — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 141 · Marketplace Fee Leakage Finder<span class="badge">SAMPLE DATA</span></h1>
+<p>Charged vs expected, channel by channel: referral/closing/storage/ad fee lines reconciled against Grivet's own fee schedule, leakage ranked, dispute window and evidence readiness gating what is worth fighting.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE: $1,084 leakage found across 4 channels; $936 dispute-ready with evidence inside the window.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Channel (sample)</th><th>Fee type</th><th>Expected → charged</th><th>Leakage</th><th>State</th><th>Window</th></tr><th>Action</th></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Channel<input id="f_channel" type="text" value="Amazon (sample)"></label><label>Fee type<input id="f_feeType" type="text" value="referral"></label><label>Expected $<input id="f_expected" type="number" value="1000"></label><label>Charged $<input id="f_charged" type="number" value="1080"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Channels/brands studies: five channels, five fee schedules, deduction fighting downstream (#54 vendor deductions) — but marketplace fee reconciliation itself has no system. Three-way match (#) covers vendor invoices, not marketplace settlements.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data unless a published anchor is labeled as such. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Settlement/fee reports per channel (Amazon, eBay, Walmart, Shopify) as exports; Grivet&#x27;s own expected fee schedule per channel/category to reconcile against; Dispute windows and evidence shape per marketplace, confirmed in-account; Who files, who approves write-offs under a threshold.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+function money(n){return '$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});}
+/*LOGIC*/
+function leakage(r){return Math.round((r.charged-r.expected)*100)/100;}
+function leakagePct(r){return r.expected?+(100*leakage(r)/r.expected).toFixed(1):0;}
+function feeState(r){if(leakage(r)<=0)return 'clean';if(r.evidenceReady&&r.windowDays>0)return 'dispute now';if(r.windowDays<=0)return 'window closed';return 'gather evidence';}
+function recoverable(r){return feeState(r)==='dispute now'?leakage(r):0;}
+/*ENDLOGIC*/
+var SEED=[
+{id:'F-01',channel:'Amazon (sample)',feeType:'referral — footwear',expected:4200,charged:4612,windowDays:45,evidenceReady:true,done:false},
+{id:'F-02',channel:'Amazon (sample)',feeType:'FBA storage',expected:890,charged:1414,windowDays:30,evidenceReady:true,done:false},
+{id:'F-03',channel:'eBay (sample)',feeType:'final value',expected:1650,charged:1698,windowDays:60,evidenceReady:false,done:false},
+{id:'F-04',channel:'Walmart (sample)',feeType:'referral — workwear',expected:980,charged:1080,windowDays:0,evidenceReady:true,done:false},
+{id:'F-05',channel:'Shopify (sample)',feeType:'payment processing',expected:2100,charged:2100,windowDays:90,evidenceReady:true,done:false}];
+var KEY='grivet-wave5j-marketplace-fee-leakage-finder-v1', FEED='grivet-marketplace-fee-leakage-finder-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:141,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ var cards=(function(){return [[money(rows.reduce(function(a,r){return a+Math.max(0,leakage(r))},0))+' leakage found','SAMPLE settlement lines','warn'],[money(rows.reduce(function(a,r){return a+recoverable(r)},0))+' dispute-ready','evidence + window open','good'],[rows.filter(function(r){return feeState(r)==='window closed'}).length+' window closed','found too late — sweep faster','bad'],[rows.filter(function(r){return r.done}).length+' disputes filed','human files in-account','good']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){var s=feeState(r);return ['<b>'+esc(r.channel)+'</b>',esc(r.feeType),money(r.expected)+' → '+money(r.charged),money(leakage(r))+' ('+leakagePct(r)+'%)',pill(s==='dispute now'?'amber':s==='clean'?'green':s==='window closed'?'red':'grey',s),r.windowDays+' days'];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Mark dispute filed')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){r.done=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.channel=document.getElementById('f_channel').value;f.feeType=document.getElementById('f_feeType').value;f.expected=document.getElementById('f_expected').value;f.charged=document.getElementById('f_charged').value;
+ var rec=(function(f){return {id:'F-'+Date.now()%100000,channel:f.channel,feeType:f.feeType,expected:+f.expected,charged:+f.charged,windowDays:45,evidenceReady:false,done:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='marketplace-fee-leakage-finder-sample.csv';a.click();};
+render();
+</script></body></html>

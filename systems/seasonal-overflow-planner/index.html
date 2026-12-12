@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasonal Overflow Planner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:220px}.controls input[type=checkbox]{width:24px;height:24px;min-height:24px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.blind{background:#F3E9E9;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 110 · Seasonal Overflow Planner<span class="badge">SAMPLE DATA</span></h1>
+<p>Peak season does not break a warehouse all at once — space fills first, then people run out of hours, then cutoffs slip. This planner puts sample peak volume against pallet positions and staffed pick capacity week by week, names the first breach, and ranks temp-space options by whether they can actually be ready in time. Extends System 16 (Seasonality &amp; Demand Planner): 16 forecasts demand, 110 plans what to do when demand exceeds the building.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Peak vs. capacity (SAMPLE 12-week season)</h2>
+<p class="sub">Sample season calibrated to a ~200-employee, 8-location operation. Move the sliders — every week, trigger, and option below recomputes. No prices are shown for temp space: quotes are Grivet's to get, not ours to invent.</p>
+<div class="controls">
+<label>Peak volume: <span id="peakVal"></span><input type="range" id="peak" min="70" max="160" step="5"></label>
+<label>Seasonal staff added: <span id="staffVal"></span><input type="range" id="staffAdd" min="0" max="60" step="2"></label>
+<label>Temp pallet positions: <span id="tempVal"></span><input type="range" id="tempPos" min="0" max="600" step="25"></label>
+<button id="resetBtn" class="ghost">Reset</button>
+<button id="csvBtn" class="secondary">Download plan (.csv)</button>
+</div>
+<div class="cards" id="cards"></div>
+<div id="weeks"></div>
+</section>
+<section>
+<h2>Overflow triggers</h2>
+<p class="sub">Triggers fire on utilization, not on panic. Amber at 85% means start the paperwork; red over 100% means the building or the roster cannot do what the forecast asks.</p>
+<div id="triggers"></div>
+</section>
+<section>
+<h2>Temp-space options (SAMPLE capacities &amp; lead times)</h2>
+<p class="sub">Ranked against the first space breach: an option that cannot be ready before the breach is marked late no matter how big it is. Capacities and lead times are sample planning figures — replace with real quotes and site visits.</p>
+<div id="options"></div>
+</section>
+<section>
+<h2>Action timeline</h2>
+<div id="timeline"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every volume, capacity, lead time and date is invented and labeled SAMPLE; no Grivet revenue figure and no temp-space price appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var BASE_POSITIONS=1400;      /* sample usable pallet positions, main warehouse */
+var BASE_STAFF=64;            /* sample warehouse staff on peak shift pattern */
+var PICKS_PER_STAFF_DAY=65;  /* sample picked units per person-day */
+var UNITS_PER_ORDER=1.6;      /* sample */
+var DAYS_PER_WEEK=6;          /* sample peak operating days */
+/* Sample 12-week season: orders/day and pallets on hand at week end. */
+var SEASON=[
+ {week:"Wk 1 · early Oct",ordersDay:1450,pallets:980},
+ {week:"Wk 2",ordersDay:1520,pallets:1040},
+ {week:"Wk 3",ordersDay:1610,pallets:1120},
+ {week:"Wk 4",ordersDay:1740,pallets:1210},
+ {week:"Wk 5 · late Oct",ordersDay:1900,pallets:1305},
+ {week:"Wk 6",ordersDay:2080,pallets:1395},
+ {week:"Wk 7 · mid Nov",ordersDay:2290,pallets:1480},
+ {week:"Wk 8",ordersDay:2540,pallets:1560},
+ {week:"Wk 9 · Black Fri wk",ordersDay:2980,pallets:1615},
+ {week:"Wk 10 · Cyber wk",ordersDay:3120,pallets:1580},
+ {week:"Wk 11",ordersDay:2740,pallets:1490},
+ {week:"Wk 12 · mid Dec",ordersDay:2210,pallets:1360}
+];
+/* Sample temp-space options: capacity in pallet positions, leadDays to ready. */
+var OPTIONS=[
+ {id:"trailers",label:"Trailer storage in yard (sample)",positions:180,leadDays:4,note:"Fast, weather-exposed handling; needs yard room + forklift runs"},
+ {id:"store-backrooms",label:"Store backrooms across 8 locations (sample)",positions:240,leadDays:7,note:"Splits stock; only fast movers, transfers daily"},
+ {id:"3pl-overflow",label:"3PL overflow warehouse (sample)",positions:500,leadDays:21,note:"Needs WMS/ASN handoff + shuttle runs; biggest relief"},
+ {id:"short-lease",label:"Short-lease neighboring unit (sample)",positions:650,leadDays:35,note:"Racking, insurance, staffing to arrange; season-long commitment"},
+ {id:"crossdock-surge",label:"Cross-dock surge (no putaway) (sample)",positions:120,leadDays:3,note:"Inbound straight to outbound; frees positions only if flow matches"}
+];
+function level(util){return util>1?"red":(util>=0.85?"amber":"green");}
+function planSeason(peakPct,staffAdd,tempPos){
+ if(!(peakPct>0))throw new Error("peakPct must be positive");
+ var positions=BASE_POSITIONS+tempPos;
+ var staff=BASE_STAFF+staffAdd;
+ var pickCapDay=staff*PICKS_PER_STAFF_DAY;
+ var weeks=SEASON.map(function(w,i){
+  var orders=Math.round(w.ordersDay*peakPct/100);
+  var pallets=Math.round(w.pallets*peakPct/100);
+  var units=Math.round(orders*UNITS_PER_ORDER);
+  var spaceUtil=pallets/positions, staffUtil=units/pickCapDay;
+  return {i:i,week:w.week,ordersDay:orders,pallets:pallets,unitsDay:units,
+   spaceUtil:spaceUtil,staffUtil:staffUtil,
+   spaceLevel:level(spaceUtil),staffLevel:level(staffUtil),
+   palletGap:Math.max(0,pallets-positions),
+   staffGap:Math.max(0,Math.ceil(units/PICKS_PER_STAFF_DAY)-staff)};
+ });
+ function firstIdx(key){for(var i=0;i<weeks.length;i++){if(weeks[i][key]==="red")return i;}return -1;}
+ function firstAmber(key){for(var i=0;i<weeks.length;i++){if(weeks[i][key]!=="green")return i;}return -1;}
+ var peakWeek=weeks.reduce(function(a,w){return w.ordersDay>a.ordersDay?w:a;},weeks[0]);
+ return {weeks:weeks,positions:positions,staff:staff,pickCapDay:pickCapDay,
+  spaceBreach:firstIdx("spaceLevel"),staffBreach:firstIdx("staffLevel"),
+  spaceAmber:firstAmber("spaceLevel"),staffAmber:firstAmber("staffLevel"),
+  peakWeek:peakWeek,
+  maxPalletGap:Math.max.apply(null,weeks.map(function(w){return w.palletGap;})),
+  maxStaffGap:Math.max.apply(null,weeks.map(function(w){return w.staffGap;})),
+  redWeeks:weeks.filter(function(w){return w.spaceLevel==="red"||w.staffLevel==="red";}).length};
+}
+/* Days from season start (Wk1 Monday) to start of week i. */
+function weekStartDay(i){return i*7;}
+function rankOptions(plan,decisionDay){
+ /* decisionDay = sample day-of-season the decision is made (0 = Wk1 Mon). */
+ var breachDay=plan.spaceBreach<0?Infinity:weekStartDay(plan.spaceBreach);
+ return OPTIONS.map(function(o){
+  var readyDay=decisionDay+o.leadDays;
+  var covers=plan.maxPalletGap===0?1:Math.min(1,o.positions/plan.maxPalletGap);
+  return {id:o.id,label:o.label,positions:o.positions,leadDays:o.leadDays,note:o.note,
+   readyDay:readyDay,inTime:readyDay<=breachDay,covers:covers,
+   verdict:plan.spaceBreach<0?"not needed":(readyDay>breachDay?"too late":(covers>=1?"covers gap":"partial"))};
+ }).sort(function(a,b){
+  if(a.inTime!==b.inTime)return a.inTime?-1:1;
+  return b.covers-a.covers||a.leadDays-b.leadDays;
+ });
+}
+function triggers(plan){
+ var out=[];
+ if(plan.spaceAmber>=0)out.push({when:plan.weeks[plan.spaceAmber].week,kind:"space-amber",
+  text:"Space crosses 85% — start temp-space paperwork and quotes now, while options still exist."});
+ if(plan.spaceBreach>=0)out.push({when:plan.weeks[plan.spaceBreach].week,kind:"space-red",
+  text:"Space breach: "+plan.maxPalletGap+" sample pallets with nowhere to go at peak. Temp space must be ready before this week."});
+ if(plan.staffAmber>=0)out.push({when:plan.weeks[plan.staffAmber].week,kind:"staff-amber",
+  text:"Staffing crosses 85% of pick capacity — seasonal hiring/training must already be running (System 6 sign-offs take time)."});
+ if(plan.staffBreach>=0)out.push({when:plan.weeks[plan.staffBreach].week,kind:"staff-red",
+  text:"Staff breach: short up to "+plan.maxStaffGap+" sample pickers at peak — add staff, overtime, or accept cutoff slips."});
+ if(!out.length)out.push({when:"—",kind:"clear",text:"No trigger fires at these settings: peak fits the building and the roster."});
+ return out;
+}
+/*LOGIC_END*/
+var KEY="grivet-seasonal-overflow-planner-state-v1";
+var state={peak:100,staffAdd:16,tempPos:0};
+try{var saved=JSON.parse(localStorage.getItem(KEY));if(saved)state=saved;}catch(e){}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(l){return '<span class="pill '+(l==="red"?"red":l==="amber"?"amber":"green")+'">'+l.toUpperCase()+'</span>';}
+function pct(u){return Math.round(u*100)+"%";}
+function render(){
+ $("peak").value=state.peak;$("staffAdd").value=state.staffAdd;$("tempPos").value=state.tempPos;
+ $("peakVal").textContent=state.peak+"% of sample forecast";
+ $("staffVal").textContent="+"+state.staffAdd+" people";
+ $("tempVal").textContent="+"+state.tempPos+" positions";
+ var p=planSeason(state.peak,state.staffAdd,state.tempPos);
+ var cards=[
+  {v:p.peakWeek.ordersDay.toLocaleString(),l:"peak sample orders/day ("+esc(p.peakWeek.week)+")",c:""},
+  {v:p.spaceBreach<0?"fits":esc(p.weeks[p.spaceBreach].week),l:"first space breach · max gap "+p.maxPalletGap+" pallets",c:p.spaceBreach<0?"good":"bad"},
+  {v:p.staffBreach<0?"fits":esc(p.weeks[p.staffBreach].week),l:"first staff breach · max gap "+p.maxStaffGap+" pickers",c:p.staffBreach<0?"good":"bad"},
+  {v:p.redWeeks+" of 12",l:"sample weeks in the red (space or staff)",c:p.redWeeks?"warn":"good"}
+ ];
+ $("cards").innerHTML=cards.map(function(c){return '<div class="card '+c.c+'"><div class="v">'+c.v+'</div><div class="l">'+c.l+'</div></div>';}).join("");
+ var rows=p.weeks.map(function(w){
+  return "<tr><td>"+esc(w.week)+'</td><td class="n">'+w.ordersDay.toLocaleString()+'</td><td class="n">'+w.pallets.toLocaleString()+" / "+p.positions.toLocaleString()+'</td><td class="n">'+pct(w.spaceUtil)+" "+pill(w.spaceLevel)+'</td><td class="n">'+w.unitsDay.toLocaleString()+" / "+p.pickCapDay.toLocaleString()+'</td><td class="n">'+pct(w.staffUtil)+" "+pill(w.staffLevel)+"</td></tr>";
+ }).join("");
+ $("weeks").innerHTML='<div class="tblwrap"><table><tr><th>Sample week</th><th class="n">Orders/day</th><th class="n">Pallets / positions</th><th class="n">Space</th><th class="n">Units/day / pick cap.</th><th class="n">Staff</th></tr>'+rows+"</table></div>";
+ $("triggers").innerHTML=triggers(p).map(function(t){
+  return '<div class="note"><strong>'+esc(t.when)+"</strong> — "+esc(t.text)+"</div>";}).join("");
+ var opts=rankOptions(p,0);
+ $("options").innerHTML='<div class="tblwrap"><table><tr><th>Option (SAMPLE)</th><th class="n">Positions</th><th class="n">Lead time</th><th class="n">Gap covered</th><th>Verdict if decided Wk 1</th></tr>'+
+  opts.map(function(o){
+   var cls=o.verdict==="covers gap"||o.verdict==="not needed"?"green":o.verdict==="partial"?"amber":"red";
+   return "<tr><td><strong>"+esc(o.label)+"</strong><br><span class='small'>"+esc(o.note)+'</span></td><td class="n">'+o.positions+'</td><td class="n">'+o.leadDays+' days</td><td class="n">'+Math.round(o.covers*100)+'%</td><td><span class="pill '+cls+'">'+esc(o.verdict.toUpperCase())+"</span></td></tr>";
+  }).join("")+"</table></div>";
+ var tl=[];
+ if(p.spaceAmber>=0)tl.push("Before "+p.weeks[p.spaceAmber].week+": get temp-space quotes; decide while lead times still fit.");
+ if(p.staffAmber>=0)tl.push("Before "+p.weeks[p.staffAmber].week+": seasonal staff hired and signed off (System 6), not just recruited.");
+ if(p.spaceBreach>=0)tl.push("Before "+p.weeks[p.spaceBreach].week+": temp space live, shuttle/transfer routine rehearsed, scanner locations created.");
+ tl.push("Weekly during season: re-run with actual orders and pallets; the Scribe (System 23) can carry this breach week into the morning brief (System 114).");
+ if(p.redWeeks===0)tl.unshift("At these settings the season fits — keep the plan as the trigger sheet if the forecast moves.");
+ $("timeline").innerHTML="<ul>"+tl.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+"</ul>";
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+ window._plan=p;
+}
+["peak","staffAdd","tempPos"].forEach(function(id){
+ $(id).addEventListener("input",function(){state[id]=Number($(id).value);render();});
+});
+$("resetBtn").addEventListener("click",function(){state={peak:100,staffAdd:16,tempPos:0};render();});
+$("csvBtn").addEventListener("click",function(){
+ var p=window._plan;
+ var csv="week,orders_day,pallets,positions,space_util,units_day,pick_capacity,staff_util\n"+
+  p.weeks.map(function(w){return [w.week,w.ordersDay,w.pallets,p.positions,w.spaceUtil.toFixed(3),w.unitsDay,p.pickCapDay,w.staffUtil.toFixed(3)].join(",");}).join("\n")+
+  "\n# SAMPLE DATA - Grivet System 110 seasonal overflow planner\n";
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="seasonal-overflow-plan-sample.csv";a.click();URL.revokeObjectURL(a.href);
+});
+render();
+</script></body></html>

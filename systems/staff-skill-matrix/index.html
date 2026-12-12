@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Skill Matrix + Cross-Training Planner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 92 · Staff Skill Matrix + Cross-Training Planner<span class="badge">SAMPLE DATA</span></h1>
+<p>Skills by employee and station read as live coverage: gaps and single points of failure per shift, plus a cross-training plan naming trainee and trainer — extending the training hub's sign-offs.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Skill coverage at a glance (SAMPLE)</h2>
+<p class="sub">Who can run which station, on which shift — read from training sign-off levels (0 none · 1 learning · 2 solo · 3 trainer). This extends the <strong>Onboarding &amp; Training Hub (#6)</strong>: the hub teaches and signs off; this matrix shows coverage, single points of failure, and who to cross-train next. Target: at least 2 solo-or-better per station per shift.</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>Coverage by station × shift</h2><div id="coverage"></div></section>
+<section><h2>Cross-training plan — worst gap first</h2>
+<p class="sub">Candidates already learning come first; load spreads to the least-versatile qualified person rather than piling onto the same all-rounders. A plan line is a recommendation for a lead to schedule, not an assignment.</p>
+<div id="plan"></div></section>
+<section><h2>Skill matrix (sample roster)</h2><div id="matrix"></div>
+<h3>Update a sign-off level (sample entry)</h3>
+<div class="controls">
+<label>Person<select id="person"></select></label>
+<label>Station<select id="station"></select></label>
+<label>Level<select id="level"><option value="0">0 none</option><option value="1">1 learning</option><option value="2">2 solo</option><option value="3">3 trainer</option></select></label>
+<button id="setBtn" class="secondary">Set level</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Level changes save in this browser. Nobody jumps to trainer without solo sign-off first.</p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count and date here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing sends, nobody has been contacted. An AI layer extending the systems Grivet already runs; a Seshat trained on Grivet's data is a post-hiring step only, not a current capability. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Skill matrix + cross-training planner. Extends the Onboarding & Training
+   Hub (#6): the hub teaches modules and records lead sign-off; this system
+   reads sign-off levels as a live coverage map — who can run which station
+   on which shift, where one absence stops the line, and who to train next.
+   Levels: 0 none, 1 learning, 2 solo, 3 trainer. All SAMPLE people. */
+var STATIONS=["Receiving","Pick","Pack","Returns grading","FBA prep","Cycle count","Listing","Ship"];
+var SHIFTS=["Day","Evening"];
+/* skills: level per STATIONS index. Sample roster subset (~200 employees
+   company-wide; matrix shows warehouse roster sample). */
+var STAFF=[
+ {id:"E-101",name:"Sample A. Rivera",shift:"Day",skills:[3,2,2,1,0,2,0,2]},
+ {id:"E-102",name:"Sample J. Carter",shift:"Day",skills:[2,3,2,2,1,1,0,1]},
+ {id:"E-103",name:"Sample M. Nguyen",shift:"Day",skills:[1,2,3,3,2,0,1,0]},
+ {id:"E-104",name:"Sample T. Brooks",shift:"Day",skills:[2,1,1,0,3,1,0,2]},
+ {id:"E-105",name:"Sample S. Patel",shift:"Day",skills:[0,2,2,1,1,3,2,1]},
+ {id:"E-106",name:"Sample D. Williams",shift:"Day",skills:[1,1,2,0,0,1,3,0]},
+ {id:"E-107",name:"Sample K. Osei",shift:"Day",skills:[2,2,1,2,2,2,0,3]},
+ {id:"E-108",name:"Sample L. Garcia",shift:"Evening",skills:[2,2,2,1,0,1,0,2]},
+ {id:"E-109",name:"Sample R. Thompson",shift:"Evening",skills:[1,3,1,0,1,0,0,1]},
+ {id:"E-110",name:"Sample P. Kim",shift:"Evening",skills:[0,1,2,2,0,2,1,0]},
+ {id:"E-111",name:"Sample B. Johnson",shift:"Evening",skills:[3,1,1,0,2,1,0,1]},
+ {id:"E-112",name:"Sample N. Ahmed",shift:"Evening",skills:[1,2,1,1,1,0,2,2]},
+ {id:"E-113",name:"Sample C. Davis",shift:"Evening",skills:[0,1,1,0,0,1,0,1]},
+ {id:"E-114",name:"Sample H. Moore",shift:"Day",skills:[1,0,1,1,0,0,1,0]}
+];
+var LEVEL_NAMES=["none","learning","solo","trainer"];
+var MIN_SOLO=2; /* coverage target: solo-or-better people per station per shift */
+function coverage(staff){
+  return SHIFTS.map(function(shift){
+    return {shift:shift,stations:STATIONS.map(function(st,si){
+      var people=(staff||[]).filter(function(p){return p.shift===shift;});
+      var solo=people.filter(function(p){return p.skills[si]>=2;});
+      var trainers=people.filter(function(p){return p.skills[si]>=3;});
+      var learning=people.filter(function(p){return p.skills[si]===1;});
+      return {station:st,stationIdx:si,solo:solo.length,trainers:trainers.length,
+        learning:learning.length,soloNames:solo.map(function(p){return p.id;}),
+        gap:Math.max(0,MIN_SOLO-solo.length),
+        singlePoint:solo.length===1,noTrainer:trainers.length===0&&solo.length>0,
+        status:solo.length===0?"uncovered":solo.length<MIN_SOLO?"thin":"covered"};
+    })};
+  });
+}
+function coverageGaps(staff){
+  var gaps=[];
+  coverage(staff).forEach(function(c){c.stations.forEach(function(s){
+    if(s.status!=="covered"||s.noTrainer)
+      gaps.push({shift:c.shift,station:s.station,stationIdx:s.stationIdx,solo:s.solo,
+        trainers:s.trainers,gap:s.gap,status:s.status,singlePoint:s.singlePoint,
+        noTrainer:s.noTrainer,severity:(s.status==="uncovered"?100:s.singlePoint?60:30)+(s.noTrainer?15:0)});
+  });});
+  return gaps.sort(function(a,b){return b.severity-a.severity;});
+}
+/* Cross-training plan: for each gap, pick the best candidate on that shift —
+   already learning (level 1) first, then fewest solo stations (spread load,
+   do not pile onto the already-versatile), never someone already solo there.
+   Trainer named where one exists on shift; otherwise flag train-the-trainer. */
+function trainingPlan(staff){
+  var plan=[];
+  coverageGaps(staff).forEach(function(g){
+    if(g.status==="covered"&&g.noTrainer){
+      /* Covered but nobody can teach it: grow a trainer from solo staff. */
+      var solos=(staff||[]).filter(function(p){return p.shift===g.shift&&p.skills[g.stationIdx]===2;});
+      if(solos.length)plan.push({shift:g.shift,station:g.station,kind:"grow-trainer",
+        trainee:solos[0].id,fromLevel:2,toLevel:3,trainer:null,severity:g.severity,
+        why:"Covered today, but no trainer on "+g.shift+" shift — next hire cannot be taught here."});
+      return;
+    }
+    var candidates=(staff||[]).filter(function(p){
+      return p.shift===g.shift&&p.skills[g.stationIdx]<2;})
+      .map(function(p){return {p:p,soloCount:p.skills.filter(function(l){return l>=2;}).length};})
+      .sort(function(a,b){
+        return (b.p.skills[g.stationIdx]-a.p.skills[g.stationIdx])||(a.soloCount-b.soloCount);});
+    var trainers=(staff||[]).filter(function(p){return p.shift===g.shift&&p.skills[g.stationIdx]>=3;});
+    if(candidates.length){
+      var c=candidates[0].p;
+      plan.push({shift:g.shift,station:g.station,kind:"cross-train",trainee:c.id,
+        fromLevel:c.skills[g.stationIdx],toLevel:2,
+        trainer:trainers.length?trainers[0].id:null,severity:g.severity,
+        why:(g.status==="uncovered"?"Nobody solo on "+g.shift+" shift — one absence stops this station."
+          :"Only "+g.solo+" solo on "+g.shift+" shift (target "+MIN_SOLO+").")+
+          (trainers.length?"":" No trainer on shift — borrow one or train-the-trainer first.")});
+    }
+  });
+  return plan.sort(function(a,b){return b.severity-a.severity;});
+}
+function versatility(staff){
+  return (staff||[]).map(function(p){
+    return {id:p.id,name:p.name,shift:p.shift,
+      soloStations:p.skills.filter(function(l){return l>=2;}).length,
+      trainerStations:p.skills.filter(function(l){return l>=3;}).length,
+      learning:p.skills.filter(function(l){return l===1;}).length};
+  }).sort(function(a,b){return b.soloStations-a.soloStations;});
+}
+function validateLevel(staff,personId,stationIdx,level){
+  var p=(staff||[]).filter(function(x){return x.id===personId;})[0];
+  level=Number(level);stationIdx=Number(stationIdx);
+  if(!p)return {ok:false,reason:"Pick a person from the roster."};
+  if(!(stationIdx>=0&&stationIdx<STATIONS.length))return {ok:false,reason:"Pick a station."};
+  if(!(level>=0&&level<=3&&Math.floor(level)===level))return {ok:false,reason:"Level must be 0–3."};
+  if(level===3&&p.skills[stationIdx]<2)
+    return {ok:false,reason:p.id+" cannot jump to trainer at "+STATIONS[stationIdx]+" without solo sign-off first (hub #6 rule)."};
+  return {ok:true,reason:p.id+" set to "+LEVEL_NAMES[level]+" at "+STATIONS[stationIdx]+"."};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={STATIONS:STATIONS,SHIFTS:SHIFTS,
+ STAFF:STAFF,LEVEL_NAMES:LEVEL_NAMES,MIN_SOLO:MIN_SOLO,coverage:coverage,coverageGaps:coverageGaps,
+ trainingPlan:trainingPlan,versatility:versatility,validateLevel:validateLevel};}
+
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(l,v,sub,cls){return "<div class='card "+(cls||"")+"'><div class='l'>"+esc(l)+"</div><div class='v'>"+esc(v)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+
+
+var LS="grivet-92-";var state={levels:{}};
+try{var sv=JSON.parse(localStorage.getItem(LS+"state")||"null");if(sv)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+function staff(){return STAFF.map(function(p){
+  var skills=p.skills.slice();
+  Object.keys(state.levels).forEach(function(k){var parts=k.split(":");
+    if(parts[0]===p.id)skills[Number(parts[1])]=state.levels[k];});
+  return {id:p.id,name:p.name,shift:p.shift,skills:skills};});}
+function render(){save();var st=staff(),gaps=coverageGaps(st),plan=trainingPlan(st);
+ var uncovered=gaps.filter(function(g){return g.status==="uncovered";});
+ var single=gaps.filter(function(g){return g.singlePoint;});
+ document.getElementById("cards").innerHTML=
+  card("Roster in matrix (SAMPLE)",st.length,"warehouse sample of ~200 company-wide")+
+  card("Stations × shifts",STATIONS.length+" × "+SHIFTS.length,"target "+MIN_SOLO+"+ solo each")+
+  card("Uncovered station-shifts",uncovered.length,uncovered.length?uncovered.map(function(g){return g.station+" ("+g.shift+")";}).join(", "):"every station has cover",uncovered.length?"bad":"good")+
+  card("Single points of failure",single.length,"one absence stops the station",single.length?"warn":"good")+
+  card("Plan lines",plan.length,"cross-train + grow-trainer, worst first");
+ document.getElementById("coverage").innerHTML=coverage(st).map(function(c){
+  return "<h3>"+esc(c.shift)+" shift</h3><div class='tblwrap'><table><tr><th>Station</th><th class='n'>Solo+</th><th class='n'>Trainers</th><th class='n'>Learning</th><th>Status</th><th>Who (solo+)</th></tr>"+
+   c.stations.map(function(s){var cls=s.status==="covered"?"green":s.status==="thin"?"amber":"red";
+    return "<tr><td><strong>"+esc(s.station)+"</strong></td><td class='n'>"+s.solo+"</td><td class='n'>"+s.trainers+
+     "</td><td class='n'>"+s.learning+"</td><td>"+pill(s.status.toUpperCase(),cls)+
+     (s.noTrainer&&s.solo>0?" "+pill("NO TRAINER","orange"):"")+"</td><td>"+esc(s.soloNames.join(", ")||"—")+"</td></tr>";}).join("")+
+   "</table></div>";}).join("");
+ document.getElementById("plan").innerHTML=plan.length?
+  "<div class='tblwrap'><table><tr><th>#</th><th>Station / shift</th><th>Trainee</th><th>Trainer</th><th>Why</th></tr>"+
+  plan.map(function(p,i){return "<tr><td>"+(i+1)+"</td><td><strong>"+esc(p.station)+"</strong><br><span class='small'>"+
+   esc(p.shift)+" · "+esc(p.kind)+"</span></td><td>"+esc(p.trainee)+"<br><span class='small'>"+
+   LEVEL_NAMES[p.fromLevel]+" → "+LEVEL_NAMES[p.toLevel]+"</span></td><td>"+esc(p.trainer||"— none on shift")+
+   "</td><td>"+esc(p.why)+"</td></tr>";}).join("")+"</table></div>"
+  :"<p class='sub'>Full coverage with trainers everywhere — no plan needed.</p>";
+ document.getElementById("matrix").innerHTML=
+  "<div class='tblwrap'><table><tr><th>Person</th>"+STATIONS.map(function(s){return "<th class='n'>"+esc(s)+"</th>";}).join("")+"</tr>"+
+  st.map(function(p){return "<tr><td><strong>"+esc(p.id)+"</strong><br><span class='small'>"+esc(p.name)+" · "+esc(p.shift)+
+   "</span></td>"+p.skills.map(function(l){var cls=l>=3?"green":l===2?"pine":l===1?"amber":"grey";
+    return "<td class='n'>"+pill(String(l),cls)+"</td>";}).join("")+"</tr>";}).join("")+"</table></div>"+
+  "<p class='small'>0 none · 1 learning · 2 solo · 3 trainer. Names are invented sample placeholders.</p>";
+ document.getElementById("person").innerHTML=st.map(function(p){
+   return "<option value='"+esc(p.id)+"'>"+esc(p.id)+" — "+esc(p.name)+" ("+esc(p.shift)+")</option>";}).join("");
+ document.getElementById("station").innerHTML=STATIONS.map(function(s,i){
+   return "<option value='"+i+"'>"+esc(s)+"</option>";}).join("");
+}
+document.getElementById("setBtn").onclick=function(){
+ var pid=document.getElementById("person").value,si=document.getElementById("station").value,
+     lv=document.getElementById("level").value;
+ var r=validateLevel(staff(),pid,si,lv);
+ document.getElementById("msg").textContent=r.reason+(r.ok?" (saved locally)":"");
+ if(r.ok){state.levels[pid+":"+si]=Number(lv);render();}};
+document.getElementById("resetBtn").onclick=function(){state={levels:{}};
+ document.getElementById("msg").textContent="Reset to sample data.";render();};
+render();
+
+}
+</script></body></html>

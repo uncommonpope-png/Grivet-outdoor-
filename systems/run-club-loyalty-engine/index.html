@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run-Club Loyalty Engine — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:2px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.boundary{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+pre{background:#14342B;color:#fff;padding:14px;border-radius:10px;overflow-x:auto;font-size:15px;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 99 · Run-Club Loyalty Engine<span class="badge">SAMPLE DATA</span></h1>
+<p>Run clubs are Grivet's community engine — the same faces every week. This turns attendance into points and milestones under clearly-labeled sample rules, flags who's earned a reward, and notices who's quietly stopped showing up before they're gone for good.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Sample loyalty rules — labeled, replaceable</h2>
+<p class="sub">SAMPLE rules (Grivet sets the real ones): 10 points per run attended, +5 for bringing a first-time guest, milestones at 5 / 10 / 25 / 50 runs, reward eligibility at 100 points (reward itself is Grivet's call — no dollar value is invented here), at-risk after 45 days without a run. Check-in is idempotent: the same member can't earn twice for the same run date.</p>
+<div class="cards" id="cards"></div>
+<div class="controls"><label>Run date (SAMPLE)<input id="runDate" value="2026-12-14"></label>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<p class="small" id="msg">State saves in this browser.</p></section>
+<section><h2>Members — leaderboard</h2><div id="members"></div></section>
+<section><h2>Reward-eligible &amp; at-risk</h2><div id="flags"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, order and rule is invented and labeled SAMPLE; no Grivet revenue figure and no invented price appears anywhere. Nothing is connected, deployed or sent. An AI layer that extends the owner's own systems, not a replacement for them; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var RULES={pointsPerRun:10,guestBonus:5,milestones:[5,10,25,50],rewardAt:100,atRiskDays:45}; /* SAMPLE rules */
+function seedState(){return {v:1,members:[
+ {id:"RC-1",name:"Sample Runner A",runs:27,points:285,daysSinceRun:2,checkedDates:[]},
+ {id:"RC-2",name:"Sample Runner B",runs:11,points:120,daysSinceRun:5,checkedDates:[]},
+ {id:"RC-3",name:"Sample Runner C",runs:9,points:95,daysSinceRun:9,checkedDates:[]},
+ {id:"RC-4",name:"Sample Runner D",runs:4,points:40,daysSinceRun:16,checkedDates:[]},
+ {id:"RC-5",name:"Sample Runner E",runs:52,points:540,daysSinceRun:3,checkedDates:[]},
+ {id:"RC-6",name:"Sample Runner F",runs:14,points:150,daysSinceRun:58,checkedDates:[]},
+ {id:"RC-7",name:"Sample Runner G",runs:2,points:25,daysSinceRun:7,checkedDates:[]},
+ {id:"RC-8",name:"Sample Runner H",runs:24,points:235,daysSinceRun:71,checkedDates:[]},
+ {id:"RC-9",name:"Sample Runner I",runs:10,points:105,daysSinceRun:4,checkedDates:[]},
+ {id:"RC-10",name:"Sample Runner J",runs:6,points:60,daysSinceRun:30,checkedDates:[]}
+]};}
+function milestoneFor(runs){
+ var hit=null;RULES.milestones.forEach(function(m){if(runs>=m)hit=m;});
+ var next=RULES.milestones.filter(function(m){return runs<m;})[0]||null;
+ return {reached:hit,next:next,runsToNext:next?next-runs:0};
+}
+function rewardEligible(m){return m.points>=RULES.rewardAt;}
+function atRisk(m){return m.daysSinceRun>=RULES.atRiskDays;}
+function checkIn(state,id,date,broughtGuest){
+ var m=state.members.filter(function(x){return x.id===id;})[0];
+ if(!m)throw new Error(id+" not found.");
+ if(!date)throw new Error("Run date is required.");
+ if(m.checkedDates.indexOf(date)>=0)throw new Error(m.name+" already checked in for "+date+" — no double points.");
+ var before=milestoneFor(m.runs).reached;
+ m.checkedDates.push(date);m.runs++;m.daysSinceRun=0;
+ var earned=RULES.pointsPerRun+(broughtGuest?RULES.guestBonus:0);
+ m.points+=earned;
+ var after=milestoneFor(m.runs).reached;
+ return {member:m,earned:earned,newMilestone:(after&&after!==before)?after:null,
+  becameEligible:m.points-earned<RULES.rewardAt&&rewardEligible(m)};
+}
+function redeem(state,id){
+ var m=state.members.filter(function(x){return x.id===id;})[0];
+ if(!m)throw new Error(id+" not found.");
+ if(!rewardEligible(m))throw new Error(m.name+" has "+m.points+" pts — reward needs "+RULES.rewardAt+" (SAMPLE rule).");
+ m.points-=RULES.rewardAt;return m;
+}
+function loyaltyStats(state){
+ var ms=state.members;
+ return {members:ms.length,totalRuns:ms.reduce(function(a,m){return a+m.runs;},0),
+  eligible:ms.filter(rewardEligible).length,atRisk:ms.filter(atRisk).length,
+  nearMilestone:ms.filter(function(m){var x=milestoneFor(m.runs);return x.next&&x.runsToNext===1;}).length,
+  leaderboard:ms.slice().sort(function(a,b){return b.points-a.points||b.runs-a.runs;})};
+}
+
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-run-club-loyalty-engine-v1";
+var state=null;
+try{state=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!state||!state.v)state=seedState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function cards(el,arr){$(el).innerHTML=arr.map(function(c){return "<div class='card "+(c[2]||"")+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+function msg(t){var m=$("msg");if(m)m.textContent=t;}
+
+function render(){
+ var st=loyaltyStats(state);
+ cards("cards",[[st.members,"SAMPLE members"],[st.totalRuns,"total runs attended (SAMPLE)"],
+  [st.eligible,"reward-eligible at "+RULES.rewardAt+" pts (SAMPLE rule)","good"],
+  [st.atRisk,"at-risk: no run in "+RULES.atRiskDays+"d+",st.atRisk?"warn":"good"]]);
+ $("members").innerHTML=tbl(["Member (SAMPLE)","Runs","Points","Milestone","Next","Last run","Status","Action"],
+  st.leaderboard.map(function(m){var ms=milestoneFor(m.runs);return "<tr><td><strong>"+esc(m.name)+"</strong></td><td>"+m.runs+"</td><td>"+m.points+"</td><td>"+(ms.reached?pill(ms.reached+"-run club","green"):"—")+"</td><td>"+(ms.next?ms.runsToNext+" to "+ms.next:"top milestone")+"</td><td>"+m.daysSinceRun+"d ago</td><td>"+
+   (rewardEligible(m)?pill("reward eligible","orange"):"")+" "+(atRisk(m)?pill("at-risk","red"):"")+"</td><td>"+
+   "<button data-act='checkin' data-id='"+m.id+"'>Check in</button><button data-act='guest' data-id='"+m.id+"' class='ghost'>+ guest</button>"+
+   (rewardEligible(m)?"<button data-act='redeem' data-id='"+m.id+"' class='secondary'>Redeem</button>":"")+"</td></tr>";}));
+ var elig=state.members.filter(rewardEligible),risk=state.members.filter(atRisk);
+ $("flags").innerHTML="<h3>Reward-eligible ("+elig.length+")</h3><p class='sub'>"+(elig.map(function(m){return esc(m.name)+" ("+m.points+" pts)";}).join(" · ")||"None yet.")+"</p>"+
+  "<h3>At-risk — a friendly nudge, not a sales blast ("+risk.length+")</h3><p class='sub'>"+(risk.map(function(m){return esc(m.name)+" — last run "+m.daysSinceRun+"d ago, "+m.runs+" runs in";}).join("<br>")||"Nobody drifting.")+"</p>"+
+  "<p class='small'>"+st.nearMilestone+" member(s) are one run from a milestone — worth a shout-out at the next run.</p>";
+}
+function handle(act,id){
+ try{
+  if(act==="checkin"||act==="guest"){var r=checkIn(state,id,$("runDate").value,act==="guest");save();render();
+   msg(r.member.name+" +"+r.earned+" pts ("+r.member.runs+" runs)"+(r.newMilestone?" — "+r.newMilestone+"-run milestone!":"")+(r.becameEligible?" — now reward-eligible!":""));}
+  else if(act==="redeem"){var m=redeem(state,id);save();render();msg(m.name+" redeemed "+RULES.rewardAt+" pts (SAMPLE reward); "+m.points+" pts remain.");}
+ }catch(e){msg(e.message);}
+}
+
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ handle(b.getAttribute("data-act"),b.getAttribute("data-id"));
+});
+var rb=$("resetBtn");if(rb)rb.addEventListener("click",function(){state=seedState();save();render();msg("Sample data reset.");});
+render();
+</script></body></html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supervisor Huddle Brief (Team Streaks, No Shaming) — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 136 · Supervisor Huddle Brief (Team Streaks, No Shaming)<span class="badge">SAMPLE DATA</span></h1>
+<p>A five-minute huddle generated from yesterday's record: team-level scan streaks celebrated, talk-first items named by station (never by person), one focus per team — supervisors as translators, not enforcers.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE: 2 teams talk-first today, longest team scan streak 9 days, every line generated from the record.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Team (sample)</th><th>Yesterday</th><th>Catch rate</th><th>Streak</th><th>Huddle state</th><th>Say this</th></tr><th>Action</th></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Team<input id="f_team" type="text" value="Team (sample)"></label><label>Orders<input id="f_orders" type="number" value="500"></label><label>Catches<input id="f_catches" type="number" value="5"></label><label>Streak days<input id="f_streakDays" type="number" value="3"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Implementation-reality §3.1: supervisors are the real implementation team; immediate feedback changes behavior; feedback that only arrives as discipline teaches routing-around. #94 hands over shifts, #126 coaches individuals privately — the daily team huddle is unbuilt.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data unless a published anchor is labeled as such. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Yesterday&#x27;s station record from Scanner Station/Scribe (team-level aggregation); Huddle time and owner per shift; five minutes, standing, same time daily; Shout-out habit: streaks and catches celebrated publicly, coaching stays private (#126).</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+function money(n){return '$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});}
+/*LOGIC*/
+function catchRate(r){return r.orders?+(100*r.catches/r.orders).toFixed(2):0;}
+function huddleState(r){if(r.openIssues>=3||catchRate(r)>=2)return 'talk first';if(r.streakDays>=5)return 'celebrate streak';return 'steady';}
+function huddleLine(r){var s=huddleState(r);if(s==='talk first')return r.team+': '+r.openIssues+' open issues, catch rate '+catchRate(r)+'% — what is blocking the honest path?';if(s==='celebrate streak')return r.team+': '+r.streakDays+'-day clean scan streak — ask them what works, teach it.';return r.team+': steady — focus today: '+r.focus+'.';}
+/*ENDLOGIC*/
+var SEED=[
+{id:'H-01',team:'Pick team (sample)',orders:1240,catches:14,streakDays:9,openIssues:1,focus:'wide-width bins',done:false},
+{id:'H-02',team:'Pack team (sample)',orders:1180,catches:31,streakDays:2,openIssues:4,focus:'carton choice',done:false},
+{id:'H-03',team:'Returns bench (sample)',orders:420,catches:6,streakDays:6,openIssues:0,focus:'photo evidence',done:false},
+{id:'H-04',team:'Receiving team (sample)',orders:380,catches:11,streakDays:1,openIssues:3,focus:'vendor carton labels',done:false},
+{id:'H-05',team:'Store replenishment (sample)',orders:640,catches:5,streakDays:4,openIssues:1,focus:'size-run completeness',done:false}];
+var KEY='grivet-wave5j-supervisor-huddle-brief-v1', FEED='grivet-supervisor-huddle-brief-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:136,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ var cards=(function(){return [[rows.filter(function(r){return huddleState(r)==='talk first'}).length+' talk-first','station named, never a person','warn'],[Math.max.apply(null,rows.map(function(r){return r.streakDays}))+'-day longest streak','team-level celebration','good'],[rows.filter(function(r){return r.done}).length+' huddles held','logged, five minutes','good'],['0 names','no individual ranking, ever','']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){var s=huddleState(r);return ['<b>'+esc(r.team)+'</b>',r.orders.toLocaleString()+' orders, '+r.catches+' catches',catchRate(r)+'%',r.streakDays+' days',pill(s==='talk first'?'amber':s==='celebrate streak'?'green':'grey',s),esc(huddleLine(r))];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Mark huddle held')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){r.done=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.team=document.getElementById('f_team').value;f.orders=document.getElementById('f_orders').value;f.catches=document.getElementById('f_catches').value;f.streakDays=document.getElementById('f_streakDays').value;
+ var rec=(function(f){return {id:'H-'+Date.now()%100000,team:f.team,orders:+f.orders,catches:+f.catches,streakDays:+f.streakDays,openIssues:0,focus:'scan every touch',done:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='supervisor-huddle-brief-sample.csv';a.click();};
+render();
+</script></body></html>

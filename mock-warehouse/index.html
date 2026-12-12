@@ -336,10 +336,51 @@ details.assump .src{color:var(--muted);font-size:12px}
 @media(prefers-reduced-motion:reduce){
   .zone rect.body,.progress>div{transition:none}
 }
+/* ---------- scanner layer: headline toggle, flashes, feed ---------- */
+.scan-toggle-panel{
+  border:2px solid var(--pine);border-radius:12px;padding:12px 14px;margin:0 0 12px;
+  background:#FCFBF7;
+}
+.scan-toggle-panel.on{background:#EAF1EC}
+.scan-toggle-panel.off{background:#F3EFE6;border-color:#B9B2A0}
+.scan-toggle-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  min-height:60px;text-align:left;border:2px solid var(--pine);border-radius:12px;
+  background:#fff;color:var(--pine);font-weight:900;font-size:clamp(17px,4.5vw,21px);
+  padding:10px 12px 10px 16px;
+}
+.scan-toggle-btn .state{
+  flex:0 0 auto;font-size:13px;font-weight:900;letter-spacing:.1em;
+  padding:7px 16px;border-radius:999px;background:#E3B7B2;color:#7A1A14;
+}
+.scan-toggle-btn.on{background:var(--pine);color:var(--cream)}
+.scan-toggle-btn.on .state{background:var(--green);color:#fff}
+.scan-toggle-note{margin:9px 2px 0;font-size:14px;color:var(--ink)}
+.scan-toggle-note strong{color:var(--pine)}
+.scan-live{
+  border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:0 10px 10px 0;
+  background:#FCFBF7;padding:9px 12px;margin-top:10px;font-size:14px;overflow-wrap:anywhere;
+}
+.scan-live.blind{border-left-color:#B9B2A0;color:var(--muted)}
+.scan-blind{
+  background:#F3EFE6;border:1px dashed #B9B2A0;border-radius:10px;
+  padding:12px 14px;color:#5A665F;font-weight:600;margin:0 0 10px;
+}
+.scanfeed-table{min-width:660px}
+.scanfeed-table td{font-size:13px}
+.resultpill{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.04em;
+  padding:2px 8px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.resultpill.match{background:var(--greenbg);color:var(--green)}
+.resultpill.mismatch_caught{background:var(--pine);color:var(--cream)}
+.resultpill.mismatch_caught_by_hand{background:var(--amberbg);color:var(--amber)}
+.resultpill.mismatch,.resultpill.mismatch_shipped{background:var(--redbg);color:var(--red)}
+.resultpill.variance_found{background:var(--amberbg);color:var(--amber)}
+tr.scan-new td{background:#FFF3E4 !important}
+.zone .stationmark{font-weight:800;fill:#5A665F;pointer-events:none}
 @media(max-width:560px){#scoreTable{table-layout:fixed;font-size:12px}#scoreTable th,#scoreTable td{padding:6px 5px;word-break:break-word}#scoreTable th:first-child,#scoreTable td:first-child{width:36%}#scoreTable th{font-size:11px;line-height:1.25}}
 </style>
 </head>
-<body><nav style="background:#0E2A22;color:#fff;padding:10px 16px;display:flex;gap:14px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:16px"><a href="../index.html" style="color:#F2B183;font-weight:700;text-decoration:none">Grivet Warehouse AI — Home</a><a href="../mock-warehouse/index.html" style="color:#fff;text-decoration:none">Mock Warehouse</a><a href="../systems/index.html" style="color:#fff;text-decoration:none">53 Systems</a><a href="../creative-space.html" style="color:#fff;text-decoration:none">Creative Space</a></nav>
+<body><nav style="background:#0E2A22;color:#fff;padding:10px 16px;display:flex;gap:14px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:16px"><a href="../index.html" style="color:#F2B183;font-weight:700;text-decoration:none">Grivet Warehouse AI — Home</a><a href="../mock-warehouse/index.html" style="color:#fff;text-decoration:none">Mock Warehouse</a><a href="../systems/index.html" style="color:#fff;text-decoration:none">142 Systems</a><a href="../creative-space.html" style="color:#fff;text-decoration:none">Creative Space</a></nav>
 
 <header class="hero">
   <div class="wrap">
@@ -392,6 +433,14 @@ details.assump .src{color:var(--muted);font-size:12px}
         <input type="range" id="returnsRange" min="0" max="40" step="1" value="18">
       </div>
       <div class="ctl">
+        <label for="scenarioSel">Scenario (sample demand shape)</label>
+        <select id="scenarioSel">
+          <option value="standard">Standard week (SAMPLE)</option>
+          <option value="peak">Peak day — Black Friday / race weekend surge (SAMPLE)</option>
+          <option value="launch">Launch day — limited shoe drop (SAMPLE)</option>
+        </select>
+      </div>
+      <div class="ctl">
         <label for="staffRange">Staffing level (sample): <span class="val" id="staffVal"></span></label>
         <input type="range" id="staffRange" min="60" max="140" step="5" value="100">
       </div>
@@ -412,7 +461,18 @@ details.assump .src{color:var(--muted);font-size:12px}
        scoreboard update in real time, no separate Run press needed. The scoreboard always
        compares your current selection against the all-off manual baseline &mdash; Grivet today.
        Badges on the warehouse floor show which systems guard each zone: green when on,
-       red/grey when off.</p>
+       red/grey when off. The scanner toggle above is the headline: scanners already
+       beep on a real floor &mdash; the question is whether anyone records what they say.
+       Scope, honestly: the 22 toggles here are the first 22 of <b>114 working
+       prototypes</b> &mdash; the full set, scanner station and eBay buy-side scanner
+       included, lives on the <a href="../systems/index.html">systems page</a>.</p>
+    <div class="scan-toggle-panel on" id="scanTogglePanel">
+      <button type="button" class="scan-toggle-btn on" id="scanToggleBtn" aria-pressed="true"
+              aria-label="Every scan recorded to the Scribe, on or off">
+        <span>Every scan &rarr; Scribe</span><span class="state" id="scanToggleState">ON</span>
+      </button>
+      <p class="scan-toggle-note" id="scanToggleNote" aria-live="polite"></p>
+    </div>
     <div class="presetrow">
       <button type="button" class="btn" id="presetTodayBtn">Grivet today &mdash; no AI systems</button>
       <button type="button" class="btn" id="presetAllBtn">All systems on</button>
@@ -448,6 +508,7 @@ details.assump .src{color:var(--muted);font-size:12px}
       <button type="button" class="scribe-chat-chip" data-q="oversells">Any oversells?</button>
       <button type="button" class="scribe-chat-chip" data-q="waiting">What are staff waiting on?</button>
       <button type="button" class="scribe-chat-chip" data-q="stores">How are the 8 locations / stores doing?</button>
+      <button type="button" class="scribe-chat-chip" data-q="scans">What do the scans say?</button>
       <button type="button" class="scribe-chat-chip" data-q="fix">What should I fix first?</button>
     </div>
     <div class="scribe-chat-log" id="scribeChatLog" role="log" aria-live="polite"
@@ -467,6 +528,29 @@ details.assump .src{color:var(--muted);font-size:12px}
 
   <!-- ============ SCOREBOARD + SCRIBE DIGEST ============ -->
   <div class="score-grid">
+  <!-- ============ WAVE 5: 8 LOCATIONS + SCENARIO ============ -->
+  <section class="card" aria-labelledby="locH">
+    <h2 id="locH">8 locations, individually modeled <span class="badge">Sample / Mock</span></h2>
+    <p class="sub" id="scenarioNote">Each location carries its own sample demand weight, staffing,
+       and daily capacity — a surge lands unevenly instead of as an average. Counts below are
+       derived from the event log of the current run (manual baseline vs your selection).
+       Location names are generic sample labels; no real store data.</p>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+    <table style="width:100%;border-collapse:collapse;min-width:640px">
+      <thead><tr>
+        <th style="text-align:left;padding:8px">Location (SAMPLE)</th>
+        <th style="text-align:left;padding:8px">Orders arrived</th>
+        <th style="text-align:left;padding:8px">Late (manual → selection)</th>
+        <th style="text-align:left;padding:8px">Oversells (manual → selection)</th>
+        <th style="text-align:left;padding:8px">Returns</th>
+        <th style="text-align:left;padding:8px">Peak-day orders / sample capacity</th>
+        <th style="text-align:left;padding:8px">Scans recorded</th>
+      </tr></thead>
+      <tbody id="locBody"></tbody>
+    </table></div>
+    <p class="countline" id="locNote" aria-live="polite"></p>
+  </section>
+
   <section class="card" aria-labelledby="scoreH">
     <h2 id="scoreH">Scoreboard <span class="badge">Sample / Mock</span></h2>
     <p class="sub" id="scoreSub">Manual (current state, no AI) vs AI systems, on identical demand.</p>
@@ -549,6 +633,7 @@ details.assump .src{color:var(--muted);font-size:12px}
         <g id="zoneLayer"></g>
         <g id="scribeRouteLayer"></g>
         <g id="dotLayer"></g>
+        <g id="scanLayer"></g>
         <g id="scribeChipLayer"></g>
         <g id="scribeLayer"></g>
       </svg>
@@ -560,7 +645,10 @@ details.assump .src{color:var(--muted);font-size:12px}
       <span><span class="sw" style="background:#F3A49C"></span>Error flash</span>
       <span><span class="sw" style="background:#9BD8AE"></span>Caught-in-time flash</span>
       <span><span class="scribe-legend-dot"></span>Scribe (collects where guards are on, blind where off)</span>
+      <span><span class="sw" style="background:#1E7A46;border-radius:50%"></span>Scan recorded (ring + station/operator label)</span>
+      <span><span class="sw" style="background:#B9B2A0;border-radius:50%"></span>Scan happened, not recorded</span>
     </div>
+    <div class="scan-live blind" id="lastScan" aria-live="polite">Scans fire as orders move during playback &mdash; press Play or Step and watch the stations flash.</div>
 
     <div id="guardLegend" aria-label="Which AI systems guard each warehouse zone"></div>
 
@@ -580,6 +668,47 @@ details.assump .src{color:var(--muted);font-size:12px}
     </div>
     <div class="progress" aria-hidden="true"><div id="playBar"></div></div>
     <p class="now-event" id="nowEvent" aria-live="polite">Run a comparison, then press Play to watch the week happen.</p>
+  </section>
+
+  <!-- ============ LIVE SCAN FEED ============ -->
+  <section class="card" aria-labelledby="scanFeedH" id="scanFeedCard">
+    <h2 id="scanFeedH">Live scan feed <span class="badge">Sample / Mock</span></h2>
+    <p class="sub" id="scanFeedSub">Every physical scan in the sample run, in the shared scan
+       shape: who scanned what, where, at which station, what was expected, and what the
+       gate decided. The feed follows the floor side above. When recording is off, this
+       panel goes blind on purpose &mdash; the scans still happen on the floor, but nobody
+       writes them down, so there is no feed to read.</p>
+    <div class="scan-blind" id="scanFeedBlind" hidden></div>
+    <div class="filters">
+      <div>
+        <label for="scanTypeFilter">Scan type</label>
+        <select id="scanTypeFilter"><option value="">All scan types</option></select>
+      </div>
+      <div>
+        <label for="scanResultFilter">Result</label>
+        <select id="scanResultFilter"><option value="">All results</option></select>
+      </div>
+      <div>
+        <label for="scanLocFilter">Location</label>
+        <select id="scanLocFilter"><option value="">All locations</option></select>
+      </div>
+      <div>
+        <label for="scanSearch">Search SKU, operator, station, order</label>
+        <input type="search" id="scanSearch" placeholder="e.g. PICK-02, mock-op-03, SAMPLE-ORD">
+      </div>
+    </div>
+    <div class="logbox">
+      <table class="scanfeed-table" aria-label="Simulated scan feed">
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Scan</th><th scope="col">Station / operator</th>
+              <th scope="col">SKU &middot; size/width &middot; bin</th><th scope="col">Expected</th>
+              <th scope="col">Result</th><th scope="col">Order</th></tr>
+        </thead>
+        <tbody id="scanFeedBody"><tr><td colspan="7" class="empty">No run yet.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="swipehint">Swipe the scan table sideways for expected / result / order &rarr;</p>
+    <p class="countline" id="scanFeedCount"></p>
   </section>
 
   <!-- ============ EVENT LOG ============ -->
@@ -699,6 +828,15 @@ details.assump .src{color:var(--muted);font-size:12px}
           export, real order and returns history by channel, real staffing and shift
           patterns, and the real rules for grading returns and setting refunds. With those,
           the same twin stops being a story and starts being a measuring tool.</li>
+      <li><strong>Scans happen either way; recording is the choice.</strong> Pick, pack,
+          receiving, returns, FBA-prep and cycle-count scans fire in both worlds. With
+          &ldquo;Every scan &rarr; Scribe&rdquo; on, each scan is recorded with operator,
+          station, expected variant and result, and the gate stops wrong size/width at
+          the pick scan. With it off, the same scans beep and vanish: no feed, no
+          scan-level answers, and wrong pairs ship unless a person catches them by hand.
+          &ldquo;Dollars protected&rdquo; on the scoreboard is the sample retail value of
+          pairs the gate stopped &mdash; sample pair value only, not revenue and not a
+          savings promise.</li>
       <li><strong>The Scribe is in-simulation only.</strong> The Scribe token and digest, and
           the Seshat / GSK roles named beside them, are represented inside this mock floor
           to show what gets recorded when systems are on and what stays invisible when they
@@ -1421,6 +1559,26 @@ if (typeof module !== 'undefined' && module.exports) {
  *
  * Score numbers are derived FROM the events (counts/sums/averages of
  * event fields), so every headline number reconciles with the feed.
+ *
+ * Scanner layer (SAMPLE): physical scans happen in every mode — pick,
+ * pack-verify, receiving, returns, FBA-prep and cycle-count scans are
+ * emitted as `scanEvents` in the shared scan shape {event_id,
+ * timestamp, operator_id, station_id, location, scan_type, sku, size,
+ * width, bin, expected, result, order_id} (plus recorded/operator_label/
+ * day/minute/isSample). The headline config toggle `scanToScribe`
+ * ("Every scan -> Scribe") decides whether anyone records them:
+ *   ON  — every scan is recorded to the Scribe, the scan gate catches
+ *         wrong size/width at the pick scan (sample catch rate), and
+ *         owner questions can answer from scan-level truth.
+ *   OFF — scans still happen (scansTotal > 0) but recorded=false for
+ *         every scan, the gate does not catch, only the sample human
+ *         spot-check catches a few at pack, and the rest ship. The
+ *         Scribe is blind to scan-level truth.
+ * Manual mode (Grivet today) always forces scanToScribe=false; 'ai'
+ * defaults it on; 'custom' defaults it off unless explicitly set, so
+ * the toggle's effect is measurable on its own. Scan generation uses
+ * no processing rolls, so demand and every pre-existing outcome stream
+ * stay aligned across the toggle.
  */
 
 /* ------------------------------------------------------------------ */
@@ -1470,10 +1628,65 @@ var MW_SCORE_FIELDS = [
   'listingErrorsShipped', 'listingErrorsCaught', 'questionsAsked',
   'questionsAnsweredFast', 'questionsWaiting', 'agingUnitsFlagged',
   'fbaCartons', 'fbaErrorsShipped', 'fbaErrorsCaught',
-  'restockMistakes', 'inboundCartons', 'variancesFound'
+  'restockMistakes', 'inboundCartons', 'variancesFound',
+  'scansTotal', 'scansRecorded', 'scanGateCatches',
+  'scanMismatchesShipped', 'scanDollarsProtectedSample'
+];
+
+var MW_SCAN_TYPES = [
+  'pick_scan', 'pack_verify_scan', 'receiving_scan', 'return_scan',
+  'fba_prep_scan', 'cycle_count_scan'
+];
+var MW_SCAN_RESULTS = [
+  'match', 'mismatch', 'mismatch_caught', 'mismatch_caught_by_hand',
+  'mismatch_shipped', 'variance_found'
 ];
 
 var MW_ZONES = ['receiving', 'bins', 'pick', 'pack', 'returns', 'fba', 'office', 'stores'];
+
+/* Wave 5: 8 locations individually modeled (SAMPLE). LOC1 is the warehouse;
+   LOC2-LOC8 are stores with distinct sample demand weights, staffing, and
+   daily order capacity, so a surge lands unevenly instead of as an average.
+   Names stay generic (sample) — no real store names are claimed. */
+var MW_LOCATIONS = [
+  { id: 'LOC1', name: 'Location 1 · Warehouse (sample)', kind: 'warehouse', storeWeight: 0,    sampleStaffOnShift: 42, sampleCapacityOrdersPerDay: 900 },
+  { id: 'LOC2', name: 'Location 2 · Store (sample)', kind: 'store', storeWeight: 0.28, sampleStaffOnShift: 11, sampleCapacityOrdersPerDay: 70 },
+  { id: 'LOC3', name: 'Location 3 · Store (sample)', kind: 'store', storeWeight: 0.22, sampleStaffOnShift: 9,  sampleCapacityOrdersPerDay: 55 },
+  { id: 'LOC4', name: 'Location 4 · Store (sample)', kind: 'store', storeWeight: 0.14, sampleStaffOnShift: 8,  sampleCapacityOrdersPerDay: 40 },
+  { id: 'LOC5', name: 'Location 5 · Store (sample)', kind: 'store', storeWeight: 0.12, sampleStaffOnShift: 10, sampleCapacityOrdersPerDay: 35 },
+  { id: 'LOC6', name: 'Location 6 · Store (sample)', kind: 'store', storeWeight: 0.10, sampleStaffOnShift: 7,  sampleCapacityOrdersPerDay: 30 },
+  { id: 'LOC7', name: 'Location 7 · Store (sample)', kind: 'store', storeWeight: 0.08, sampleStaffOnShift: 8,  sampleCapacityOrdersPerDay: 25 },
+  { id: 'LOC8', name: 'Location 8 · Store (sample)', kind: 'store', storeWeight: 0.06, sampleStaffOnShift: 6,  sampleCapacityOrdersPerDay: 20 }
+];
+/* Wave 5 scenarios (SAMPLE demand shapes; same-seed manual vs AI fairness
+   is preserved because the scenario shapes demand before systems run). */
+var MW_SCENARIOS = {
+  standard: { id: 'standard', label: 'Standard week (SAMPLE)',
+    note: 'Flat sample demand at the slider volume.' },
+  peak: { id: 'peak', label: 'Peak day — Black Friday / race weekend surge (SAMPLE)',
+    note: 'Day 1 orders x3.0, decaying over the week; returns surge lags to days 3-4; late probability rises on surge days. Sample shape, not a Grivet forecast.' },
+  launch: { id: 'launch', label: 'Launch day — limited shoe drop (SAMPLE)',
+    note: 'Day 1 orders x2.4 concentrated on a small launch SKU pool (70% of day-1 orders), so allocation pressure and oversell risk concentrate on those sizes. Sample shape, not a real drop.' }
+};
+function mwScenarioProfile(scenario, day) {
+  if (scenario === 'peak') {
+    return {
+      orders: [3.0, 2.2, 1.5, 1.2][day - 1] || 1.1,
+      returns: [0.7, 1.0, 1.8, 2.2, 1.6][day - 1] || 1.2,
+      questions: [2.5, 2.0, 1.5][day - 1] || 1.1,
+      launchShare: 0
+    };
+  }
+  if (scenario === 'launch') {
+    return {
+      orders: [2.4, 1.6, 1.1][day - 1] || 1.0,
+      returns: [0.8, 1.0, 1.4][day - 1] || 1.1,
+      questions: [2.2, 1.6, 1.2][day - 1] || 1.0,
+      launchShare: [0.7, 0.5, 0.3][day - 1] || 0.15
+    };
+  }
+  return { orders: 1, returns: 1, questions: 1, launchShare: 0 };
+}
 
 /* ------------------------------------------------------------------ */
 /* Small helpers (mw-prefixed so inlining never collides).            */
@@ -1721,7 +1934,17 @@ function mwNormalizeConfig(config) {
       : !!(c.systems && c.systems[k]);
   });
   var onCount = MW_ALL_SYSTEMS.filter(function (k) { return systems[k]; }).length;
+  /* Headline scanner toggle. Manual (today) never records scans;
+     'ai' records by default; 'custom' only when explicitly switched
+     on, so its effect can be measured alone. An explicit boolean in
+     ai/custom always wins (that is how the UI toggle drives it). */
+  var scanToScribe = mode === 'manual' ? false
+    : (typeof c.scanToScribe === 'boolean' ? c.scanToScribe : mode === 'ai');
+  var scenario = (c.scenario === 'peak' || c.scenario === 'launch')
+    ? c.scenario : 'standard';
   return {
+    scenario: scenario,
+    scenarioLabel: MW_SCENARIOS[scenario].label,
     seed: mwIsNum(c.seed) ? Math.floor(c.seed) : 42,
     days: Math.max(1, Math.floor(mwIsNum(c.days) ? c.days : 1)),
     ordersPerDay: Math.max(0, Math.round(mwIsNum(c.ordersPerDay) ? c.ordersPerDay : 120)),
@@ -1730,12 +1953,17 @@ function mwNormalizeConfig(config) {
     mode: mode,
     systems: systems,
     systemsOn: onCount,
-    label: onCount === 0
+    scanToScribe: scanToScribe,
+    label: onCount === 0 && !scanToScribe
       ? 'Grivet today — no AI systems (SAMPLE manual baseline)'
-      : onCount === MW_ALL_SYSTEMS.length
-        ? 'All sample AI systems on (SAMPLE simulation)'
-        : 'Custom mix — ' + onCount + ' of ' + MW_ALL_SYSTEMS.length +
-          ' sample systems on (SAMPLE simulation)',
+      : onCount === 0 && scanToScribe
+        ? 'Every scan recorded to the Scribe only (SAMPLE simulation)'
+        : onCount === MW_ALL_SYSTEMS.length && scanToScribe
+          ? 'All sample AI systems on, every scan to the Scribe (SAMPLE simulation)'
+          : 'Custom mix — ' + onCount + ' of ' + MW_ALL_SYSTEMS.length +
+            ' sample systems on, scans ' +
+            (scanToScribe ? 'recorded to the Scribe' : 'not recorded') +
+            ' (SAMPLE simulation)',
     isSample: true
   };
 }
@@ -1769,6 +1997,11 @@ function mwGenerateDemand(cfg, catalog, channels, A) {
   var rng = mulberry32(cfg.seed);
   var items = [];
   var seq = 0;
+  var idCounters = { order: 0, return: 0, inbound: 0, fba: 0, count: 0 };
+  function sampleId(kind, prefix) {
+    idCounters[kind]++;
+    return prefix + String(idCounters[kind]).padStart(5, '0');
+  }
 
   var pickChannel = mwWeightedPicker(channels, function (c) { return c.mix; });
   var pickReturnChannel = mwWeightedPicker(channels, function (c) {
@@ -1799,19 +2032,34 @@ function mwGenerateDemand(cfg, catalog, channels, A) {
   });
 
   var scale = cfg.ordersPerDay / 120;
-  var perDay = {
-    orders: cfg.ordersPerDay,
-    returns: Math.round(cfg.ordersPerDay * cfg.returnsRate),
-    questions: cfg.ordersPerDay === 0 ? 0
-      : Math.max(1, Math.round(A.questionsPerDay * scale)),
-    listings: cfg.ordersPerDay === 0 ? 0
-      : Math.max(2, Math.round(16 * scale)),
-    inbound: cfg.ordersPerDay === 0 ? 0
-      : Math.max(1, Math.round(10 * scale)),
-    fba: cfg.ordersPerDay === 0 ? 0
-      : Math.max(1, Math.round(8 * scale)),
-    counts: 8
-  };
+  /* Wave 5: scenario shapes demand per day. Standard profile is all 1s,
+     so standard demand is byte-identical to the pre-wave-5 stream. */
+  function perDayFor(day) {
+    var prof = mwScenarioProfile(cfg.scenario, day);
+    return {
+      orders: Math.round(cfg.ordersPerDay * prof.orders),
+      returns: Math.round(cfg.ordersPerDay * cfg.returnsRate * prof.returns),
+      questions: cfg.ordersPerDay === 0 ? 0
+        : Math.max(1, Math.round(A.questionsPerDay * scale * prof.questions)),
+      listings: cfg.ordersPerDay === 0 ? 0
+        : Math.max(2, Math.round(16 * scale)),
+      inbound: cfg.ordersPerDay === 0 ? 0
+        : Math.max(1, Math.round(10 * scale)),
+      fba: cfg.ordersPerDay === 0 ? 0
+        : Math.max(1, Math.round(8 * scale)),
+      counts: 8,
+      launchShare: prof.launchShare
+    };
+  }
+  /* Launch pool: small deterministic set of new core-size SKUs (SAMPLE). */
+  var launchPool = catalog.filter(function (r) {
+    return r.grade === 'new' && mwIsCoreSize(r) &&
+      (r.stockWH + r.stockStore + r.stockFBA) > 0;
+  }).sort(function (a, b) { return a.sku.localeCompare(b.sku); }).slice(0, 12);
+  if (!launchPool.length) launchPool = catalog.slice(0, 12);
+  var pickLaunchSku = mwWeightedPicker(launchPool, function (r) {
+    return mwIsCoreSize(r) ? 3 : 1;
+  });
 
   var questionTopics = [
     'sample question: which width for a wide forefoot?',
@@ -1830,20 +2078,33 @@ function mwGenerateDemand(cfg, catalog, channels, A) {
 
   function minuteInDay() { return Math.floor(rng() * 540); } /* 08:00-17:00 */
 
+  var totals = { orders: 0, returns: 0, inbound: 0, questions: 0, listings: 0 };
+  var perDayOrders = [];
   for (var day = 1; day <= cfg.days; day++) {
     var i, ch, row;
+    var perDay = perDayFor(day);
+    totals.orders += perDay.orders; totals.returns += perDay.returns;
+    totals.inbound += perDay.inbound; totals.questions += perDay.questions;
+    totals.listings += perDay.listings; perDayOrders.push(perDay.orders);
     for (i = 0; i < perDay.orders; i++) {
       ch = pickChannel(rng);
       row = ch.fulfillment === 'store' ? pickSkuStore(rng)
         : ch.fulfillment === 'amazon' ? pickSkuFBA(rng) : pickSkuWH(rng);
+      /* Launch concentration draws only in the launch scenario, so the
+         standard/peak demand streams keep their exact roll alignment. */
+      if (perDay.launchShare > 0 && rng() < perDay.launchShare) {
+        row = pickLaunchSku(rng);
+      }
       items.push({ kind: 'order', seq: seq++, day: day, minute: minuteInDay(),
-        channel: ch.id, fulfillment: ch.fulfillment, sku: row.sku });
+        channel: ch.id, fulfillment: ch.fulfillment, sku: row.sku,
+        orderId: sampleId('order', 'SAMPLE-ORD-') });
     }
     for (i = 0; i < perDay.returns; i++) {
       ch = pickReturnChannel(rng);
       row = pickSkuAny(rng);
       items.push({ kind: 'return', seq: seq++, day: day, minute: minuteInDay(),
         channel: ch.id, fulfillment: ch.fulfillment, sku: row.sku,
+        refId: sampleId('return', 'SAMPLE-RET-'),
         reason: returnReasons[Math.floor(rng() * returnReasons.length)] });
     }
     for (i = 0; i < perDay.questions; i++) {
@@ -1864,20 +2125,44 @@ function mwGenerateDemand(cfg, catalog, channels, A) {
       row = pickSkuAny(rng);
       items.push({ kind: 'inbound', seq: seq++, day: day, minute: minuteInDay(),
         channel: null, fulfillment: 'warehouse', sku: row.sku,
+        refId: sampleId('inbound', 'SAMPLE-INB-'),
         units: 6 + Math.floor(rng() * 19) });
     }
     for (i = 0; i < perDay.fba; i++) {
       row = pickSkuFBA(rng);
       items.push({ kind: 'fba', seq: seq++, day: day, minute: minuteInDay(),
         channel: 'amazon-fba', fulfillment: 'amazon', sku: row.sku,
+        refId: sampleId('fba', 'SAMPLE-FBA-'),
         units: 8 + Math.floor(rng() * 17) });
     }
     for (i = 0; i < perDay.counts; i++) {
       row = pickSkuAging(rng);
       items.push({ kind: 'count', seq: seq++, day: day, minute: minuteInDay(),
-        channel: null, fulfillment: 'warehouse', sku: row.sku });
+        channel: null, fulfillment: 'warehouse', sku: row.sku,
+        refId: sampleId('count', 'SAMPLE-CNT-') });
     }
   }
+
+  /* Wave 5: assign each demand item to one of the 8 modeled locations.
+     A separate seeded stream keeps the demand rolls untouched; store
+     fulfillment lands in a weighted store, warehouse/amazon/inbound/
+     count/listing work lands at the warehouse, returns/questions split. */
+  var locRng = mulberry32((cfg.seed ^ 0x51ab3) >>> 0);
+  var storeLocs = MW_LOCATIONS.filter(function (l) { return l.kind === 'store'; });
+  function pickStoreLoc() {
+    var x = locRng(), acc = 0;
+    for (var li = 0; li < storeLocs.length; li++) {
+      acc += storeLocs[li].storeWeight;
+      if (x < acc) return storeLocs[li].id;
+    }
+    return storeLocs[storeLocs.length - 1].id;
+  }
+  items.forEach(function (it) {
+    if (it.fulfillment === 'store') it.locationId = pickStoreLoc();
+    else if (it.kind === 'return' || it.kind === 'question') {
+      it.locationId = locRng() < 0.7 ? 'LOC1' : pickStoreLoc();
+    } else it.locationId = 'LOC1';
+  });
 
   items.sort(function (a, b) {
     return a.day - b.day || a.minute - b.minute || a.seq - b.seq;
@@ -1894,14 +2179,12 @@ function mwGenerateDemand(cfg, catalog, channels, A) {
   }
   return {
     items: items,
-    counts: {
-      orders: perDay.orders * cfg.days,
-      returns: perDay.returns * cfg.days,
-      inbound: perDay.inbound * cfg.days,
-      questions: perDay.questions * cfg.days,
-      listings: perDay.listings * cfg.days
-    },
-    fingerprint: 'sample-demand-' + (h >>> 0).toString(16) + '-' + items.length
+    counts: totals,
+    perDayOrders: perDayOrders,
+    launchSkus: cfg.scenario === 'launch'
+      ? launchPool.map(function (r) { return r.sku; }) : [],
+    fingerprint: 'sample-demand-' + (h >>> 0).toString(16) + '-' + items.length +
+      (cfg.scenario === 'standard' ? '' : '-' + cfg.scenario)
   };
 }
 
@@ -1973,6 +2256,23 @@ function runSimulation(config) {
   var staff = mwNormalizeStaff(mwGlobalStaff());
   var bySku = {};
   catalog.forEach(function (r) { bySku[r.sku] = r; });
+  /* Launch scenario: a labeled SAMPLE allocation lands before the drop
+     (limited pairs per launch SKU). Without it every launch order after
+     the first shelf-full is a stock-out; with it, allocation pressure
+     shows as oversell risk on the concentrated sizes instead. */
+  var launchAllocationUnitsSample = 0;
+  if (cfg.scenario === 'launch') {
+    catalog.filter(function (r) {
+      return r.grade === 'new' && mwIsCoreSize(r) &&
+        (r.stockWH + r.stockStore + r.stockFBA) > 0;
+    }).sort(function (a, b) { return a.sku.localeCompare(b.sku); })
+      .slice(0, 12).forEach(function (r) {
+        var allocScale = Math.max(1, cfg.ordersPerDay / 140);
+        var wh = Math.round(35 * allocScale), st = Math.round(10 * allocScale);
+        r.stockWH += wh; r.stockStore += st; r.stockFBA += st;
+        launchAllocationUnitsSample += wh + st + st;
+      });
+  }
   var stockStart = {};
   catalog.forEach(function (r) {
     stockStart[r.sku] = { wh: r.stockWH, store: r.stockStore, fba: r.stockFBA };
@@ -2008,6 +2308,9 @@ function runSimulation(config) {
   var schedulerMul = s.scheduler ? 0.93 : 1;
 
   var events = [];
+  var currentLocationId = 'LOC1'; /* wave 5: stamped onto every event */
+  var launchSet = {};
+  (demand.launchSkus || []).forEach(function (sku) { launchSet[sku] = true; });
   var proc = mulberry32((cfg.seed ^ 0x9e3779b9) >>> 0);
   var staffCursor = 0;
   function nextStaff(signoffKey) {
@@ -2037,11 +2340,75 @@ function runSimulation(config) {
       money: mwIsNum(money) ? mwRound2(money) : null,
       staff: staffName || null,
       minutes: mwRound1((minutes || 0) * schedulerMul / cfg.staffLevel),
+      locationId: (extra && extra.locationId) || currentLocationId,
       isSample: true
     };
     if (extra) Object.keys(extra).forEach(function (k) { ev[k] = extra[k]; });
     events.push(ev);
     return ev;
+  }
+  /* ---- scanner layer: scans happen always; recording is the toggle ----
+     Operator/station are derived from the demand item's seq (no rolls
+     consumed), so the same item scans at the same station by the same
+     mock operator on both sides of the toggle. sku is the expected SKU;
+     size/width are what was actually scanned (they differ on a
+     mismatch); expected spells out the full expected variant. */
+  var scanEvents = [];
+  var MW_SCAN_STATIONS = {
+    receiving: ['RECV-01', 'RECV-02'], bins: ['BINS-01', 'BINS-02'],
+    pick: ['PICK-01', 'PICK-02', 'PICK-03'], pack: ['PACK-01', 'PACK-02'],
+    returns: ['RET-01', 'RET-02'], fba: ['FBA-01', 'FBA-02'],
+    stores: ['STORE-01', 'STORE-02'], office: ['OFFICE-01']
+  };
+  function scanOperator(item, signoffKey) {
+    var pool = staff;
+    if (signoffKey) {
+      var filtered = staff.filter(function (p) {
+        return p.signedOff.indexOf(signoffKey) >= 0;
+      });
+      if (filtered.length) pool = filtered;
+    }
+    var person = pool[Math.abs(item.seq * 7 + item.day) % pool.length];
+    var idx = staff.indexOf(person);
+    return {
+      operator_id: 'mock-op-' + String(idx + 1).padStart(2, '0'),
+      operator_label: person.name
+    };
+  }
+  function emitScan(item, minute, scanType, location, row, expected, result, opts) {
+    opts = opts || {};
+    var m = mwClamp(Math.round(minute), 0, 539);
+    var stations = MW_SCAN_STATIONS[location] || ['SCAN-01'];
+    var op = scanOperator(item, opts.signoff);
+    var scan = {
+      event_id: null, /* assigned after chronological sort */
+      timestamp: timeLabel(item.day, m),
+      operator_id: op.operator_id,
+      operator_label: op.operator_label,
+      station_id: stations[Math.abs(item.seq) % stations.length],
+      location: location,
+      scan_type: scanType,
+      sku: row ? row.sku : item.sku,
+      size: opts.size !== undefined ? opts.size : (row ? row.size : null),
+      width: opts.width !== undefined ? opts.width : (row ? row.width : null),
+      bin: row ? row.bin : null,
+      expected: expected,
+      result: result,
+      order_id: opts.order_id !== undefined ? opts.order_id
+        : (item.orderId || null),
+      recorded: cfg.scanToScribe,
+      locationId: item.locationId || 'LOC1',
+      day: item.day, minute: m, zone: location,
+      sampleValueProtected: mwIsNum(opts.sampleValueProtected)
+        ? mwRound2(opts.sampleValueProtected) : 0,
+      isSample: true
+    };
+    scanEvents.push(scan);
+    return scan;
+  }
+  function expectedVariant(row) {
+    return row.sku + ' size ' + row.size + ' width ' + row.width +
+      ' bin ' + (row.bin || 'sample bin');
   }
   function isMarketplace(channel) {
     return !!channel && channel !== 'shopify' && channel !== 'stores';
@@ -2076,6 +2443,7 @@ function runSimulation(config) {
 
   /* ---------------- main processing loop ---------------- */
   demand.items.forEach(function (item) {
+    currentLocationId = item.locationId || 'LOC1';
     /* Fixed rolls per item, drawn before branching: alignment across
        modes is what makes every toggle's effect monotonic + fair. */
     var rolls = [];
@@ -2089,11 +2457,16 @@ function runSimulation(config) {
       emit(day, min, 'order_arrived', zone, item.channel, item.sku,
         'order arrived via ' + item.channel + ' for ' + row.brand + ' ' +
           row.model + ' size ' + row.size + ' width ' + row.width,
-        'info', null, null, 0);
+        'info', null, null, 0, { order_id: item.orderId });
       var poolKey = item.fulfillment === 'store' ? 'stockStore'
         : item.fulfillment === 'amazon' ? 'stockFBA' : 'stockWH';
       var poolStock = row[poolKey];
-      var oversell = rolls[0] < pOversell || poolStock <= 0;
+      /* Launch allocation pressure: launch SKUs oversell far more easily
+         (every channel promised the same limited sizes); system toggles
+         still shave pOversell underneath, so they measurably matter. */
+      var pOversellItem = launchSet[item.sku]
+        ? Math.min(0.5, pOversell * 8) : pOversell;
+      var oversell = rolls[0] < pOversellItem || poolStock <= 0;
       if (oversell && poolStock <= 0 && s.transferPlanner &&
           (row.stockWH + row.stockStore + row.stockFBA) > 0 && rolls[1] < 0.75) {
         /* Transfer planner rescues the sale from another pool. */
@@ -2109,48 +2482,84 @@ function runSimulation(config) {
       } else if (oversell && rolls[1] < pOversellCatch) {
         emit(day, min + 10, 'error_caught', 'office', item.channel, item.sku,
           'stale-stock oversell caught before promising the pair; listing corrected (sample)',
-          'caught', null, nextStaff('cycle-count'), 4);
+          'caught', null, nextStaff('cycle-count'), 4, { order_id: item.orderId });
         return;
       } else if (oversell) {
         emit(day, min + 18, 'oversell', zone, item.channel, item.sku,
           'oversold: channel showed stock that was not there (sample stale-stock failure)',
-          'error', null, nextStaff('picking'), 7);
+          'error', null, nextStaff('picking'), 7, { order_id: item.orderId });
         consequences(item, rolls, 'oversell', min + 18);
         return;
       }
       if (!item._rescued) row[poolKey] = Math.max(0, row[poolKey] - 1);
       /* Pick error: training/kpi lower the base rate; pickErrorDigest
-         learns over days (repeat errors decline); packVerifier and
-         the digest catch errors before they ship. */
+         learns over days (repeat errors decline). The catch itself is
+         the scanner gate: with every scan recorded to the Scribe, the
+         gate compares scanned vs expected and catches at the sample
+         aiCatchRate (packVerifier / pickErrorDigest raise it further);
+         with recording off there is no gate — only the sample human
+         spot-check at pack catches a few, and the rest ship. */
       var digestLearn = s.pickErrorDigest
         ? Math.max(0.45, 1 - 0.14 * (day - 1)) : 1;
       var pPickErr = A.pickErrorRate * (s.training ? 0.7 : 1) * kpiMul *
         digestLearn * (item.fulfillment === 'amazon' ? 0.35 : 1);
-      var pPickCatch = mwClamp(0.15 + (s.packVerifier ? 0.45 : 0) +
-        (s.pickErrorDigest ? 0.35 : 0) + (s.training ? 0.05 : 0), 0, 0.96);
-      var late = rolls[4] < pLate;
+      var pCatchRecorded = mwClamp(Math.max(A.aiCatchRate,
+        0.15 + (s.packVerifier ? 0.45 : 0) +
+        (s.pickErrorDigest ? 0.35 : 0) + (s.training ? 0.05 : 0)), 0, 0.96);
+      var pCatchUnrecorded = mwClamp(0.15 + (s.training ? 0.05 : 0), 0, 0.96);
+      var pPickCatch = cfg.scanToScribe ? pCatchRecorded : pCatchUnrecorded;
+      var pickError = rolls[2] < pPickErr;
+      var pickCaught = pickError && rolls[3] < pPickCatch;
+      var gateCaught = pickCaught && cfg.scanToScribe;
+      var pLateItem = cfg.scenario === 'peak'
+        ? Math.min(0.6, pLate * (day === 1 ? 2.2 : day === 2 ? 1.6 : 1.2))
+        : pLate;
+      var late = rolls[4] < pLateItem;
       var orderMinutes = item.fulfillment === 'amazon' ? 0.5
         : item.fulfillment === 'store' ? 3
         : (pickMinutes + packMinutes) * A.linesPerOrder;
-      emit(day, min + 30, 'order_shipped',
-        item.fulfillment === 'warehouse' ? 'pack' : zone,
+      /* The two physical scans every shipped order makes. A wrong
+         pick scans as the neighboring half-size (sample mismatch). */
+      var pickLoc = zone;
+      var packLoc = item.fulfillment === 'warehouse' ? 'pack' : zone;
+      var wrongSize = mwIsNum(row.size) ? mwRound1(row.size + 0.5) : row.size;
+      emitScan(item, min + 18, 'pick_scan', pickLoc, row,
+        expectedVariant(row),
+        !pickError ? 'match' : gateCaught ? 'mismatch_caught' : 'mismatch',
+        { signoff: 'picking',
+          size: pickError ? wrongSize : row.size,
+          sampleValueProtected: gateCaught ? row.retail : 0 });
+      emitScan(item, min + 24, 'pack_verify_scan', packLoc, row,
+        expectedVariant(row),
+        !pickError || gateCaught ? 'match'
+          : pickCaught ? 'mismatch_caught_by_hand' : 'mismatch_shipped',
+        { signoff: 'packing',
+          size: pickError && !gateCaught ? wrongSize : row.size });
+      emit(day, min + 30, 'order_shipped', packLoc,
         item.channel, item.sku,
         'order shipped' + (late ? ' LATE against sample cutoff' : ' on time') +
           ' (sample)',
         late ? 'warn' : 'good', null, nextStaff('packing'), orderMinutes,
-        { late: late });
-      if (rolls[2] < pPickErr) {
-        if (rolls[3] < pPickCatch) {
-          emit(day, min + 22, 'error_caught', 'pack', item.channel, item.sku,
-            'wrong size/width caught before shipping' +
-              (s.packVerifier ? ' by pack verifier scan' :
-               s.pickErrorDigest ? ' via pick-error digest pattern' : ' at pack check') +
-              ' (sample)',
-            'caught', null, nextStaff('packing'), 3);
+        { late: late, order_id: item.orderId });
+      if (pickError) {
+        if (pickCaught) {
+          emit(day, min + 22, 'error_caught',
+            gateCaught ? pickLoc : 'pack', item.channel, item.sku,
+            gateCaught
+              ? 'wrong size/width caught at the scan gate before shipping; ' +
+                'scan recorded to the Scribe (sample)'
+              : 'wrong size/width caught before shipping at pack check by hand; ' +
+                'the scan itself was not recorded (sample)',
+            'caught', null, nextStaff('packing'), 3,
+            { order_id: item.orderId, scanGate: gateCaught });
         } else {
           emit(day, min + 32, 'pick_error_shipped', 'pack', item.channel, item.sku,
-            'wrong size/width shipped to customer (sample pick error)',
-            'error', null, nextStaff('picking'), 2);
+            'wrong size/width shipped to customer (sample pick error; ' +
+              (cfg.scanToScribe
+                ? 'scan gate missed it, mismatch is on the Scribe record'
+                : 'scan happened but nobody recorded it') + ')',
+            'error', null, nextStaff('picking'), 2,
+            { order_id: item.orderId });
           consequences(item, rolls, 'pick error', min + 32);
         }
       } else if (late) {
@@ -2167,6 +2576,9 @@ function runSimulation(config) {
     if (item.kind === 'return') {
       emit(day, min, 'return_arrived', 'returns', item.channel, item.sku,
         item.reason + ' via ' + item.channel, 'info', null, null, 0);
+      emitScan(item, min + 20, 'return_scan', 'returns', row,
+        expectedVariant(row) + ' return label ' + item.refId, 'match',
+        { signoff: 'returns', order_id: null });
       var pProcessed = mwClamp(0.90 + (s.returnsGrading ? 0.09 : 0) +
         (s.scheduler ? 0.02 : 0), 0, 0.995) * (0.85 + 0.15 * cfg.staffLevel);
       if (rolls[0] >= pProcessed) {
@@ -2318,15 +2730,19 @@ function runSimulation(config) {
     }
 
     if (item.kind === 'inbound') {
+      var pVarianceIn = 0.12 + (s.receivingQC ? 0.38 : 0) +
+        (s.cycleCounts ? 0.06 : 0);
+      emitScan(item, min + 8, 'receiving_scan', 'receiving', row,
+        expectedVariant(row) + ' carton of ' + item.units,
+        rolls[0] < pVarianceIn ? 'variance_found' : 'match',
+        { signoff: 'receiving', order_id: null });
       row.stockWH += item.units;
       emit(day, min, 'inbound_received', 'receiving', null, item.sku,
         'inbound carton received, ' + item.units + ' pairs checked in (sample)',
         'info', null, nextStaff('receiving'),
         s.receivingQC ? A.receiveMinutesWithAI : A.receiveMinutesManual,
         { units: item.units });
-      var pVariance = 0.12 + (s.receivingQC ? 0.38 : 0) +
-        (s.cycleCounts ? 0.06 : 0);
-      if (rolls[0] < pVariance) {
+      if (rolls[0] < pVarianceIn) {
         emit(day, min + 15, 'variance_found', 'receiving', null, item.sku,
           (s.receivingQC
             ? 'inbound defect/count variance caught at receiving QC'
@@ -2337,6 +2753,17 @@ function runSimulation(config) {
     }
 
     if (item.kind === 'fba') {
+      var pFbaErrScan = E.fbaErrorProbManual * (s.fbaPrepQC ? 0.55 : 1) *
+        (s.compliance ? 0.8 : 1) * (s.training ? 0.9 : 1) * kpiMul;
+      var pFbaCatchScan = mwClamp(0.12 + (s.fbaPrepQC ? 0.75 : 0), 0, 0.95);
+      emitScan(item, min + 10, 'fba_prep_scan', 'fba', row,
+        expectedVariant(row) + ' FBA carton of ' + item.units,
+        rolls[0] < pFbaErrScan
+          ? (rolls[1] < pFbaCatchScan ? 'mismatch_caught' : 'mismatch_shipped')
+          : 'match',
+        { signoff: 'fba-prep', order_id: null,
+          size: rolls[0] < pFbaErrScan && mwIsNum(row.size)
+            ? mwRound1(row.size + 0.5) : row.size });
       row.stockFBA += Math.min(item.units, 12);
       var fbaMinutes = item.units *
         (s.fbaPrepQC ? A.fbaMinutesWithAI : A.fbaMinutesManual);
@@ -2344,9 +2771,8 @@ function runSimulation(config) {
         'FBA carton prepped, ' + item.units + ' units labeled (sample)',
         'info', null, nextStaff('fba-prep'), fbaMinutes,
         { units: item.units });
-      var pFbaErr = E.fbaErrorProbManual * (s.fbaPrepQC ? 0.55 : 1) *
-        (s.compliance ? 0.8 : 1) * (s.training ? 0.9 : 1) * kpiMul;
-      var pFbaCatch = mwClamp(0.12 + (s.fbaPrepQC ? 0.75 : 0), 0, 0.95);
+      var pFbaErr = pFbaErrScan;
+      var pFbaCatch = pFbaCatchScan;
       if (rolls[0] < pFbaErr && rolls[1] < pFbaCatch) {
         emit(day, min + 18, 'fba_caught', 'fba', 'amazon-fba', item.sku,
           'FBA prep error caught at QC sign-off (sample)',
@@ -2364,15 +2790,19 @@ function runSimulation(config) {
       var pComplete = mwClamp(0.5 + (s.cycleCounts ? 0.45 : 0) +
         (s.scheduler ? 0.03 : 0), 0, 0.98);
       if (rolls[0] >= pComplete) return; /* count never happened */
+      var pVarCount = 0.18 + (s.cycleCounts ? 0.32 : 0) +
+        (s.inventoryDigest ? 0.06 : 0);
+      emitScan(item, min + 6, 'cycle_count_scan', 'bins', row,
+        expectedVariant(row) + ' system count at bin ' + (row.bin || 'sample bin'),
+        rolls[1] < pVarCount ? 'variance_found' : 'match',
+        { signoff: 'cycle-count', order_id: null });
       emit(day, min, 'cycle_count', 'bins', null, item.sku,
         'bin cycle-counted' + (s.cycleCounts
           ? ' from prioritized count list' : ' (sample spot count)') +
           ' at ' + (row.bin || 'sample bin'),
         'info', null, nextStaff('cycle-count'),
         s.cycleCounts ? A.countMinutesWithAI : A.countMinutesManual);
-      var pVar = 0.18 + (s.cycleCounts ? 0.32 : 0) +
-        (s.inventoryDigest ? 0.06 : 0);
-      if (rolls[1] < pVar) {
+      if (rolls[1] < pVarCount) {
         emit(day, min + 12, 'variance_found', 'bins', null, item.sku,
           'count variance found and corrected before it oversold (sample)',
           'caught', null, nextStaff('cycle-count'), 4);
@@ -2381,6 +2811,7 @@ function runSimulation(config) {
     }
   });
 
+  currentLocationId = 'LOC1';
   /* ---- daily signature scans: each toggle visibly changes flow ---- */
   for (var d = 1; d <= cfg.days; d++) {
     var scanRolls = [];
@@ -2494,6 +2925,15 @@ function runSimulation(config) {
   events.forEach(function (ev, idx) {
     ev.id = 'evt-' + String(idx + 1).padStart(4, '0');
   });
+  /* Scans sort chronologically too; event_id is stable for a seed. */
+  scanEvents.sort(function (a, b) {
+    return a.day - b.day || a.minute - b.minute ||
+      String(a.order_id || '').localeCompare(String(b.order_id || '')) ||
+      a.scan_type.localeCompare(b.scan_type);
+  });
+  scanEvents.forEach(function (scan, idx) {
+    scan.event_id = 'scan-' + String(idx + 1).padStart(6, '0');
+  });
 
   /* ---- score, derived FROM events so it always reconciles ---- */
   function countType(t) {
@@ -2539,7 +2979,79 @@ function runSimulation(config) {
     fbaErrorsCaught: countType('fba_caught'),
     restockMistakes: countType('restock_wrong_grade'),
     inboundCartons: countType('inbound_received'),
-    variancesFound: countType('variance_found')
+    variancesFound: countType('variance_found'),
+    /* Scanner layer, derived FROM scanEvents so it reconciles.
+       scansTotal happened on the floor either way; scansRecorded is
+       what the Scribe can actually read. Dollars protected is the
+       sample retail value of pairs the gate stopped shipping wrong —
+       sample pair value only, not revenue and not a savings claim. */
+    scansTotal: scanEvents.length,
+    scansRecorded: scanEvents.filter(function (x) { return x.recorded; }).length,
+    scanGateCatches: scanEvents.filter(function (x) {
+      return x.scan_type === 'pick_scan' && x.result === 'mismatch_caught';
+    }).length,
+    scanMismatchesShipped: scanEvents.filter(function (x) {
+      return x.scan_type === 'pack_verify_scan' &&
+        x.result === 'mismatch_shipped';
+    }).length,
+    scanDollarsProtectedSample: mwRound2(scanEvents.reduce(function (acc, x) {
+      return acc + (x.sampleValueProtected || 0);
+    }, 0))
+  };
+
+  /* Wave 5: per-location scoreboard derived FROM the event/scan log. */
+  var locationSummary = MW_LOCATIONS.map(function (loc) {
+    var evs = events.filter(function (e) { return e.locationId === loc.id; });
+    var scans = scanEvents.filter(function (x) { return x.locationId === loc.id; });
+    function ct(type) { return evs.filter(function (e) { return e.type === type; }).length; }
+    var arrived = ct('order_arrived'), shipped = ct('order_shipped');
+    var peakDayOrders = 0;
+    for (var pd = 1; pd <= cfg.days; pd++) {
+      var n = evs.filter(function (e) {
+        return e.type === 'order_arrived' && e.day === pd;
+      }).length;
+      if (n > peakDayOrders) peakDayOrders = n;
+    }
+    return {
+      id: loc.id, name: loc.name, kind: loc.kind, isSample: true,
+      sampleStaffOnShift: loc.sampleStaffOnShift,
+      sampleCapacityOrdersPerDay: loc.sampleCapacityOrdersPerDay,
+      ordersArrived: arrived, ordersShipped: shipped,
+      ordersLate: evs.filter(function (e) {
+        return e.type === 'order_shipped' && e.late;
+      }).length,
+      oversells: ct('oversell'), errorsShipped: ct('pick_error_shipped'),
+      errorsCaught: ct('error_caught'), returnsArrived: ct('return_arrived'),
+      complaints: ct('complaint'), questionsWaiting: ct('question_waiting'),
+      staffMinutes: mwRound1(evs.reduce(function (a, e) {
+        return a + (e.minutes || 0);
+      }, 0)),
+      scansTotal: scans.length,
+      scansRecorded: scans.filter(function (x) { return x.recorded; }).length,
+      scanGateCatches: scans.filter(function (x) {
+        return x.scan_type === 'pick_scan' && x.result === 'mismatch_caught';
+      }).length,
+      peakDayOrders: peakDayOrders,
+      overCapacityDays: Math.max(0, peakDayOrders - loc.sampleCapacityOrdersPerDay),
+      openAtEnd: Math.max(0, arrived - shipped - ct('oversell'))
+    };
+  });
+  var launchOrders = events.filter(function (e) {
+    return e.type === 'order_arrived' && launchSet[e.sku];
+  }).length;
+  var scenarioSummary = {
+    isSample: true, scenario: cfg.scenario, label: cfg.scenarioLabel,
+    note: MW_SCENARIOS[cfg.scenario].note,
+    perDayOrders: demand.perDayOrders || [],
+    peakDayOrders: Math.max.apply(null, (demand.perDayOrders || [0]).concat([0])),
+    launchSkus: demand.launchSkus || [],
+    launchOrders: launchOrders,
+    launchSharePct: score.ordersArrived
+      ? Math.round(1000 * launchOrders / score.ordersArrived) / 10 : null,
+    launchAllocationUnitsSample: launchAllocationUnitsSample,
+    locationsOverCapacity: locationSummary.filter(function (l) {
+      return l.overCapacityDays > 0;
+    }).map(function (l) { return l.id; })
   };
 
   var totalStart = 0, totalEnd = 0, lowStock = 0, zeroStock = 0;
@@ -2557,7 +3069,22 @@ function runSimulation(config) {
     demand: demand.counts,
     demandFingerprint: demand.fingerprint,
     events: events,
+    scanEvents: scanEvents,
+    scanSummary: {
+      isSample: true,
+      label: cfg.scanToScribe
+        ? 'SAMPLE scans recorded to the Scribe (mock scanner layer)'
+        : 'SAMPLE scans happened but were not recorded (Scribe blind to scan truth)',
+      scanToScribe: cfg.scanToScribe,
+      scansTotal: score.scansTotal,
+      scansRecorded: score.scansRecorded,
+      scanGateCatches: score.scanGateCatches,
+      scanMismatchesShipped: score.scanMismatchesShipped,
+      scanDollarsProtectedSample: score.scanDollarsProtectedSample
+    },
     score: score,
+    locationSummary: locationSummary,
+    scenarioSummary: scenarioSummary,
     catalogEnd: {
       isSample: true,
       label: 'SAMPLE catalog end state (mock stock, not Grivet stock)',
@@ -2603,7 +3130,11 @@ if (typeof globalThis !== 'undefined') {
     ALL_SYSTEMS: MW_ALL_SYSTEMS,
     SCORE_FIELDS: MW_SCORE_FIELDS,
     SYSTEM_EFFECTS: MW_SYSTEM_EFFECTS,
-    ZONES: MW_ZONES
+    ZONES: MW_ZONES,
+    SCAN_TYPES: MW_SCAN_TYPES,
+    SCAN_RESULTS: MW_SCAN_RESULTS,
+    LOCATIONS: MW_LOCATIONS,
+    SCENARIOS: MW_SCENARIOS
   };
   globalThis.runSimulation = runSimulation;
   globalThis.compareModes = compareModes;
@@ -2619,10 +3150,13 @@ if (typeof module !== 'undefined' && module.exports) {
     ALL_SYSTEMS: MW_ALL_SYSTEMS,
     SCORE_FIELDS: MW_SCORE_FIELDS,
     SYSTEM_EFFECTS: MW_SYSTEM_EFFECTS,
-    ZONES: MW_ZONES
+    ZONES: MW_ZONES,
+    SCAN_TYPES: MW_SCAN_TYPES,
+    SCAN_RESULTS: MW_SCAN_RESULTS,
+    LOCATIONS: MW_LOCATIONS,
+    SCENARIOS: MW_SCENARIOS
   };
 }
-
 </script>
 
 <script>
@@ -2708,17 +3242,25 @@ var SCORE_GROUPS=[
     ["fbaErrorsShipped","FBA errors shipped","low",fmtInt,"fba"],
     ["fbaErrorsCaught","FBA errors caught","high",fmtInt,"fba"]
   ]},
+  {title:"Scanner layer \u2192 Scribe (sample)",rows:[
+    ["scansTotal","Scans that happened on the floor","ctx",fmtInt,"scan:"],
+    ["scansRecorded","Scans recorded to the Scribe","high",fmtInt,"scan:"],
+    ["scanGateCatches","Gate catches at scan (wrong size/width stopped)","high",fmtInt,"scan:mismatch_caught:pick_scan"],
+    ["scanMismatchesShipped","Scan mismatches that shipped anyway","low",fmtInt,"scan:mismatch_shipped"],
+    ["scanDollarsProtectedSample","Sample pair value protected at the gate (not revenue)","high",fmtMoney,"scan:mismatch_caught:pick_scan"]
+  ]},
   {title:"People",rows:[
     ["staffHours","Staff hours used","ctx",fmtHrs,"staff"]
   ]}
 ];
 
 /* ---------------- state ---------------- */
-var DEFAULTS={seed:222,days:7,ordersPerDay:700,returnsPct:18,staffPct:100,systems:{}};
+var DEFAULTS={seed:222,days:7,ordersPerDay:700,returnsPct:18,staffPct:100,scenario:"standard",systems:{},scanToScribe:true};
 SYSTEMS.forEach(function(s){DEFAULTS.systems[s.key]=true});
 var state={controls:JSON.parse(JSON.stringify(DEFAULTS)),
            manual:null,second:null,secondMode:"ai",secondLabel:"With AI systems",
-           catalog:[],playMode:"manual",playIdx:0,playing:false,playTimer:null};
+           catalog:[],playMode:"manual",playIdx:0,playing:false,playTimer:null,
+           firedScans:{},lastScanId:null};
 var LS_KEY="mockGrivetWarehouse.v2-scale200";
 
 function engineReady(){return typeof runSimulation==="function"||typeof compareModes==="function"}
@@ -2760,16 +3302,37 @@ function syncChips(){
     if(v)on++;
   });
   state.secondMode=(on===total)?"ai":"custom";
+  var scanOn=!!state.controls.scanToScribe;
+  var scanBtn=$("scanToggleBtn"),scanPanel=$("scanTogglePanel");
+  if(scanBtn){
+    scanBtn.classList.toggle("on",scanOn);
+    scanBtn.setAttribute("aria-pressed",scanOn?"true":"false");
+    $("scanToggleState").textContent=scanOn?"ON":"OFF";
+    if(scanPanel){scanPanel.classList.toggle("on",scanOn);
+      scanPanel.classList.toggle("off",!scanOn);}
+    $("scanToggleNote").innerHTML=scanOn?
+      "<strong>ON:</strong> the Scribe sees <strong>every scan</strong> \u2014 who, where, "+
+      "which station, expected vs scanned. The gate catches wrong size/width at the "+
+      "pick scan, and owner questions answer from scan-level truth (sample).":
+      "<strong>OFF:</strong> scans still happen and beep, but <strong>nobody records "+
+      "them</strong>. The Scribe is blind to scan-level truth, the gate does not catch, "+
+      "and wrong pairs ship unless a person spots them by hand (sample).";
+  }
   var banner=$("systemsBanner");
-  if(on===0){
+  if(on===0&&!scanOn){
     state.secondLabel="Grivet today \u2014 no AI systems";
-    if(banner)banner.textContent="Grivet today \u2014 no AI systems";
+    if(banner)banner.textContent="Grivet today \u2014 no AI systems, scans not recorded";
+  }else if(on===0&&scanOn){
+    state.secondLabel="Every scan \u2192 Scribe only";
+    if(banner)banner.textContent="No AI systems \u2014 but every scan is recorded to the Scribe";
   }else{
-    state.secondLabel=on+" of "+total+" systems on";
-    if(banner)banner.textContent=on+" of "+total+" systems on \u2014 watch the floor heal";
+    state.secondLabel=on+" of "+total+" systems on"+(scanOn?" + scans":" \u00B7 scans OFF");
+    if(banner)banner.textContent=on+" of "+total+" systems on \u2014 watch the floor heal"+
+      (scanOn?"":" (scans not recorded: the gate is blind)");
   }
   $("modeSummary").textContent="Scoreboard: current selection ("+on+" of "+total+
-    " systems on) vs all-off manual baseline \u2014 Grivet today.";
+    " systems on, every scan \u2192 Scribe "+(scanOn?"ON":"OFF")+
+    ") vs all-off manual baseline \u2014 Grivet today, scans not recorded.";
   $("secondColHead").textContent=state.secondLabel;
   $("floorSecondBtn").textContent=state.secondLabel;
   var opt=document.querySelector('#logMode option[value="second"]');
@@ -2786,6 +3349,7 @@ function syncControlUI(){
   $("ordersVal").textContent=c.ordersPerDay+" / day";
   $("returnsVal").textContent=c.returnsPct+"%";
   $("staffVal").textContent=c.staffPct+"% of sample warehouse crew (company ~200, 8 locations)";
+  var scSel=$("scenarioSel");if(scSel)scSel.value=c.scenario||"standard";
   syncChips();
 }
 function persist(){
@@ -2800,6 +3364,10 @@ function restore(){
     if(saved.systems)SYSTEMS.forEach(function(s){
       if(typeof saved.systems[s.key]==="boolean")
         state.controls.systems[s.key]=saved.systems[s.key]});
+    if(typeof saved.scanToScribe==="boolean")
+      state.controls.scanToScribe=saved.scanToScribe;
+    if(saved.scenario==="peak"||saved.scenario==="launch"||saved.scenario==="standard")
+      state.controls.scenario=saved.scenario;
   }catch(e){}
 }
 function readControlsFromUI(){
@@ -2810,6 +3378,7 @@ function readControlsFromUI(){
   c.returnsPct=parseInt($("returnsRange").value,10);
   if(!isFinite(c.returnsPct))c.returnsPct=DEFAULTS.returnsPct;
   c.staffPct=parseInt($("staffRange").value,10)||DEFAULTS.staffPct;
+  var sc=$("scenarioSel");if(sc)c.scenario=sc.value;
 }
 
 /* ---------------- running the simulation ---------------- */
@@ -2818,7 +3387,9 @@ function baseConfig(){
   var c=state.controls,systems={};
   SYSTEMS.forEach(function(s){systems[s.key]=!!c.systems[s.key]});
   return{seed:c.seed,days:c.days,ordersPerDay:c.ordersPerDay,
-         returnsRate:c.returnsPct/100,staffLevel:c.staffPct/100,systems:systems};
+         returnsRate:c.returnsPct/100,staffLevel:c.staffPct/100,systems:systems,
+         scenario:c.scenario||"standard",
+         scanToScribe:!!c.scanToScribe};
 }
 function normalizeCompare(r){
   if(!r)return null;
@@ -2852,7 +3423,8 @@ function runComparison(){
     }
     if(!pair&&typeof runSimulation==="function"){
       var allOff={};SYSTEMS.forEach(function(x){allOff[x.key]=false});
-      var manual=runSimulation(Object.assign({},cfg,{mode:"manual",systems:allOff}));
+      var manual=runSimulation(Object.assign({},cfg,
+        {mode:"manual",systems:allOff,scanToScribe:false}));
       var second=runSimulation(Object.assign({},cfg,{mode:state.secondMode}));
       if(manual&&second&&manual.score&&second.score)pair={manual:manual,second:second};
     }
@@ -2871,11 +3443,48 @@ function runComparison(){
   $("runStatus").textContent="Ran seed "+cfg.seed+" · "+cfg.days+
     (cfg.days===1?" day":" days")+" · "+cfg.ordersPerDay+" orders/day (sample) · manual vs "+
     state.secondLabel.toLowerCase()+".";
-  renderScoreboard();renderDemandNote();
+  renderScoreboard();renderDemandNote();renderLocations();
   buildLogCategories();renderLog();
+  buildScanFeedFilters();renderScanFeed();
   scribeRefresh(); /* new run: digest clears and re-heals for the new numbers */
   scribeChatOnRun(); /* owner conversation re-answers under the new selection */
   resetPlayback();updateNowEvent();
+}
+
+
+/* Wave 5: per-location table from locationSummary (event-log derived). */
+function renderLocations(){
+  var body=$("locBody");if(!body)return;body.innerHTML="";
+  var m=(state.manual&&state.manual.locationSummary)||[];
+  var a=(state.second&&state.second.locationSummary)||[];
+  var ss=(state.second&&state.second.scenarioSummary)||(state.manual&&state.manual.scenarioSummary)||null;
+  if(ss)$("scenarioNote").textContent=ss.label+" — "+ss.note+
+    " Orders by day (SAMPLE): "+(ss.perDayOrders||[]).join(", ")+"."+
+    (ss.scenario==="launch"?" Launch SKUs: "+(ss.launchSkus||[]).length+
+      " sample SKUs, "+ss.launchSharePct+"% of orders, "+
+      ss.launchAllocationUnitsSample+" sample allocation units.":"")+
+    " Location names are generic sample labels; no real store data.";
+  m.forEach(function(l,i){
+    var s=a[i]||{};
+    var tr=document.createElement("tr");
+    var over=l.peakDayOrders>l.sampleCapacityOrdersPerDay;
+    tr.innerHTML='<td style="padding:8px;border-bottom:1px solid #ddd6c9">'+esc(l.name)+
+      '<br><small>'+l.sampleStaffOnShift+' sample staff on shift</small></td>'+
+      '<td style="padding:8px;border-bottom:1px solid #ddd6c9">'+fmtInt(l.ordersArrived)+'</td>'+
+      '<td style="padding:8px;border-bottom:1px solid #ddd6c9">'+fmtInt(l.ordersLate)+' → '+fmtInt(s.ordersLate)+'</td>'+
+      '<td style="padding:8px;border-bottom:1px solid #ddd6c9">'+fmtInt(l.oversells)+' → '+fmtInt(s.oversells)+'</td>'+
+      '<td style="padding:8px;border-bottom:1px solid #ddd6c9">'+fmtInt(l.returnsArrived)+'</td>'+
+      '<td style="padding:8px;border-bottom:1px solid #ddd6c9">'+fmtInt(l.peakDayOrders)+' / '+fmtInt(l.sampleCapacityOrdersPerDay)+
+      (over?' <b>over sample capacity</b>':'')+'</td>'+
+      '<td style="padding:8px;border-bottom:1px solid #ddd6c9">'+fmtInt(s.scansRecorded)+' of '+fmtInt(s.scansTotal)+'</td>';
+    body.appendChild(tr);
+  });
+  var overCap=m.filter(function(l){return l.peakDayOrders>l.sampleCapacityOrdersPerDay;})
+    .map(function(l){return l.id;});
+  $("locNote").textContent=m.length?
+    ("SAMPLE: "+(overCap.length?overCap.join(", ")+" peak above sample daily capacity in the manual baseline — that is where the surge bites first."
+      :"no location peaks above its sample daily capacity at this volume — raise orders/day or pick the peak scenario to stress it.")):
+    "Run the comparison to populate the 8 modeled locations (SAMPLE).";
 }
 
 /* ---------------- scoreboard ---------------- */
@@ -2914,6 +3523,17 @@ function renderScoreboard(){
         '<td class="'+aCls+'">'+esc(fmt(a))+"</td>"+
         deltaCell(dir,m,a,fmt);
       tr.addEventListener("click",function(){
+        if(String(kw).indexOf("scan:")===0){
+          var parts=String(kw).slice(5).split(":");
+          setPlayMode("second");
+          $("scanResultFilter").value=parts[0]||"";
+          $("scanTypeFilter").value=parts[1]||"";
+          $("scanLocFilter").value="";$("scanSearch").value="";
+          renderScanFeed();
+          var feed=$("scanFeedCard");
+          if(feed&&feed.scrollIntoView)feed.scrollIntoView({behavior:"smooth",block:"start"});
+          return;
+        }
         $("logSearch").value=kw;$("logCat").value="";$("logSev").value="";
         renderLog();
         var log=$("logH");if(log&&log.scrollIntoView)log.scrollIntoView({behavior:"smooth",block:"start"});
@@ -3046,6 +3666,13 @@ function buildFloor(){
     }
     g.appendChild(svgEl("text",{x:z.x+z.w/2,y:z.y+19,"text-anchor":"middle","font-size":13.5},z.label));
     g.appendChild(svgEl("text",{class:"small",x:z.x+z.w/2,y:z.y+33,"text-anchor":"middle","font-size":10},z.sub));
+    /* scanner station marker: where scans fire in this zone (sample) */
+    var stationMark={receiving:"RECV-01",bins:"BINS-01",office:"OFFICE-01",
+      fba:"FBA-01",pick:"PICK-01",pack:"PACK-01",returns:"RET-01",
+      stores:"STORE-01"}[z.id];
+    if(stationMark)
+      g.appendChild(svgEl("text",{class:"stationmark",x:z.x+6,y:z.y+13,
+        "font-size":7.5},"\u2395 "+stationMark));
     /* guard badges: one pill per system guarding this zone */
     var perRow=z.w>=170?5:(z.w>=120?4:3);
     z.systems.forEach(function(key,i){
@@ -3082,7 +3709,11 @@ function syncGuardBadges(){
 }
 function renderGuardLegend(){
   var host=$("guardLegend");if(!host)return;
-  host.innerHTML=ZONES.map(function(z){
+  var scanOn=!!state.controls.scanToScribe;
+  host.innerHTML='<div class="guardrow"><strong>Scanner layer:</strong> '+
+    '<span class="guardpill '+(scanOn?"on":"off")+'">Every scan \u2192 Scribe '+
+    (scanOn?"ON \u2014 recorded, gate catching":"OFF \u2014 beeping, not recorded")+
+    "</span></div>"+ZONES.map(function(z){
     var pills=z.systems.map(function(k){
       var on=!!state.controls.systems[k];
       return '<span class="guardpill '+(on?"on":"off")+'">'+esc(SYS_LABEL[k])+" "+(on?"ON":"OFF")+"</span>";
@@ -3130,6 +3761,203 @@ function tickDots(now){
     if(d.t>=1){if(d.el.parentNode)d.el.parentNode.removeChild(d.el);dots.splice(i,1)}
   }
   requestAnimationFrame(tickDots);
+}
+
+/* ---------------- scanner layer on the floor + live feed ----------------
+   Scans fire as playback moves orders: order arrived -> pick scan,
+   order shipped -> pack-verify scan, returns/inbound/FBA/counts fire
+   their own scans. Recorded scans flash green/orange/red with a
+   station + operator label; unrecorded scans flash grey and say so —
+   the beep happens, the record does not. The feed panel below the
+   floor lists the recorded scans (filterable) and goes blind when
+   recording is off. */
+var scanIndexCache={};
+function scanEventsOf(res){
+  return (res&&Array.isArray(res.scanEvents))?res.scanEvents:[];
+}
+function scanIndex(res){
+  var key=res===state.manual?"manual":"second";
+  var scans=scanEventsOf(res);
+  var cached=scanIndexCache[key];
+  if(cached&&cached.src===scans)return cached.map;
+  var map={};
+  scans.forEach(function(x){
+    var k=x.order_id?x.order_id+"|"+x.scan_type
+      :x.day+"|"+x.sku+"|"+x.scan_type;
+    (map[k]=map[k]||[]).push(x);
+  });
+  scanIndexCache[key]={src:scans,map:map};
+  return map;
+}
+function scansForPlaybackEvent(ev){
+  var res=currentResult(state.playMode);
+  if(!res||!ev)return[];
+  var type=null;
+  if(ev.type==="order_arrived")type="pick_scan";
+  else if(ev.type==="order_shipped")type="pack_verify_scan";
+  else if(ev.type==="return_arrived")type="return_scan";
+  else if(ev.type==="inbound_received")type="receiving_scan";
+  else if(ev.type==="fba_carton")type="fba_prep_scan";
+  else if(ev.type==="cycle_count")type="cycle_count_scan";
+  if(!type)return[];
+  var map=scanIndex(res);
+  var k=ev.order_id?ev.order_id+"|"+type
+    :ev.day+"|"+ev.sku+"|"+type;
+  var list=map[k]||[];
+  for(var i=0;i<list.length;i++){
+    if(!state.firedScans[list[i].event_id]){
+      state.firedScans[list[i].event_id]=true;
+      return[list[i]];
+    }
+  }
+  return[];
+}
+function scanResultLabel(r){
+  return {match:"Match",mismatch:"Mismatch",
+    mismatch_caught:"Gate caught it",
+    mismatch_caught_by_hand:"Caught by hand",
+    mismatch_shipped:"Mismatch shipped",
+    variance_found:"Variance found"}[r]||prettyType(r);
+}
+function scanFlash(scan){
+  var layer=$("scanLayer");if(!layer||!scan)return;
+  while(layer.children.length>=6)layer.removeChild(layer.firstChild);
+  var z=scribeZone(scan.location);
+  var cx=z.x+z.w/2,cy=z.y+z.h/2+6;
+  var recorded=!!scan.recorded;
+  var color=!recorded?"#8A968E":
+    scan.result==="match"?"#1E7A46":
+    scan.result==="mismatch_caught"?"#E86A2C":
+    scan.result==="variance_found"||scan.result==="mismatch_caught_by_hand"?"#B97A12":"#B3261E";
+  var g=svgEl("g",{class:"scanflash","data-scan":scan.event_id});
+  var ring=svgEl("circle",{cx:cx,cy:cy,r:10,fill:"none",stroke:color,
+    "stroke-width":3,opacity:"0.95"});
+  if(!recorded)ring.setAttribute("stroke-dasharray","4 4");
+  g.appendChild(ring);
+  var label=scan.station_id+" \u00B7 "+scan.operator_id+
+    (recorded?"":" \u00B7 not recorded");
+  var w=Math.min(z.w+30,Math.max(86,label.length*5.4+14));
+  var lx=Math.max(4,Math.min(400-w-4,cx-w/2)),ly=Math.max(2,cy-34);
+  g.appendChild(svgEl("rect",{x:lx,y:ly,width:w,height:16,rx:8,
+    fill:recorded?"#14342B":"#E7E4DA",stroke:color,"stroke-width":1.4}));
+  g.appendChild(svgEl("text",{x:lx+w/2,y:ly+11.5,"text-anchor":"middle",
+    "font-size":8.5,"font-weight":800,fill:recorded?"#F7F5F0":"#5A665F"},label));
+  var title=svgEl("title",{},scan.scan_type+" "+scan.sku+" "+scan.result+
+    (recorded?" (recorded to the Scribe, sample)":" (not recorded, sample)"));
+  g.appendChild(title);
+  layer.appendChild(g);
+  var steps=0;
+  var iv=setInterval(function(){
+    steps++;
+    ring.setAttribute("r",10+steps*4);
+    ring.setAttribute("opacity",String(Math.max(0,0.95-steps*0.13)));
+    if(steps>=7){clearInterval(iv);
+      if(g.parentNode)g.parentNode.removeChild(g);}
+  },110);
+  state.lastScanId=scan.event_id;
+  var host=$("lastScan");
+  if(host){
+    host.className="scan-live"+(recorded?"":" blind");
+    host.innerHTML="<strong>"+esc(prettyType(scan.scan_type))+"</strong> \u00B7 "+
+      esc(scan.timestamp)+" \u00B7 "+esc(scan.station_id)+" ("+esc(scan.location)+
+      ") \u00B7 "+esc(scan.operator_label||scan.operator_id)+" ("+esc(scan.operator_id)+
+      ") \u00B7 "+esc(scan.sku)+" size "+esc(scan.size)+" width "+esc(scan.width)+
+      " \u00B7 expected "+esc(scan.expected)+" \u00B7 <strong>"+
+      esc(scanResultLabel(scan.result))+"</strong>"+
+      (scan.order_id?" \u00B7 "+esc(scan.order_id):"")+
+      (recorded?" \u00B7 recorded to the Scribe (sample)"
+               :" \u00B7 <strong>not recorded</strong> \u2014 the Scribe never sees this (sample)");
+  }
+}
+function buildScanFeedFilters(){
+  var scans=scanEventsOf(state.second).concat(scanEventsOf(state.manual));
+  function fill(id,values,all){
+    var sel=$(id);if(!sel)return;
+    var keep=sel.value;
+    sel.innerHTML='<option value="">'+all+"</option>"+
+      values.map(function(v){
+        return '<option value="'+esc(v)+'">'+esc(prettyType(v))+"</option>"}).join("");
+    sel.value=keep;
+  }
+  function uniq(fn){
+    var seen={},out=[];
+    scans.forEach(function(x){var v=fn(x);
+      if(v&&!seen[v]){seen[v]=true;out.push(v)}});
+    return out.sort();
+  }
+  fill("scanTypeFilter",uniq(function(x){return x.scan_type}),"All scan types");
+  fill("scanResultFilter",uniq(function(x){return x.result}),"All results");
+  fill("scanLocFilter",uniq(function(x){return x.location}),"All locations");
+}
+function renderScanFeed(){
+  var body=$("scanFeedBody");if(!body)return;
+  var res=currentResult(state.playMode);
+  var scans=scanEventsOf(res);
+  var recorded=!!(res&&res.config&&res.config.scanToScribe);
+  var sideLabel=state.playMode==="manual"?"manual (current state)"
+    :state.secondLabel.toLowerCase();
+  var blind=$("scanFeedBlind");
+  ["scanTypeFilter","scanResultFilter","scanLocFilter","scanSearch"]
+    .forEach(function(id){var el=$(id);if(el)el.disabled=!recorded});
+  if(!res||!scans.length){
+    if(blind)blind.hidden=true;
+    body.innerHTML='<tr><td colspan="7" class="empty">No run yet.</td></tr>';
+    $("scanFeedCount").textContent="";
+    return;
+  }
+  if(!recorded){
+    if(blind){
+      blind.hidden=false;
+      blind.innerHTML="<strong>Blind \u2014 scans are happening, nobody is recording them.</strong> "+
+        "On the "+esc(sideLabel)+" side the floor still beeps at every station, but with "+
+        "\u201CEvery scan \u2192 Scribe\u201D off there is no feed, no gate, and no scan-level "+
+        "truth for the Scribe to answer from. (Simulation truth, shown only to make the "+
+        "contrast visible: "+fmtInt(scans.length)+" scans happened in this sample run and "+
+        "0 were recorded.) Flip the toggle on above and this panel fills in.";
+    }
+    body.innerHTML='<tr><td colspan="7" class="empty">Nothing recorded \u2014 no scan feed exists on this side.</td></tr>';
+    $("scanFeedCount").textContent="0 scans recorded on the "+sideLabel+
+      " side (sample). Scans happened; the record did not.";
+    return;
+  }
+  if(blind)blind.hidden=true;
+  var type=$("scanTypeFilter").value,result=$("scanResultFilter").value,
+      loc=$("scanLocFilter").value,
+      q=$("scanSearch").value.trim().toLowerCase();
+  var filtered=scans.filter(function(x){
+    if(type&&x.scan_type!==type)return false;
+    if(result&&x.result!==result)return false;
+    if(loc&&x.location!==loc)return false;
+    if(q){
+      var hay=[x.event_id,x.operator_id,x.operator_label,x.station_id,
+        x.location,x.scan_type,x.sku,x.bin,x.expected,x.result,x.order_id]
+        .join(" ").toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  var cap=80,shown=filtered.slice(-cap).reverse(); /* newest first */
+  if(!shown.length){
+    body.innerHTML='<tr><td colspan="7" class="empty">No recorded scans match these filters.</td></tr>';
+  }else{
+    body.innerHTML=shown.map(function(x){
+      return '<tr'+(x.event_id===state.lastScanId?' class="scan-new"':"")+">"+
+        "<td>"+esc(x.timestamp)+"<br>"+esc(x.event_id)+"</td>"+
+        "<td><strong>"+esc(prettyType(x.scan_type))+"</strong><br>"+esc(x.location)+"</td>"+
+        "<td>"+esc(x.station_id)+"<br>"+esc(x.operator_id)+
+          (x.operator_label?"<br>"+esc(x.operator_label):"")+"</td>"+
+        "<td>"+esc(x.sku)+"<br>size "+esc(x.size)+" \u00B7 width "+esc(x.width)+
+          "<br>bin "+esc(x.bin||"\u2014")+"</td>"+
+        "<td>"+esc(x.expected)+"</td>"+
+        '<td><span class="resultpill '+esc(x.result)+'">'+
+          esc(scanResultLabel(x.result))+"</span></td>"+
+        "<td>"+esc(x.order_id||"\u2014")+"</td></tr>";
+    }).join("");
+  }
+  $("scanFeedCount").textContent="Showing "+shown.length+" of "+
+    fmtInt(filtered.length)+" matching recorded scans ("+fmtInt(scans.length)+
+    " recorded on the "+sideLabel+" side, sample; newest first"+
+    (filtered.length>cap?", capped at "+cap+" rows \u2014 narrow the filters":"")+").";
 }
 
 /* ---------------- the Scribe (in-simulation agent) ----------------
@@ -3292,6 +4120,14 @@ function scribeRefresh(){
   }else{
     headline.textContent=onTotal+" of "+SYSTEMS.length+" systems on \u2014 the Scribe finds data at "+
       zonesCollecting+" of "+ZONES.length+" zones, blindness at "+(ZONES.length-zonesCollecting)+".";
+  }
+  if(scribe.hasRun){
+    var scanRes=currentResult(state.playMode);
+    var scanRec=!!(scanRes&&scanRes.config&&scanRes.config.scanToScribe);
+    headline.textContent+=scanRec?
+      " Every scan is recorded: "+fmtInt((scanRes.score||{}).scansRecorded)+
+      " scans, "+fmtInt((scanRes.score||{}).scanGateCatches)+" gate catches (sample)."
+      :" Scans happen but are not recorded \u2014 the Scribe is blind to scan truth.";
   }
   $("scribeBlindList").innerHTML=ZONES.map(function(z){
     var status=scribeStatus(z),on=scribeGuardsOn(z).length;
@@ -3497,11 +4333,51 @@ var SCRIBE_CHAT_TOPICS={
   complaints:{label:"Complaints",feeders:["deflection","reviewMining"]},
   late:{label:"Late shipments",feeders:["orderRouting","scheduler"]},
   aging:{label:"Aging / dead stock",feeders:["inventoryDigest","markdown","seasonality"]},
+  scans:{label:"Scans / scanner gate",feeders:[]}, /* fed by the scan toggle */
   fix:{label:"What to fix first",feeders:[]}
 };
 var scribeChat={lastQuestion:null,lastTopic:null,sig:null,wired:false};
 
 function chatOn(key){return !!state.controls.systems[key]}
+function chatScanOn(){return !!state.controls.scanToScribe}
+function chatScans(){
+  return (state.second&&Array.isArray(state.second.scanEvents))
+    ?state.second.scanEvents:[];
+}
+function chatScanBlindLine(){
+  return chatP("Scan-level truth is blind right now: \u201CEvery scan \u2192 Scribe\u201D "+
+    "is OFF, so scans beep on the floor and nobody records them \u2014 I cannot name "+
+    "the operator, station or order behind a scan, and the gate cannot catch a wrong "+
+    "pair at scan time. Flip that toggle on above and ask again.");
+}
+function chatScanLines(){
+  var scans=chatScans(),s=chatScore();
+  var gate=scans.filter(function(x){
+    return x.scan_type==="pick_scan"&&x.result==="mismatch_caught"});
+  var shipped=scans.filter(function(x){
+    return x.scan_type==="pack_verify_scan"&&x.result==="mismatch_shipped"});
+  var lines=[
+    chatHead("From the scan record (every scan \u2192 Scribe is ON)"),
+    chatLi(fmtInt(s.scansRecorded)+" scans recorded "+chatPeriod()+
+      " \u00B7 gate catches at pick scan: "+fmtInt(s.scanGateCatches)+
+      " \u00B7 mismatches that shipped anyway: "+fmtInt(s.scanMismatchesShipped)+
+      " \u00B7 sample pair value protected at the gate: "+
+      fmtMoney(s.scanDollarsProtectedSample)+" (sample, not revenue)"),
+    chatLi("Gate catches by station: "+
+      chatTop(chatGroup(gate,function(x){return x.station_id}),4)),
+    chatLi("Gate catches by operator: "+
+      chatTop(chatGroup(gate,function(x){return x.operator_id}),4))
+  ];
+  if(gate.length)lines.push(chatLi("Gate examples: "+gate.slice(0,3).map(function(x){
+    return x.timestamp+" \u00B7 "+x.station_id+" \u00B7 "+x.operator_id+
+      " \u00B7 "+x.order_id+" \u00B7 scanned size "+x.size+
+      " vs expected "+x.expected}).join("  |  ")));
+  if(shipped.length)lines.push(chatLi("Shipped mismatch examples: "+
+    shipped.slice(0,3).map(function(x){
+      return x.timestamp+" \u00B7 "+x.station_id+" \u00B7 "+x.operator_id+
+        " \u00B7 "+x.order_id}).join("  |  ")));
+  return lines;
+}
 function chatFeeders(topic){
   var keys=(SCRIBE_CHAT_TOPICS[topic]||{}).feeders||[];
   return{keys:keys,
@@ -3509,6 +4385,11 @@ function chatFeeders(topic){
     off:keys.filter(function(k){return !chatOn(k)})};
 }
 function chatVis(topic){
+  if(topic==="scans")return chatScanOn()?"precise":"blind";
+  /* Recorded scans are scan-level truth on their own: with the toggle
+     on, errors and who/when answer precisely from the scan record
+     even before the digest/verifier systems are switched on. */
+  if((topic==="errors"||topic==="whoWhen")&&chatScanOn())return"precise";
   if(topic==="zone"){
     var n=systemsOnCount();
     return n===0?"blind":(n===SYSTEMS.length?"precise":"partial");
@@ -3612,8 +4493,10 @@ function chatAnsErrors(){
   if(vis==="blind")return chatBlind("errors","how many errors there were");
   var s=chatScore(),shipped=chatOfType(["pick_error_shipped"]),
       caught=chatOfType(["error_caught"]),
-      packCaught=caught.filter(function(e){return e.zone==="pack"}),
-      officeCaught=caught.filter(function(e){return e.zone!=="pack"});
+      gateCaught=caught.filter(function(e){return e.scanGate}),
+      packCaught=caught.filter(function(e){return e.zone==="pack"&&!e.scanGate}),
+      officeCaught=caught.filter(function(e){
+        return e.zone!=="pack"&&!e.scanGate});
   var lines=[
     chatP("In "+chatPeriod()+": "+fmtInt(s.errorsShipped)+
       " errors shipped to customers and "+fmtInt(s.errorsCaught)+
@@ -3621,7 +4504,8 @@ function chatAnsErrors(){
       " recorded error events in total (sample; matches the scoreboard)."),
     chatHead("Where they were recorded"),
     chatLi("Shipped, sealed at Pack: "+fmtInt(shipped.length)),
-    chatLi("Caught at Pack check/scan: "+fmtInt(packCaught.length)),
+    chatLi("Caught at the scan gate (recorded pick scan): "+fmtInt(gateCaught.length)),
+    chatLi("Caught at Pack check by hand: "+fmtInt(packCaught.length)),
     chatLi("Caught upstream in Office (stale-stock oversells stopped before promising): "+
       fmtInt(officeCaught.length)),
     chatHead("By day (shipped / caught)"),
@@ -3635,7 +4519,9 @@ function chatAnsErrors(){
   if(shipped.length)lines.push(chatP("Shipped examples: "+chatExamples(shipped,3)+"."));
   lines.push(chatP("Ask “Who made them, and when?” and I’ll name the mock staff, "+
     "times and zones behind these."));
-  var pn=chatPartialNote("errors",chatOn("pickErrorDigest")?
+  if(chatScanOn())chatScanLines().forEach(function(l){lines.push(l)});
+  else lines.push(chatScanBlindLine());
+  var pn=chatScanOn()?null:chatPartialNote("errors",chatOn("pickErrorDigest")?
     "without the pack verifier scan, catches rely on digest patterns at the bench.":
     "without the pick-error digest, I see the pack scan but not the repeat pick patterns upstream.");
   if(pn)lines.push(pn);
@@ -3652,7 +4538,8 @@ function chatAnsWhoWhen(){
     return chatBlind("whoWhen","who made the errors, or when",extra);
   }
   var shipped=chatOfType(["pick_error_shipped"]),
-      caught=chatOfType(["error_caught"]).filter(function(e){return e.zone==="pack"});
+      caught=chatOfType(["error_caught"]).filter(function(e){
+        return e.zone==="pack"||e.scanGate});
   function buckets(evs){
     return chatGroup(evs,function(e){
       return e.minute<180?"Morning 08:00–11:00":
@@ -3663,7 +4550,7 @@ function chatAnsWhoWhen(){
       "roster — the pattern is the point, not blaming a person):"),
     chatHead("Shipped errors by picker ("+fmtInt(shipped.length)+" total)"),
     chatLi(chatTop(chatGroup(shipped,function(e){return e.staff}),5)),
-    chatHead("Caught at pack, by who caught them ("+fmtInt(caught.length)+" total)"),
+    chatHead("Caught at the gate / pack, by who caught them ("+fmtInt(caught.length)+" total)"),
     chatLi(chatTop(chatGroup(caught,function(e){return e.staff}),5)),
     chatHead("When (all recorded pick/pack errors)"),
     chatLi("By time of day: "+chatTop(buckets(shipped.concat(caught)),3)),
@@ -3678,7 +4565,9 @@ function chatAnsWhoWhen(){
   if(caught.length)lines.push(chatP("Caught examples: "+chatExamples(caught,3)+"."));
   if(chatOn("training"))lines.push(chatP("Training hub is reporting too, so these "+
     "names can be checked against sign-offs — repeat patterns become coaching, not guesswork."));
-  var pn=chatPartialNote("whoWhen",chatOn("pickErrorDigest")?
+  if(chatScanOn())chatScanLines().forEach(function(l){lines.push(l)});
+  else lines.push(chatScanBlindLine());
+  var pn=chatScanOn()?null:chatPartialNote("whoWhen",chatOn("pickErrorDigest")?
     "without the pack verifier, who caught what at the bench is thinner.":
     "without the pick-error digest, repeat picker patterns upstream of pack stay hidden.");
   if(pn)lines.push(pn);
@@ -3991,6 +4880,47 @@ function chatAnsAging(){
   return chatAnswer("aging",vis,lines);
 }
 
+function chatAnsScans(){
+  if(!chatScanOn()){
+    return chatAnswer("scans","blind",[
+      chatP("I can’t see the scans at all right now \u2014 \u201CEvery scan \u2192 "+
+        "Scribe\u201D is OFF. The scanners still beep at pick, pack, receiving, "+
+        "returns, FBA prep and cycle counts, but nobody records who scanned what, "+
+        "where, or what was expected. There is no feed for me to read and no gate "+
+        "to catch a wrong size/width at scan time, so errors ship unless a person "+
+        "catches them by hand."),
+      chatP("That is the current-state shape, and it is not a failure of the floor: "+
+        "the owner-built manual systems grew Grivet from about 3 people to about 200 "+
+        "across 8 locations without this record. Flip \u201CEvery scan \u2192 Scribe\u201D "+
+        "on above, then ask me again \u2014 same sample week, and I will answer from "+
+        "every recorded scan.")
+    ],"Fed by: nothing \u2014 scan recording is OFF \u00B7 Sample / Mock.");
+  }
+  var scans=chatScans(),s=chatScore();
+  var lines=[
+    chatP("Every scan is recorded to me "+chatPeriod()+": "+
+      fmtInt(s.scansRecorded)+" scans with operator, station, location, expected "+
+      "variant and result (sample). The gate stopped "+fmtInt(s.scanGateCatches)+
+      " wrong size/width picks at the pick scan; "+fmtInt(s.scanMismatchesShipped)+
+      " mismatches shipped anyway. Sample pair value protected at the gate: "+
+      fmtMoney(s.scanDollarsProtectedSample)+" \u2014 sample pair value only, "+
+      "not revenue and not a savings promise."),
+    chatHead("Scans by type"),
+    chatLi(chatTop(chatGroup(scans,function(x){return x.scan_type}),6)),
+    chatHead("Scans by location"),
+    chatLi(chatTop(chatGroup(scans,function(x){return x.location}),8)),
+    chatHead("Results"),
+    chatLi(chatTop(chatGroup(scans,function(x){return x.result}),6))
+  ];
+  chatScanLines().forEach(function(l){lines.push(l)});
+  lines.push(chatP("The live scan feed below the floor lists every one of these, "+
+    "filterable by type, result, location, operator, station or order. Turn the "+
+    "toggle off and watch this answer \u2014 and that feed \u2014 go blind."));
+  return chatAnswer("scans","precise",lines,
+    "Fed by: every recorded scan (\u201CEvery scan \u2192 Scribe\u201D ON) \u00B7 "+
+    systemsOnCount()+" of "+SYSTEMS.length+" systems on \u00B7 sample run, seed "+
+    state.controls.seed);
+}
 function chatLeaks(){
   var s=chatScore();
   var defs=[
@@ -4037,8 +4967,13 @@ function chatAnsFix(){
         "not a replacement.")],
       "Fed by: nothing yet — every leak-recording system is off · Sample / Mock.");
   }
-  var lines=[chatP("Ranked by leak rate in "+chatPeriod()+
-    " (only leaks I can actually see; sample):")];
+  var lines=[];
+  if(!chatScanOn())lines.push(chatP("First, the blind spot under everything: "+
+    "\u201CEvery scan \u2192 Scribe\u201D is OFF, so no scan is recorded and the gate "+
+    "cannot catch wrong pairs at scan time. Turning that one toggle on gives me "+
+    "scan-level truth for every leak below."));
+  lines.push(chatP("Ranked by leak rate in "+chatPeriod()+
+    " (only leaks I can actually see; sample):"));
   visible.slice(0,4).forEach(function(l,i){
     lines.push(chatLi((i+1)+". "+l.label+" — "+fmtInt(l.n)+" ("+
       chatPct(l.n,l.d)+" "+l.unit+")"+
@@ -4074,7 +5009,9 @@ function chatTopicListLines(){
     return chatLi(SCRIBE_CHAT_TOPICS[t].label+" — "+
       (vis==="precise"?"I can answer precisely":
        vis==="partial"?"partial view":"blind right now")+
-      (SCRIBE_CHAT_TOPICS[t].feeders.length?
+      (t==="scans"?" (fed by the \u201CEvery scan \u2192 Scribe\u201D toggle, currently "+
+          (chatScanOn()?"ON":"OFF")+")":
+       SCRIBE_CHAT_TOPICS[t].feeders.length?
         " (fed by "+chatSysNames(SCRIBE_CHAT_TOPICS[t].feeders)+")":""));
   });
 }
@@ -4111,6 +5048,7 @@ function scribeChatAnswer(topic){
     case"complaints":return chatAnsComplaints();
     case"late":return chatAnsLate();
     case"aging":return chatAnsAging();
+    case"scans":return chatAnsScans();
     case"fix":return chatAnsFix();
     case"help":return chatAnsHelp(false);
     default:return chatAnsHelp(true);
@@ -4130,6 +5068,7 @@ function scribeChatRoute(q){
   if(/zone|attention|where/.test(t))return"zone";
   if(/store|location|transfer|dock/.test(t))return"stores";
   if(/late|ship|deliver|cutoff/.test(t))return"late";
+  if(/scan|barcode|gate|station|operator/.test(t))return"scans";
   if(/error|mistake|wrong size|wrong width/.test(t))return"errors";
   if(/^\s*(hi|hello|hey)\b|help|what can you/.test(t))return"help";
   return"unknown";
@@ -4217,6 +5156,7 @@ function scribeChatVisibilityLine(){
   host.textContent="";
   host.appendChild(document.createTextNode(
     on+" of "+SYSTEMS.length+" systems reporting into the Master Scribe · "+
+    "every scan \u2192 Scribe "+(chatScanOn()?"ON":"OFF")+" · "+
     chatPeriod()+", seed "+state.controls.seed+" (sample)."));
   var sub=document.createElement("span");sub.className="subline";
   sub.textContent=on===0?
@@ -4231,6 +5171,7 @@ function scribeChatVisibilityLine(){
 function scribeChatSignature(){
   var c=state.controls;
   return [c.seed,c.days,c.ordersPerDay,c.returnsPct,c.staffPct,
+    c.scanToScribe?"scan-on":"scan-off",
     SYSTEMS.map(function(s){return c.systems[s.key]?"1":"0"}).join("")].join("|");
 }
 /* Hook: every successful re-run (toggle, preset, slider, seed, Run).
@@ -4345,11 +5286,13 @@ function setPlayMode(mode){
   $("floorSecondBtn").setAttribute("aria-pressed",mode==="second"?"true":"false");
   $("floor").setAttribute("data-mode",mode==="manual"?"manual":"second");
   $("logMode").value=mode;
-  resetPlayback();renderLog();updateNowEvent();
+  resetPlayback();renderLog();updateNowEvent();renderScanFeed();
   scribeRefresh(); /* digest follows the floor side: manual side records nothing */
 }
 function resetPlayback(){
   stopPlayback();state.playIdx=0;lastZoneId="bins";
+  state.firedScans={};state.lastScanId=null;
+  var scanLayer=$("scanLayer");if(scanLayer)scanLayer.innerHTML="";
   scribe.userPaused=false;scribe.lastClock="";scribe.playCount=0;
   updatePlayUI(null);
 }
@@ -4381,6 +5324,7 @@ function stepPlayback(){
     spawnDot(ZONES[Math.floor(Math.random()*ZONES.length)].id,
              ZONES[Math.floor(Math.random()*ZONES.length)].id,"#14342B");
   lastZoneId=zid;
+  scansForPlaybackEvent(ev).forEach(scanFlash);
   scribeOnPlaybackEvent(ev,zid);
   updatePlayUI(ev);
   if(state.playIdx>=evs.length)stopPlayback();
@@ -4411,6 +5355,7 @@ function updateNowEvent(ev){
   host.innerHTML='<span class="sev">'+esc(prettyType(ev.type))+"</span> · "+
     esc(ev.detail||"")+(ev.sku?" · SKU "+esc(ev.sku):"")+
     (ev.channel?" · "+esc(ev.channel):"")+
+    (ev.order_id?" · "+esc(ev.order_id):"")+
     (isNum(ev.money)?" · "+esc(fmtMoney(ev.money))+" (sample)":"")+
     ' <span class="sevtag '+kind+'">'+esc(ev.severity||kind)+"</span>";
 }
@@ -4584,11 +5529,12 @@ function refreshAfterToggle(){
   runComparison();
   /* visibly show the effect: jump the floor to the selection side and play it;
      all-off means the floor is the manual floor, exactly as today */
-  setPlayMode(systemsOnCount()===0?"manual":"second");
+  setPlayMode(systemsOnCount()===0&&!state.controls.scanToScribe?"manual":"second");
   if(engineReady())startPlayback();
 }
 function setAllSystems(on){
   SYSTEMS.forEach(function(s){state.controls.systems[s.key]=on});
+  state.controls.scanToScribe=on; /* today = unrecorded; all-on = recorded */
   refreshAfterToggle();
 }
 function setOnlySystems(keys){
@@ -4611,9 +5557,10 @@ function wire(){
     el.addEventListener("input",function(){readControlsFromUI();syncControlUI()});
     el.addEventListener("change",function(){readControlsFromUI();persist();runComparison()});
   });
+  $("scenarioSel").addEventListener("change",function(){readControlsFromUI();persist();runComparison();});
   $("runBtn").addEventListener("click",function(){
     runComparison();
-    setPlayMode(systemsOnCount()===0?"manual":"second");
+    setPlayMode(systemsOnCount()===0&&!state.controls.scanToScribe?"manual":"second");
     if(engineReady())startPlayback();
   });
   $("resetBtn").addEventListener("click",function(){
@@ -4621,6 +5568,14 @@ function wire(){
     syncControlUI();syncGuardBadges();persist();runComparison();
     setPlayMode("second");
   });
+  $("scanToggleBtn").addEventListener("click",function(){
+    state.controls.scanToScribe=!state.controls.scanToScribe;
+    refreshAfterToggle(); /* headline toggle: re-run + floor/feed/chat contrast */
+  });
+  ["scanTypeFilter","scanResultFilter","scanLocFilter"].forEach(function(id){
+    $(id).addEventListener("change",renderScanFeed);
+  });
+  $("scanSearch").addEventListener("input",renderScanFeed);
   $("presetTodayBtn").addEventListener("click",function(){setAllSystems(false)});
   $("presetAllBtn").addEventListener("click",function(){setAllSystems(true)});
   $("presetPilotBtn").addEventListener("click",function(){setOnlySystems(["staffAssistant"])});
@@ -4657,7 +5612,7 @@ function init(){
   wire();
   if(engineReady()){
     runComparison();
-    setPlayMode(systemsOnCount()===0?"manual":"second");
+    setPlayMode(systemsOnCount()===0&&!state.controls.scanToScribe?"manual":"second");
   }else{
     showBanner("The simulation engine is not loaded in this copy of the page, so the mock "+
       "warehouse cannot run yet. The floor, system toggles and honesty notes still show how "+

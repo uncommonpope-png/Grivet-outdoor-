@@ -58,11 +58,19 @@ ul.tight li{margin:4px 0}
 </div>
 
 <section class="card" id="tab-ask"><h2>Ask the Scribe — one master agent, every system inside it <span class="badge">SAMPLE DATA</span></h2>
-<p class="banner">Pope's front door: <b>one agent the owner can conversate with</b> — all 22 systems live inside it, so he asks in plain words (“how many errors today, who made them, when?”) and the one agent answers for every part of the warehouse, with citations. He can also <b>manage through the same conversation</b>: pause/resume a system's collection, set anomaly thresholds, approve/dismiss queued recommendations, acknowledge flags. <b>Honest label:</b> today this is rules + retrieval over SAMPLE event records — it is <b>not trained on Grivet data</b> (that Seshat step waits until after hiring, tab 5), the GSK kernel slot is <b>not connected</b> (tab 6), sample people are invented first names labeled (sample), and every manage action is recorded only — nothing executes in any other system, nothing is sent, no customer is contacted.</p>
+<p class="banner">Pope's front door: <b>one agent the owner can conversate with</b> — all 22 systems live inside it, so he asks in plain words (“how many errors today, who made them, when?”) and the one agent answers for every part of the warehouse, with citations. He can also <b>manage through the same conversation</b>: pause/resume a system's collection, set anomaly thresholds, approve/dismiss queued recommendations, acknowledge flags. <b>Honest label:</b> today this is rules + retrieval over SAMPLE event records — it is <b>not trained on Grivet data</b> (that Seshat step waits until after hiring, tab 5), the GSK kernel slot is <b>not connected</b> (tab 6), sample people are invented first names labeled (sample), the scan feed below starts OFF and answers scan questions only when a feed is actually flowing, and every manage action is recorded only — nothing executes in any other system, nothing is sent, no customer is contacted.</p>
 <h3>All 22 systems, inside the one agent</h3>
 <p class="small">One door, not 23 tools. Live SAMPLE status per system — tap <b>Ask</b> to conversate about it, <b>Detail</b> to see its records. A paused system was paused by owner instruction in this conversation.</p>
 <div class="sysgrid" id="masterGrid"></div>
 <div id="systemDetail"></div>
+<h3>Scan feed — every scan to the Scribe <span class="badge">SAMPLE</span></h3>
+<p class="small">Pope's order: the warehouse is focused around scanners, so <b>can we send every scan to the Scribe? Yes</b> — each touch (receive, pick, pack-verify, grade, ship) is a login-bound scan event, and the Scribe reads the stream: who picked an order, errors caught at pack, last scan of a SKU, idle stations, scans per hour by zone — every answer citing scan event IDs. Fair attribution: <b>cause defaults to unknown</b> until a lead reviews, rates always show their denominator, and there are no raw-count leaderboards. The feed starts <b>OFF</b> on purpose: while it is off, scan questions get an honest “I can't see scans” with no numbers invented. Three sources: the seeded simulated feed, scanner-station events saved in this browser, or an imported scan log (CSV/JSON, with column mapping).</p>
+<p><button class="orange" id="btnScanToggle">Turn ON simulated scan feed</button>
+<button id="btnScannerCollect">Collect scanner-station events (this browser)</button>
+<label style="display:block;font-weight:700;margin-top:8px">Import scan log (CSV/JSON) <input type="file" id="scanImport" accept=".csv,.json" style="max-width:100%"></label></p>
+<p id="scanMsg" class="small" role="status"></p>
+<div id="scanMapBox"></div>
+<div id="scanFeedBox"></div>
 <h3>Conversate with the Scribe</h3>
 <div class="chips" id="askChips"></div>
 <div id="chatLog" aria-live="polite"></div>
@@ -73,7 +81,7 @@ ul.tight li{margin:4px 0}
 </section>
 
 <section class="card" id="tab-collect" hidden><h2>Collection — where the Scribe went</h2>
-<p class="small">Three collection routes, in order of honesty: <b>(a)</b> the built-in SAMPLE feed — one simulated warehouse day across all 22 systems, so this demo works standalone; <b>(b)</b> reading sibling prototypes' localStorage in this same browser (same origin — works when all systems are opened from the same place; on <span class="ev">file://</span> some browsers isolate each file, and then this route honestly reports “nothing found”); <b>(c)</b> importing exported files the other systems produce (CSV / JSON / text). Every record carries its provenance.</p>
+<p class="small">Three collection routes, in order of honesty: <b>(a)</b> the built-in SAMPLE feed — one simulated warehouse day across all 22 systems, so this demo works standalone; <b>(b)</b> reading sibling prototypes' localStorage in this same browser (same origin — works when all systems are opened from the same place; on <span class="ev">file://</span> some browsers isolate each file, and then this route honestly reports “nothing found”); <b>(c)</b> importing exported files the other systems produce (CSV / JSON / text). Every record carries its provenance. <b>(d)</b> the <b>scan feed</b> (Ask tab): simulated seeded scans, scanner-station localStorage events, or an imported scan log — the event stream the warehouse's scanners would send the Scribe.</p>
 <p>
 <button class="orange" id="btnSample">Load SAMPLE warehouse day</button>
 <button id="btnScan">Collect from sibling systems (this browser)</button>
@@ -236,7 +244,7 @@ var SYSTEMS=[
  {n:22,id:"price-map-monitor",name:"Price / MAP Monitor",keys:["grivet-price-map-monitor-state-v1"],exportNeeded:"Advertised-price checks per SKU/channel vs MAP floors + promo windows",cadence:"Daily"}
 ];
 function sysById(id){for(var i=0;i<SYSTEMS.length;i++)if(SYSTEMS[i].id===id)return SYSTEMS[i];return null;}
-function emptyDataset(date){return{date:date||"2026-12-11",records:[],pickErrors:[],trainees:[],returns:[],fitNotes:[],inventory:[],listings:[],mapViolations:[],markdowns:[],counts:[],compliance:[],incidents:[],questions:[],reviews:[],deflection:[],people:[],locations:[],headlineEvents:[],metrics:{},baseline:{wrongItemRate:0.12,overrideRate:0.08,oversellUnits:9,mapViolations:4},collection:{}};}
+function emptyDataset(date){return{date:date||"2026-12-11",records:[],pickErrors:[],trainees:[],returns:[],fitNotes:[],inventory:[],listings:[],mapViolations:[],markdowns:[],counts:[],compliance:[],incidents:[],questions:[],reviews:[],deflection:[],people:[],locations:[],headlineEvents:[],scans:[],scanFeed:{on:false,source:"off"},metrics:{},baseline:{wrongItemRate:0.12,overrideRate:0.08,oversellUnits:9,mapViolations:4},collection:{}};}
 function addRecord(D,system,kind,summary,source,ts,idSuffix){
  var id=system+":"+(idSuffix||(D.records.length+1));
  var r={id:id,system:system,kind:kind,summary:summary,source:source,provenance:source,collectedAt:ts||D.date};
@@ -649,6 +657,9 @@ function detectAnomalies(D,thresholds){
  if(crit.length)add("compliance-critical","Critical compliance fails open",crit.length,0,"","critical",crit.map(function(c){return c.id;}));
  var un=D.questions.filter(function(q){return!q.answered;}).length;
  if(un>=(t.unanswered!=null?t.unanswered:8))add("unanswered-questions","Unanswered staff questions (ask-a-lead)",un,3,"",un>=12?"warn":"watch",D.questions.filter(function(q){return!q.answered;}).slice(0,5).map(function(q){return q.id;}));
+ if(D.scanFeed&&D.scanFeed.on&&D.scans&&D.scans.length){
+  detectScanAnomalies(D.scans).forEach(function(f){
+   out.push({id:f.id,label:f.label,value:f.count,baseline:"rule",unit:"",severity:f.severity,evidence:f.evidence});});}
  var sevRank={critical:3,warn:2,watch:1};
  out.sort(function(a,b2){return sevRank[b2.severity]-sevRank[a.severity];});
  return out;
@@ -683,6 +694,8 @@ function generateDigest(D,findings,anomalies){
  L.push("## Recommended actions, ranked (human approves each)");
  if(!findings.length)L.push("- None.");
  findings.forEach(function(f,ix){L.push((ix+1)+". ("+f.severity+") "+f.recommendation+" [evidence: "+f.evidence.slice(0,3).join(", ")+(f.evidence.length>3?", +"+(f.evidence.length-3)+" more":"")+"]");});
+ L.push("");
+ scanDigestLines(D).forEach(function(l){L.push(l);});
  L.push("");
  L.push("## Collection provenance");
  var srcs=groupCount(D.records,function(r){return r.source;});
@@ -778,6 +791,9 @@ function systemStatus(D,state,id){
 function parseManageAction(D,findings,anomalies,q,raw){
  if(hasAny(q,[" undo "," undo that","reverse that","take that back"]))
   return{type:"undo"};
+ if(q.indexOf("scan feed")>-1||q.indexOf("scanner feed")>-1){
+  if(hasAny(q,["turn off","disable","pause","stop","switch off"]))return{type:"toggle-scan-feed",enabled:false,prevEnabled:!!(D.scanFeed&&D.scanFeed.on)};
+  if(hasAny(q,["turn on","enable","resume","start","switch on"]))return{type:"toggle-scan-feed",enabled:true,prevEnabled:!!(D.scanFeed&&D.scanFeed.on)};}
  var sys=findSystemInQuestion(q);
  if(sys&&hasAny(q,["turn off","disable","pause","stop collecting","switch off"]))
   return{type:"toggle-system",system:sys,enabled:false};
@@ -805,11 +821,11 @@ function parseManageAction(D,findings,anomalies,q,raw){
    return{type:"decide",findingId:findings[idx].id,choice:choice,index:idx,title:findings[idx].title};
   if(idx>=0)return{type:"invalid",reason:"There is no recommendation #"+(idx+1)+" waiting — "+findings.length+" are queued. Ask “what's waiting on me?” to see them numbered."};
   return{type:"invalid",reason:"Which one? Say “approve recommendation 1” (ask “what's waiting on me?” for the numbered list)."};}
- if(hasAny(q,["acknowledge","ack ","mark seen","seen it"])){
+ if(hasAny(q,["acknowledge"," ack ","mark seen","seen it"])){
   var pick=null;
   anomalies.forEach(function(a){
    var hay=(a.id+" "+a.label).toLowerCase();
-   ["map","wrong","override","oversell","compliance","unanswered"].forEach(function(k){
+   ["map","wrong","override","oversell","compliance","unanswered","scan","burst","shared","idle","cluster"].forEach(function(k){
     if(q.indexOf(k)>-1&&hay.indexOf(k)>-1)pick=a;});});
   if(!pick&&anomalies.length===1)pick=anomalies[0];
   if(pick)return{type:"ack-anomaly",anomalyId:pick.id,label:pick.label};
@@ -852,6 +868,14 @@ function applyManageAction(state,action){
   confirmation="Recorded: recommendation #"+(action.index+1)+" "+action.choice+" — “"+action.title+"”. "+
    "This records the decision only; nothing was executed in any other system, nothing was sent, no customer was contacted. Say “undo” to reverse.";
   journal="HUMAN decision recorded via Ask the Scribe: "+action.choice+" — "+action.findingId+". Nothing auto-executed.";}
+ else if(action.type==="toggle-scan-feed"){
+  var prevOn=action.prevEnabled!=null?!!action.prevEnabled:!!state.scanFeedOn;
+  state.scanFeedOn=!!action.enabled;
+  inverse={type:"toggle-scan-feed",enabled:prevOn};
+  confirmation=action.enabled?
+   "Scan feed ON — every scan now flows to the Scribe (simulated SAMPLE feed unless scanner-station events or an imported scan log are loaded). Ask \u201cwho picked order ORD-7042?\u201d, \u201cerrors at pack today\u201d, or \u201cwhich station is idle?\u201d Say \u201cundo\u201d to turn it back off.":
+   "Scan feed OFF — scan questions will get an honest \u201cI can't see scans\u201d until it is back on; no scan numbers will be quoted while it is off. Say \u201cundo\u201d to reverse.";
+  journal="HUMAN turned the scan feed "+(action.enabled?"ON":"OFF")+" via Ask the Scribe. Recorded only.";}
  else if(action.type==="clear-decision"){
   delete state.decisions[action.findingId];inverse=null;
   confirmation="Decision cleared — that recommendation is waiting on a human again.";
@@ -888,6 +912,13 @@ function answerQuestion(D,findings,anomalies,question,state){
     "All figures here are SAMPLE until real feeds are connected."],[]);}
  var win=parseTimeWindow(q),loc=findLocationInQuestion(D,q),person=findPersonInQuestion(D,q);
  var sys=findSystemInQuestion(q);
+ /* scan-feed questions: answered from scan events with citations, or an
+    honest blind refusal (no numbers) when the feed is off/absent */
+ if(isScanQuestion(q,raw)){
+  if(!scanFeedOn(D,state))return scanBlindRefusal(ans);
+  return answerScanQuestion(D,q,raw,ans);}
+ /* wave-5 deeper Q&A: multi-hop / trend / comparison / what-changed */
+ var w5=w5Answer(D,findings,anomalies,q,raw,ans,state);if(w5)return w5;
  /* errors: who / when / how many */
  if(hasAny(q,["error","errors","mistake","mistakes","wrong item","wrong size","missing item"])&&
     !hasAny(q,["threshold"])&&sys!=="price-map-monitor"){
@@ -1049,6 +1080,600 @@ function answerQuestion(D,findings,anomalies,question,state){
    "Try: “How many errors today, who made them, when?” · “What's happening in returns?” · “Which location is behind?”"],
   []);}
 
+/* ---------- Scan feed: every scan to the Scribe (Pope, Dec 11 2026) ----------
+   Warehouse focused around scanners: each physical touch creates a
+   login-bound scan event {event_id, timestamp, operator_id, station_id,
+   location, scan_type, sku, size, width, bin, expected, result, order_id}
+   and the Scribe reads the stream. Fair attribution (comparable Part 3):
+   cause defaults to "unknown" until a human reviews, rates always carry
+   their denominator n, no raw-count leaderboards, and when the feed is
+   off/absent the Scribe refuses honestly instead of inventing numbers. */
+var SCAN_FIELDS=["event_id","timestamp","operator_id","station_id","location","scan_type","sku","size","width","bin","expected","result","order_id","override_reason"];
+var SCAN_ALIASES={
+ event_id:["event_id","eventid","event id","id","scan_id","scan id"],
+ timestamp:["timestamp","time","ts","datetime","date_time","scanned_at","scan_time","date"],
+ operator_id:["operator_id","operatorid","operator id","operator","user","user_id","login","picker","packer","employee","staff"],
+ station_id:["station_id","stationid","station id","station","device","device_id","bench"],
+ location:["location","site","store","loc"],
+ scan_type:["scan_type","scantype","scan type","type","event_type","action","touch"],
+ sku:["sku","item","item_id","product","style_sku"],
+ size:["size","shoe_size"],
+ width:["width","shoe_width"],
+ bin:["bin","slot","location_bin","bin_id","shelf"],
+ expected:["expected","expected_sku","expected_item","manifest"],
+ result:["result","outcome","status","verdict","pass_fail"],
+ order_id:["order_id","orderid","order id","order","order_number","order_no"],
+ override_reason:["override_reason","override reason","reason","exception","exception_code","note"]};
+function scanZone(station){
+ var s=String(station||"").toLowerCase().replace(/_/g," ");
+ if(s.indexOf("pick")>-1)return "Pick";
+ if(s.indexOf("pack")>-1)return "Pack";
+ if(s.indexOf("receiv")>-1)return "Receiving";
+ if(s.indexOf("return")>-1||s.indexOf("grad")>-1)return "Returns";
+ if(s.indexOf("ship")>-1)return "Ship";
+ if(s.indexOf("count")>-1)return "Count";
+ if(s.indexOf("putaway")>-1||s.indexOf("slot")>-1)return "Putaway";
+ if(s.indexOf("transfer")>-1)return "Store transfer";
+ if(s.indexOf("fba")>-1)return "FBA prep";
+ return "Other";}
+function parseScanTime(ts){
+ if(ts==null||ts==="")return null;
+ if(typeof ts==="number"){var d=new Date(ts);if(!isNaN(d))return{min:d.getHours()*60+d.getMinutes()+d.getSeconds()/60,label:pad2(d.getHours())+":"+pad2(d.getMinutes())};}
+ var s=String(ts).trim();
+ var m=s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?/i);
+ if(!m)return null;
+ var h=+m[1];if(m[4]&&m[4].toLowerCase()==="pm"&&h<12)h+=12;if(m[4]&&m[4].toLowerCase()==="am"&&h===12)h=0;
+ return{min:h*60+(+m[2])+(m[3]?(+m[3])/60:0),label:pad2(h)+":"+pad2(+m[2])};}
+function pad2(n){return (n<10?"0":"")+n;}
+function normScanResult(r){
+ var s=String(r==null?"":r).toLowerCase().trim();
+ if(!s)return "unknown";
+ if(/override|bypass|forced|supervisor/.test(s))return "override";
+ if(/error|fail|mismatch|reject|wrong|short|missing|exception|denied|unknown|duplicate|out.of.sequence|hard.stop|blocked|refused/.test(s))return "error";
+ if(/^(ok|pass|passed|accept|accepted|match|matched|success|confirmed|good)$/.test(s))return "ok";
+ return s;}
+function normalizeScanEvent(raw,source,ix){
+ if(!raw||typeof raw!=="object")return null;
+ function pick(field){
+  if(raw[field]!=null&&raw[field]!=="")return raw[field];
+  var aliases=SCAN_ALIASES[field]||[];
+  for(var i=0;i<aliases.length;i++)if(raw[aliases[i]]!=null&&raw[aliases[i]]!=="")return raw[aliases[i]];
+  var keys=Object.keys(raw);
+  for(var j=0;j<keys.length;j++){
+   var lk=keys[j].toLowerCase().replace(/[\s-]+/g,"_");
+   if(lk===field||aliases.indexOf(keys[j].toLowerCase())>-1)return raw[keys[j]];}
+  return "";}
+ var t=parseScanTime(pick("timestamp"));
+ var station=String(pick("station_id")||"station not recorded");
+ var ev={
+  event_id:String(pick("event_id")||("scan-"+(source||"import")+"-"+(ix!=null?ix+1:"?"))),
+  timestamp:String(pick("timestamp")||""),tsMin:t?t.min:null,time:t?t.label:"time not recorded",
+  operator_id:String(pick("operator_id")||"operator not recorded"),
+  station_id:station,location:String(pick("location")||"location not recorded"),
+  scan_type:String(pick("scan_type")||"scan").toLowerCase(),
+  sku:String(pick("sku")||""),size:String(pick("size")||""),width:String(pick("width")||""),
+  bin:String(pick("bin")||""),expected:String(pick("expected")||""),
+  result:normScanResult(pick("result")),resultRaw:String(pick("result")||""),
+  order_id:String(pick("order_id")||""),
+  override_reason:String(pick("override_reason")||""),
+  cause:"unknown", /* defaults unknown until a human reviews — never auto-blame the last login */
+  zone:scanZone(station+" "+String(pick("scan_type")||"")),source:source||"scan import"};
+ return ev;}
+function sortScans(scans){return scans.slice().sort(function(a,b){
+ var d=(a.tsMin==null?1e9:a.tsMin)-(b.tsMin==null?1e9:b.tsMin);
+ return d||String(a.event_id).localeCompare(String(b.event_id));});}
+/* seeded RNG so the simulated feed is the same every load (testable) */
+function mulberry32(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
+ var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296;};}
+function simulatedScanFeed(seed){
+ var rnd=mulberry32(seed==null?222:seed),scans=[],n=0;
+ var skus=["HOK-CL9-M10","HOK-CL9-W8","BRO-GH16-M11","BRO-ADR23-W9","NB-1080-M10","HOK-BON8-W8","ALT-TOR7-M9","ASI-KAY30-M10","SAU-RID17-W7","ASI-NOV4-W8"];
+ var sizes={"M10":"10","W8":"8","M11":"11","W9":"9","M9":"9","W7":"7"};
+ function sizeOf(sku){var p=sku.split("-").pop();return sizes[p]||"";}
+ function widthOf(sku){return sku.indexOf("BON8")>-1?"2E":sku.indexOf("GH16")>-1?"4E":"D";}
+ var lanes=[
+  {station:"Pick A",type:"pick",ops:["op-priya-sample","op-jordan-sample"],perHour:26,err:0.02},
+  {station:"Pick B",type:"pick",ops:["op-maya-sample","op-devon-sample"],perHour:30,err:0.11},
+  {station:"Pack 1",type:"pack-verify",ops:["op-taylor-sample","op-casey-sample"],perHour:24,err:0.05},
+  {station:"Pack 2",type:"pack-verify",ops:["op-riley-sample"],perHour:16,err:0.03},
+  {station:"Receiving Dock",type:"receive",ops:["op-morgan-sample"],perHour:9,err:0.02},
+  {station:"Returns Bench",type:"grade",ops:["op-sam-sample","op-quinn-sample"],perHour:12,err:0.04},
+  {station:"Ship Dock",type:"ship",ops:["op-alex-sample"],perHour:18,err:0.01}];
+ var orderSeq=7000,openOrders=[],packedOrders=[];
+ function push(min,station,type,op,sku,order,result,reason){
+  n++;var hh=Math.floor(min/60),mm=Math.floor(min%60),ss=Math.floor((min%1)*60);
+  scans.push(normalizeScanEvent({
+   event_id:"SCAN-"+(10000+n),timestamp:pad2(hh)+":"+pad2(mm)+":"+pad2(ss),
+   operator_id:op,station_id:station,location:"LOC1",scan_type:type,sku:sku,
+   size:sizeOf(sku),width:widthOf(sku),bin:"B"+(1+Math.floor(rnd()*24))+"-"+(1+Math.floor(rnd()*40)),
+   expected:result==="error"?skus[(skus.indexOf(sku)+1+Math.floor(rnd()*(skus.length-1)))%skus.length]:sku,
+   result:result,order_id:order,override_reason:reason||""},"SAMPLE simulated scan feed",n));}
+ /* shift 06:00–16:30; Pack 2 goes idle 09:00–11:30 (planted idle flag) */
+ for(var min=360;min<990;min+=1){
+  lanes.forEach(function(lane){
+   if(lane.station==="Pack 2"&&min>=540&&min<690)return;
+   if(rnd()<lane.perHour/60){
+    var sku=skus[Math.floor(rnd()*skus.length)];
+    var order="";
+    if(lane.type==="pick"){order="ORD-"+(++orderSeq);openOrders.push({order:order,sku:sku});}
+    else if(lane.type==="pack-verify"&&openOrders.length){
+     var oo=openOrders.shift();order=oo.order;sku=oo.sku;packedOrders.push(oo);}
+    else if(lane.type==="ship"&&packedOrders.length){
+     var po=packedOrders.shift();order=po.order;sku=po.sku;}
+    else if(lane.type==="grade")order="RMA-"+(5000+Math.floor(rnd()*900));
+    else if(lane.type==="receive")order="";
+    var r=rnd(),result="ok",reason="";
+    if(r<lane.err)result="error";
+    else if(r<lane.err+0.012){result="override";
+     reason=rnd()<0.5?"lead approved — box label damaged (sample)":"";}
+    push(min+rnd()*0.9,lane.station,lane.type,lane.ops[Math.floor(rnd()*lane.ops.length)],sku,order,result,reason);}});}
+ /* planted burst: inhuman rate — 15 scans in ~45 seconds (shared device / batch scan?) */
+ for(var b=0;b<15;b++)push(845+b*0.05,"Pick A","pick","op-jordan-sample",skus[b%skus.length],"ORD-"+(++orderSeq),"ok","");
+ /* planted shared login: same operator at two stations at once, interleaved */
+ for(var s2=0;s2<6;s2++){
+  push(805+s2*0.8,"Pick B","pick","op-devon-sample",skus[s2%skus.length],"ORD-"+(++orderSeq),"ok","");
+  push(805.4+s2*0.8,"Pack 2","pack-verify","op-devon-sample",skus[s2%skus.length],"ORD-"+(7001+s2),"ok","");}
+ return sortScans(scans);}
+/* scanner-station sibling route: read its localStorage events if present.
+   Key names are matched by family so the parallel build's exact key does
+   not have to be guessed; absence is reported honestly, never filled in. */
+var SCANNER_KEY_HINTS=["grivet-scanner-station-scribe-feed-v1","grivet-scanner-station-events","grivet-scanner-station-log",
+ "grivet-scanner-station-state-v1","grivet-scan-events","grivet-scanner-events"];
+function readScannerStation(storage){
+ if(!storage)return{found:false,keys:[],events:[],error:"no storage available"};
+ var keys=[];try{for(var i=0;i<storage.length;i++)keys.push(storage.key(i));}catch(e){return{found:false,keys:[],events:[],error:String(e)};}
+ var hits=keys.filter(function(k){return k&&(SCANNER_KEY_HINTS.indexOf(k)>-1||
+  /scanner-station|scan[-_]events|scanner[-_]events/i.test(k));});
+ var events=[];
+ hits.forEach(function(k){var raw=null;try{raw=storage.getItem(k);}catch(e){}
+  var parsed=null;try{parsed=JSON.parse(raw);}catch(e){return;}
+  var arr=Array.isArray(parsed)?parsed:(parsed&&(parsed.events||parsed.scans||parsed.log||parsed.records));
+  if(Array.isArray(arr))arr.forEach(function(item,ix){
+   var ev=normalizeScanEvent(item,"scanner-station localStorage ("+k+")",events.length);
+   if(ev)events.push(ev);});});
+ return{found:hits.length>0,keys:hits,events:sortScans(events)};}
+/* CSV/JSON scan-log import with column mapping */
+function mapScanColumns(headers){
+ var mapping={};
+ SCAN_FIELDS.forEach(function(f){
+  var aliases=SCAN_ALIASES[f]||[];
+  var hit=(headers||[]).filter(function(h){
+   var lh=String(h).toLowerCase().trim();
+   return lh===f||lh.replace(/[\s-]+/g,"_")===f||aliases.indexOf(lh)>-1;})[0];
+  mapping[f]=hit||"";});
+ return mapping;}
+function importScanText(filename,text,mapping){
+ var source="scan file import: "+filename;
+ var isJSON=/\.json$/i.test(filename||"")||/^\s*[\[{]/.test(text||"");
+ if(isJSON){
+  var parsed;try{parsed=JSON.parse(text);}catch(e){return{ok:false,error:"JSON parse failed: "+e.message,events:[],skipped:0};}
+  var arr=Array.isArray(parsed)?parsed:(parsed.events||parsed.scans||parsed.records||parsed.log);
+  if(!Array.isArray(arr))return{ok:false,error:"JSON did not contain a scan-event list (expected an array, or {events:[...]}).",events:[],skipped:0};
+  var evs=[],skip=0;
+  arr.forEach(function(item,ix){var ev=normalizeScanEvent(item,source,ix);
+   if(ev&&(ev.sku||ev.order_id||ev.scan_type!=="scan"))evs.push(ev);else skip++;});
+  return{ok:true,events:sortScans(evs),skipped:skip,mapping:null};}
+ var csv=parseCSV(text||"");
+ if(!csv.headers.length||!csv.rows.length)
+  return{ok:false,error:"No scan rows found — expected a CSV with a header row of scan columns.",events:[],skipped:0};
+ var map=mapping||mapScanColumns(csv.headers);
+ var mappedFields=SCAN_FIELDS.filter(function(f){return map[f];});
+ if(mappedFields.length<3)
+  return{ok:false,error:"Could not map scan columns from headers ("+csv.headers.join(", ")+"). Map at least timestamp / operator / station / result and try again.",events:[],skipped:0,mapping:map,headers:csv.headers};
+ var out=[],skipped=0;
+ csv.rows.forEach(function(r,ix){
+  var raw={};SCAN_FIELDS.forEach(function(f){if(map[f])raw[f]=r[map[f]];});
+  var ev=normalizeScanEvent(raw,source,ix);
+  if(ev)out.push(ev);else skipped++;});
+ return{ok:true,events:sortScans(out),skipped:skipped,mapping:map,headers:csv.headers};}
+/* scan statistics + anomaly rules */
+function scanStats(scans){
+ var byType=groupCount(scans,function(e){return e.scan_type;});
+ var byZone=groupCount(scans,function(e){return e.zone;});
+ var errors=scans.filter(function(e){return e.result==="error";});
+ var overrides=scans.filter(function(e){return e.result==="override";});
+ var noReason=overrides.filter(function(e){return !e.override_reason;});
+ var times=scans.map(function(e){return e.tsMin;}).filter(function(t){return t!=null;});
+ return{total:scans.length,byType:byType,byZone:byZone,
+  errors:errors,overrides:overrides,overrideQueue:noReason,
+  errorRate:scans.length?errors.length/scans.length:0,
+  operators:Object.keys(groupCount(scans,function(e){return e.operator_id;})).length,
+  stations:Object.keys(groupCount(scans,function(e){return e.station_id;})).length,
+  from:times.length?Math.min.apply(null,times):null,
+  to:times.length?Math.max.apply(null,times):null};}
+function fmtMin(min){if(min==null)return "—";return pad2(Math.floor(min/60))+":"+pad2(Math.floor(min%60));}
+function rateWithN(errs,n){return errs+" of "+n+" ("+(n?pct(errs,n):0)+"%)";}
+function detectScanAnomalies(scans){
+ var out=[];if(!scans||!scans.length)return out;
+ var sorted=sortScans(scans),st=scanStats(sorted);
+ function flag(id,kind,severity,label,detail,evidence,count){
+  out.push({id:id,kind:kind,severity:severity,label:label,detail:detail,
+   evidence:evidence||[],count:count||(evidence||[]).length});}
+ /* 1 · scan bursts: inhuman rate (>12 scans in any 60s by one operator) */
+ var byOp={};sorted.forEach(function(e){(byOp[e.operator_id]=byOp[e.operator_id]||[]).push(e);});
+ Object.keys(byOp).forEach(function(op){
+  var list=byOp[op].filter(function(e){return e.tsMin!=null;}),best=null;
+  for(var i=0;i<list.length;i++){var j=i;
+   while(j<list.length&&list[j].tsMin-list[i].tsMin<=1)j++;
+   if(!best||j-i>best.n)best={n:j-i,from:list[i],to:list[j-1],slice:list.slice(i,j)};}
+  if(best&&best.n>12)
+   flag("scan-burst-"+op,"burst","warn",
+    "Scan burst: "+op+" logged "+best.n+" scans within 60 seconds at "+best.from.station_id+" ("+best.from.time+"–"+best.to.time+")",
+    "Faster than a person can physically pick and scan. Usual causes: batch-scanning after the fact, a shared device, or a stuck trigger — review the method before the person. Cause: unknown until reviewed.",
+    best.slice.slice(0,6).map(function(e){return e.event_id;}),best.n);});
+ /* 2 · shared login: same operator at two stations at once */
+ Object.keys(byOp).forEach(function(op){
+  var list=byOp[op].filter(function(e){return e.tsMin!=null;}),pairs=[];
+  for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length&&list[j].tsMin-list[i].tsMin<=2;j++)
+   if(list[j].station_id!==list[i].station_id)pairs.push([list[i],list[j]]);
+  if(pairs.length>=2){
+   var stations={};pairs.forEach(function(p){stations[p[0].station_id]=1;stations[p[1].station_id]=1;});
+   flag("scan-shared-login-"+op,"shared-login","warn",
+    "Shared login suspected: "+op+" scanned at "+Object.keys(stations).join(" and ")+" within 2 minutes, "+pairs.length+" overlapping pair(s)",
+    "One login cannot be in two places. Person attribution for these events is void until logins are individual — the events still count for station/process rates. Cause: unknown until reviewed.",
+    pairs.slice(0,3).reduce(function(a,p){return a.concat([p[0].event_id,p[1].event_id]);},[]),pairs.length);}});
+ /* 3 · station idle during shift (gap >=90 min while the floor is active) */
+ var byStation={};sorted.forEach(function(e){(byStation[e.station_id]=byStation[e.station_id]||[]).push(e);});
+ Object.keys(byStation).forEach(function(station){
+  var list=byStation[station].filter(function(e){return e.tsMin!=null;});
+  if(list.length<5||st.from==null)return;
+  var gaps=[];
+  for(var i=1;i<list.length;i++)gaps.push({from:list[i-1],to:list[i],mins:list[i].tsMin-list[i-1].tsMin});
+  gaps.push({from:list[list.length-1],to:null,mins:st.to-list[list.length-1].tsMin});
+  gaps.sort(function(a,b){return b.mins-a.mins;});
+  var g=gaps[0];
+  if(g&&g.mins>=90){
+   var others=sorted.filter(function(e){return e.station_id!==station&&e.tsMin!=null&&
+    e.tsMin>g.from.tsMin&&e.tsMin<g.from.tsMin+g.mins;}).length;
+   if(others>=20)
+    flag("scan-idle-"+station.replace(/[^A-Za-z0-9]+/g,"-"),"idle","watch",
+     "Station idle: "+station+" silent "+Math.round(g.mins)+" min from "+g.from.time+
+      (g.to?" to "+g.to.time:" to feed end ("+fmtMin(st.to)+")")+" while "+others+" scans happened elsewhere",
+     "Idle during an active shift: unstaffed station, broken device, or work routed elsewhere — check coverage before assuming. Cause: unknown until reviewed.",
+     [g.from.event_id].concat(g.to?[g.to.event_id]:[]),Math.round(g.mins));}});
+ /* 4 · error clusters by operator / station, always with denominators */
+ function clusters(keyFn,minN,kind){
+  var groups={};sorted.forEach(function(e){var k=keyFn(e);(groups[k]=groups[k]||[]).push(e);});
+  Object.keys(groups).forEach(function(k){
+   var list=groups[k],errs=list.filter(function(e){return e.result==="error";});
+   if(list.length>=minN&&errs.length>=5){
+    var rate=errs.length/list.length;
+    if(rate>=0.08&&rate>=2*st.errorRate)
+     flag("scan-error-cluster-"+kind+"-"+String(k).replace(/[^A-Za-z0-9]+/g,"-"),"error-cluster",
+      rate>=0.15?"critical":"warn",
+      "Error cluster at "+k+": "+rateWithN(errs.length,list.length)+" scans errored vs "+pct(st.errors.length,st.total)+"% feed-wide",
+      "Rate with its denominator, not a raw count. Concentration points at station/method/slotting first (substitution test: would peers err here too?) — cause stays unknown until a lead reviews. Small-n operators are never ranked.",
+      errs.slice(0,6).map(function(e){return e.event_id;}),errs.length);}});}
+ clusters(function(e){return e.station_id;},50,"station");
+ clusters(function(e){return e.operator_id;},30,"operator");
+ /* 5 · override-reason review queue */
+ if(st.overrides.length){
+  flag("scan-override-queue","override-queue",st.overrideQueue.length?"warn":"watch",
+   "Override review queue: "+st.overrides.length+" gate override(s), "+st.overrideQueue.length+" without a recorded reason",
+   "An override bypasses the scan gate that catches wrong size/width. Every override needs a reason and a lead's eyes; missing-reason overrides are reviewed first. Cause: unknown until reviewed.",
+   (st.overrideQueue.length?st.overrideQueue:st.overrides).slice(0,6).map(function(e){return e.event_id;}),
+   st.overrides.length);}
+ var sevRank={critical:3,warn:2,watch:1};
+ out.sort(function(a,b){return sevRank[b.severity]-sevRank[a.severity];});
+ return out;}
+function scanDigestLines(D){
+ var L=["## Scan feed — every scan to the Scribe"];
+ if(!D.scanFeed||!D.scanFeed.on||!D.scans||!D.scans.length){
+  L.push("- Scan feed is OFF / absent: no scan numbers in this digest, and none invented. Turn on the simulated feed, collect scanner-station events, or import a scan log to fill this section.");
+  return L;}
+ var st=scanStats(D.scans),flags=detectScanAnomalies(D.scans);
+ L.push("- Source: "+D.scanFeed.source+" · "+st.total+" scan events, "+fmtMin(st.from)+"–"+fmtMin(st.to)+
+  ", "+st.operators+" operator login(s), "+st.stations+" station(s). Cause on every error event: unknown until reviewed.");
+ L.push("- Volume by zone: "+countsText(sortedCounts(D.scans,function(e){return e.zone;}))+
+  " · by type: "+countsText(sortedCounts(D.scans,function(e){return e.scan_type;}))+".");
+ var packScans=D.scans.filter(function(e){return e.zone==="Pack";});
+ var packErr=packScans.filter(function(e){return e.result==="error";});
+ L.push("- Gate catches: "+st.errors.length+" error scan(s) caught at a gate ("+rateWithN(st.errors.length,st.total)+
+  " of all scans); at pack specifically "+rateWithN(packErr.length,packScans.length)+". A catch at the gate is a wrong size/width that did not ship.");
+ /* dollars protected: labeled sample assumption from the research model,
+    never presented as Grivet's own figures */
+ var perCatch=30-3.68;
+ L.push("- Dollars protected (SAMPLE ASSUMPTION, not Grivet figures): "+st.errors.length+" catch(es) × $"+
+  perCatch.toFixed(2)+" = $"+(st.errors.length*perCatch).toFixed(2)+
+  " — assumption: ~$30 cost for a customer-found mispick vs ~$3.68 caught at pack (published bottom-up model in the error-accountability research). Replace with Grivet's own freight + labor before quoting.");
+ L.push("- Overrides: "+st.overrides.length+" gate override(s), "+st.overrideQueue.length+" in the review queue without a reason.");
+ L.push("- Top scan flags ("+flags.length+"):");
+ if(!flags.length)L.push("  - None: no bursts, shared logins, idle stations, error clusters, or overrides over rule thresholds.");
+ flags.slice(0,5).forEach(function(f){
+  L.push("  - ["+f.severity.toUpperCase()+"] "+f.label+" · evidence: "+f.evidence.join(", "));});
+ return L;}
+/* scan Q&A — routed from answerQuestion; blind honesty when feed is off */
+function scanFeedOn(D,state){
+ if(state&&state.scanFeedOn!=null)return !!state.scanFeedOn&&!!(D.scans&&D.scans.length);
+ return !!(D.scanFeed&&D.scanFeed.on&&D.scans&&D.scans.length);}
+function isScanQuestion(q,raw){
+ if(hasAny(q,["scan","scans","scanner","scanned","gate catch","gate catches","shared login","burst","idle","per hour by zone","scans per hour"]))return true;
+ if(/who (picked|packed|shipped|handled)/.test(q)&&/order/.test(q))return true;
+ if(hasAny(q,["last scan","latest scan","errors at pack","pack errors","error at pack"]))return true;
+ if(hasAny(q,["worst picker","worst operator","leaderboard","who should i fire","who to fire","discipline"]))return true;
+ return false;}
+function answerScanQuestion(D,q,raw,ans){
+ var scans=sortScans(D.scans||[]),st=scanStats(scans);
+ var src=(D.scanFeed&&D.scanFeed.source)||"scan feed";
+ function head(){return "Scan feed ("+src+"): "+st.total+" events, "+fmtMin(st.from)+"–"+fmtMin(st.to)+".";}
+ /* refusal: raw leaderboards / discipline — fair attribution rule */
+ if(hasAny(q,["worst picker","worst operator","leaderboard","who should i fire","who to fire","discipline","best picker"])){
+  return ans("scan-refusal","I won't rank people that way",
+   [head(),
+    "I don't produce raw-count leaderboards or discipline picks: they punish whoever worked the most hours on the hardest station and teach the floor to hide errors. Cause on every error event here is unknown until a lead reviews it.",
+    "What I will show: error rates with denominators and station context — ask “errors at pack today” or “scan anomaly flags” and I'll show rates with their n, flagging small samples as not enough data instead of ranking them."],[]);}
+ /* who picked / packed order X */
+ var orderMatch=raw.match(/ORD[-\s]?(\d{3,})/i)||q.match(/order\s*(?:number\s*)?#?\s*(\d{3,})/);
+ if(orderMatch||(hasAny(q,["who picked","who packed"])&&q.indexOf("order")>-1)){
+  if(!orderMatch)return ans("scan-order","Which order?",
+   [head(),"Give me the order ID (for example ORD-7042) and I'll trace every scan on it — who picked it, who verified it at pack, when, at which station."],[]);
+  var oid="ORD-"+orderMatch[1];
+  var mine=scans.filter(function(e){return e.order_id.toUpperCase()===oid;});
+  if(!mine.length)return ans("scan-order","Order "+oid+" — no scans found",
+   [head(),"No scan events for "+oid+" in the feed I can see. I won't guess who touched it — without a login-bound scan event, attribution is not possible. If it was picked before the feed started or without scanning, that gap is the finding."],[]);
+  var lines=[head(),"Order "+oid+": "+mine.length+" scan event(s) traced."];
+  mine.forEach(function(e){lines.push(e.time+" · "+e.scan_type+" · "+e.operator_id+" at "+e.station_id+
+   " · "+(e.sku||"no SKU")+(e.size?" size "+e.size:"")+(e.width?" width "+e.width:"")+
+   " · result "+e.result+(e.result==="error"&&e.expected?" (expected "+e.expected+")":"")+
+   (e.result==="override"?" (reason: "+(e.override_reason||"none recorded — in review queue")+")":"")+" · "+e.event_id);});
+  var pick=mine.filter(function(e){return e.scan_type==="pick";})[0];
+  var pack=mine.filter(function(e){return e.zone==="Pack";})[0];
+  lines.push("Picked by: "+(pick?pick.operator_id+" at "+pick.station_id+", "+pick.time:"no pick scan recorded")+
+   " · Pack-verified by: "+(pack?pack.operator_id+" at "+pack.station_id+", "+pack.time:"no pack scan recorded")+
+   ". Attribution is to the login on the scan; if a login was shared, person attribution is void (see shared-login flags).");
+  return ans("scan-order","Who touched order "+oid,lines,mine.slice(0,8).map(function(e){return e.event_id;}));}
+ /* errors at pack */
+ if(hasAny(q,["errors at pack","pack errors","error at pack"])||(q.indexOf("pack")>-1&&hasAny(q,["error","errors","catch","catches"]))){
+  var packAll=scans.filter(function(e){return e.zone==="Pack";});
+  var packErr=packAll.filter(function(e){return e.result==="error";});
+  var lines2=[head(),"Errors caught at pack today: "+rateWithN(packErr.length,packAll.length)+
+   " pack scans errored — each one is a wrong item/size/width caught at the gate instead of shipped."];
+  if(packErr.length){
+   lines2.push("By station (rate with n): "+sortedCounts(packAll,function(e){return e.station_id;}).map(function(r){
+    var errs=packErr.filter(function(e){return e.station_id===r.key;}).length;
+    return r.key+" "+rateWithN(errs,r.count);}).join(", ")+".");
+   lines2.push("By operator login (rate with n; under 20 scans = not enough data to judge): "+
+    sortedCounts(packAll,function(e){return e.operator_id;}).map(function(r){
+     var errs=packErr.filter(function(e){return e.operator_id===r.key;}).length;
+     return r.key+" "+rateWithN(errs,r.count)+(r.count<20?" (not enough data)":"");}).join(", ")+".");
+   lines2.push("Latest catches: "+packErr.slice(-4).map(function(e){
+    return e.time+" "+e.sku+" expected "+(e.expected||"?")+" at "+e.station_id+" ("+e.operator_id+", "+e.order_id+")";}).join("; ")+".");
+   lines2.push("Cause on each: unknown until reviewed — a pack catch usually means the error was made upstream (pick/putaway), so the packer who caught it is the save, not the suspect.");}
+  return ans("scan-pack-errors","Errors at pack today",lines2,packErr.slice(-8).map(function(e){return e.event_id;}));}
+ /* last scan of a SKU */
+ if(hasAny(q,["last scan","latest scan","last scanned"])){
+  var skuMatch=raw.toUpperCase().match(/[A-Z]{2,4}-[A-Z0-9]{2,}-[A-Z0-9]+/);
+  if(!skuMatch)return ans("scan-sku","Which SKU?",
+   [head(),"Name the SKU (for example HOK-CL9-M10) and I'll give you its last scan — when, where, by which login, on which order."],[]);
+  var sku=skuMatch[0],mine2=scans.filter(function(e){return e.sku.toUpperCase()===sku;});
+  if(!mine2.length)return ans("scan-sku","No scans of "+sku,
+   [head(),"No scan events for "+sku+" in the feed I can see — that's the honest answer, not a guess at where it sits."],[]);
+  var last=mine2[mine2.length-1];
+  return ans("scan-sku","Last scan of "+sku,
+   [head(),mine2.length+" scan(s) of "+sku+" in the feed. Last: "+last.time+" · "+last.scan_type+
+    " · "+last.operator_id+" at "+last.station_id+" ("+last.location+") · bin "+(last.bin||"not recorded")+
+    " · order "+(last.order_id||"none")+" · result "+last.result+" · "+last.event_id+"."],
+   [last.event_id].concat(mine2.slice(-4,-1).map(function(e){return e.event_id;})));}
+ /* idle station */
+ if(hasAny(q,["idle","quiet station","station down","not scanning"])){
+  var byStation={};scans.forEach(function(e){(byStation[e.station_id]=byStation[e.station_id]||[]).push(e);});
+  var rows=Object.keys(byStation).map(function(s){
+   var list=byStation[s].filter(function(e){return e.tsMin!=null;});
+   var lastEv=list[list.length-1];
+   var maxGap=0,gapFrom=null,gapTo=null;
+   for(var i=1;i<list.length;i++){var g=list[i].tsMin-list[i-1].tsMin;
+    if(g>maxGap){maxGap=g;gapFrom=list[i-1];gapTo=list[i];}}
+   return{station:s,n:list.length,last:lastEv,
+    idleNow:st.to!=null&&lastEv?st.to-lastEv.tsMin:0,maxGap:maxGap,gapFrom:gapFrom,gapTo:gapTo};})
+   .sort(function(a,b){return b.idleNow-a.idleNow;});
+  var lines3=[head(),"Station activity as of feed end ("+fmtMin(st.to)+") — longest-silent first:"];
+  rows.forEach(function(r){lines3.push(r.station+": "+r.n+" scans, last at "+(r.last?r.last.time:"—")+
+   " ("+Math.round(r.idleNow)+" min before feed end)"+
+   (r.maxGap>=60?", longest mid-shift gap "+Math.round(r.maxGap)+" min ("+r.gapFrom.time+"–"+r.gapTo.time+")":"")+".");});
+  var idleFlags=detectScanAnomalies(scans).filter(function(f){return f.kind==="idle";});
+  lines3.push(idleFlags.length?("Idle flag(s): "+idleFlags.map(function(f){return f.label;}).join(" | "))
+   :"No station was idle 90+ minutes during the active shift by the flag rule.");
+  return ans("scan-idle","Which station is idle",lines3,
+   rows.slice(0,4).map(function(r){return r.last?r.last.event_id:null;}).filter(Boolean));}
+ /* scans per hour by zone */
+ if(hasAny(q,["per hour","by zone","hourly","throughput"])){
+  var hours={};scans.forEach(function(e){if(e.tsMin==null)return;
+   var h=Math.floor(e.tsMin/60);hours[h]=hours[h]||{};hours[h][e.zone]=(hours[h][e.zone]||0)+1;});
+  var zones=Object.keys(st.byZone).sort();
+  var lines4=[head(),"Scans per hour by zone (zone from station):"];
+  Object.keys(hours).sort(function(a,b){return a-b;}).forEach(function(h){
+   var tot=0;zones.forEach(function(z){tot+=hours[h][z]||0;});
+   lines4.push(pad2(+h)+":00 — "+tot+" total · "+zones.filter(function(z){return hours[h][z];})
+    .map(function(z){return z+" "+hours[h][z];}).join(", ")+".");});
+  lines4.push("Zone totals: "+countsText(sortedCounts(scans,function(e){return e.zone;}))+
+   ". Volume is not a rate — pair it with error rates (with n) before judging a zone or a person.");
+  return ans("scan-hourly","Scans per hour by zone",lines4,scans.slice(0,4).map(function(e){return e.event_id;}));}
+ /* override queue / flags / generic scan summary */
+ if(hasAny(q,["override"])&&hasAny(q,["scan","gate","queue","review"])){
+  var lines5=[head(),"Gate overrides: "+st.overrides.length+" total, "+st.overrideQueue.length+
+   " in the review queue without a recorded reason (reviewed first)."];
+  st.overrides.slice(-6).forEach(function(e){lines5.push(e.time+" · "+e.operator_id+" at "+e.station_id+
+   " · "+e.sku+" · "+e.order_id+" · reason: "+(e.override_reason||"NONE RECORDED")+" · "+e.event_id);});
+  return ans("scan-overrides","Override review queue",lines5,
+   (st.overrideQueue.length?st.overrideQueue:st.overrides).slice(0,8).map(function(e){return e.event_id;}));}
+ var flags=detectScanAnomalies(scans);
+ var lines6=[head(),
+  "Volume by zone: "+countsText(sortedCounts(scans,function(e){return e.zone;}))+
+  " · by type: "+countsText(sortedCounts(scans,function(e){return e.scan_type;}))+".",
+  "Gate catches: "+rateWithN(st.errors.length,st.total)+" scans errored at a gate. Overrides: "+
+  st.overrides.length+" ("+st.overrideQueue.length+" without a reason, in the review queue).",
+  flags.length?("Scan flags ("+flags.length+"): "+flags.map(function(f){return "["+f.severity+"] "+f.label;}).join(" | "))
+   :"No scan flags over rule thresholds (bursts, shared logins, idle stations, error clusters, overrides).",
+  "Ask me: “who picked order ORD-7042?”, “errors at pack today”, “last scan of HOK-CL9-M10”, “which station is idle?”, “scans per hour by zone”."];
+ return ans("scan-summary","Scan feed summary",lines6,
+  flags.length?flags[0].evidence.slice(0,4):scans.slice(0,4).map(function(e){return e.event_id;}));}
+function scanBlindRefusal(ans){
+ /* no scan numbers leak here — the feed is off/absent, so there is
+    nothing truthful to count */
+ return ans("scan-blind","Scan feed is off — I can't see scans",
+  ["I can't answer that from scans right now: the scan feed is off or absent, so no scan events are reaching me, and I won't invent who scanned what, where, or when.",
+   "Turn on the simulated scan feed in the Scan feed panel above, collect scanner-station events from this browser, or import a scan log (CSV/JSON) — then ask again and every answer will cite the scan events behind it.",
+   "Until scans flow, who/when answers come only from the collected system records — ask “how many errors today, who made them, when?” for that view."],[]);}
+
+
+/* ---------- Wave 5: deeper Q&A — multi-hop, trend, comparison, what-changed ----------
+   All figures SAMPLE. Trend/what-changed read a labeled SAMPLE history of prior
+   days (deterministic, derived from today's collected counts + baselines) until
+   real daily snapshots exist — the label travels with every answer. Scan
+   questions never route here (scan routing runs first), so blind mode still
+   refuses with zero digits. Every answer cites record IDs. */
+function w5SampleHistory(D){
+ /* 14 SAMPLE days ending today. Prior days are simulated around the
+    baselines so trend math is real; today is the collected day itself. */
+ var today={errors:D.pickErrors.length,
+  wrongItem:D.pickErrors.filter(function(e){return e.type==="wrong item";}).length,
+  overrides:D.returns.filter(function(r){return r.override;}).length,
+  returns:D.returns.length,map:D.mapViolations.length,
+  unanswered:D.questions.filter(function(x){return !x.answered;}).length,
+  oversellUnits:D.inventory.reduce(function(a,v){return a+(v.oversell||0);},0)};
+ var base={errors:Math.max(6,Math.round(today.errors*0.62)),wrongItem:Math.max(1,Math.round(today.wrongItem*0.45)),
+  overrides:Math.max(1,Math.round(today.overrides*0.55)),returns:Math.max(8,Math.round(today.returns*0.85)),
+  map:Math.max(1,D.baseline?D.baseline.mapViolations:4),unanswered:Math.max(2,Math.round(today.unanswered*0.6)),
+  oversellUnits:Math.max(1,D.baseline?D.baseline.oversellUnits:9)};
+ var days=[];
+ for(var i=13;i>=1;i--){
+  var wave=1+0.18*Math.sin(i*1.7)+((i%5===0)?0.22:0)-i*0.012; /* gentle rise toward today */
+  var d={daysAgo:i,isSample:true};
+  Object.keys(base).forEach(function(k){d[k]=Math.max(0,Math.round(base[k]*wave));});
+  days.push(d);
+ }
+ days.push(Object.assign({daysAgo:0,isSample:true,today:true},today));
+ return days;
+}
+function w5Trend(D){
+ var h=w5SampleHistory(D);
+ var thisWeek=h.slice(-7),lastWeek=h.slice(-14,-7);
+ function sum(rows,k){return rows.reduce(function(a,r){return a+r[k];},0);}
+ var metrics=[["errors","Pick errors"],["wrongItem","Wrong-item errors"],["overrides","Grading overrides"],
+  ["returns","Returns graded"],["map","MAP violations"],["unanswered","Unanswered staff questions"],
+  ["oversellUnits","Oversell units"]];
+ return {history:h,rows:metrics.map(function(m){
+   var tw=sum(thisWeek,m[0]),lw=sum(lastWeek,m[0]);
+   return {key:m[0],label:m[1],thisWeek:tw,lastWeek:lw,delta:tw-lw,
+     deltaPct:lw?Math.round(1000*(tw-lw)/lw)/10:null,
+     today:h[h.length-1][m[0]],yesterday:h[h.length-2][m[0]],
+     spark:h.map(function(d){return d[m[0]];})};
+ })};
+}
+function w5Spark(vals){
+ var blocks="▁▂▃▄▅▆▇█",max=Math.max.apply(null,vals.concat([1]));
+ return vals.map(function(v){return blocks[Math.min(7,Math.floor(v/max*8))];}).join("");
+}
+function w5HourPattern(events){
+ var byHour={};
+ events.forEach(function(e){var h=String(e.time||"").slice(0,2);if(h)byHour[h]=(byHour[h]||0)+1;});
+ return Object.keys(byHour).sort().map(function(h){return{h:h,n:byHour[h]};})
+  .sort(function(a,b){return b.n-a.n;});
+}
+function w5Answer(D,findings,anomalies,q,raw,ans,state){
+ var person=findPersonInQuestion(D,q);
+ /* --- what changed (digest) --- */
+ if(hasAny(q,["what changed","whats changed","what's changed","since yesterday","what is new","whats new","what's new","change since"])){
+  var tr=w5Trend(D);
+  var lines=["What changed — SAMPLE day "+D.date+" vs yesterday (prior days are SAMPLE history, simulated until real daily snapshots exist):"];
+  tr.rows.forEach(function(r){
+   var d=r.today-r.yesterday;
+   lines.push("· "+r.label+": "+r.yesterday+" → "+r.today+" ("+(d>0?"+":"")+d+") · 14-day shape "+w5Spark(r.spark));
+  });
+  lines.push(anomalies.length+" anomaly flag(s) open"+(anomalies.length?": "+anomalies.map(function(a){return a.label;}).join("; "):"")+".");
+  lines.push(findings.length+" cross-reference finding(s) waiting on a human"+(findings.length?". Top: "+findings[0].title:"")+".");
+  var behind=(D.locations||[]).slice().sort(function(a,b){return b.behindBy-a.behindBy;})[0];
+  if(behind)lines.push("Most behind: "+behind.name+" (behind by "+behind.behindBy+", "+behind.openTasks+" open).");
+  lines.push("Ask “this week vs last week” for the trend, or “trace the errors” for the multi-hop chain.");
+  var cites=[];anomalies.slice(0,2).forEach(function(a){cites=cites.concat(a.evidence.slice(0,2));});
+  findings.slice(0,2).forEach(function(f){cites=cites.concat(f.evidence.slice(0,2));});
+  return ans("what-changed","What changed since yesterday (SAMPLE)",lines,cites.slice(0,8));
+ }
+ /* --- trend: this week vs last --- */
+ if(hasAny(q,["this week","last week","trend","getting worse","getting better","over time","week over week","compared to last"])){
+  var t2=w5Trend(D);
+  var lines2=["Trend — this week vs last week (SAMPLE: today is the collected day; prior days are labeled SAMPLE history, not Grivet records):"];
+  t2.rows.forEach(function(r){
+   lines2.push("· "+r.label+": last week "+r.lastWeek+" → this week "+r.thisWeek+
+    " ("+(r.delta>0?"+":"")+r.delta+(r.deltaPct==null?"":", "+(r.deltaPct>0?"+":"")+r.deltaPct+"%")+") "+w5Spark(r.spark));
+  });
+  var worst=t2.rows.filter(function(r){return r.key!=="returns";})
+   .sort(function(a,b){return (b.deltaPct||0)-(a.deltaPct||0);})[0];
+  if(worst)lines2.push("Steepest rise: "+worst.label+" ("+(worst.deltaPct>0?"+":"")+worst.deltaPct+"%). Returns volume is context, not a defect — it is excluded from that call.");
+  lines2.push("Honest limit: one collected SAMPLE day plus simulated history proves the math, not the direction of the real warehouse. Real daily snapshots replace the SAMPLE history.");
+  return ans("trend","This week vs last week (SAMPLE history)",lines2,
+   idsOf(D.pickErrors.slice(0,3),3).concat(idsOf(D.mapViolations.slice(0,2),2)));
+ }
+ /* --- comparison: channel vs channel --- */
+ var channelNames=["amazon","shopify","ebay","walmart"];
+ var namedChannels=channelNames.filter(function(c){return q.indexOf(c)>-1;});
+ if(hasAny(q,["compare","versus"," vs ","channel"])&&namedChannels.length>=1&&
+    !hasAny(q,["location","store"])){
+  var chans=namedChannels.length>=2?namedChannels:channelNames;
+  var lines3=["Channel comparison (SAMPLE day "+D.date+") — errors, MAP, and oversell allocation side by side:"];
+  var cites3=[];
+  chans.forEach(function(c){
+   var label=c==="ebay"?"eBay":c.charAt(0).toUpperCase()+c.slice(1);
+   var errs=D.pickErrors.filter(function(e){return String(e.channel||"").toLowerCase()===c;});
+   var mv=D.mapViolations.filter(function(m){return String(m.channel||"").toLowerCase()===c;});
+   var alloc=0;D.inventory.forEach(function(v){alloc+=(v.allocations||{})[label]||0;});
+   lines3.push("· "+label+": "+errs.length+" pick error(s) ("+countsText(sortedCounts(errs,function(e){return e.type;}))+
+    "), "+mv.length+" MAP violation(s), "+alloc+" allocated unit(s) on tracked SKUs.");
+   cites3=cites3.concat(idsOf(errs.slice(0,2),2)).concat(idsOf(mv.slice(0,1),1));
+  });
+  lines3.push("Read: error counts follow channel volume in this SAMPLE day — without orders-shipped per channel these are counts, not rates. MAP concentration is the actionable signal.");
+  return ans("compare-channels","Channel vs channel (SAMPLE)",lines3,cites3.slice(0,8));
+ }
+ /* --- comparison: store vs store / location vs location --- */
+ if(hasAny(q,["compare","versus"," vs ","store vs","location vs","side by side"])&&
+    hasAny(q,["location","store","warehouse"])){
+  var probs=problemEventsByLocation(D);
+  var rows=(D.locations||[]).map(function(l){
+   var p=probs.filter(function(e){return e.location===l.id;}).length;
+   return {loc:l,problems:p,perStaff:l.staffOnShift?Math.round(100*p/l.staffOnShift)/100:null};
+  }).sort(function(a,b){return b.loc.behindBy-a.loc.behindBy;});
+  var lines4=["Location comparison (SAMPLE) — backlog, problem events, and staffing together, because any one alone misleads:"];
+  rows.forEach(function(r){
+   lines4.push("· "+r.loc.name+": behind by "+r.loc.behindBy+", "+r.loc.openTasks+" open, "+
+    r.problems+" problem event(s), "+r.loc.staffOnShift+" on shift ("+r.perStaff+" problem events per person on shift).");
+  });
+  if(rows.length>1)lines4.push("Most behind: "+rows[0].loc.name+"; least: "+rows[rows.length-1].loc.name+
+   ". The warehouse carries volume the stores do not — compare per-person load before comparing counts.");
+  return ans("compare-locations","Store vs store (SAMPLE)",lines4,
+   rows.slice(0,4).map(function(r){return "kpi-dashboard:"+r.loc.id;}));
+ }
+ /* --- multi-hop: trace error -> person -> station -> shift pattern --- */
+ if(hasAny(q,["trace","root cause","connect the dots","why are errors","why is pick","whats behind","what's behind","chain","multi-hop","deep dive"])||
+    (person&&hasAny(q,["trace","chain","pattern","shift"]))){
+  var errs2=person?D.pickErrors.filter(function(e){return e.person===person;}):D.pickErrors;
+  var byStation=sortedCounts(errs2,function(e){return e.station||"station not recorded";});
+  var topStation=byStation.length?byStation[0].key:null;
+  var atStation=D.pickErrors.filter(function(e){return e.station===topStation;});
+  var people=sortedCounts(atStation,function(e){return e.person||"person not recorded";});
+  var unsigned=D.trainees.filter(function(t){return !t.signedOff&&t.station===topStation;});
+  var hours=w5HourPattern(atStation);
+  var chans2=sortedCounts(atStation,function(e){return e.channel||"channel not recorded";});
+  var lines5=["Multi-hop trace (SAMPLE day "+D.date+") — error → person → station → shift pattern, each hop cited:"];
+  lines5.push("Hop 1 · Errors: "+errs2.length+" pick error(s)"+(person?" for "+person:"")+
+   " ("+countsText(sortedCounts(errs2,function(e){return e.type;}))+").");
+  lines5.push("Hop 2 · Station: concentrated at "+topStation+" ("+(byStation.length?byStation[0].count:0)+
+   " of "+errs2.length+"). All-station split: "+countsText(byStation)+".");
+  lines5.push("Hop 3 · People at "+topStation+" (sample names, counts with n): "+countsText(people)+
+   ". Cause defaults to unknown until a lead reviews — this is where to look, not who to blame.");
+  lines5.push("Hop 4 · Training: "+(unsigned.length?unsigned.map(function(t){return t.name+" ("+t.module+") not yet signed off at "+topStation;}).join("; ")
+   :"no unsigned trainees recorded at "+topStation)+".");
+  lines5.push("Hop 5 · Shift pattern: busiest error hour "+(hours.length?hours[0].h+":00 ("+hours[0].n+" errors)":"not recorded")+
+   "; hour split "+hours.map(function(x){return x.h+":00×"+x.n;}).join(", ")+". Channels hit: "+countsText(chans2)+".");
+  var relF=findings.filter(function(f){return topStation&&f.title.indexOf(topStation)>-1;});
+  if(relF.length)lines5.push("Cross-reference: "+relF.map(function(f){return f.title;}).join(" | "));
+  lines5.push("Next human step: a lead reviews "+topStation+" staffing/sign-off for the busy hour — the Scribe recommends, a human decides.");
+  return ans("multi-hop","Trace: error → person → station → shift (SAMPLE)",lines5,
+   idsOf(atStation.slice(0,6),6).concat(idsOf(unsigned,2)));
+ }
+ return null;
+}
+
 /*PURE-END*/
 </script>
 <script>
@@ -1116,7 +1741,7 @@ function renderSeshatIngest(){
  $("seshatIngest").innerHTML=SYSTEMS.map(function(s){
   return "<tr><td>"+s.n+" · "+esc(s.name)+"</td><td>"+esc(s.exportNeeded)+"</td><td>"+esc(s.cadence)+"</td></tr>";}).join("");
 }
-function renderAll(){renderCollect();renderFindings();renderJournal();if(typeof renderMaster==="function")renderMaster();}
+function renderAll(){renderCollect();renderFindings();renderJournal();if(typeof renderMaster==="function")renderMaster();if(typeof renderScanFeed==="function")renderScanFeed();}
 function download(name,text){
  var a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;
@@ -1131,7 +1756,7 @@ Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){
  });});
 $("recFilter").addEventListener("change",renderRecords);
 $("btnSample").addEventListener("click",function(){
- D=sampleFeed();log("SCRIBE","Loaded SAMPLE warehouse day: collected "+D.records.length+" records across 22 systems (simulated feed, labeled SAMPLE).");
+ D=sampleFeed();manage.scanFeedOn=false;log("SCRIBE","Loaded SAMPLE warehouse day: collected "+D.records.length+" records across 22 systems (simulated feed, labeled SAMPLE).");
  $("collectMsg").textContent="SAMPLE day loaded: "+D.records.length+" records, 22/22 systems reporting (simulated).";
  analyze("sample feed");});
 $("btnScan").addEventListener("click",function(){
@@ -1162,7 +1787,7 @@ $("btnDlMd").addEventListener("click",function(){download("grivet-daily-digest-"
 $("btnDlTxt").addEventListener("click",function(){download("grivet-daily-digest-"+D.date+"-SAMPLE.txt",generateDigest(D,findings,anomalies));});
 $("btnClearJournal").addEventListener("click",function(){journal=[];decisions={};if(typeof manage!=="undefined"){manage.decisions=decisions;manage.acked={};}persist();renderAll();});
 $("resetBtn").addEventListener("click",function(){
- D=sampleFeed();if(typeof manage!=="undefined"){manage=defaultManageState();manage.decisions=decisions;}log("SCRIBE","Reset to SAMPLE warehouse day ("+D.records.length+" records); manage state (pauses/thresholds/acks) cleared.");
+ D=sampleFeed();if(typeof manage!=="undefined"){manage=defaultManageState();manage.decisions=decisions;manage.scanFeedOn=false;}log("SCRIBE","Reset to SAMPLE warehouse day ("+D.records.length+" records); manage state (pauses/thresholds/acks) cleared.");
  $("collectMsg").textContent="Reset to SAMPLE day.";analyze("reset");});
 /* ---------- Ask the Scribe: master-agent front door (UI) ---------- */
 var manage=defaultManageState();
@@ -1178,7 +1803,11 @@ var ASK_CHIPS=["How many errors today, who made them, when?","What's happening i
  "Any MAP violations?","What staff questions are unanswered?",
  "Who overrode grading, and when?","Where is the oversell risk?",
  "Who isn't signed off yet?","What's waiting on me?",
- "What anomaly flags are open?","Give me the whole-board summary"];
+ "What anomaly flags are open?","Give me the whole-board summary",
+ "Who picked order ORD-7042?","Errors at pack today?",
+ "Last scan of HOK-CL9-M10?","Which station is idle?","Scans per hour by zone?","Trace the errors — root cause chain",
+ "This week vs last week — trend?","What changed since yesterday?",
+ "Compare Amazon vs Shopify","Compare store vs store locations"];
 function chatMsg(who,text,citations){
  var div=document.createElement("div");div.className="chatmsg "+who;
  var body=document.createElement("div");body.className="chatbody";
@@ -1208,6 +1837,7 @@ function askQuestion(q){
   var r=applyManageAction(manage,a.action);
   if(r.ok){
    decisions=manage.decisions;
+   if(manage.scanFeedOn!=null)syncScanFeed();
    if(r.journal)log("HUMAN",r.journal);
    findings=crossReference(D);anomalies=detectAnomalies(D,manage.thresholds);
    persist();renderAll();}
@@ -1257,7 +1887,121 @@ chatMsg("scribe","I'm the Scribe — all 22 warehouse systems live inside me, an
  "Ask me what's going on over here or over there, how many errors today and who made them and when, which location is behind — "+
  "or manage through me: pause a system, set a threshold, approve a recommendation. "+
  "Today I'm rules + retrieval over a SAMPLE warehouse day ("+D.records.length+" records, sample people labeled) — "+
- "not trained on Grivet data; that step waits until after hiring. Every answer cites its records.");
+ "not trained on Grivet data; that step waits until after hiring. Every answer cites its records. "+ "The scan feed starts OFF: turn it on above (or say \u201cturn on the scan feed\u201d) and every scan flows to me — then ask who picked an order, errors at pack, or which station is idle.");
+
+/* ---------- Scan feed UI: simulated / scanner-station / import ---------- */
+var pendingScanImport=null;
+function setScanFeed(events,source,on){
+ D.scans=events||[];D.scanFeed={on:!!on,source:source||"off"};
+ manage.scanFeedOn=!!on;
+ findings=crossReference(D);anomalies=detectAnomalies(D,manage.thresholds);
+ persist();renderAll();}
+function syncScanFeed(){
+ if(manage.scanFeedOn){
+  if(!D.scans||!D.scans.length)
+   setScanFeed(simulatedScanFeed(222),"SAMPLE simulated scan feed (seeded)",true);
+  else{D.scanFeed.on=true;findings=crossReference(D);
+   anomalies=detectAnomalies(D,manage.thresholds);persist();renderAll();}}
+ else{D.scanFeed.on=false;findings=crossReference(D);
+  anomalies=detectAnomalies(D,manage.thresholds);persist();renderAll();}}
+function renderScanFeed(){
+ var box=$("scanFeedBox");if(!box)return;
+ var btn=$("btnScanToggle");
+ if(btn)btn.textContent=(D.scanFeed&&D.scanFeed.on)?"Turn OFF scan feed":"Turn ON simulated scan feed";
+ if(!D.scanFeed||!D.scanFeed.on||!D.scans||!D.scans.length){
+  box.innerHTML='<p><span class="pill grey">scan feed OFF</span> <span class="small">No scan events are reaching the Scribe. Scan questions will be refused honestly — no numbers invented — until a feed is turned on, collected, or imported.</span></p>';
+  return;}
+ var st=scanStats(D.scans),flags=detectScanAnomalies(D.scans);
+ var html='<p><span class="pill">scan feed ON</span> <span class="small">'+esc(D.scanFeed.source)+" · "+
+  st.total+" events · "+fmtMin(st.from)+"–"+fmtMin(st.to)+" · "+st.operators+" operator login(s) · "+
+  st.stations+" station(s) · gate catches "+rateWithN(st.errors.length,st.total)+
+  " · overrides "+st.overrides.length+" ("+st.overrideQueue.length+" awaiting reason review)</span></p>";
+ html+='<div class="small">Volume by zone: '+esc(countsText(sortedCounts(D.scans,function(e){return e.zone;})))+
+  " · by type: "+esc(countsText(sortedCounts(D.scans,function(e){return e.scan_type;})))+"</div>";
+ html+="<h4>Scan anomaly flags ("+flags.length+")</h4>";
+ html+=flags.length?flags.map(function(f){
+   return '<div class="finding '+(f.severity==="critical"?"critical":f.severity==="warn"?"warn":"")+'">'+
+    sevPill(f.severity)+" <b>"+esc(f.label)+"</b><p class=\"small\">"+esc(f.detail)+"</p>"+
+    '<div class="small">Evidence: '+f.evidence.map(function(e){return '<span class="ev">'+esc(e)+"</span>";}).join("")+"</div></div>";}).join("")
+  :'<p class="small">None over rule thresholds.</p>';
+ html+="<h4>Override-reason review queue ("+st.overrideQueue.length+" without a reason)</h4>";
+ html+=st.overrideQueue.length?st.overrideQueue.slice(0,10).map(function(e){
+   return '<div class="small"><span class="ev">'+esc(e.event_id)+"</span> "+esc(e.time+" · "+e.operator_id+
+    " at "+e.station_id+" · "+e.sku+" · "+e.order_id+" · reason: NONE RECORDED")+"</div>";}).join("")
+  :'<p class="small">Every override carries a recorded reason.</p>';
+ html+="<h4>Latest scan events</h4>"+D.scans.slice(-12).reverse().map(function(e){
+   return '<div class="small"><span class="ev">'+esc(e.event_id)+"</span> "+esc(e.time+" · "+e.scan_type+
+    " · "+e.operator_id+" at "+e.station_id+" · "+(e.sku||"")+" · "+e.order_id+" · "+e.result)+"</div>";}).join("");
+ box.innerHTML=html;}
+$("btnScanToggle").addEventListener("click",function(){
+ if(D.scanFeed&&D.scanFeed.on){
+  log("HUMAN","Turned the scan feed OFF from the Scan feed panel. Scan questions will be refused honestly while off.");
+  setScanFeed(D.scans,D.scanFeed.source,false);
+  $("scanMsg").textContent="Scan feed OFF. Ask a scan question — I'll refuse honestly rather than invent numbers.";}
+ else{
+  var evs=simulatedScanFeed(222);
+  log("SCRIBE","Simulated scan feed ON (seeded SAMPLE): "+evs.length+" scan events flowing to the Scribe.");
+  setScanFeed(evs,"SAMPLE simulated scan feed (seeded)",true);
+  $("scanMsg").textContent="Simulated scan feed ON: "+evs.length+" SAMPLE scan events. Try “Who picked order ORD-7042?” or “Errors at pack today?”";}});
+$("btnScannerCollect").addEventListener("click",function(){
+ var r=readScannerStation(window.localStorage);
+ if(r.found&&r.events.length){
+  log("SCRIBE","Collected "+r.events.length+" scanner-station scan event(s) from this browser ("+r.keys.join(", ")+").");
+  setScanFeed(r.events,"scanner-station localStorage ("+r.keys.join(", ")+")",true);
+  $("scanMsg").textContent="Collected "+r.events.length+" scanner-station event(s) from key(s): "+r.keys.join(", ")+".";}
+ else{
+  log("SCRIBE","Scanner-station collection: no scan events found in this browser — reported absent, not filled in.");
+  $("scanMsg").textContent="No scanner-station scan events found in this browser yet (looked for keys like grivet-scanner-station-scribe-feed-v1). Open the scanner station on this same origin and scan, or import its CSV/JSON export. Nothing was invented to fill the gap.";}});
+function renderScanMapping(){
+ var box=$("scanMapBox");if(!box||!pendingScanImport){if(box)box.innerHTML="";return;}
+ var headers=pendingScanImport.headers,mapping=pendingScanImport.mapping;
+ var html='<div class="finding"><b>Map scan columns</b> — '+esc(pendingScanImport.filename)+
+  '<p class="small">Detected mapping below; adjust any column, then apply. Unmapped fields stay “not recorded” — never guessed.</p><div class="grid">';
+ SCAN_FIELDS.forEach(function(f){
+  html+='<div><label>'+f+'</label><select data-scanmap="'+f+'"><option value="">(not in file)</option>'+
+   headers.map(function(h){return '<option value="'+esc(h)+'"'+(mapping[f]===h?" selected":"")+">"+esc(h)+"</option>";}).join("")+
+   "</select></div>";});
+ html+='</div><p><button class="orange" id="btnScanMapApply">Apply mapping &amp; load scan log</button>'+
+  '<button class="ghost" id="btnScanMapCancel">Cancel import</button></p></div>';
+ box.innerHTML=html;
+ $("btnScanMapCancel").addEventListener("click",function(){pendingScanImport=null;renderScanMapping();
+  $("scanMsg").textContent="Scan import cancelled; feed unchanged.";});
+ $("btnScanMapApply").addEventListener("click",function(){
+  var map={};Array.prototype.forEach.call(box.querySelectorAll("[data-scanmap]"),function(sel){
+   map[sel.getAttribute("data-scanmap")]=sel.value;});
+  var r=importScanText(pendingScanImport.filename,pendingScanImport.text,map);
+  var fname=pendingScanImport.filename;pendingScanImport=null;renderScanMapping();
+  if(!r.ok){$("scanMsg").textContent="Scan import failed: "+r.error;return;}
+  log("SCRIBE","Imported scan log "+fname+": "+r.events.length+" scan events ("+r.skipped+" skipped), column mapping applied by human.");
+  setScanFeed(r.events,"scan file import: "+fname,true);
+  $("scanMsg").textContent="Loaded "+r.events.length+" scan events from "+fname+(r.skipped?" ("+r.skipped+" rows skipped)":"")+". Ask away — answers cite event IDs.";});}
+$("scanImport").addEventListener("change",function(ev){
+ var file=(ev.target.files||[])[0];ev.target.value="";if(!file)return;
+ file.text().then(function(text){
+  var isJSON=/\.json$/i.test(file.name)||/^\s*[\[{]/.test(text);
+  if(isJSON){
+   var r=importScanText(file.name,text,null);
+   if(!r.ok){$("scanMsg").textContent="Scan import failed: "+r.error;return;}
+   log("SCRIBE","Imported scan log "+file.name+": "+r.events.length+" scan events ("+r.skipped+" skipped).");
+   setScanFeed(r.events,"scan file import: "+file.name,true);
+   $("scanMsg").textContent="Loaded "+r.events.length+" scan events from "+file.name+".";}
+  else{
+   var csv=parseCSV(text);
+   pendingScanImport={filename:file.name,text:text,headers:csv.headers,mapping:mapScanColumns(csv.headers)};
+   renderScanMapping();
+   $("scanMsg").textContent="Check the column mapping for "+file.name+", then apply.";}
+ }).catch(function(e){$("scanMsg").textContent="Could not read that file.";});});
+/* restore a persisted scan feed (events + source) across reloads */
+try{var sscan=JSON.parse(localStorage.getItem(LS)||"{}");
+ if(sscan.scan&&sscan.scan.events&&sscan.scan.events.length){
+  D.scans=sscan.scan.events;D.scanFeed={on:!!sscan.scan.on,source:sscan.scan.source||"restored scan feed"};
+  manage.scanFeedOn=!!sscan.scan.on;}}catch(e){}
+var _persistScan=persist;
+persist=function(){try{localStorage.setItem(LS,JSON.stringify(
+ {journal:journal.slice(-200),decisions:decisions,manage:manage,
+  scan:{events:(D.scans||[]).slice(-2000),on:!!(D.scanFeed&&D.scanFeed.on),
+        source:D.scanFeed?D.scanFeed.source:"off"}}));}catch(e){}};
+
 
 renderSeshatIngest();
 log("SCRIBE","Scribe online. SAMPLE warehouse day pre-loaded ("+D.records.length+" records, 22 systems). Kernel slot empty by design — not connected.");

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSHA Log &amp; Safety Recordkeeper — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:10px 15px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;min-height:38px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 60 · OSHA Log &amp; Safety Recordkeeper<span class="badge">SAMPLE DATA</span></h1>
+<p>At ~200 people across 8 locations, an injury log kept in one person's head is a legal exposure with hard dates. This keeps the incident and near-miss log, flags likely-recordable cases for a safety professional to confirm, tracks days away and restricted duty, and preps the annual summary. Guidance flags only — verify every classification with a qualified safety professional.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Safety log at a glance (SAMPLE)</h2>
+<p class="sub">Sample incidents across the warehouse and 8 locations. Recordability flags are decision support, not a determination.</p>
+<div class="controls"><label>Location filter<select id="locFilter"><option value="">All locations</option></select></label>
+<button id="exportBtn" class="secondary">Download annual-summary prep (.txt)</button>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<div class="cards" id="cards"></div><div class="note"><strong>Verify with a safety professional:</strong> whether a case belongs on the OSHA 300 log depends on work-relatedness and treatment details this prototype cannot judge. Flags below say "likely" for a reason.</div>
+<div id="log"></div></section>
+<section><h2>Log an incident or near miss</h2>
+<div class="controls">
+<label>Date<input type="date" id="fDate" value="2026-12-10"></label>
+<label>Location<select id="fLoc"></select></label>
+<label>Type<select id="fType"><option>near-miss</option><option>injury</option><option>illness</option><option>property</option></select></label>
+<label>Treatment<select id="fTreat"><option>none</option><option>first-aid</option><option>medical</option><option>hospital</option></select></label>
+<label>Days away<input type="number" id="fAway" min="0" value="0"></label>
+<label>Restricted days<input type="number" id="fRestr" min="0" value="0"></label>
+<label>What happened<input type="text" id="fDesc" placeholder="e.g. Pallet jack clipped rack upright"></label>
+<button id="addBtn">Add to log</button></div>
+<p class="small">New entries save in this browser (localStorage) and are flagged immediately.</p></section>
+<section><h2>Annual summary prep &amp; hard dates</h2><div id="summary"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count, date and dollar figure here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing is sent, deployed or posted, and this has not been sent to Grivet. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var LOCATIONS=["Warehouse","Memphis — Cooper-Young","Memphis — Midtown","Memphis — East","Germantown","Nashville","Little Rock","Oxford"];
+/* SAMPLE incidents. enteredDays = days between event and log entry. */
+var SEED_INCIDENTS=[
+ {id:"INC-01",date:"2026-01-14",loc:"Warehouse",type:"injury",desc:"Box cutter nick, bandaged on site",treat:"first-aid",daysAway:0,restr:0,work:true,enteredDays:1},
+ {id:"INC-02",date:"2026-02-03",loc:"Warehouse",type:"injury",desc:"Strained shoulder lifting carton overhead",treat:"medical",daysAway:3,restr:6,work:true,enteredDays:2},
+ {id:"INC-03",date:"2026-02-19",loc:"Warehouse",type:"near-miss",desc:"Forklift pallet load shifted, no contact",treat:"none",daysAway:0,restr:0,work:true,enteredDays:0},
+ {id:"INC-04",date:"2026-03-08",loc:"Memphis — East",type:"injury",desc:"Slip on wet entry mat, urgent-care visit",treat:"medical",daysAway:0,restr:4,work:true,enteredDays:9},
+ {id:"INC-05",date:"2026-03-27",loc:"Warehouse",type:"near-miss",desc:"Rack upright struck by pallet jack, tagged out",treat:"none",daysAway:0,restr:0,work:true,enteredDays:1},
+ {id:"INC-06",date:"2026-04-11",loc:"Germantown",type:"injury",desc:"Ankle twist stepping off curb on delivery",treat:"medical",daysAway:5,restr:10,work:true,enteredDays:3},
+ {id:"INC-07",date:"2026-05-02",loc:"Warehouse",type:"illness",desc:"Heat symptoms on dock, cooled and sent home",treat:"medical",daysAway:1,restr:0,work:true,enteredDays:1},
+ {id:"INC-08",date:"2026-05-20",loc:"Warehouse",type:"injury",desc:"Splinter from pallet, removed with tweezers",treat:"first-aid",daysAway:0,restr:0,work:true,enteredDays:0},
+ {id:"INC-09",date:"2026-06-15",loc:"Nashville",type:"near-miss",desc:"Ladder wobble in stockroom, no fall",treat:"none",daysAway:0,restr:0,work:true,enteredDays:2},
+ {id:"INC-10",date:"2026-07-09",loc:"Warehouse",type:"injury",desc:"Crush injury to fingertip at pack bench, ER visit",treat:"hospital",daysAway:8,restr:14,work:true,enteredDays:1},
+ {id:"INC-11",date:"2026-07-28",loc:"Little Rock",type:"injury",desc:"Bee sting in parking lot before shift",treat:"medical",daysAway:0,restr:0,work:false,enteredDays:4},
+ {id:"INC-12",date:"2026-08-16",loc:"Warehouse",type:"near-miss",desc:"Shrink-wrap roll fell from shelf, missed staff",treat:"none",daysAway:0,restr:0,work:true,enteredDays:12},
+ {id:"INC-13",date:"2026-09-05",loc:"Oxford",type:"injury",desc:"Wrist sprain catching falling shoeboxes",treat:"medical",daysAway:0,restr:7,work:true,enteredDays:2},
+ {id:"INC-14",date:"2026-09-23",loc:"Warehouse",type:"property",desc:"Sprinkler head bumped, no discharge",treat:"none",daysAway:0,restr:0,work:true,enteredDays:0},
+ {id:"INC-15",date:"2026-10-12",loc:"Memphis — Midtown",type:"injury",desc:"Back strain moving fixture",treat:"medical",daysAway:2,restr:5,work:true,enteredDays:6},
+ {id:"INC-16",date:"2026-11-04",loc:"Warehouse",type:"near-miss",desc:"Dock door sensor fault, door stopped short",treat:"none",daysAway:0,restr:0,work:true,enteredDays:1},
+ {id:"INC-17",date:"2026-11-21",loc:"Memphis — Cooper-Young",type:"injury",desc:"Paper cut, adhesive bandage",treat:"first-aid",daysAway:0,restr:0,work:true,enteredDays:0},
+ {id:"INC-18",date:"2026-12-02",loc:"Warehouse",type:"illness",desc:"Repetitive wrist pain reported, clinic referral",treat:"medical",daysAway:0,restr:3,work:true,enteredDays:3}
+];
+/* Guidance flag only. Real recordability is a safety professional's call. */
+function recordability(inc){
+ if(!inc.work)return {flag:"likely-not",why:"Marked not work-related — confirm before excluding"};
+ if(inc.type==="near-miss"||inc.type==="property")return {flag:"likely-not",why:"No injury/illness — keep in near-miss log, not the 300 log"};
+ if(inc.treat==="hospital")return {flag:"likely-recordable",why:"Hospital treatment — also check severe-injury reporting duties with a safety professional"};
+ if(inc.treat==="medical")return {flag:"likely-recordable",why:"Medical treatment beyond first aid"};
+ if(inc.daysAway>0||inc.restr>0)return {flag:"likely-recordable",why:"Days away / restricted duty"};
+ if(inc.treat==="first-aid")return {flag:"likely-not",why:"First aid only, no days away or restriction"};
+ return {flag:"review",why:"Treatment not recorded — a safety professional must classify"};
+}
+function isDart(inc){return recordability(inc).flag==="likely-recordable"&&(inc.daysAway>0||inc.restr>0);}
+function logSummary(list){
+ var rec=list.filter(function(i){return recordability(i).flag==="likely-recordable";});
+ var byLoc={};list.forEach(function(i){byLoc[i.loc]=(byLoc[i.loc]||0)+1;});
+ return {total:list.length,
+  recordable:rec.length,
+  dartCases:list.filter(isDart).length,
+  daysAway:list.reduce(function(a,i){return a+i.daysAway;},0),
+  restrDays:list.reduce(function(a,i){return a+i.restr;},0),
+  nearMiss:list.filter(function(i){return i.type==="near-miss";}).length,
+  lateEntries:list.filter(function(i){return i.enteredDays>7;}).length,
+  review:list.filter(function(i){return recordability(i).flag==="review";}).length,
+  byLoc:byLoc};
+}
+/* Hard-date helpers (general OSHA pattern; confirm TOSHA specifics). */
+function addDays(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function entryDue(inc){return addDays(inc.date,7);} /* enter within 7 calendar days */
+function postingWindow(year){return {from:(year+1)+"-02-01",to:(year+1)+"-04-30"};} /* post 300A summary Feb 1–Apr 30 */
+function retentionUntil(year){return (year+5)+"-12-31";} /* keep records 5 years */
+function annualPrep(list,year){
+ var s=logSummary(list),pw=postingWindow(year);
+ var checks=[
+  {label:"Every likely-recordable case classified by a safety professional",done:s.review===0,detail:s.review+" awaiting classification"},
+  {label:"Late entries explained (entered >7 days after event)",done:s.lateEntries===0,detail:s.lateEntries+" late in sample log"},
+  {label:"Days-away / restricted counts updated to year-end",done:true,detail:s.daysAway+" days away, "+s.restrDays+" restricted (sample)"},
+  {label:"300A summary posted "+pw.from+" to "+pw.to,done:false,detail:"Calendar task — cannot be done in this prototype"},
+  {label:"Records retained until "+retentionUntil(year),done:false,detail:"Archive task — 5-year retention"}];
+ return {summary:s,checks:checks,ready:checks.filter(function(c){return c.done;}).length,of:checks.length};
+}
+function summaryText(list,year){
+ var p=annualPrep(list,year),s=p.summary;
+ var lines=["OSHA ANNUAL SUMMARY PREP — SAMPLE DATA ONLY","Year: "+year,
+  "Verify every classification with a qualified safety professional before filing or posting.","",
+  "Sample log entries: "+s.total,"Likely-recordable (guidance flag): "+s.recordable,
+  "DART cases (days away/restricted): "+s.dartCases,"Total days away: "+s.daysAway,
+  "Total restricted days: "+s.restrDays,"Near misses logged: "+s.nearMiss,
+  "Late entries (>7 days): "+s.lateEntries,"","Prep checklist:"];
+ p.checks.forEach(function(c){lines.push((c.done?"[x] ":"[ ] ")+c.label+" — "+c.detail);});
+ return lines.join("\n");
+}
+
+/*LOGIC_END*/
+
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function download(name,text,type){var b=new Blob([text],{type:type||"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th"+(h[0]==="#"?" class='n'":"")+">"+esc(h.replace(/^#/,""))+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+
+var KEY="grivet-osha-safety-recordkeeper-v1";
+
+var state={incidents:JSON.parse(JSON.stringify(SEED_INCIDENTS)),loc:""};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.incidents)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+LOCATIONS.forEach(function(l){$("locFilter").innerHTML+="<option>"+esc(l)+"</option>";$("fLoc").innerHTML+="<option>"+esc(l)+"</option>";});
+function render(){
+ var list=state.loc?state.incidents.filter(function(i){return i.loc===state.loc;}):state.incidents;
+ var s=logSummary(list);
+ $("locFilter").value=state.loc;
+ $("cards").innerHTML=
+  "<div class='card warn'><div class='v'>"+s.recordable+"</div><div class='l'>SAMPLE likely-recordable cases (guidance flag)</div></div>"+
+  "<div class='card'><div class='v'>"+s.dartCases+"</div><div class='l'>SAMPLE DART cases (days away / restricted)</div></div>"+
+  "<div class='card'><div class='v'>"+s.daysAway+" + "+s.restrDays+"</div><div class='l'>SAMPLE days away + restricted days</div></div>"+
+  "<div class='card good'><div class='v'>"+s.nearMiss+"</div><div class='l'>SAMPLE near misses caught before injury</div></div>"+
+  "<div class='card "+(s.lateEntries?"bad":"good")+"'><div class='v'>"+s.lateEntries+"</div><div class='l'>SAMPLE late entries (&gt;7 days to log)</div></div>";
+ var rows=list.slice().sort(function(a,b){return a.date<b.date?1:-1;}).map(function(i){
+  var r=recordability(i);
+  var cls=r.flag==="likely-recordable"?"red":(r.flag==="review"?"amber":"grey");
+  return "<tr><td>"+i.date+"<br><span class='small'>"+i.id+"</span></td><td>"+esc(i.loc)+"</td><td>"+esc(i.desc)+"<br><span class='small'>"+i.type+" · "+i.treat+"</span></td><td class='n'>"+i.daysAway+" / "+i.restr+"</td><td>"+pill(r.flag,cls)+"<br><span class='small'>"+esc(r.why)+"</span></td><td>"+(i.enteredDays>7?pill("late: "+i.enteredDays+"d","amber"):i.enteredDays+"d")+"<br><span class='small'>due "+entryDue(i)+"</span></td></tr>";});
+ $("log").innerHTML=tbl(["Date","Location","What happened (SAMPLE)","#Away / restr.","Recordability guidance","Logged in"],rows);
+ var p=annualPrep(state.incidents,2026);
+ $("summary").innerHTML="<p class='sub'>Prep for the 2026 sample year: <strong>"+p.ready+" of "+p.of+"</strong> checks satisfiable inside the log; posting and retention are calendar/archive tasks.</p>"+
+  tbl(["Check","Status","Detail"],p.checks.map(function(c){return "<tr><td>"+esc(c.label)+"</td><td>"+pill(c.done?"done":"open",c.done?"green":"amber")+"</td><td>"+esc(c.detail)+"</td></tr>";}))+
+  "<div class='note'>Near misses ("+s.nearMiss+" sample) never go on the 300 log — but the rack strike and the falling shrink-wrap are exactly the warnings that prevent next year's recordable case. Log them anyway.</div>";
+}
+$("locFilter").addEventListener("change",function(){state.loc=this.value;save();render();});
+$("addBtn").addEventListener("click",function(){
+ var desc=$("fDesc").value.trim();if(!desc){$("fDesc").focus();return;}
+ state.incidents.push({id:"INC-"+String(state.incidents.length+1).padStart(2,"0"),date:$("fDate").value||"2026-12-10",
+  loc:$("fLoc").value,type:$("fType").value,desc:desc,treat:$("fTreat").value,
+  daysAway:Math.max(0,Number($("fAway").value)||0),restr:Math.max(0,Number($("fRestr").value)||0),work:true,enteredDays:0});
+ $("fDesc").value="";save();render();});
+$("exportBtn").addEventListener("click",function(){download("osha-annual-summary-prep-sample.txt",summaryText(state.incidents,2026));});
+$("resetBtn").addEventListener("click",function(){state={incidents:JSON.parse(JSON.stringify(SEED_INCIDENTS)),loc:""};save();render();});
+render();
+
+</script></body></html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split-Shipment Preventer — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 86 · Split-Shipment Preventer<span class="badge">SAMPLE DATA</span></h1>
+<p>Detect orders that would split across nodes and score consolidation, waiting, partial and split options side by side — sample costs labeled, promise-breaking options pushed last.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Orders that would split (sample)</h2>
+<p class="sub">System 85 routes whole orders; this system rescues the ones no single node can fill. Each splitting order gets four costed options — split, consolidate by courier, wait, or partial — scored on sample cost plus delay, with any option that breaks the promise pushed to the back. Costs are SAMPLE planning values, not Grivet costs or carrier prices.</p>
+<div class="controls">
+<label>Extra parcel (sample $)<input id="extraParcel" type="number" value="9.50" step="0.50" min="0" max="100"></label>
+<label>Courier transfer / line (sample $)<input id="transferCost" type="number" value="3.25" step="0.25" min="0" max="100"></label>
+<label>Transfer delay (hrs)<input id="transferHrs" type="number" value="8" min="0" max="96"></label>
+<label>Wait for replenishment (hrs)<input id="waitHrs" type="number" value="36" min="0" max="240"></label>
+<label>Delay penalty (sample $/hr)<input id="delayPenalty" type="number" value="0.20" step="0.05" min="0" max="10"></label>
+<button id="recheck" class="secondary">Re-score options</button></div>
+<div class="cards" id="cards"></div><div id="verdict"></div></section>
+<section><h2>Option scoring per order</h2>
+<div class="tblwrap"><table><thead><tr><th>Order</th><th>Lines (stock at)</th><th class="n">Promise</th><th>Recommended</th><th class="n">Sample cost</th><th class="n">Delay</th><th class="n">Sample $ avoided vs split</th><th>All options (score)</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>Scanner station</h2>
+<p class="sub">Scanner-first: scan (or type) a code and press Enter. Each scan is recorded as an event on feed <strong>split.scan</strong>, which feeds <strong>Scribe (System 23)</strong> — Scribe collects, a human decides. Scanning a consolidated line in on arrival proves the order can now pack whole.</p>
+<div class="controls"><label>Scan code<input id="scanCode" placeholder="ORD-8602" autocomplete="off"></label>
+<button id="scanBtn">Record scan</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="scanMsg"></p><div id="scanLog"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every order, time, rate and cost figure is invented and labeled SAMPLE — not real Grivet data, carrier terms, or prices. Nothing is connected, sent, or deployed. An AI layer extending the owner's own systems; a human approves every action. A Seshat trained on Grivet data is a post-hiring step only. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* Each line lists the nodes holding stock for it (sample). An order splits
+   when no single node appears on every line. */
+var SEED_ORDERS=[
+ {id:"ORD-8601",promiseHrs:48,lines:[{sku:"SHOE-10",nodes:["WH","S1"]},{sku:"SOCK",nodes:["WH","S4"]}]},
+ {id:"ORD-8602",promiseHrs:24,lines:[{sku:"SHOE-11",nodes:["S2"]},{sku:"TEE-L",nodes:["WH","S4"]}]},
+ {id:"ORD-8603",promiseHrs:72,lines:[{sku:"SPIKE-9",nodes:["S7"]},{sku:"SOCK",nodes:["WH","S1","S4"]}]},
+ {id:"ORD-8604",promiseHrs:48,lines:[{sku:"TEE-M",nodes:["S6"]},{sku:"SHOE-10",nodes:["S5"]},{sku:"SOCK",nodes:["WH"]}]},
+ {id:"ORD-8605",promiseHrs:24,lines:[{sku:"SHOE-10",nodes:["WH"]},{sku:"TEE-M",nodes:["WH","S1"]}]},
+ {id:"ORD-8606",promiseHrs:72,lines:[{sku:"TEE-L",nodes:["S8"]},{sku:"SHOE-11",nodes:["S6"]}]},
+ {id:"ORD-8607",promiseHrs:48,lines:[{sku:"SPIKE-9",nodes:["S5"]},{sku:"TEE-M",nodes:["S3"]}]},
+ {id:"ORD-8608",promiseHrs:24,lines:[{sku:"SOCK",nodes:["S1"]},{sku:"SHOE-10",nodes:["S3"]}]},
+ {id:"ORD-8609",promiseHrs:72,lines:[{sku:"TEE-M",nodes:["WH"]},{sku:"TEE-L",nodes:["WH"]},{sku:"SOCK",nodes:["WH"]}]},
+ {id:"ORD-8610",promiseHrs:48,lines:[{sku:"SHOE-11",nodes:["S3"]},{sku:"SOCK",nodes:["S7"]},{sku:"TEE-M",nodes:["S1"]}]},
+ {id:"ORD-8611",promiseHrs:24,lines:[{sku:"SHOE-10",nodes:["S8"]},{sku:"TEE-L",nodes:["S2"]}]},
+ {id:"ORD-8612",promiseHrs:72,lines:[{sku:"SPIKE-9",nodes:["WH","S7"]},{sku:"SOCK",nodes:["WH"]}]}
+];
+function commonNodes(order){
+ return order.lines.reduce(function(acc,l){
+  return acc===null?l.nodes.slice():acc.filter(function(n){return l.nodes.indexOf(n)>=0;});
+ },null)||[];}
+function minParcels(order){ /* greedy set cover over line-node lists */
+ var uncovered=order.lines.map(function(_,i){return i;});var parcels=0;
+ while(uncovered.length){
+  var counts={};
+  uncovered.forEach(function(i){order.lines[i].nodes.forEach(function(n){
+   counts[n]=(counts[n]||0)+1;});});
+  var best=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];})[0];
+  parcels++;
+  uncovered=uncovered.filter(function(i){return order.lines[i].nodes.indexOf(best)<0;});}
+ return parcels;}
+function optionsFor(order,opts){
+ var common=commonNodes(order);
+ if(common.length)return{splits:false,common:common,options:[],
+  recommended:{kind:"single",label:"Ships whole from "+common[0],costSample:0,delayHrs:0,score:0}};
+ var parcels=minParcels(order);
+ var split={kind:"split",label:"Split into "+parcels+" parcels",
+  costSample:(parcels-1)*opts.extraParcelSample,delayHrs:0};
+ var consolidate={kind:"consolidate",
+  label:"Consolidate: courier the minority lines to one node, ship whole",
+  costSample:(parcels-1)*opts.transferLineSample,delayHrs:opts.transferHrs};
+ var wait={kind:"wait",label:"Wait for replenishment at one node, ship whole",
+  costSample:0,delayHrs:opts.waitHrs};
+ var partial={kind:"partial",label:"Ship what is ready now, backorder the rest",
+  costSample:opts.extraParcelSample,delayHrs:opts.waitHrs};
+ var options=[split,consolidate,wait,partial].map(function(o){
+  o.promiseOk=o.delayHrs<=order.promiseHrs;
+  o.score=o.costSample+o.delayHrs*opts.delayPenaltySample+(o.promiseOk?0:1000);
+  return o;}).sort(function(a,b){return a.score-b.score;});
+ return{splits:true,common:common,parcels:parcels,options:options,
+  recommended:options[0],
+  preventable:options[0].kind!=="split",
+  avoidedSample:split.costSample-options[0].costSample};}
+function analyzeOrders(orders,opts){
+ var rows=orders.map(function(o){var r=optionsFor(o,opts);r.order=o;return r;});
+ var splitting=rows.filter(function(r){return r.splits;});
+ return{rows:rows,total:rows.length,splitting:splitting.length,
+  whole:rows.length-splitting.length,
+  preventable:splitting.filter(function(r){return r.preventable;}).length,
+  avoidedSample:splitting.reduce(function(s,r){return s+Math.max(0,r.avoidedSample);},0)};}
+function scanConsolidation(rows,orderId){
+ var r=rows.filter(function(x){return x.order.id===orderId;})[0];
+ if(!r)return{ok:false,verdict:orderId+" not in the preventer queue."};
+ if(!r.splits)return{ok:true,verdict:orderId+" ships whole from "+r.common[0]+" — no consolidation needed."};
+ return{ok:r.recommended.kind==="consolidate",
+  verdict:orderId+": recommended path is \""+r.recommended.label+"\" (sample $"+
+   r.recommended.costSample.toFixed(2)+", +"+r.recommended.delayHrs+"h). "+
+   (r.recommended.kind==="consolidate"?"Scan each transferred line in on arrival before packing whole.":
+    "Do not pack it split until a lead confirms that path.")};}
+
+/*LOGIC_END*/
+var KEY="grivet-split-shipment-preventer-v1";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n,d){return Number(n).toFixed(d===undefined?1:d);}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function loadState(seedFn){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return seedFn();}
+function renderScans(){var el=$("scanLog");if(!el)return;
+ el.innerHTML=state.scans.length?state.scans.slice(-8).reverse().map(function(s){
+  return '<p class="small" style="margin:4px 0">'+esc(s.at)+' · <strong>'+esc(s.code)+'</strong> — '+esc(s.verdict)+'</p>';}).join("")
+  :'<p class="small">No scans yet this session. Every scan is an event on the feed named below.</p>';}
+function logScan(code,verdict){state.scans.push({code:code,verdict:verdict,at:new Date().toLocaleTimeString()});save();renderScans();}
+
+
+function seed(){return{v:1,orders:JSON.parse(JSON.stringify(SEED_ORDERS)),scans:[]};}
+var state=loadState(seed);var analysis=null;
+function render(){
+ analysis=analyzeOrders(state.orders,{
+  extraParcelSample:Number($("extraParcel").value)||0,
+  transferLineSample:Number($("transferCost").value)||0,
+  transferHrs:Number($("transferHrs").value)||0,
+  waitHrs:Number($("waitHrs").value)||0,
+  delayPenaltySample:Number($("delayPenalty").value)||0});
+ var a=analysis;
+ $("cards").innerHTML=
+  '<div class="card"><div class="v">'+a.total+'</div><div class="l">orders checked (sample)</div></div>'+
+  '<div class="card good"><div class="v">'+a.whole+'</div><div class="l">ship whole from one node</div></div>'+
+  '<div class="card '+(a.splitting?"warn":"good")+'"><div class="v">'+a.splitting+'</div><div class="l">would split if packed as-is</div></div>'+
+  '<div class="card good"><div class="v">'+a.preventable+'</div><div class="l">splits preventable by a better option</div></div>'+
+  '<div class="card"><div class="v">$'+fmt(a.avoidedSample,2)+'</div><div class="l">sample cost avoided vs splitting everything</div></div>';
+ $("verdict").innerHTML='<div class="note"><strong>A split is a decision, not an accident.</strong> Every splitting order above has a named recommended path; packing it split without a lead confirming that path is the failure this system exists to prevent.</div>';
+ $("rows").innerHTML=a.rows.map(function(r){
+  var rec=r.recommended;
+  return "<tr><td><strong>"+r.order.id+"</strong></td><td>"+r.order.lines.map(function(l){
+    return l.sku+" ("+l.nodes.join("/")+")";}).join(", ")+
+   '</td><td class="n">'+r.order.promiseHrs+"h</td><td>"+esc(rec.label)+
+   (r.splits&&r.preventable?" "+pill("split prevented","green"):r.splits?" "+pill("split","amber"):"")+
+   '</td><td class="n">$'+fmt(rec.costSample,2)+'</td><td class="n">+'+rec.delayHrs+"h</td>"+
+   '<td class="n">'+(r.splits?"$"+fmt(Math.max(0,r.avoidedSample),2):"—")+"</td><td>"+
+   (r.options.length?r.options.map(function(o){return esc(o.kind)+" "+fmt(o.score,2)+(o.promiseOk?"":" (breaks promise)");}).join(" · "):"—")+
+   "</td></tr>";}).join("");
+ renderScans();}
+$("recheck").onclick=render;
+["extraParcel","transferCost","transferHrs","waitHrs","delayPenalty"].forEach(function(id){$(id).onchange=render;});
+function doScan(){var code=$("scanCode").value.trim().toUpperCase();if(!code)return;
+ var r=scanConsolidation(analysis.rows,code);
+ $("scanMsg").innerHTML=r.ok?'<span class="ok">'+esc(r.verdict)+"</span>":'<span class="err">'+esc(r.verdict)+"</span>";
+ logScan(code,r.verdict);$("scanCode").value="";$("scanCode").focus();}
+$("scanBtn").onclick=doScan;
+$("scanCode").addEventListener("keydown",function(e){if(e.key==="Enter")doScan();});
+$("resetBtn").onclick=function(){state=seed();save();render();};
+render();
+
+</script>
+</body></html>

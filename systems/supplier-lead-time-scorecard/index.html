@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier Lead-Time Scorecard — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 89 · Supplier Lead-Time Scorecard<span class="badge">SAMPLE DATA</span></h1>
+<p>Promised vs actual lead times by brand and vendor, closed by the receiving scan — reliability grades, bias vs variability, a planning lead time per vendor, and in-transit shipments flagged before they become stockouts.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Lead-time reliability at a glance (SAMPLE)</h2>
+<p class="sub">Promised vs actual lead time by vendor and brand. Actual is closed by the <strong>receiving scan</strong> — the same scanners the warehouse already uses — so the scorecard cannot drift from what physically arrived. Grace window: 3 days (planning default).</p>
+<div class="cards" id="cards"></div><div id="riskNote"></div></section>
+<section><h2>Vendor / brand scorecard</h2>
+<p class="sub">Bias = average days vs promise (systematically late is plannable). Spread = variability (random is not). Planning lead = promised + bias + spread: order that early and the vendor's habits stop surprising you.</p>
+<div id="scorecard"></div>
+<div class="controls"><button id="exportCsv" class="ghost">Export scorecard (.csv)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Receipt scans you record save in this browser.</p></section>
+<section><h2>Shipments</h2><div id="shipments"></div>
+<h3>Close a shipment with a receiving scan (sample entry)</h3>
+<div class="controls">
+<label>In-transit shipment<select id="scanPick"></select></label>
+<label>Actual lead time (days)<input type="number" id="scanDays" value="36" min="1" max="180"></label>
+<button id="scanBtn" class="secondary">Record receiving scan</button></div>
+<p class="small">In live use the scan timestamp does this automatically; the day count here stands in for it.</p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count and date here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing sends, nobody has been contacted. An AI layer extending the systems Grivet already runs; a Seshat trained on Grivet's data is a post-hiring step only, not a current capability. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Scanner-first: a shipment's actual lead time is closed by the receiving
+   scan, not by someone typing a date later. promised = days quoted at PO,
+   actual = days PO -> first receiving scan. actual null = still in transit,
+   elapsed = days so far. All SAMPLE. */
+var GRACE_DAYS=3;
+var SHIPMENTS=[
+ {id:"SHP-8901",vendor:"Summit Footwear Co (SAMPLE)",brand:"Velocity (SAMPLE)",promised:28,actual:27,elapsed:27,units:192},
+ {id:"SHP-8902",vendor:"Summit Footwear Co (SAMPLE)",brand:"Velocity (SAMPLE)",promised:28,actual:31,elapsed:31,units:240},
+ {id:"SHP-8903",vendor:"Summit Footwear Co (SAMPLE)",brand:"Marathon Elite (SAMPLE)",promised:35,actual:34,elapsed:34,units:120},
+ {id:"SHP-8904",vendor:"Summit Footwear Co (SAMPLE)",brand:"Velocity (SAMPLE)",promised:28,actual:29,elapsed:29,units:216},
+ {id:"SHP-8905",vendor:"Summit Footwear Co (SAMPLE)",brand:"Velocity (SAMPLE)",promised:28,actual:null,elapsed:24,units:192},
+ {id:"SHP-8906",vendor:"Riverbend Athletics (SAMPLE)",brand:"Trail Ridge (SAMPLE)",promised:30,actual:41,elapsed:41,units:180},
+ {id:"SHP-8907",vendor:"Riverbend Athletics (SAMPLE)",brand:"Trail Ridge (SAMPLE)",promised:30,actual:38,elapsed:38,units:144},
+ {id:"SHP-8908",vendor:"Riverbend Athletics (SAMPLE)",brand:"Everyday Walker (SAMPLE)",promised:25,actual:33,elapsed:33,units:300},
+ {id:"SHP-8909",vendor:"Riverbend Athletics (SAMPLE)",brand:"Trail Ridge (SAMPLE)",promised:30,actual:29,elapsed:29,units:96},
+ {id:"SHP-8910",vendor:"Riverbend Athletics (SAMPLE)",brand:"Trail Ridge (SAMPLE)",promised:30,actual:null,elapsed:36,units:168},
+ {id:"SHP-8911",vendor:"Delta Trail Supply (SAMPLE)",brand:"Court Flex (SAMPLE)",promised:21,actual:20,elapsed:20,units:240},
+ {id:"SHP-8912",vendor:"Delta Trail Supply (SAMPLE)",brand:"Court Flex (SAMPLE)",promised:21,actual:22,elapsed:22,units:240},
+ {id:"SHP-8913",vendor:"Delta Trail Supply (SAMPLE)",brand:"Trail Ridge (SAMPLE)",promised:24,actual:23,elapsed:23,units:132},
+ {id:"SHP-8914",vendor:"Delta Trail Supply (SAMPLE)",brand:"Court Flex (SAMPLE)",promised:21,actual:21,elapsed:21,units:180},
+ {id:"SHP-8915",vendor:"Delta Trail Supply (SAMPLE)",brand:"Court Flex (SAMPLE)",promised:21,actual:null,elapsed:12,units:216},
+ {id:"SHP-8916",vendor:"NorthStar Sport Group (SAMPLE)",brand:"Marathon Elite (SAMPLE)",promised:42,actual:55,elapsed:55,units:90},
+ {id:"SHP-8917",vendor:"NorthStar Sport Group (SAMPLE)",brand:"Velocity (SAMPLE)",promised:35,actual:34,elapsed:34,units:150},
+ {id:"SHP-8918",vendor:"NorthStar Sport Group (SAMPLE)",brand:"Marathon Elite (SAMPLE)",promised:42,actual:47,elapsed:47,units:90},
+ {id:"SHP-8919",vendor:"NorthStar Sport Group (SAMPLE)",brand:"Velocity (SAMPLE)",promised:35,actual:null,elapsed:40,units:120},
+ {id:"SHP-8920",vendor:"Harbor & Pine Imports (SAMPLE)",brand:"Everyday Walker (SAMPLE)",promised:45,actual:44,elapsed:44,units:360},
+ {id:"SHP-8921",vendor:"Harbor & Pine Imports (SAMPLE)",brand:"Everyday Walker (SAMPLE)",promised:45,actual:52,elapsed:52,units:360},
+ {id:"SHP-8922",vendor:"Harbor & Pine Imports (SAMPLE)",brand:"Court Flex (SAMPLE)",promised:40,actual:39,elapsed:39,units:200}
+];
+function variance(s){return s.actual==null?null:s.actual-s.promised;}
+function isOnTime(s,grace){var v=variance(s);return v!=null&&v<=(grace==null?GRACE_DAYS:grace);}
+/* In-transit risk: already past promise, or will pass it within the grace window. */
+function transitRisk(s){
+  if(s.actual!=null)return null;
+  if(s.elapsed>s.promised+GRACE_DAYS)return "overdue";
+  if(s.elapsed>s.promised)return "past-promise";
+  if(s.promised-s.elapsed<=GRACE_DAYS)return "due-soon";
+  return "on-track";
+}
+function mean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
+function stdev(a){if(a.length<2)return a.length?0:null;var m=mean(a);
+  return Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m);},0)/(a.length-1));}
+function r1(x){return x==null?null:Math.round(x*10)/10;}
+/* Reliability grade: on-time rate carries most weight, then systematic bias
+   (always late by the same amount is plannable; random is not), then spread. */
+function gradeFor(onTimePct,bias,spread){
+  if(onTimePct==null)return {grade:"no history",score:null};
+  var score=onTimePct*0.6+Math.max(0,100-Math.abs(bias)*6)*0.2+Math.max(0,100-spread*8)*0.2;
+  score=r1(score);
+  return {score:score,grade:score>=90?"A":score>=80?"B":score>=68?"C":score>=55?"D":"F"};
+}
+function scorecard(rows){
+  var by={};
+  (rows||[]).forEach(function(s){(by[s.vendor]=by[s.vendor]||[]).push(s);});
+  return Object.keys(by).map(function(v){
+    var all=by[v],done=all.filter(function(s){return s.actual!=null;});
+    var vars=done.map(variance);
+    var onTime=done.filter(function(s){return isOnTime(s);}).length;
+    var onTimePct=done.length?r1(onTime/done.length*100):null;
+    var bias=r1(mean(vars)),spread=r1(stdev(vars));
+    var g=gradeFor(onTimePct,bias||0,spread||0);
+    /* Planning lead time = promised + bias + one spread: order this early. */
+    var avgPromised=r1(mean(done.map(function(s){return s.promised;})));
+    return {vendor:v,shipments:all.length,completed:done.length,inTransit:all.length-done.length,
+      onTimePct:onTimePct,avgPromised:avgPromised,avgActual:r1(mean(done.map(function(s){return s.actual;}))),
+      biasDays:bias,spreadDays:spread,worstDays:vars.length?Math.max.apply(null,vars):null,
+      planningLeadDays:(avgPromised==null?null:Math.ceil(avgPromised+(bias||0)+(spread||0))),
+      grade:g.grade,score:g.score,smallSample:done.length<4,
+      brands:all.map(function(s){return s.brand;}).filter(function(b,i,a){return a.indexOf(b)===i;})};
+  }).sort(function(a,b){return (b.score==null?-1:b.score)-(a.score==null?-1:a.score);});
+}
+function atRisk(rows){
+  return (rows||[]).filter(function(s){var r=transitRisk(s);return r==="overdue"||r==="past-promise";})
+    .map(function(s){return {shipment:s,risk:transitRisk(s),daysPast:s.elapsed-s.promised};})
+    .sort(function(a,b){return b.daysPast-a.daysPast;});
+}
+function validateReceiptScan(s,actualDays){
+  var d=Number(actualDays);
+  if(!s)return {ok:false,reason:"Pick an in-transit shipment."};
+  if(s.actual!=null)return {ok:false,reason:s.id+" already closed by a receiving scan at "+s.actual+" days."};
+  if(!isFinite(d)||d<1||d>180||Math.floor(d)!==d)return {ok:false,reason:"Actual lead time must be a whole number of days, 1–180."};
+  if(d<s.elapsed)return {ok:false,reason:"Scan day ("+d+") is before elapsed days ("+s.elapsed+") — check the PO date."};
+  var v=d-s.promised;
+  return {ok:true,actual:d,variance:v,onTime:v<=GRACE_DAYS,
+    reason:"Receiving scan closes "+s.id+" at "+d+" days ("+(v>0?v+"d late":v<0?(-v)+"d early":"on promise")+")."};
+}
+function scorecardCsv(rows){
+  var out=[["vendor","grade","score","completed","in_transit","on_time_pct","avg_promised_days","avg_actual_days","bias_days","spread_days","planning_lead_days"]];
+  scorecard(rows).forEach(function(v){out.push([v.vendor,v.grade,v.score,v.completed,v.inTransit,v.onTimePct,
+    v.avgPromised,v.avgActual,v.biasDays,v.spreadDays,v.planningLeadDays]);});
+  return out.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={GRACE_DAYS:GRACE_DAYS,SHIPMENTS:SHIPMENTS,
+ variance:variance,isOnTime:isOnTime,transitRisk:transitRisk,gradeFor:gradeFor,scorecard:scorecard,
+ atRisk:atRisk,validateReceiptScan:validateReceiptScan,scorecardCsv:scorecardCsv};}
+
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(l,v,sub,cls){return "<div class='card "+(cls||"")+"'><div class='l'>"+esc(l)+"</div><div class='v'>"+esc(v)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+
+
+var LS="grivet-89-";var state={closed:{}};
+try{var sv=JSON.parse(localStorage.getItem(LS+"state")||"null");if(sv)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+function rows(){return SHIPMENTS.map(function(s){var c=state.closed[s.id];
+  return {id:s.id,vendor:s.vendor,brand:s.brand,promised:s.promised,units:s.units,
+    actual:c!=null?c:s.actual,elapsed:c!=null?c:s.elapsed};});}
+function gradePill(g,score){var cls=g==="A"?"green":g==="B"?"pine":g==="C"?"amber":g==="D"?"orange":"red";
+  return pill(g+(score==null?"":" ("+score+")"),cls);}
+function render(){save();var all=rows(),sc=scorecard(all),risk=atRisk(all);
+ var done=all.filter(function(s){return s.actual!=null;});
+ var onTime=done.filter(function(s){return isOnTime(s);}).length;
+ var worst=sc[sc.length-1];
+ document.getElementById("cards").innerHTML=
+  card("Shipments tracked (SAMPLE)",all.length,done.length+" closed by receiving scan")+
+  card("On-time (≤3d grace)",done.length?Math.round(onTime/done.length*100)+"%":"—",onTime+" of "+done.length+" completed")+
+  card("In transit past promise",risk.length,risk.length?risk.map(function(r){return r.shipment.id;}).join(", "):"none",risk.length?"bad":"good")+
+  card("Least reliable vendor",worst.grade,worst.vendor.replace(" (SAMPLE)","")+" · bias +"+worst.biasDays+"d","warn");
+ document.getElementById("riskNote").innerHTML=risk.length?
+  "<div class='note'><strong>Chase these first:</strong> "+risk.map(function(r){
+   return esc(r.shipment.id)+" ("+esc(r.shipment.vendor)+", "+r.shipment.units+" pairs) is "+r.daysPast+
+   "d past its "+r.shipment.promised+"d promise and still unscanned";}).join(" · ")+".</div>":"";
+ document.getElementById("scorecard").innerHTML=
+  "<div class='tblwrap'><table><tr><th>Vendor / brands</th><th>Grade</th><th class='n'>Done</th><th class='n'>On-time</th><th class='n'>Promised</th><th class='n'>Actual</th><th class='n'>Bias</th><th class='n'>Spread</th><th class='n'>Plan lead</th></tr>"+
+  sc.map(function(v){return "<tr><td><strong>"+esc(v.vendor)+"</strong><br><span class='small'>"+esc(v.brands.join(", "))+
+   (v.smallSample?" · small sample — hint, not verdict":"")+"</span></td><td>"+gradePill(v.grade,v.score)+"</td>"+
+   "<td class='n'>"+v.completed+"+"+v.inTransit+" in transit</td><td class='n'>"+(v.onTimePct==null?"—":v.onTimePct+"%")+
+   "</td><td class='n'>"+v.avgPromised+"d</td><td class='n'>"+v.avgActual+"d</td><td class='n'>"+(v.biasDays>0?"+":"")+v.biasDays+
+   "d</td><td class='n'>±"+v.spreadDays+"d</td><td class='n'><strong>"+v.planningLeadDays+"d</strong></td></tr>";}).join("")+"</table></div>";
+ document.getElementById("shipments").innerHTML=
+  "<div class='tblwrap'><table><tr><th>Shipment</th><th>Vendor / brand</th><th class='n'>Promised</th><th class='n'>Actual</th><th>State</th><th class='n'>Pairs</th></tr>"+
+  all.map(function(s){var v=variance(s),r=transitRisk(s);
+   var st=s.actual!=null?(isOnTime(s)?pill("ON TIME","green"):pill(v+"D LATE","red"))
+     :r==="overdue"?pill("OVERDUE IN TRANSIT","red"):r==="past-promise"?pill("PAST PROMISE","amber")
+     :r==="due-soon"?pill("DUE SOON","orange"):pill("IN TRANSIT","grey");
+   return "<tr><td><strong>"+esc(s.id)+"</strong></td><td>"+esc(s.vendor)+"<br><span class='small'>"+esc(s.brand)+
+    "</span></td><td class='n'>"+s.promised+"d</td><td class='n'>"+(s.actual==null?s.elapsed+"d so far":s.actual+"d")+
+    "</td><td>"+st+"</td><td class='n'>"+s.units+"</td></tr>";}).join("")+"</table></div>";
+ var open=all.filter(function(s){return s.actual==null;});
+ document.getElementById("scanPick").innerHTML=open.length?open.map(function(s){
+   return "<option value='"+esc(s.id)+"'>"+esc(s.id)+" — "+esc(s.vendor)+" ("+s.elapsed+"d elapsed / "+s.promised+"d promised)</option>";}).join("")
+   :"<option value=''>Nothing in transit</option>";
+}
+document.getElementById("scanBtn").onclick=function(){
+ var id=document.getElementById("scanPick").value,s=null;
+ rows().forEach(function(x){if(x.id===id)s=x;});
+ var r=validateReceiptScan(s,document.getElementById("scanDays").value);
+ document.getElementById("msg").textContent=r.reason+(r.ok?" (saved locally)":"");
+ if(r.ok){state.closed[id]=r.actual;render();}};
+document.getElementById("exportCsv").onclick=function(){download("supplier-lead-time-scorecard-SAMPLE.csv",scorecardCsv(rows()),"text/csv");};
+document.getElementById("resetBtn").onclick=function(){state={closed:{}};
+ document.getElementById("msg").textContent="Reset to sample data.";render();};
+render();
+
+}
+</script></body></html>

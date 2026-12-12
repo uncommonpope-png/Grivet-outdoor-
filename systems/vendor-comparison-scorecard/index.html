@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor Comparison Scorecard (Published Pricing) — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 134 · Vendor Comparison Scorecard (Published Pricing)<span class="badge">SAMPLE DATA</span></h1>
+<p>Owner-side vendor evaluation with published price anchors only (labeled, dated, never a quote), quote-required flagged as a cost in itself, and every vendor mapped to the slice of our systems it would replace if bought — buy-instead honesty on one page.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE scoring: 3 shortlisted, 2 consider, 1 pass/wrong-size — quote-required vendors lose transparency points by design.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Vendor</th><th>Published anchor (not a quote)</th><th>Score /100</th><th>Verdict</th><th>If bought, replaces</th><th>Shortlist</th></tr><th>Action</th></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Vendor<input id="f_vendor" type="text" value="Vendor (sample)"></label><label>Published anchor<input id="f_anchor" type="text" value="$X/mo published, checked (date)"></label><label>Fit 0–5<input id="f_fit" type="number" value="3"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Wave-5 vendor study: owners shortlist on peer proof and published pricing; quote-only floors and hidden renewal terms are the documented traps. No existing system holds the comparison.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data unless a published anchor is labeled as such. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Grivet&#x27;s real order/shipment/return volumes to price the right tier (not the headline tier); Which slices leadership would actually buy vs build (sync, shipping, portal, helpdesk, WMS, MDM); Contract terms in writing: renewal escalator, notice window, export/exit rights; Reference calls with same-scale footwear/marketplace sellers.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+function money(n){return '$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});}
+/*LOGIC*/
+function vendorScore(r){return Math.round(6*r.fit+4*r.transparency+4*r.exit+4*r.integration+2*(r.quoteRequired?1:5));}
+function vendorVerdict(r){var s=vendorScore(r);if(s>=75)return 'shortlist';if(s>=55)return 'consider';return 'pass / wrong size';}
+/*ENDLOGIC*/
+var SEED=[
+{id:'V-01',vendor:'Sellbrite (sync/OMS)',anchor:'Pro 100 $29/mo published, checked Dec 2026',quoteRequired:false,fit:4,transparency:5,exit:4,integration:4,replaces:'listing/stock sync core',done:false},
+{id:'V-02',vendor:'ShipStation (shipping)',anchor:'$89.99/mo at 500 shipments published, checked Nov 2026',quoteRequired:false,fit:5,transparency:4,exit:4,integration:5,replaces:'label/rate core',done:false},
+{id:'V-03',vendor:'AfterShip Returns (portal)',anchor:'Essentials $49/mo billed annually published, read 30 Nov 2026',quoteRequired:false,fit:4,transparency:5,exit:3,integration:4,replaces:'returns portal/labels',done:false},
+{id:'V-04',vendor:'Gorgias (helpdesk)',anchor:'Basic $60/mo (300 tickets) published, checked Dec 2026',quoteRequired:false,fit:3,transparency:3,exit:3,integration:4,replaces:'general ticket core',done:false},
+{id:'V-05',vendor:'ShipHero (WMS)',anchor:'Core from $15,000/yr published, checked Dec 2026',quoteRequired:false,fit:2,transparency:4,exit:2,integration:3,replaces:'directed pick/pack layer',done:false},
+{id:'V-06',vendor:'Linnworks (OMS/WMS)',anchor:'Quote-required, no published price, read Sep 2026',quoteRequired:true,fit:3,transparency:1,exit:2,integration:4,replaces:'routing + sync core',done:false}];
+var KEY='grivet-wave5j-vendor-comparison-scorecard-v1', FEED='grivet-vendor-comparison-scorecard-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:134,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ var cards=(function(){return [[rows.filter(function(r){return vendorVerdict(r)==='shortlist'}).length+' shortlisted','score ≥75 on SAMPLE inputs','good'],[rows.filter(function(r){return r.quoteRequired}).length+' quote-required','no published floor = budget risk','warn'],[rows.filter(function(r){return vendorVerdict(r).indexOf('pass')===0}).length+' pass / wrong size','named so the proposal can say why not',''],[rows.filter(function(r){return r.done}).length+' marked by owner','decision in the record','good']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){var s=vendorVerdict(r);return ['<b>'+esc(r.vendor)+'</b>',esc(r.anchor)+(r.quoteRequired?' <span class=pill '+pill('red','quote-required')+'</span>':''),vendorScore(r),pill(s==='shortlist'?'green':s==='consider'?'amber':'red',s),esc(r.replaces),r.done?'marked':'—'];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Mark for shortlist')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){r.done=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.vendor=document.getElementById('f_vendor').value;f.anchor=document.getElementById('f_anchor').value;f.fit=document.getElementById('f_fit').value;
+ var rec=(function(f){return {id:'V-'+Date.now()%100000,vendor:f.vendor,anchor:f.anchor,quoteRequired:false,fit:+f.fit,transparency:3,exit:3,integration:3,replaces:'to map',done:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='vendor-comparison-scorecard-sample.csv';a.click();};
+render();
+</script></body></html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample / Prototype / Seeding Registry — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:210px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.good-note{background:#EAF5EE;border-left-color:#1E7A46}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+.barwrap{background:#E9E4D8;border-radius:4px;min-width:90px}
+ul{padding-left:22px}li{margin:4px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 69 · Sample / Prototype / Seeding Registry<span class="badge">SAMPLE DATA</span></h1>
+<p>Every sample pair tagged, checked out to a name, due back on a date, disposed of by brand rule — and wear-test feedback kept as fit evidence instead of thrown away.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Samples are brand property with a paper trail</h2>
+<p class="sub">Single-size samples, prototypes and seeding pairs leak or vanish untracked — and wear-test feedback is fit evidence (#20) currently thrown away. This registry tags every non-sellable pair, logs checkout/return, enforces brand disposition rules, and turns feedback into fit signal.</p>
+<div class="cards" id="cards"></div>
+<div class="note"><strong>Rule:</strong> samples never enter sellable stock. Every pair has a cage location, a named holder when out, a due-back date, and a brand disposition rule (return / destroy / staff sale) with a deadline.</div>
+</section>
+<section><h2>Registry (SAMPLE)</h2>
+<div class="controls"><label>Show<select id="filter"><option value="all">All</option><option value="overdue">Overdue only</option><option value="out">Checked out</option><option value="cage">In cage</option><option value="dispose">Disposition due</option></select></label>
+<button id="csvBtn" class="secondary">Download registry (.csv)</button><button id="resetBtn" class="ghost">Reset sample</button></div>
+<div id="registry"></div></section>
+<section><h2>Check out / return</h2>
+<div class="controls"><label>Item<select id="coItem"></select></label>
+<label>Checked out to<input type="text" id="coTo" placeholder="name / purpose"></label>
+<label>Due back<input type="date" id="coDue"></label>
+<button id="coBtn">Check out</button><button id="retBtn" class="secondary">Return selected</button></div>
+<p class="small">Saved in this browser only. Live version: scan the sample tag at the cage door.</p></section>
+<section><h2>Wear-test feedback → fit signal</h2><p class="sub">Aggregated per model. Three or more reports with a majority size note becomes a signal for fit intake (#20); under three is honestly labeled thin.</p>
+<div id="feedback"></div>
+<div class="controls"><label>Model<input type="text" id="fbModel" placeholder="e.g. Trail Beast GTX"></label>
+<label>Fit (1–5)<input type="number" id="fbFit" min="1" max="5" value="4"></label>
+<label>Comfort (1–5)<input type="number" id="fbComfort" min="1" max="5" value="4"></label>
+<label>Size note<select id="fbSize"><option>true</option><option>runs small</option><option>runs large</option></select></label>
+<button id="fbBtn">Add feedback</button></div></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every figure is invented and labeled SAMPLE unless it is a field for a real quote or measurement to be entered and verified; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems at ~200-employee, 8-location scale; a Seshat trained on Grivet data is a post-hiring possibility only, not a current capability.</p></footer>
+<script>
+/*LOGIC-START*/
+
+const TODAY='2026-12-11';
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000)}
+function itemStatus(it,today){today=today||TODAY;
+ if(it.disposition)return {status:'DISPOSED — '+it.disposition,level:'grey',overdue:0};
+ if(it.checkedOutTo){const od=daysBetween(it.dueBack,today);
+   return od>0?{status:'OVERDUE '+od+'d',level:'red',overdue:od}:{status:'Checked out',level:'amber',overdue:0}}
+ return {status:'In sample cage',level:'green',overdue:0}}
+function dispositionDue(it,today){ // brand rules: return/destroy/staff-sale by date
+ if(it.disposition||!it.disposeBy)return null;const d=daysBetween(today||TODAY,it.disposeBy);
+ return d<0?{label:'Disposition overdue '+(-d)+'d',level:'red'}:d<=30?{label:'Dispose within '+d+'d ('+it.dispositionRule+')',level:'amber'}:null}
+function feedbackSummary(items){const fb=items.flatMap(i=>i.feedback||[]);
+ const byModel={};fb.forEach(f=>{byModel[f.model]=byModel[f.model]||{n:0,fit:0,comfort:0,small:0,large:0};
+   const m=byModel[f.model];m.n++;m.fit+=f.fit;m.comfort+=f.comfort;if(f.sizeNote==='runs small')m.small++;if(f.sizeNote==='runs large')m.large++});
+ return Object.entries(byModel).map(([model,m])=>({model,n:m.n,fit:+(m.fit/m.n).toFixed(2),comfort:+(m.comfort/m.n).toFixed(2),
+   signal:m.n<3?'thin evidence — keep testing':m.small>=m.n/2?'runs small signal → feed #20':m.large>=m.n/2?'runs large signal → feed #20':'true to size so far'}))
+  .sort((a,b)=>b.n-a.n)}
+function registryStats(items,today){const st=items.map(i=>itemStatus(i,today));
+ return {total:items.length,inCage:st.filter(s=>s.status==='In sample cage').length,
+  out:st.filter(s=>s.status==='Checked out').length,overdue:st.filter(s=>s.overdue>0).length,
+  disposed:st.filter(s=>s.status.startsWith('DISPOSED')).length,
+  atRiskValue:items.filter((i,x)=>st[x].overdue>0).reduce((a,i)=>a+i.sampleCost,0)}}
+const ITEMS=[
+ {id:'SMP-001',brand:'Brand A',model:'Tempo Runner 12',size:'10',purpose:'wear test',location:'Cage A1',checkedOutTo:'Staff — run club lead',dueBack:'2026-12-18',dispositionRule:'return to brand',disposeBy:'2027-02-01',sampleCost:85,feedback:[{model:'Tempo Runner 12',fit:4,comfort:5,sizeNote:'true'}]},
+ {id:'SMP-002',brand:'Brand B',model:'Trail Beast GTX',size:'11',purpose:'wear test',location:'Cage A2',checkedOutTo:'Staff — trail lead',dueBack:'2026-11-28',dispositionRule:'destroy after test',disposeBy:'2027-01-15',sampleCost:110,feedback:[{model:'Trail Beast GTX',fit:3,comfort:4,sizeNote:'runs small'},{model:'Trail Beast GTX',fit:3,comfort:4,sizeNote:'runs small'},{model:'Trail Beast GTX',fit:2,comfort:3,sizeNote:'runs small'}]},
+ {id:'SMP-003',brand:'Brand C',model:'Court Classic',size:'9',purpose:'photo / seeding',location:'Cage B1',checkedOutTo:'Creator seeding (SAMPLE)',dueBack:'2026-12-20',dispositionRule:'staff sale allowed',disposeBy:'2027-03-01',sampleCost:60,feedback:[]},
+ {id:'SMP-004',brand:'Brand A',model:'Tempo Runner 12',size:'8',purpose:'fit wall',location:'Cage A1',checkedOutTo:null,dueBack:null,dispositionRule:'return to brand',disposeBy:'2027-02-01',sampleCost:85,feedback:[{model:'Tempo Runner 12',fit:5,comfort:4,sizeNote:'true'},{model:'Tempo Runner 12',fit:4,comfort:4,sizeNote:'true'}]},
+ {id:'SMP-005',brand:'Brand D',model:'Recovery Slide',size:'10',purpose:'wear test',location:'Cage C3',checkedOutTo:null,dueBack:null,dispositionRule:'destroy after test',disposeBy:'2026-12-01',sampleCost:35,feedback:[{model:'Recovery Slide',fit:4,comfort:5,sizeNote:'runs large'}]},
+ {id:'SMP-006',brand:'Brand B',model:'Road Glide 9',size:'12',purpose:'prototype',location:'Cage A3',checkedOutTo:'Owner review (SAMPLE)',dueBack:'2026-12-05',dispositionRule:'return to brand',disposeBy:'2026-12-31',sampleCost:95,feedback:[]},
+ {id:'SMP-007',brand:'Brand E',model:'Kids Zoom',size:'3Y',purpose:'fit wall',location:'Cage B2',checkedOutTo:null,dueBack:null,dispositionRule:'staff sale allowed',disposeBy:'2027-04-01',sampleCost:40,feedback:[]},
+ {id:'SMP-008',brand:'Brand C',model:'Marathon Elite',size:'10.5',purpose:'race-day seeding',location:'Cage B1',checkedOutTo:null,dueBack:null,dispositionRule:'return to brand',disposeBy:'2027-01-20',sampleCost:140,feedback:[],disposition:null},
+ {id:'SMP-009',brand:'Brand D',model:'Trail Sock 2pk',size:'L',purpose:'wear test',location:'Cage C1',checkedOutTo:null,dueBack:null,dispositionRule:'destroy after test',disposeBy:'2026-11-01',sampleCost:12,feedback:[],disposition:'destroyed 2026-11-02 (witnessed)'}];
+const LOGIC={TODAY,daysBetween,itemStatus,dispositionDue,feedbackSummary,registryStats,ITEMS};
+
+/*LOGIC-END*/
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>'$'+fmt(n,2);
+const pct=(n,d=1)=>fmt(n*100,d)+'%';
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function table(head,rows){return '<div class="tblwrap"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function loadState(key,seed){try{const s=localStorage.getItem(key);return s?JSON.parse(s):JSON.parse(JSON.stringify(seed))}catch(e){return JSON.parse(JSON.stringify(seed))}}
+function saveState(key,s){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+
+
+const KEY='grivet69';let state=loadState(KEY,{items:ITEMS});
+function render(){const items=state.items,st=registryStats(items);
+ $('cards').innerHTML='<div class="card"><div class="v">'+st.total+'</div><div class="l">SAMPLE items registered · '+st.inCage+' in cage · '+st.out+' out · '+st.disposed+' disposed</div></div>'
+ +'<div class="card '+(st.overdue?'bad':'good')+'"><div class="v">'+st.overdue+'</div><div class="l">overdue checkouts · '+money(st.atRiskValue)+' SAMPLE sample cost at risk</div></div>'
+ +'<div class="card warn"><div class="v">'+items.filter(i=>dispositionDue(i)).length+'</div><div class="l">disposition deadlines due/overdue (brand rules)</div></div>';
+ const f=$('filter').value;
+ const rows=items.map(i=>({i,s:itemStatus(i),d:dispositionDue(i)})).filter(x=>
+   f==='all'||(f==='overdue'&&x.s.overdue>0)||(f==='out'&&x.i.checkedOutTo&&!x.i.disposition)||(f==='cage'&&x.s.status==='In sample cage')||(f==='dispose'&&x.d));
+ $('registry').innerHTML=rows.length?table(['Tag','Brand / model','Size','Purpose','Location / holder','Status','Disposition rule'],
+  rows.map(x=>'<tr><td>'+esc(x.i.id)+'</td><td><strong>'+esc(x.i.brand)+'</strong> '+esc(x.i.model)+'</td><td>'+esc(x.i.size)+'</td><td>'+esc(x.i.purpose)+'</td><td>'+esc(x.i.checkedOutTo||x.i.location)+(x.i.dueBack&&x.i.checkedOutTo?'<br><span class="small">due '+esc(x.i.dueBack)+'</span>':'')+'</td><td>'+pill(x.s.status,x.s.level)+'</td><td>'+esc(x.i.dispositionRule)+' by '+esc(x.i.disposeBy)+(x.d?'<br>'+pill(x.d.label,x.d.level):'')+'</td></tr>'))
+  :'<p class="small">Nothing matches this filter.</p>';
+ $('coItem').innerHTML=items.filter(i=>!i.disposition).map(i=>'<option value="'+i.id+'">'+i.id+' · '+esc(i.model)+' '+esc(i.size)+'</option>').join('');
+ const fb=feedbackSummary(items);
+ $('feedback').innerHTML=table(['Model','Reports','Avg fit','Avg comfort','Signal'],
+  fb.map(m=>'<tr><td>'+esc(m.model)+'</td><td class="n">'+m.n+'</td><td class="n">'+m.fit+'</td><td class="n">'+m.comfort+'</td><td>'+esc(m.signal)+'</td></tr>'));}
+$('filter').onchange=render;
+$('coBtn').onclick=()=>{const i=state.items.find(x=>x.id===$('coItem').value);if(!i||!$('coTo').value||!$('coDue').value){alert('Item, holder and due date required.');return}
+ i.checkedOutTo=$('coTo').value;i.dueBack=$('coDue').value;saveState(KEY,state);render()};
+$('retBtn').onclick=()=>{const i=state.items.find(x=>x.id===$('coItem').value);if(i){i.checkedOutTo=null;i.dueBack=null;saveState(KEY,state);render()}};
+$('fbBtn').onclick=()=>{if(!$('fbModel').value){alert('Model required.');return}
+ let host=state.items.find(i=>i.model===$('fbModel').value);if(!host)host=state.items[0];
+ host.feedback=host.feedback||[];host.feedback.push({model:$('fbModel').value,fit:+$('fbFit').value||3,comfort:+$('fbComfort').value||3,sizeNote:$('fbSize').value});
+ saveState(KEY,state);render()};
+$('resetBtn').onclick=()=>{state={items:JSON.parse(JSON.stringify(ITEMS))};saveState(KEY,state);render()};
+$('csvBtn').onclick=()=>download('sample-registry-sample.csv','tag,brand,model,size,purpose,holder,due_back,status,disposition_rule,dispose_by\n'
+ +state.items.map(i=>[i.id,i.brand,i.model,i.size,i.purpose,'"'+(i.checkedOutTo||i.location)+'"',i.dueBack||'',itemStatus(i).status,i.dispositionRule,i.disposeBy].join(',')).join('\n'),'text/csv');
+render();
+
+</script></body></html>

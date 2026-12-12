@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misplaced-Item Hunt — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 81 · Misplaced-Item Hunt<span class="badge">SAMPLE DATA</span></h1>
+<p>Scan-anomaly detection — items scanned in the wrong zone, orphan packs, scan bursts — grouped into a hunt list with last-seen evidence.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Misplaced-item hunt — SAMPLE scan stream</h2>
+<p class="sub">Every scan says where an item was seen. When a trail shoe scans in the road-running aisle, something is misplaced — or the zone map is wrong, which is also worth knowing. Detectors: <strong>wrong-zone</strong> pick/putaway, <strong>orphan pack</strong> (packed with no pick scan), and <strong>scan bursts</strong> (same item/operator/bin 3+ times in 10 minutes).</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>Hunt list — go look here, evidence attached</h2>
+<p class="sub">Grouped by model + bin, most-flagged first, each with last-seen time and the exact events that flagged it. Mark found when the item (or the map error) is resolved.</p>
+<div class="tblwrap" id="hunt"></div>
+<p class="small">Found marks save in this browser (localStorage).</p></section>
+<section><h2>All flagged events</h2>
+<div class="controls"><label>Kind<select id="kindSel"><option value="">All kinds</option><option>wrong-zone</option><option>orphan-pack</option><option>burst</option></select></label></div>
+<div class="tblwrap" id="flags"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every bin, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+/* SAMPLE zone map: each model family lives in home aisles. */
+var ZONES={"Velocity Runner":["A","B"],"Tempo Racer":["A","B"],"Marathon Pro":["B","C"],
+  "Trail Beast GTX":["D","E"],"Cloud Walker":["F","G"],"Court Classic":["G","H"]};
+var MODELS=Object.keys(ZONES);
+var SIZES=["8","8.5","9","9.5","10","10.5","11","12"];
+function makeEvents(seed){
+  var r=rng(seed||81081),out=[],base=Date.UTC(2026,11,11,8,0,0);
+  function ev(i,model,bin,scanType,op,station,orderId,result){
+    var size=SIZES[Math.floor(r()*SIZES.length)],width=r()<0.3?"2E":"D";
+    return{event_id:"SAMPLE-EVT-"+(9000+i),timestamp:new Date(base+i*137000).toISOString(),
+      operator_id:op,station_id:station,location:"warehouse",scan_type:scanType,
+      sku:model.replace(/ /g,"-").toUpperCase()+"-"+size+width,size:size,width:width,
+      bin:bin,expected:ZONES[model].join("/"),result:result||"ok",order_id:orderId||null,model:model};
+  }
+  var i=0;
+  /* ~220 clean pick/putaway scans in home zones */
+  for(var k=0;k<220;k++){
+    var m=MODELS[Math.floor(r()*MODELS.length)];
+    var aisle=ZONES[m][Math.floor(r()*ZONES[m].length)];
+    var bin=aisle+"-"+String(1+Math.floor(r()*12)).padStart(2,"0")+"-"+(1+Math.floor(r()*3));
+    out.push(ev(i++,m,bin,r()<0.7?"pick":"putaway","OP-"+(1+Math.floor(r()*14)),
+      "SCAN-"+(1+Math.floor(r()*6)),"SAMPLE-ORD-"+(4400+Math.floor(r()*80))));
+  }
+  /* Planted anomalies (SAMPLE) so every detector fires: */
+  out.push(ev(i++,"Trail Beast GTX","A-04-2","pick","OP-7","SCAN-2","SAMPLE-ORD-4411"));   /* wrong zone */
+  out.push(ev(i++,"Trail Beast GTX","A-04-2","pick","OP-7","SCAN-2","SAMPLE-ORD-4412"));   /* same bin again */
+  out.push(ev(i++,"Court Classic","D-09-1","putaway","OP-3","SCAN-1",null));              /* wrong zone putaway */
+  out.push(ev(i++,"Velocity Runner","H-11-3","pick","OP-11","SCAN-4","SAMPLE-ORD-4430"));  /* wrong zone */
+  var orphan=ev(i++,"Cloud Walker","F-02-1","pack","OP-5","PACK-2","SAMPLE-ORD-4499");     /* pack, no pick */
+  out.push(orphan);
+  for(var b=0;b<4;b++){var be=ev(i++,"Tempo Racer","A-07-1","pick","OP-9","SCAN-3","SAMPLE-ORD-4450");be.size="10";be.width="D";be.sku="TEMPO-RACER-10D";out.push(be)} /* burst: same item, same bin, same operator */
+  out.sort(function(a,b){return a.timestamp<b.timestamp?-1:1});
+  return out;
+}
+function detectAnomalies(events){
+  var flags=[],picked={};
+  events.forEach(function(e){
+    if(e.scan_type==="pick")picked[e.order_id+"|"+e.sku]=true;
+  });
+  events.forEach(function(e){
+    var aisle=e.bin?e.bin[0]:null,home=ZONES[e.model]||[];
+    if((e.scan_type==="pick"||e.scan_type==="putaway")&&aisle&&home.indexOf(aisle)<0){
+      flags.push({kind:"wrong-zone",event:e,
+        detail:e.model+" scanned in aisle "+aisle+" \u2014 home zone is "+home.join("/")+". Item may be misplaced there, or the zone map is wrong."});
+    }
+    if(e.scan_type==="pack"&&!picked[e.order_id+"|"+e.sku]){
+      flags.push({kind:"orphan-pack",event:e,
+        detail:"Packed for "+e.order_id+" with no matching pick scan \u2014 picked without scanning, or wrong item in the parcel."});
+    }
+  });
+  /* Burst: same operator+sku+bin 3+ times inside 10 minutes */
+  var groups={};
+  events.forEach(function(e){var key=e.operator_id+"|"+e.sku+"|"+e.bin;
+    (groups[key]=groups[key]||[]).push(e)});
+  Object.keys(groups).forEach(function(key){var g=groups[key];
+    if(g.length>=3){
+      var span=(new Date(g[g.length-1].timestamp)-new Date(g[0].timestamp))/60000;
+      if(span<=10)flags.push({kind:"burst",event:g[g.length-1],
+        detail:g.length+" scans of the same item at "+g[0].bin+" by "+g[0].operator_id+" in "+Math.round(span)+" min \u2014 double-scan or quantity confusion."});
+    }});
+  return flags.sort(function(a,b){return a.event.timestamp<b.event.timestamp?1:-1});
+}
+function huntList(flags){
+  var byKey={};
+  flags.forEach(function(f){
+    var key=f.event.model+"|"+f.event.bin;
+    if(!byKey[key])byKey[key]={model:f.event.model,bin:f.event.bin,kinds:[],count:0,lastSeen:null,evidence:[]};
+    var h=byKey[key];h.count++;
+    if(h.kinds.indexOf(f.kind)<0)h.kinds.push(f.kind);
+    if(!h.lastSeen||f.event.timestamp>h.lastSeen)h.lastSeen=f.event.timestamp;
+    h.evidence.push(f.event.event_id+" \u00b7 "+f.event.timestamp.slice(11,16)+" \u00b7 "+f.event.operator_id+" @ "+f.event.station_id+" \u00b7 "+f.kind);
+  });
+  return Object.keys(byKey).map(function(k){return byKey[k]})
+    .sort(function(a,b){return b.count-a.count||(a.lastSeen<b.lastSeen?1:-1)});
+}
+function summary(events,flags){
+  var byKind={};flags.forEach(function(f){byKind[f.kind]=(byKind[f.kind]||0)+1});
+  return{events:events.length,flags:flags.length,byKind:byKind,
+    flagPct:events.length?+(100*flags.length/events.length).toFixed(1):0};
+}
+
+/*LOGIC_END*/
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var events=makeEvents(),flags=detectAnomalies(events),filter="";
+var KEY="grivet81-found-v1",found={};
+try{found=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){found={}}
+function render(){
+  var s=summary(events,flags),hunt=huntList(flags);
+  document.getElementById("cards").innerHTML=
+    card(s.events,"SAMPLE scan events examined","")+
+    card(s.flags,"Anomalies flagged ("+s.flagPct+"%)","bad")+
+    card(s.byKind["wrong-zone"]||0,"Wrong-zone scans","warn")+
+    card((s.byKind["orphan-pack"]||0)+" / "+(s.byKind["burst"]||0),"Orphan packs / scan bursts","warn")+
+    card(hunt.length,"Hunt targets (model + bin)","");
+  document.getElementById("hunt").innerHTML="<table><tr><th>Hunt target</th><th>Flags</th><th>Last seen (SAMPLE)</th><th>Evidence</th><th></th></tr>"+
+    hunt.map(function(h){var key=h.model+"|"+h.bin;
+      return "<tr><td><strong>"+esc(h.model)+"</strong> at <strong>"+h.bin+"</strong><br><span class='small'>"+h.kinds.join(", ")+"</span></td>"+
+      "<td class='n'>"+h.count+"</td><td>"+h.lastSeen.slice(0,10)+" "+h.lastSeen.slice(11,16)+"</td>"+
+      "<td class='small'>"+h.evidence.map(esc).join("<br>")+"</td>"+
+      "<td><button class='small-btn "+(found[key]?"secondary":"ghost")+"' data-key='"+esc(key)+"'>"+(found[key]?"Found \u2713":"Mark found")+"</button></td></tr>"}).join("")+"</table>";
+  document.querySelectorAll("[data-key]").forEach(function(b){b.onclick=function(){
+    found[b.dataset.key]=!found[b.dataset.key];localStorage.setItem(KEY,JSON.stringify(found));render()}});
+  var shown=flags.filter(function(f){return !filter||f.kind===filter});
+  document.getElementById("flags").innerHTML="<table><tr><th>Kind</th><th>When</th><th>Item</th><th>Bin</th><th>Who / where</th><th>Why flagged</th></tr>"+
+    shown.map(function(f){var e=f.event;
+      return "<tr><td><span class='pill "+(f.kind==="wrong-zone"?"red":"amber")+"'>"+f.kind+"</span></td><td>"+e.timestamp.slice(11,16)+"</td>"+
+      "<td>"+esc(e.model)+" "+e.size+" "+e.width+"</td><td>"+e.bin+"</td><td>"+e.operator_id+" @ "+e.station_id+"</td><td>"+esc(f.detail)+"</td></tr>"}).join("")+"</table>";
+}
+function card(v,l,cls){return "<div class='card "+cls+"'><div class='v'>"+v+"</div><div class='l'>"+l+"</div></div>"}
+document.getElementById("kindSel").onchange=function(e){filter=e.target.value;render()};
+render();
+
+</script></body></html>

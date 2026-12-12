@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOPIS / Will-Call Pickup Manager — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.guard{background:#EEF5F0;border-left:5px solid #1E7A46;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 57 · BOPIS / Will-Call Pickup Manager<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: buy-online-pickup-in-store orders across 8 locations in one queue — pick-from-store tasks ordered promise-late first, ready orders aging toward a no-show hold limit, and a pickup-code-verified handoff so the wrong bag never leaves with the wrong customer. <strong>Promise and hold windows are sample placeholders: set the real policy per store.</strong> All stores and orders are SAMPLE.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Pickup at a glance (SAMPLE)</h2>
+<p class="sub">Sample buy-online-pickup-in-store orders across 8 sample locations. Pickup is where inventory truth meets a customer standing at the counter: promise-vs-ready time, ready-order aging, and a code-verified handoff. <strong>Promise and hold windows are sample placeholders — set the real policy.</strong></p>
+<div class="cards" id="cards"></div><div id="alertNote"></div></section>
+<section><h2>Store board (8 sample locations)</h2><div id="board"></div></section>
+<section><h2>Pick-from-store tasks — promise-late first</h2>
+<div class="controls"><label>Filter store<select id="filterStore"><option value="">All stores</option></select></label>
+<button id="exportCsv" class="ghost">Export orders (.csv)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Status changes save in this browser. Handoff requires the customer pickup code (sample codes are shown in the ready queue detail for demo).</p>
+<div id="pickQueue"></div></section>
+<section><h2>Ready for pickup — aging &amp; no-show handling</h2><div id="readyQueue"></div></section>
+<section><h2>Add an order (sample entry)</h2>
+<div class="controls"><label>Store<select id="newStore"></select></label>
+<label>Items<input id="newItems" placeholder="Trail Runner X, size 10 (SAMPLE)"></label>
+<label>Units<input type="number" id="newUnits" value="1" min="1" max="99"></label>
+<label>Promise (sample hours)<select id="newPromise"><option value="4">4h</option><option value="24">24h</option><option value="48">48h</option></select></label>
+<button id="addBtn">Add order</button></div>
+<p class="small">New orders start as placed with a generated sample pickup code.</p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every record, name and amount on this page is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected to any Grivet system, nothing is sent or filed, and nobody has been contacted. An AI trained on Grivet's own data is a post-hiring step only — not a current capability and not assumed here. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   ALL stores, orders, promise/hold windows are SAMPLE placeholders. */
+var STORES57=["Store 1 (SAMPLE)","Store 2 (SAMPLE)","Store 3 (SAMPLE)","Store 4 (SAMPLE)",
+  "Store 5 (SAMPLE)","Store 6 (SAMPLE)","Store 7 (SAMPLE)","Store 8 (SAMPLE)"];
+var STATUSES57=["placed","picking","ready","picked-up","no-show-released","cancelled"];
+var SAMPLE_HOLD_DAYS=5; /* SAMPLE ready-hold before no-show release — set real policy */
+/* placedHoursAgo / promiseHours / readyHoursAgo keep the sample evergreen. */
+var ORDERS57=[
+ {id:"BOP-801",store:0,items:"Trail Runner X, size 10.5 (SAMPLE)",units:1,placedHoursAgo:3,promiseHours:4,readyHoursAgo:null,status:"picking",code:"4815"},
+ {id:"BOP-802",store:0,items:"Crew Sock 4-Pack ×2 (SAMPLE)",units:2,placedHoursAgo:9,promiseHours:4,readyHoursAgo:null,status:"placed",code:"9022"},
+ {id:"BOP-803",store:1,items:"Road Racer 2, size 8 (SAMPLE)",units:1,placedHoursAgo:30,promiseHours:4,readyHoursAgo:26,status:"ready",code:"3371"},
+ {id:"BOP-804",store:1,items:"Hiker Mid, size 12 (SAMPLE)",units:1,placedHoursAgo:150,promiseHours:24,readyHoursAgo:140,status:"ready",code:"6640"},
+ {id:"BOP-805",store:2,items:"Court Classic, size 10 (SAMPLE)",units:1,placedHoursAgo:50,promiseHours:4,readyHoursAgo:47,status:"picked-up",code:"1198"},
+ {id:"BOP-806",store:2,items:"Singlet Race + Short Split (SAMPLE)",units:2,placedHoursAgo:6,promiseHours:4,readyHoursAgo:null,status:"picking",code:"7754"},
+ {id:"BOP-807",store:3,items:"Boot Winter, size 11.5 (SAMPLE)",units:1,placedHoursAgo:200,promiseHours:24,readyHoursAgo:190,status:"ready",code:"2210"},
+ {id:"BOP-808",store:3,items:"Cap Run (SAMPLE)",units:1,placedHoursAgo:2,promiseHours:4,readyHoursAgo:null,status:"placed",code:"5567"},
+ {id:"BOP-809",store:4,items:"Trainer Daily Wide, size 9 (SAMPLE)",units:1,placedHoursAgo:26,promiseHours:4,readyHoursAgo:20,status:"ready",code:"8831"},
+ {id:"BOP-810",store:4,items:"Gel 12-Pack ×3 (SAMPLE)",units:3,placedHoursAgo:12,promiseHours:4,readyHoursAgo:null,status:"picking",code:"4409"},
+ {id:"BOP-811",store:5,items:"Sandal Trail, size 8.5 (SAMPLE)",units:1,placedHoursAgo:96,promiseHours:24,readyHoursAgo:90,status:"no-show-released",code:"6612"},
+ {id:"BOP-812",store:5,items:"Jacket Shell, M (SAMPLE)",units:1,placedHoursAgo:5,promiseHours:4,readyHoursAgo:null,status:"picking",code:"3085"},
+ {id:"BOP-813",store:6,items:"Spike Plate, size 9 (SAMPLE)",units:1,placedHoursAgo:18,promiseHours:4,readyHoursAgo:14,status:"ready",code:"9274"},
+ {id:"BOP-814",store:6,items:"Watch GPS Band (SAMPLE)",units:1,placedHoursAgo:1,promiseHours:4,readyHoursAgo:null,status:"placed",code:"1456"},
+ {id:"BOP-815",store:7,items:"Pack Hydration (SAMPLE)",units:1,placedHoursAgo:44,promiseHours:24,readyHoursAgo:40,status:"picked-up",code:"7023"},
+ {id:"BOP-816",store:7,items:"Tight Thermal, L (SAMPLE)",units:1,placedHoursAgo:8,promiseHours:4,readyHoursAgo:null,status:"picking",code:"5190"},
+ {id:"BOP-817",store:0,items:"Road Racer 2, size 11 (SAMPLE)",units:1,placedHoursAgo:70,promiseHours:4,readyHoursAgo:66,status:"ready",code:"2648"},
+ {id:"BOP-818",store:2,items:"Bottle Soft Flask ×2 (SAMPLE)",units:2,placedHoursAgo:130,promiseHours:24,readyHoursAgo:124,status:"cancelled",code:"8317"}
+];
+function money(n){return "$"+Number(n).toFixed(2);}
+function isOpen57(o){return ["picked-up","no-show-released","cancelled"].indexOf(o.status)<0;}
+/* Promise math: picking orders are late once placed age passes the
+   promise window; ready orders age toward the no-show hold limit. */
+function orderInfo57(o,holdDays){
+  var hold=(holdDays||SAMPLE_HOLD_DAYS)*24;
+  var info={promiseLate:false,readyAgeHours:o.readyHoursAgo,
+    readyAgeDays:o.readyHoursAgo==null?null:+(o.readyHoursAgo/24).toFixed(1),
+    releaseDue:false,band:"ok"};
+  if((o.status==="placed"||o.status==="picking")&&o.placedHoursAgo>o.promiseHours){
+    info.promiseLate=true;info.band="promise-late";}
+  if(o.status==="ready"){
+    if(o.readyHoursAgo>=hold){info.releaseDue=true;info.band="release-due";}
+    else if(o.readyHoursAgo>=hold-24)info.band="aging";
+    else info.band="ready";
+  }
+  if(!isOpen57(o))info.band=o.status;
+  info.hoursToPromise=o.promiseHours-o.placedHoursAgo;
+  info.hoursToRelease=o.readyHoursAgo==null?null:hold-o.readyHoursAgo;
+  return info;
+}
+/* Handoff is scan/code-verified: the customer code must match before
+   picked-up can be recorded. No code, no handoff — that is the point. */
+function verifyHandoff(o,enteredCode){
+  if(o.status!=="ready")
+    return {ok:false,reason:"Order is "+o.status+" — only ready orders can be handed off."};
+  if(String(enteredCode||"").trim()!==o.code)
+    return {ok:false,reason:"Pickup code does not match — do not hand off. Check ID / order confirmation and retry."};
+  return {ok:true,reason:"Code verified — hand off and mark picked up."};
+}
+function canTransition57(o,next,holdDays){
+  if(STATUSES57.indexOf(next)<0)return {ok:false,reason:"Unknown status."};
+  if(!isOpen57(o))return {ok:false,reason:"Order is "+o.status+" — closed orders don't reopen here."};
+  if(next==="ready"&&o.status==="placed")
+    return {ok:false,reason:"Order not picked yet — pick from the floor first, then mark ready (scan-verify the units)."};
+  if(next==="picked-up")
+    return {ok:false,reason:"Picked-up requires the customer pickup code — use the handoff check, not a bare status change."};
+  if(next==="no-show-released"){
+    var info=orderInfo57(o,holdDays);
+    if(o.status!=="ready")return {ok:false,reason:"Only ready orders can be no-show released."};
+    if(!info.releaseDue)
+      return {ok:false,reason:"Hold not expired — "+Math.ceil(info.hoursToRelease/24)+" sample day(s) left. Remind the customer first."};
+    return {ok:true,reason:"Hold expired — release units back to the floor and refund per policy (human step)."};
+  }
+  return {ok:true,reason:"Status updated."};
+}
+function summary57(orders,holdDays){
+  orders=orders||[];
+  var open=orders.filter(isOpen57);
+  var ready=orders.filter(function(o){return o.status==="ready";});
+  var late=open.filter(function(o){return orderInfo57(o,holdDays).promiseLate;});
+  var release=ready.filter(function(o){return orderInfo57(o,holdDays).releaseDue;});
+  var picked=orders.filter(function(o){return o.status==="picked-up";});
+  var readyTimes=orders.filter(function(o){return o.readyHoursAgo!=null;})
+    .map(function(o){return o.placedHoursAgo-o.readyHoursAgo;});
+  var avgReady=readyTimes.length?+(readyTimes.reduce(function(s,x){return s+x;},0)/readyTimes.length).toFixed(1):null;
+  var onTime=orders.filter(function(o){return o.readyHoursAgo!=null;})
+    .filter(function(o){return (o.placedHoursAgo-o.readyHoursAgo)<=o.promiseHours;}).length;
+  var readyCount=orders.filter(function(o){return o.readyHoursAgo!=null;}).length;
+  return {total:orders.length,open:open.length,ready:ready.length,pickedUp:picked.length,
+    promiseLate:late.length,releaseDue:release.length,avgReadyHours:avgReady,
+    onTimePct:readyCount?Math.round(onTime/readyCount*100):null,
+    byStore:STORES57.map(function(name,s){
+      var rows=orders.filter(function(o){return o.store===s;});
+      return {store:name,orders:rows.length,
+        toPick:rows.filter(function(o){return o.status==="placed"||o.status==="picking";}).length,
+        ready:rows.filter(function(o){return o.status==="ready";}).length,
+        late:rows.filter(function(o){return orderInfo57(o,holdDays).promiseLate;}).length,
+        releaseDue:rows.filter(function(o){return orderInfo57(o,holdDays).releaseDue;}).length};
+    })};
+}
+/* Pick queue: promise-late first, then oldest placed. Ready queue:
+   closest to release first — those customers get the reminder call. */
+function pickQueue57(orders,holdDays){
+  return (orders||[]).filter(function(o){return o.status==="placed"||o.status==="picking";})
+    .slice().sort(function(a,b){
+      var al=orderInfo57(a,holdDays).promiseLate?0:1,bl=orderInfo57(b,holdDays).promiseLate?0:1;
+      if(al!==bl)return al-bl;return b.placedHoursAgo-a.placedHoursAgo;});
+}
+function readyQueue57(orders,holdDays){
+  return (orders||[]).filter(function(o){return o.status==="ready";})
+    .slice().sort(function(a,b){return b.readyHoursAgo-a.readyHoursAgo;});
+}
+function validateOrder57(input){
+  if(STORES57[input.store]==null)return {ok:false,reason:"Pick a store."};
+  if(!String(input.items||"").trim())return {ok:false,reason:"Describe the items."};
+  var units=Number(input.units),promise=Number(input.promiseHours);
+  if(!isFinite(units)||units<1||units>99||Math.floor(units)!==units)
+    return {ok:false,reason:"Units must be a whole number 1–99."};
+  if([4,24,48].indexOf(promise)<0)return {ok:false,reason:"Promise window (sample hours) must be 4, 24 or 48."};
+  return {ok:true,order:{store:Number(input.store),items:String(input.items).trim(),
+    units:units,placedHoursAgo:0,promiseHours:promise,readyHoursAgo:null,
+    status:"placed",code:String(1000+Math.floor(Math.random()*9000))}};
+}
+function ordersCsv57(orders,holdDays){
+  var rows=[["order_id","store_sample","items","units","status","placed_hours_ago","promise_hours_sample","ready_hours_ago","band"]];
+  (orders||[]).forEach(function(o){rows.push([o.id,STORES57[o.store],o.items,o.units,o.status,
+    o.placedHoursAgo,o.promiseHours,o.readyHoursAgo==null?"":o.readyHoursAgo,
+    orderInfo57(o,holdDays).band]);});
+  return rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={STORES57:STORES57,STATUSES57:STATUSES57,
+ SAMPLE_HOLD_DAYS:SAMPLE_HOLD_DAYS,ORDERS57:ORDERS57,money:money,isOpen57:isOpen57,
+ orderInfo57:orderInfo57,verifyHandoff:verifyHandoff,canTransition57:canTransition57,
+ summary57:summary57,pickQueue57:pickQueue57,readyQueue57:readyQueue57,
+ validateOrder57:validateOrder57,ordersCsv57:ordersCsv57};}
+
+/*LOGIC_END*/
+/* ---------- Browser UI ---------- */
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(cls,label,value,sub){return "<div class='card "+cls+"'><div class='l'>"+esc(label)+"</div><div class='v'>"+esc(value)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head+"</tr>"+rows+"</table></div>";}
+function bind(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),function(b){b.onclick=function(){fn(b);};});}
+
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-bopis-";
+ var state={added:[],status:{},nextId:900};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function orders(){return ORDERS57.concat(state.added).map(function(o){
+   var c={};Object.keys(o).forEach(function(k){c[k]=o[k];});
+   if(state.status[c.id]){c.status=state.status[c.id];
+     if(c.status==="ready"&&c.readyHoursAgo==null)c.readyHoursAgo=0;}
+   return c;});}
+ function bandPill(o){
+   var info=orderInfo57(o);
+   var map={"promise-late":["PROMISE LATE","red"],"release-due":["RELEASE DUE","red"],
+     aging:["AGING — REMIND","amber"],ready:["READY","green"],ok:["ON TRACK","green"],
+     "picked-up":["PICKED UP","grey"],"no-show-released":["RELEASED","grey"],cancelled:["CANCELLED","grey"]};
+   var m=map[info.band]||[info.band,"grey"];return pill(m[0],m[1]);}
+ function render(){
+   save();var all=orders(),sum=summary57(all);
+   document.getElementById("cards").innerHTML=
+     card("","Open pickup orders",String(sum.open),"across 8 sample locations")+
+     card(sum.promiseLate?"bad":"good","Promise-late picks",String(sum.promiseLate),"placed age past the sample promise window")+
+     card("","Ready for pickup",String(sum.ready),"staged and waiting on customers")+
+     card(sum.releaseDue?"warn":"good","No-show release due",String(sum.releaseDue),"ready past the "+SAMPLE_HOLD_DAYS+"-day sample hold")+
+     card("","Avg time to ready",sum.avgReadyHours==null?"—":sum.avgReadyHours+"h",
+       (sum.onTimePct==null?"—":sum.onTimePct+"%")+" inside promise (sample)");
+   var alerts=pickQueue57(all).filter(function(o){return orderInfo57(o).promiseLate;})
+     .concat(readyQueue57(all).filter(function(o){return orderInfo57(o).releaseDue;}));
+   document.getElementById("alertNote").innerHTML=alerts.length?
+     "<div class='note'><strong>Act on these:</strong> "+alerts.map(function(o){
+       var info=orderInfo57(o);
+       return esc(o.id)+" ("+esc(STORES57[o.store])+") — "+
+       (info.promiseLate?"promise late by "+(-info.hoursToPromise)+"h":"ready "+info.readyAgeDays+"d, release due");}).join(" · ")+
+     ". Promise/hold windows are sample placeholders.</div>":"";
+   renderBoard(sum);renderPick(all);renderReady(all);
+ }
+ function renderBoard(sum){
+   document.getElementById("board").innerHTML=tbl(
+     "<th>Store (SAMPLE)</th><th class='n'>Orders</th><th class='n'>To pick</th><th class='n'>Ready</th><th class='n'>Promise-late</th><th class='n'>Release due</th>",
+     sum.byStore.map(function(r){return "<tr><td>"+esc(r.store)+"</td><td class='n'>"+r.orders+
+       "</td><td class='n'>"+r.toPick+"</td><td class='n'>"+r.ready+"</td><td class='n'>"+r.late+
+       "</td><td class='n'>"+r.releaseDue+"</td></tr>";}).join(""));
+ }
+ function renderPick(all){
+   var fs=document.getElementById("filterStore").value;
+   var rows=pickQueue57(all).filter(function(o){return fs===""||String(o.store)===fs;});
+   document.getElementById("pickQueue").innerHTML=rows.length?tbl(
+     "<th>Order</th><th>Store</th><th>Items</th><th>Status</th><th class='n'>Placed</th><th>Promise (sample)</th><th></th>",
+     rows.map(function(o){var info=orderInfo57(o);
+       return "<tr><td><strong>"+esc(o.id)+"</strong></td><td>"+esc(STORES57[o.store])+"</td><td>"+
+        esc(o.items)+" <span class='small'>×"+o.units+"</span></td><td>"+esc(o.status)+"</td>"+
+        "<td class='n'>"+o.placedHoursAgo+"h ago</td><td>"+bandPill(o)+
+        "<br><span class='small'>"+o.promiseHours+"h promise"+(info.promiseLate?" · "+(-info.hoursToPromise)+"h over":" · "+info.hoursToPromise+"h left")+"</span></td>"+
+        "<td>"+(o.status==="placed"?"<button class='ghost' data-pick='"+esc(o.id)+"'>Start picking</button>":
+          "<button data-ready='"+esc(o.id)+"'>Mark ready</button>")+"</td></tr>";}).join(""))
+     :"<p class='sub'>Nothing to pick for that filter.</p>";
+   bind("[data-pick]",function(b){transition(b.getAttribute("data-pick"),"picking");});
+   bind("[data-ready]",function(b){transition(b.getAttribute("data-ready"),"ready");});
+ }
+ function renderReady(all){
+   var fs=document.getElementById("filterStore").value;
+   var rows=readyQueue57(all).filter(function(o){return fs===""||String(o.store)===fs;});
+   document.getElementById("readyQueue").innerHTML=rows.length?tbl(
+     "<th>Order</th><th>Store</th><th>Items</th><th>Ready age</th><th>Handoff — enter customer code</th><th>No-show</th>",
+     rows.map(function(o){var info=orderInfo57(o);
+       return "<tr><td><strong>"+esc(o.id)+"</strong></td><td>"+esc(STORES57[o.store])+"</td><td>"+esc(o.items)+
+        "</td><td>"+bandPill(o)+"<br><span class='small'>ready "+info.readyAgeDays+"d · sample hold "+SAMPLE_HOLD_DAYS+"d</span></td>"+
+        "<td><input id='code-"+esc(o.id)+"' inputmode='numeric' placeholder='4-digit code' style='font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:130px;min-height:44px'> "+
+        "<button data-handoff='"+esc(o.id)+"'>Verify + hand off</button>"+
+        "<br><span class='small'>demo code: "+esc(o.code)+"</span></td>"+
+        "<td><button class='ghost' data-release='"+esc(o.id)+"'>Release to floor</button></td></tr>";}).join(""))
+     :"<p class='sub'>No ready orders for that filter.</p>";
+   bind("[data-handoff]",function(b){
+     var id=b.getAttribute("data-handoff");
+     var o=null;orders().forEach(function(x){if(x.id===id)o=x;});
+     var entered=document.getElementById("code-"+id).value;
+     var r=verifyHandoff(o,entered);
+     document.getElementById("msg").textContent=id+": "+r.reason;
+     if(r.ok){state.status[id]="picked-up";render();}});
+   bind("[data-release]",function(b){transition(b.getAttribute("data-release"),"no-show-released");});
+ }
+ function transition(id,next){
+   var o=null;orders().forEach(function(x){if(x.id===id)o=x;});
+   var r=canTransition57(o,next);
+   document.getElementById("msg").textContent=id+": "+r.reason;
+   if(r.ok){state.status[id]=next;render();}
+ }
+ function fill(id,items){document.getElementById(id).innerHTML=items.map(function(t,i){
+   return "<option value='"+i+"'>"+esc(t)+"</option>";}).join("");}
+ fill("newStore",STORES57);
+ document.getElementById("filterStore").innerHTML="<option value=''>All stores</option>"+STORES57.map(function(s,i){
+   return "<option value='"+i+"'>"+esc(s)+"</option>";}).join("");
+ document.getElementById("filterStore").onchange=render;
+ document.getElementById("addBtn").onclick=function(){
+   var r=validateOrder57({store:document.getElementById("newStore").value,
+     items:document.getElementById("newItems").value,units:document.getElementById("newUnits").value,
+     promiseHours:document.getElementById("newPromise").value});
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   r.order.id="BOP-"+(state.nextId++);state.added.push(r.order);
+   document.getElementById("msg").textContent="Added "+r.order.id+" at "+STORES57[r.order.store]+" (saved locally).";render();};
+ document.getElementById("exportCsv").onclick=function(){
+   download("bopis-orders-SAMPLE.csv",ordersCsv57(orders()),"text/csv");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={added:[],status:{},nextId:900};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+
+</script></body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring-vs-Handheld Trial Kit — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:25px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{background:#9AA39D;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#EDE8DC;border-radius:7px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:#E86A2C}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 130 · Ring-vs-Handheld Trial Kit<span class="badge">SAMPLE DATA</span></h1>
+<p>A shoebox wants two hands — but fleet choice should be evidence, not preference. Same tasks, both form factors, timed, error-counted, operator-scored, with a minimum-evidence guard before anyone declares a winner.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE runs, real scoring: speed 50 + accuracy 30 + operator comfort 20. ASSUMED stack — swap names when on their floor: Zebra RS5100 ring vs Zebra TC26 handheld.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="note"><b>Trial protocol (the kit):</b> same operator, same task, same unit count on both form factors; counterbalance order (half the crew ring-first) so learning doesn’t crown the second device; real gloves/PPE and real shoeboxes; errors = gate catches + wrong-variant grabs; comfort scored by the operator, not the observer; fumbles = pick-up/put-down drops. Minimum evidence before a verdict: ≥6 runs and ≥3 operators per form factor. Published price anchors (Dec 11, 2026, budget anchors not quotes): RS5100 ~$965.63–$1,166.76 (BarcodeHero); TC26 4GB/64GB $1,239.99 advertised (CDW) — both ASSUMED models, swap names when on their floor.</div>
+<div class="tblwrap"><table><thead><tr><th>Run / operator</th><th>Form factor</th><th>Task</th><th class="n">Units</th><th class="n">Time</th><th class="n">Units/hr</th><th class="n">Errors</th><th class="n">Comfort</th><th class="n">Score</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><button id="timerBtn" class="secondary">Start timer</button><label>Operator<input id="f_operator" type="text" value="Operator D (sample)"></label><label>Form factor<select id="f_factor"><option>RING</option><option>HANDHELD</option></select></label><label>Task<select id="f_task"><option>Pick</option><option>Pack</option><option>Returns grade</option></select></label><label>Units<input id="f_units" type="number" value="40"></label><label>Seconds<input id="f_seconds" type="number" value="1200"></label><label>Errors<input id="f_errors" type="number" value="1"></label><label>Comfort 1–5<input id="f_comfort" type="number" value="4"></label><label>Fumbles<input id="f_fumbles" type="number" value="1"></label><button id="addBtn">Record run</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Scanner-landscape study §1.2/§1.6/§6.4/§7: ring scanners are the most underrated form factor for footwear (two-handed boxes, pick-up/put-down cycle), and ergonomics trials with real operators, gloves, and boxes beat spec sheets — a device operators route around records nothing. The ring is a scanner, not a computer: host login, pairing discipline, hand-wrap hygiene, and battery spares are part of the trial, and scans enter the same Scribe event stream either way.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. Assumed stack names (Zebra TC26/RS5100/DS2278/ZD421, ShipStation, no bought WMS) are ASSUMED — swap names when on their floor. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">One trial ring + host (ASSUMED RS5100 + TC26 — swap names when on their floor) and the handheld it would replace, same scanner profile/gate on both.; Crew volunteers across shifts and hand sizes; personal-issue hand wraps; glove/PPE conditions as actually worked.; Task scripts with fixed unit counts (pick / pack / returns grade) and a neutral timer/error counter.; Decision rule agreed before the trial: score weights, minimum evidence, and what a tie means (extend vs decide on cost/hygiene).; Scribe feed: trial verdict + per-task splits, so the fleet decision stays auditable after the devices are bought.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+/*LOGIC*/
+function unitsPerHour(r){return r.seconds?+(3600*r.units/r.seconds).toFixed(1):0;}
+function errorsPer100(r){return r.units?+(100*r.errors/r.units).toFixed(2):0;}
+function runScore(r){var speed=50*Math.min(unitsPerHour(r)/130,1);
+ var accuracy=30*Math.max(0,1-errorsPer100(r)/6);
+ var comfort=20*(Math.max(1,Math.min(5,r.comfort))/5);
+ return Math.round(speed+accuracy+comfort);}
+function factorSummary(rows,factor){var mine=rows.filter(function(r){return r.factor===factor});
+ if(!mine.length)return {factor:factor,runs:0,operators:0,uph:0,err:0,comfort:0,score:0};
+ var units=mine.reduce(function(a,r){return a+r.units},0),secs=mine.reduce(function(a,r){return a+r.seconds},0),
+  errs=mine.reduce(function(a,r){return a+r.errors},0);
+ var ops={};mine.forEach(function(r){ops[r.operator]=1});
+ return {factor:factor,runs:mine.length,operators:Object.keys(ops).length,
+  uph:+(3600*units/secs).toFixed(1),err:+(100*errs/units).toFixed(2),
+  comfort:+(mine.reduce(function(a,r){return a+r.comfort},0)/mine.length).toFixed(1),
+  fumbles:mine.reduce(function(a,r){return a+r.fumbles},0),
+  score:Math.round(mine.reduce(function(a,r){return a+runScore(r)},0)/mine.length)};}
+function verdict(rows){var ring=factorSummary(rows,'RING'),hand=factorSummary(rows,'HANDHELD');
+ if(ring.runs<6||hand.runs<6||ring.operators<3||hand.operators<3)
+  return {state:'NOT ENOUGH TRIAL',detail:'Need ≥6 runs and ≥3 operators per form factor before any fleet call (ring '+ring.runs+' runs/'+ring.operators+' ops, handheld '+hand.runs+'/'+hand.operators+')'};
+ var diff=ring.score-hand.score;
+ if(Math.abs(diff)<5)return {state:'TIE — extend the trial',detail:'Scores within 5 points ('+ring.score+' vs '+hand.score+'); run more operators/tasks, or decide on cost/hygiene, not speed'};
+ return {state:(diff>0?'RING':'HANDHELD')+' WINS THIS TRIAL',detail:'Composite '+Math.max(ring.score,hand.score)+' vs '+Math.min(ring.score,hand.score)+' — evidence for this crew and these tasks, not a universal law; re-trial after any fleet change'};}
+/*ENDLOGIC*/
+var SEED=[{"id": "TR-01", "operator": "Operator A (sample)", "factor": "RING", "task": "Pick", "units": 40, "seconds": 1180, "errors": 1, "comfort": 5, "fumbles": 0}, {"id": "TR-02", "operator": "Operator A (sample)", "factor": "HANDHELD", "task": "Pick", "units": 40, "seconds": 1420, "errors": 1, "comfort": 3, "fumbles": 3}, {"id": "TR-03", "operator": "Operator B (sample)", "factor": "RING", "task": "Pack", "units": 30, "seconds": 960, "errors": 0, "comfort": 4, "fumbles": 1}, {"id": "TR-04", "operator": "Operator B (sample)", "factor": "HANDHELD", "task": "Pack", "units": 30, "seconds": 1110, "errors": 1, "comfort": 3, "fumbles": 2}, {"id": "TR-05", "operator": "Operator C (sample)", "factor": "RING", "task": "Returns grade", "units": 24, "seconds": 1320, "errors": 1, "comfort": 5, "fumbles": 0}, {"id": "TR-06", "operator": "Operator C (sample)", "factor": "HANDHELD", "task": "Returns grade", "units": 24, "seconds": 1500, "errors": 2, "comfort": 2, "fumbles": 4}, {"id": "TR-07", "operator": "Operator A (sample)", "factor": "RING", "task": "Pack", "units": 30, "seconds": 900, "errors": 0, "comfort": 4, "fumbles": 1}, {"id": "TR-08", "operator": "Operator B (sample)", "factor": "HANDHELD", "task": "Pick", "units": 40, "seconds": 1380, "errors": 2, "comfort": 3, "fumbles": 2}, {"id": "TR-09", "operator": "Operator C (sample)", "factor": "RING", "task": "Pick", "units": 40, "seconds": 1240, "errors": 1, "comfort": 4, "fumbles": 1}, {"id": "TR-10", "operator": "Operator A (sample)", "factor": "HANDHELD", "task": "Returns grade", "units": 24, "seconds": 1440, "errors": 1, "comfort": 3, "fumbles": 3}, {"id": "TR-11", "operator": "Operator B (sample)", "factor": "RING", "task": "Returns grade", "units": 24, "seconds": 1260, "errors": 0, "comfort": 5, "fumbles": 0}, {"id": "TR-12", "operator": "Operator C (sample)", "factor": "HANDHELD", "task": "Pack", "units": 30, "seconds": 1140, "errors": 1, "comfort": 3, "fumbles": 2}];
+var KEY='grivet-wave5-ring-vs-handheld-trial-kit-v1', FEED='grivet-ring-vs-handheld-trial-kit-scribe-feed-v1';
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:130,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function msg(t){document.getElementById('msg').textContent=t}
+
+function render(){var ring=factorSummary(rows,'RING'),hand=factorSummary(rows,'HANDHELD'),v=verdict(rows);
+ var cards=[[v.state,v.detail,v.state.indexOf('WINS')>0?'good':'warn'],
+  ['Ring '+ring.score+'/100',ring.uph+' units/hr · '+ring.err+' err/100 · comfort '+ring.comfort+'/5 (SAMPLE)','good'],
+  ['Handheld '+hand.score+'/100',hand.uph+' units/hr · '+hand.err+' err/100 · comfort '+hand.comfort+'/5 (SAMPLE)','warn'],
+  [ring.fumbles+' vs '+hand.fumbles+' fumbles','ring vs handheld pick-up/put-down fumbles (SAMPLE)','warn']];
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r){
+  return '<tr><td><b>'+esc(r.id)+'</b><br><span class="small">'+esc(r.operator)+'</span></td><td>'+pill(r.factor==='RING'?'orange':'pine',r.factor)+'</td><td>'+esc(r.task)+'</td><td class="n">'+r.units+'</td><td class="n">'+Math.floor(r.seconds/60)+'m '+(r.seconds%60)+'s</td><td class="n">'+unitsPerHour(r)+'</td><td class="n">'+r.errors+' ('+errorsPer100(r)+'/100)</td><td class="n">'+r.comfort+'/5</td><td class="n"><b>'+runScore(r)+'</b></td></tr>'}).join('');
+}
+var timerStart=null;
+document.getElementById('timerBtn').onclick=function(){var b=document.getElementById('timerBtn');
+ if(timerStart===null){timerStart=Date.now();b.textContent='Stop timer';msg('Timer running — run the task, then stop.');}
+ else{var secs=Math.round((Date.now()-timerStart)/1000);timerStart=null;b.textContent='Start timer';
+  document.getElementById('f_seconds').value=secs;msg('Timed '+secs+'s — filled into the run form.');}};
+
+
+document.getElementById('addBtn').onclick=function(){var rec={id:'TR-'+Date.now()%100000,operator:document.getElementById('f_operator').value,factor:document.getElementById('f_factor').value,task:document.getElementById('f_task').value,units:+document.getElementById('f_units').value,seconds:+document.getElementById('f_seconds').value,errors:+document.getElementById('f_errors').value,comfort:+document.getElementById('f_comfort').value,fumbles:+document.getElementById('f_fumbles').value};
+ rows.push(rec);save();feed('trial:'+rec.id+':'+rec.factor);render();msg('Trial run recorded (SAMPLE) — verdict re-computed with the minimum-evidence guard.');};
+
+var _reset=document.getElementById('resetBtn');
+if(_reset&&!_reset.onclick)_reset.onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':(Array.isArray(r[k])?r[k].join('/'):r[k])).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='ring-vs-handheld-trial-kit-sample.csv';a.click();};
+render();
+</script></body></html>

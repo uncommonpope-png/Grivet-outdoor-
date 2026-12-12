@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returns-Fraud-Vision Buy-Decision Pack — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:210px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.good-note{background:#EAF5EE;border-left-color:#1E7A46}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+.barwrap{background:#E9E4D8;border-radius:4px;min-width:90px}
+ul{padding-left:22px}li{margin:4px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 68 · Returns-Fraud-Vision Buy-Decision Pack<span class="badge">SAMPLE DATA</span></h1>
+<p>Vision auditing of returns is a vendor category — this pack prices the flagged subset honestly, counts false positives against it, and says when buying cannot pay back. Flags are leads, never auto-denials.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>The honest question</h2>
+<p class="sub">Vision models that spot swapped, worn or counterfeit returns are a vendor category — training one in-house on Grivet's return photos is a post-hiring, data-first project, not a starting point. <strong>When buying beats building, this pack says so</strong> — and it also says when neither pays: the economics live or die on how concentrated fraud is in the flagged subset.</p>
+<div class="note"><strong>No vendor prices are invented here.</strong> Cost fields are SAMPLE placeholders for written quotes to verify. <strong>Hard guardrail:</strong> a vision flag is a lead for human review, never an auto-denial — false positives punish honest customers.</div>
+<div class="cards" id="cards"></div></section>
+<section><h2>Decision matrix (re-score in demos)</h2><p class="sub">Weights sum to 100; edit to re-rank. Demand detection evidence on footwear-specific fraud (box swap, worn-and-returned, counterfeit, missing accessories), measured on a labeled test set.</p>
+<div id="matrix"></div></section>
+<section><h2>Flagged-subset economics (enter real quotes)</h2>
+<div class="controls">
+<label>Annual vendor cost — quote to verify ($) <input type="number" id="cost" value="36000" min="0"></label>
+<label>Returns / year (SAMPLE) <input type="number" id="returns" value="26000" min="0"></label>
+<label>Flag rate from rules #39 (%) <input type="number" id="flag" value="8" min="0" max="100" step="any"></label>
+<label>Fraud prevalence in flagged (%) <input type="number" id="prev" value="22" min="0" max="100" step="any"></label>
+<label>Detection rate (%) <input type="number" id="detect" value="70" min="0" max="100" step="any"></label>
+<label>False-positive rate (%) <input type="number" id="fpr" value="4" min="0" max="100" step="any"></label>
+<label>Avg loss avoided per catch ($) <input type="number" id="loss" value="95" min="0" step="any"></label>
+<label>Cost per false positive ($) <input type="number" id="fpcost" value="25" min="0" step="any"></label>
+<label>Human review minutes / flagged <input type="number" id="mins" value="3" min="0" step="any"></label>
+<label>Labor rate ($/hr, SAMPLE) <input type="number" id="labor" value="19" min="0" step="any"></label>
+</div><div id="econ"></div>
+<h3>Sensitivity: net $/yr by fraud prevalence in flagged subset</h3><div id="sens"></div></section>
+<section><h2>Vendor evaluation checklist</h2>
+<ul><li><strong>Evidence:</strong> labeled footwear test set, detection + false-positive rates by fraud type; run Grivet's own past flagged photos through it blind.</li>
+<li><strong>Workflow:</strong> photo capture at grading station, seconds per return, lighting rig needs, scanner-first fit.</li>
+<li><strong>Integration:</strong> flags land in returns triage (#1) / abuse detector (#39) queue with reason codes; no separate silo.</li>
+<li><strong>Customer harm:</strong> appeal path, human override, audit log of every flag and outcome; monitor false positives by segment.</li>
+<li><strong>Data:</strong> photo ownership/retention, model training on Grivet photos — opt-in only, in writing.</li>
+<li><strong>Total cost & exit:</strong> per-return vs flat pricing at real volumes, escalation, termination, data export.</li></ul>
+<h3>Pilot design</h3>
+<ul><li>Baseline first (#66): current flagged rate, confirmed-fraud rate, grading minutes.</li>
+<li>Flagged subset only, 6–8 weeks, human reviews every flag; vendor blind to outcomes until scoring.</li>
+<li>Success rule in advance: net positive at measured prevalence, precision ≥50%, zero auto-denials, grading cycle time not worse.</li></ul>
+</section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every figure is invented and labeled SAMPLE unless it is a field for a real quote or measurement to be entered and verified; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems at ~200-employee, 8-location scale; a Seshat trained on Grivet data is a post-hiring possibility only, not a current capability.</p></footer>
+<script>
+/*LOGIC-START*/
+
+const CRITERIA=[
+ {id:'detect',name:'Detection evidence on footwear fraud types (swap, wear, counterfeit)',w:25},
+ {id:'fp',name:'False-positive rate & customer-harm controls',w:20},
+ {id:'workflow',name:'Fits grading station workflow / scan-first habit',w:15},
+ {id:'integration',name:'Integration with returns triage (#1) & abuse detector (#39)',w:15},
+ {id:'data',name:'Photo/data ownership, retention & privacy',w:10},
+ {id:'ops',name:'Ops burden (lighting, calibration, support)',w:5},
+ {id:'exit',name:'Exit cost / contract flexibility',w:10}];
+const OPTIONS=[
+ {id:'rules',name:'A. Build only: rules + evidence photos (#39 + #40)',kind:'BUILD',scores:{detect:2,fp:5,workflow:5,integration:5,data:5,ops:5,exit:5}},
+ {id:'all',name:'B. Buy: vision audit on ALL returns',kind:'BUY',scores:{detect:4,fp:3,workflow:2,integration:3,data:2,ops:2,exit:2}},
+ {id:'flagged',name:'C. Buy: vision audit on FLAGGED subset only',kind:'BUY',scores:{detect:4,fp:4,workflow:4,integration:4,data:3,ops:3,exit:3}},
+ {id:'manual',name:'D. Hybrid: flagged subset + trained human photo review',kind:'HYBRID',scores:{detect:3,fp:5,workflow:4,integration:5,data:5,ops:3,exit:5}}];
+function weightedScore(opt,criteria){const tw=criteria.reduce((a,c)=>a+c.w,0);if(!tw)return 0;
+ return criteria.reduce((a,c)=>a+c.w*(opt.scores[c.id]||0),0)/tw}
+function rankOptions(options,criteria){return options.map(o=>({id:o.id,name:o.name,kind:o.kind,score:weightedScore(o,criteria)})).sort((a,b)=>b.score-a.score)}
+// Flagged-subset economics. All inputs user-entered / SAMPLE.
+function economics(p){
+ const flagged=p.returnsPerYear*p.flagRate;
+ const fraudInFlagged=flagged*p.fraudPrevalence;
+ const caught=fraudInFlagged*p.detectionRate;
+ const falsePos=flagged*(1-p.fraudPrevalence)*p.falsePositiveRate;
+ const reviewCost=flagged*p.reviewMinutes/60*p.laborRate;
+ const gross=caught*p.avgLossAvoided;
+ const fpCost=falsePos*p.falsePositiveCost;
+ return {flagged,fraudInFlagged,caught,falsePos,reviewCost,gross,fpCost,
+   net:gross-fpCost-reviewCost-p.annualCost,
+   precision:(caught+falsePos)>0?caught/(caught+falsePos):0};}
+function breakevenPrevalence(p){ // prevalence in flagged subset needed for net=0
+ const flagged=p.returnsPerYear*p.flagRate;if(!flagged)return Infinity;
+ const perFraud=p.detectionRate*p.avgLossAvoided;
+ const fixed=p.annualCost+flagged*p.reviewMinutes/60*p.laborRate+flagged*p.falsePositiveRate*p.falsePositiveCost;
+ const denom=flagged*(perFraud+p.falsePositiveRate*p.falsePositiveCost);
+ return denom>0?fixed/denom:Infinity}
+function verdict(p){const e=economics(p),be=breakevenPrevalence(p);
+ if(!p.annualCost)return 'NO QUOTE ENTERED — get vendor pricing in writing first (verify; no price is assumed here)';
+ if(be>0.6)return 'BUYING CANNOT PAY BACK at these inputs — break-even needs over 60% of flagged returns to be fraud. Strengthen rules/evidence (#39/#40) and human review instead';
+ if(e.net<0)return 'NEGATIVE at SAMPLE inputs — narrow the flag rules to raise prevalence, or negotiate; pilot on flagged subset only';
+ if(e.precision<0.5)return 'PAYS ON PAPER BUT PRECISION IS LOW — most flags would hit honest customers. Human review of every flag is mandatory; never auto-deny';
+ return 'PLAUSIBLE BUY on the flagged subset — pilot with human review, measure prevalence/detection against baseline (#66), never auto-deny'}
+const LOGIC={CRITERIA,OPTIONS,weightedScore,rankOptions,economics,breakevenPrevalence,verdict};
+
+/*LOGIC-END*/
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>'$'+fmt(n,2);
+const pct=(n,d=1)=>fmt(n*100,d)+'%';
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function table(head,rows){return '<div class="tblwrap"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function loadState(key,seed){try{const s=localStorage.getItem(key);return s?JSON.parse(s):JSON.parse(JSON.stringify(seed))}catch(e){return JSON.parse(JSON.stringify(seed))}}
+function saveState(key,s){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+
+
+const KEY='grivet68';let state=loadState(KEY,{weights:{}});
+CRITERIA.forEach(c=>{if(state.weights[c.id]==null)state.weights[c.id]=c.w});
+function crit(){return CRITERIA.map(c=>({id:c.id,name:c.name,w:+state.weights[c.id]||0}))}
+function inputs(){return {annualCost:+$('cost').value||0,returnsPerYear:+$('returns').value||0,flagRate:(+$('flag').value||0)/100,
+ fraudPrevalence:(+$('prev').value||0)/100,detectionRate:(+$('detect').value||0)/100,falsePositiveRate:(+$('fpr').value||0)/100,
+ avgLossAvoided:+$('loss').value||0,falsePositiveCost:+$('fpcost').value||0,reviewMinutes:+$('mins').value||0,laborRate:+$('labor').value||0}}
+function render(){const C=crit(),R=rankOptions(OPTIONS,C),p=inputs(),e=economics(p),be=breakevenPrevalence(p);
+ $('cards').innerHTML='<div class="card good"><div class="v" style="font-size:20px">'+esc(R[0].name)+'</div><div class="l">top-ranked at current weights · '+fmt(R[0].score,2)+' / 5 (SAMPLE scores)</div></div>'
+ +'<div class="card '+(e.net>=0?'good':'bad')+'"><div class="v">'+money(e.net)+'</div><div class="l">net / yr at SAMPLE inputs · '+fmt(e.caught,0)+' catches, '+fmt(e.falsePos,0)+' false positives</div></div>'
+ +'<div class="card"><div class="v">'+(isFinite(be)?fmt(be*100,1)+'%':'—')+'</div><div class="l">break-even fraud prevalence in flagged subset · precision now '+fmt(e.precision*100,0)+'%</div></div>';
+ $('matrix').innerHTML=table(['Criterion','Weight'].concat(OPTIONS.map(o=>o.id.toUpperCase()+' · '+o.kind)),
+  C.map(c=>'<tr><td>'+esc(c.name)+'</td><td><input type="number" min="0" max="100" value="'+c.w+'" data-w="'+c.id+'" style="width:70px;min-height:40px;font:inherit;padding:6px;border:1px solid #C9C2B2;border-radius:8px"></td>'
+   +OPTIONS.map(o=>'<td class="n">'+o.scores[c.id]+' / 5</td>').join('')+'</tr>')
+  .concat(['<tr><td><strong>Weighted score</strong></td><td class="n"><strong>'+C.reduce((a,c)=>a+c.w,0)+'</strong></td>'+OPTIONS.map(o=>'<td class="n"><strong>'+fmt(weightedScore(o,C),2)+'</strong></td>').join('')+'</tr>']))
+  +'<p class="small">'+OPTIONS.map(o=>esc(o.name)).join('<br>')+'</p>';
+ document.querySelectorAll('[data-w]').forEach(el=>el.oninput=()=>{state.weights[el.dataset.w]=+el.value||0;saveState(KEY,state);render()});
+ $('econ').innerHTML='<div class="note '+(e.net>=0?'good-note':'')+'"><strong>Verdict:</strong> '+esc(verdict(p))+'</div>'
+  +'<p class="small">Flagged subset: '+fmt(e.flagged,0)+' returns/yr → '+fmt(e.fraudInFlagged,0)+' fraudulent at SAMPLE prevalence. Gross avoided '+money(e.gross)+' − false-positive cost '+money(e.fpCost)+' − human review '+money(e.reviewCost)+' − entered quote '+money(p.annualCost)+'.</p>';
+ $('sens').innerHTML=table(['Prevalence in flagged','Catches/yr','False positives/yr','Precision','Net $/yr'],
+  [5,10,15,22,30,40].map(r=>{const x=economics(Object.assign({},p,{fraudPrevalence:r/100}));
+   return '<tr><td class="n">'+r+'%</td><td class="n">'+fmt(x.caught,0)+'</td><td class="n">'+fmt(x.falsePos,0)+'</td><td class="n">'+fmt(x.precision*100,0)+'%</td><td class="n">'+money(x.net)+'</td></tr>'}));}
+['cost','returns','flag','prev','detect','fpr','loss','fpcost','mins','labor'].forEach(id=>$(id).oninput=render);
+render();
+
+</script></body></html>

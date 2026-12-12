@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eBay Arbitrage Scanner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:72ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.loop{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0 4px}
+.loop .step{flex:1 1 150px;background:#14342B;color:#fff;border-radius:12px;padding:12px}
+.loop .step b{display:block;color:#FFB27A;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+.loop .arrow{align-self:center;font-weight:800;color:#E86A2C;font-size:22px}
+.banner{background:#FDECEA;border:3px solid #B3261E;border-radius:14px;padding:16px;margin:0 0 18px}
+.banner strong{color:#B3261E}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card.thin{border-top-color:#6B7670}
+.card.sel{outline:3px solid #E86A2C}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}.loop .arrow{display:none}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:680px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff;min-height:44px}
+.controls textarea{width:100%;min-height:96px}
+.wide{flex:1 1 100%}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.math{background:#F7F5F0;border:1px solid #E3DED2;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums}
+.math table{min-width:0}.math td{border-bottom:1px dashed #E3DED2}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #E3DED2;border-radius:10px;padding:12px;font-size:14px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+section,.card,.tblwrap{min-width:0;max-width:100%}.cards{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}body{overflow-wrap:break-word}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 115 · eBay Arbitrage Scanner<span class="badge">SAMPLE DATA</span></h1>
+<p><strong>The sell is already strong. This adds the buy side.</strong> Grivet already sells on eBay (99.3% positive, ~74K sold, a returns-resale machine). This scanner watches the <em>same market</em> for underpriced pairs, proves the margin after fees and shipping, and turns an alert into a prepared relist with one button — more income from the market they already win in. An AI layer extending the owner's own systems; a Seshat trained on Grivet's data is a post-hiring step only.</p>
+<div class="loop" aria-label="The income loop">
+<div class="step"><b>1 · Scan</b>Watch rules sweep listings for brands / models / sizes Grivet knows.</div><div class="arrow">→</div>
+<div class="step"><b>2 · Margin</b>Sold comps minus buy price, fees, shipping, packaging, handling — line by line.</div><div class="arrow">→</div>
+<div class="step"><b>3 · One button</b>Alert → human reviews → <strong>human taps buy on eBay</strong> → relist draft already prepared.</div><div class="arrow">→</div>
+<div class="step"><b>4 · Relist ready</b>Title, price from comps, condition language, photo checklist, shipping template — ready the moment the pair lands.</div><div class="arrow">→</div>
+<div class="step"><b>5 · Scribe logs it</b>Every alert, decision, purchase, and relist feeds the Scribe agent (#23) as a named source.</div>
+</div>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a> · Sister system: #31 eBay Listing Optimizer works the <em>listing</em> side (titles/specifics/photos for pairs already in hand); this one works the <em>sourcing/buying</em> side. They meet at the relist draft.</p>
+</header>
+<main>
+<div class="banner"><strong>NO AUTOMATED BUYING — EVER.</strong> This system never purchases anything. eBay bans bot purchasing, and spending money always needs a human yes. The scanner alerts and prepares; <strong>a person reviews the margin and taps buy on eBay themselves</strong>, then marks it purchased here so the prepared relist activates. There is no buy button in this system — only a labeled placeholder where the real listing link will sit in the live version.</div>
+
+<section>
+<h2>Alert queue — opportunities first</h2>
+<p class="sub">Sample listings scored against sample sold comps. A pair is only an <span class="pill green">OPPORTUNITY</span> when the evidence is thick enough (enough sold comps), the true margin clears your thresholds, and no hard risk flag is standing. Thin evidence is refused, not guessed at. Tap a card for the full margin math.</p>
+<div class="cards" id="alerts"></div>
+<p class="small" id="alertMsg"></p>
+</section>
+
+<section>
+<h2>Listing feed &amp; watch rules</h2>
+<p class="sub">Seeded SAMPLE listings (running shoes, sizes/widths, condition) plus anything you import below. Watch rules decide what deserves an alert; everything else still shows in the feed, unflagged.</p>
+<div class="controls">
+<label>Watch brands (comma list)<input id="wBrands" type="text"></label>
+<label>Watch models (blank = any)<input id="wModels" type="text"></label>
+<label>Watch sizes (blank = any)<input id="wSizes" type="text"></label>
+<label>Max buy price $<input id="wMaxBuy" type="number" min="0" step="1"></label>
+<label><input id="wOnly" type="checkbox" style="width:24px;height:24px"> Watch matches only</label>
+<button id="wSave" class="secondary">Apply watch rules</button>
+</div>
+<div class="tblwrap"><table id="feed"></table></div>
+</section>
+
+<section>
+<h2>Margin math — line by line</h2>
+<p class="sub">Assumptions are SAMPLE and editable. The fee % in particular must be verified in Grivet's own eBay account (category, store level, and what the fee is charged on all move it) before any real buy decision.</p>
+<div class="controls">
+<label>eBay fee % (SAMPLE — verify in account)<input id="aFee" type="number" min="0" max="40" step="0.05"></label>
+<label>Outbound shipping $<input id="aOut" type="number" min="0" step="0.05"></label>
+<label>Packaging $<input id="aPack" type="number" min="0" step="0.05"></label>
+<label>Restock / handling $<input id="aHandle" type="number" min="0" step="0.05"></label>
+<label>Min sold comps for a confident margin<input id="aMinComps" type="number" min="1" step="1"></label>
+<label>Min margin $<input id="aMinMargin" type="number" min="0" step="1"></label>
+<label>Min margin % of resale<input id="aMinPct" type="number" min="0" step="1"></label>
+<button id="aSave" class="secondary">Apply assumptions</button>
+<button id="resetBtn" class="ghost">Reset sample data</button>
+</div>
+<div id="detail"></div>
+</section>
+
+<section>
+<h2>Import listings (CSV or JSON paste)</h2>
+<p class="sub">Paste listings exported from a search or spreadsheet. CSV header: <code>brand,model,gender,size,width,condition,buyPrice,inboundShip,sellerSales,sellerPositive,desc</code>. Or a JSON array of objects with those fields. Imported pairs get comps only if they match a sample comp set (same brand/model/size/width/condition class) — otherwise the scanner honestly reports thin evidence instead of inventing a price.</p>
+<div class="controls">
+<label class="wide">Paste CSV or JSON<textarea id="importText" placeholder="brand,model,gender,size,width,condition,buyPrice,inboundShip,sellerSales,sellerPositive,desc"></textarea></label>
+<button id="importBtn">Import listings</button>
+</div>
+<p class="small" id="importMsg"></p>
+</section>
+
+<section>
+<h2>Relist draft queue — prepared before the pair arrives</h2>
+<p class="sub">One tap on a flagged item generates the full relist draft immediately: optimized title, price from sold comps, honest condition language, photo checklist, shipping template. Drafts sit <span class="pill amber">PREPARED</span> until a human marks the pair purchased, then flip to <span class="pill green">ACTIVE</span> — ready to post the moment the shoes are in hand and photographed. Nothing here posts anything.</p>
+<div id="drafts"></div>
+</section>
+
+<section>
+<h2>How the live version works — honest notes</h2>
+<p class="sub">This prototype runs on seeded sample listings and sample sold comps, in one browser, with zero external requests. The live version needs: (1) <strong>eBay Browse API access under Grivet's own account</strong> for the listing feed — official API only, rate limits and eBay's terms respected, <strong>no scraping</strong>; (2) a <strong>sold-comp data source</strong> (Grivet's own sold history is the best one — they already sell ~74K items there — supplemented by whatever sold-data access eBay grants the account); (3) the real fee schedule from their account, replacing the sample fee %; (4) their brand-authorization / MAP list, replacing the sample restricted-brand list; and (5) a shared server home so the alert queue and drafts are seen by the whole team, feeding Scribe (#23) as a named source. Even live, the rule does not change: <strong>the system alerts and prepares, a human taps buy.</strong></p>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every listing, comp, fee, and margin is invented and labeled SAMPLE; no revenue figure appears anywhere. Nothing is connected, bought, listed, or sent. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors or eBay.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var DEFAULT_ASSUMPTIONS={feePct:13,outboundShip:9.95,packaging:2.50,handling:6.00,
+ minComps:5,minMargin:15,minMarginPct:15};
+/* feePct/outbound/packaging/handling are SAMPLE defaults — verify in account. */
+var DEFAULT_WATCH={brands:["Altra","Hoka","Brooks","Saucony","New Balance"],models:[],sizes:[],maxBuy:60};
+/* SAMPLE restricted list — live version uses Grivet's real brand/MAP authorizations. */
+var RESTRICTED_BRANDS=["Nike"];
+/* Grivet strengths (sample rule): core run sizes move; extremes sit. */
+var CORE_SIZE={Men:[8,13],Women:[6.5,11]};
+var SAMPLE_LISTINGS=[
+ {id:"ARB-01",brand:"Altra",model:"Torin 7",gender:"Men",size:"11",width:"Wide",condition:"New with box",
+  buyPrice:48,inboundShip:7,sellerSales:1240,sellerPositive:99.6,
+  desc:"New in box, never worn. Box has shelf wear. Photos of actual pair and size tag."},
+ {id:"ARB-02",brand:"Hoka",model:"Clifton 9",gender:"Women",size:"8",width:"Medium",condition:"Gently used",
+  buyPrice:35,inboundShip:0,sellerSales:860,sellerPositive:99.8,
+  desc:"Worn twice indoors, no outsole wear visible, uppers clean. See tread photos."},
+ {id:"ARB-03",brand:"Brooks",model:"Ghost 16",gender:"Men",size:"10.5",width:"Medium",condition:"Used - good",
+  buyPrice:28,inboundShip:5,sellerSales:2100,sellerPositive:99.4,
+  desc:"Even tread wear, heel counter firm, no holes or odor. Insoles show light imprint."},
+ {id:"ARB-04",brand:"Saucony",model:"Tempus",gender:"Women",size:"9.5",width:"Wide",condition:"Gently used",
+  buyPrice:44,inboundShip:6,sellerSales:430,sellerPositive:99.1,
+  desc:"Light use, minimal outsole wear, no creasing. Wide width. Actual pair photographed."},
+ {id:"ARB-05",brand:"On",model:"Cloudsurfer",gender:"Men",size:"9",width:"Medium",condition:"Used - good",
+  buyPrice:30,inboundShip:5,sellerSales:1500,sellerPositive:99.7,
+  desc:"Moderate wear at heel, uppers clean, laces replaced. Tread photos included."},
+ {id:"ARB-06",brand:"Nike",model:"Pegasus 40",gender:"Women",size:"7.5",width:"Medium",condition:"Gently used",
+  buyPrice:32,inboundShip:4,sellerSales:3200,sellerPositive:99.5,
+  desc:"Barely worn, no visible tread wear, original box included."},
+ {id:"ARB-07",brand:"Asics",model:"Gel-Kayano 30",gender:"Men",size:"10",width:"Medium",condition:"Used - vague",
+  buyPrice:20,inboundShip:8,sellerSales:4,sellerPositive:100,
+  desc:"Shoes. See pics."},
+ {id:"ARB-08",brand:"Brooks",model:"Ghost 16",gender:"Men",size:"15",width:"Narrow",condition:"Used - good",
+  buyPrice:20,inboundShip:6,sellerSales:980,sellerPositive:99.3,
+  desc:"Even wear, uppers clean, no delamination. Size 15 narrow — check measurements."},
+ {id:"ARB-09",brand:"Keen",model:"NXIS Evo",gender:"Women",size:"7.5",width:"Medium",condition:"Used - good",
+  buyPrice:50,inboundShip:6,sellerSales:640,sellerPositive:99.2,
+  desc:"Trail dust in tread, light toe scuffs, waterproof membrane untested."},
+ {id:"ARB-10",brand:"New Balance",model:"Fresh Foam 1080v13",gender:"Women",size:"9",width:"Wide",condition:"New without box",
+  buyPrice:55,inboundShip:0,sellerSales:1750,sellerPositive:99.9,
+  desc:"New, never worn, no box. Size tag and both outsoles photographed."}
+];
+/* SAMPLE sold comps per brand/model/size/width/condition-class. Invented. */
+var COMP_DB=[
+ {brand:"Altra",model:"Torin 7",size:"11",width:"Wide",cond:"NEW",prices:[102,108,112,118,122,126,132]},
+ {brand:"Hoka",model:"Clifton 9",size:"8",width:"Medium",cond:"GENTLY",prices:[74,79,83,88,91,95,99]},
+ {brand:"Brooks",model:"Ghost 16",size:"10.5",width:"Medium",cond:"USED",prices:[64,69,73,78,82,86,91]},
+ {brand:"Saucony",model:"Tempus",size:"9.5",width:"Wide",cond:"GENTLY",prices:[62,67,71,76,80,84]},
+ {brand:"On",model:"Cloudsurfer",size:"9",width:"Medium",cond:"USED",prices:[70,78,84]},
+ {brand:"Nike",model:"Pegasus 40",size:"7.5",width:"Medium",cond:"GENTLY",prices:[72,78,82,86,90,94,98]},
+ {brand:"Asics",model:"Gel-Kayano 30",size:"10",width:"Medium",cond:"USED",prices:[58,63,68,74,79,84,88]},
+ {brand:"Brooks",model:"Ghost 16",size:"15",width:"Narrow",cond:"USED",prices:[55,60,65,72,76,81]},
+ {brand:"Keen",model:"NXIS Evo",size:"7.5",width:"Medium",cond:"USED",prices:[44,48,51,55,58,62]},
+ {brand:"New Balance",model:"Fresh Foam 1080v13",size:"9",width:"Wide",cond:"NEW",prices:[96,101,106,112,117,121,126]}
+];
+function condClass(condition){
+ var c=String(condition||"").toLowerCase();
+ if(c.indexOf("new")>=0)return "NEW";
+ if(c.indexOf("gently")>=0)return "GENTLY";
+ return "USED";
+}
+function findComps(l){
+ var cc=condClass(l.condition);
+ for(var i=0;i<COMP_DB.length;i++){var e=COMP_DB[i];
+  if(e.brand.toLowerCase()===String(l.brand).toLowerCase()
+   &&e.model.toLowerCase()===String(l.model).toLowerCase()
+   &&String(e.size)===String(l.size)
+   &&e.width.toLowerCase()===String(l.width||"Medium").toLowerCase()
+   &&e.cond===cc)return e.prices.slice();}
+ return [];
+}
+function median(a){var s=a.slice().sort(function(x,y){return x-y;}),n=s.length;
+ return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;}
+function compStats(prices){
+ if(!prices.length)return {n:0,median:null,low:null,high:null};
+ var s=prices.slice().sort(function(a,b){return a-b;});
+ return {n:s.length,median:median(s),low:s[0],high:s[s.length-1]};
+}
+function r2(x){return Math.round(x*100)/100;}
+/* True margin, line by line. Refuses a confident margin on thin evidence. */
+function marginMath(l,prices,a){
+ var st=compStats(prices);
+ if(st.n<a.minComps)return {thin:true,stats:st,resale:st.median,
+  reason:"Only "+st.n+" sold comp"+(st.n===1?"":"s")+" — under the "+a.minComps+"-comp floor. No confident margin claimed."};
+ var resale=st.median,fees=r2(resale*a.feePct/100);
+ var totalCost=r2(l.buyPrice+l.inboundShip+fees+a.outboundShip+a.packaging+a.handling);
+ var net=r2(resale-totalCost);
+ var breakEvenBuy=r2(resale-fees-l.inboundShip-a.outboundShip-a.packaging-a.handling);
+ return {thin:false,stats:st,resale:resale,fees:fees,totalCost:totalCost,net:net,
+  marginPct:resale?r2(100*net/resale):null,breakEvenBuy:breakEvenBuy,
+  maxBuyForTarget:r2(breakEvenBuy-a.minMargin)};
+}
+var VAGUE_WORDS=["see pics","see photos","as is","as-is","good condition","nice shoes","worn some"];
+function riskFlags(l){
+ var hard=[],soft=[],d=String(l.desc||"").toLowerCase();
+ if(RESTRICTED_BRANDS.some(function(b){return b.toLowerCase()===String(l.brand).toLowerCase();}))
+  hard.push("MAP / brand-wall check: "+l.brand+" is on the SAMPLE restricted list — confirm Grivet is authorized to relist this brand (and at what advertised price) before any buy.");
+ if(d.trim().length<40||VAGUE_WORDS.some(function(w){return d.indexOf(w)>=0;})||/vague/i.test(l.condition||""))
+  hard.push("Condition vague: description doesn't disclose wear measurably — the pair that arrives may not match the comps.");
+ if(l.sellerSales<10||(l.sellerPositive!=null&&l.sellerPositive<95))
+  hard.push("Seller history thin: "+l.sellerSales+" sales"+(l.sellerPositive!=null?", "+l.sellerPositive+"% positive":"")+" — counterfeit / not-as-described risk is unpriced.");
+ else if(l.sellerSales<100)
+  soft.push("Seller history modest: "+l.sellerSales+" sales — check recent feedback before buying.");
+ var range=CORE_SIZE[l.gender],sz=parseFloat(l.size);
+ if(range&&isFinite(sz)&&(sz<range[0]||sz>range[1]))
+  soft.push("Size outside Grivet's core run ("+l.gender+" "+range[0]+"–"+range[1]+", sample rule): size "+l.size+" may sit longer — margin must pay for the wait.");
+ if(/narrow/i.test(l.width||""))
+  soft.push("Narrow width: slower-moving fit for a wide-fit-strong store (sample rule).");
+ return {hard:hard,soft:soft};
+}
+function matchesWatch(l,w){
+ var reasons=[];
+ function inList(list,val){return !list.length||list.some(function(x){
+  return String(x).toLowerCase()===String(val).toLowerCase();});}
+ if(!inList(w.brands,l.brand))reasons.push("brand "+l.brand+" not watched");
+ if(!inList(w.models,l.model))reasons.push("model "+l.model+" not watched");
+ if(!inList(w.sizes,l.size))reasons.push("size "+l.size+" not watched");
+ if(w.maxBuy!=null&&l.buyPrice>w.maxBuy)reasons.push("buy $"+l.buyPrice+" over max $"+w.maxBuy);
+ return {match:reasons.length===0,reasons:reasons};
+}
+/* Verdict: OPPORTUNITY / REVIEW (margin yes, hard risk) / PASS / THIN. */
+function evaluate(l,a,w){
+ var prices=findComps(l),m=marginMath(l,prices,a),risks=riskFlags(l),watch=matchesWatch(l,w);
+ var flags=[];
+ if(!m.thin){
+  var landed=l.buyPrice+l.inboundShip;
+  if(landed<=0.7*m.resale)flags.push("Underpriced vs comps: landed $"+r2(landed)+" is "+Math.round(100*(1-landed/m.resale))+"% under the $"+m.resale+" sample sold median.");
+  if(m.net>=a.minMargin&&m.marginPct>=a.minMarginPct)
+   flags.push("Margin clears thresholds: $"+m.net+" net ("+m.marginPct+"% of resale) vs $"+a.minMargin+" / "+a.minMarginPct+"% floors.");
+ }
+ var verdict;
+ if(m.thin)verdict="THIN";
+ else if(m.net>=a.minMargin&&m.marginPct>=a.minMarginPct)
+  verdict=risks.hard.length?"REVIEW":"OPPORTUNITY";
+ else verdict="PASS";
+ return {listing:l,prices:prices,margin:m,risks:risks,watch:watch,flags:flags,verdict:verdict};
+}
+var PHOTO_CHECKLIST=["Pair, front 3/4","Both outsoles (tread wear)","Heel counters","Toe boxes / uppers","Insoles + size tag","Every disclosed defect, close-up","Box or no-box shot"];
+function relistDraft(l,ev){
+ var m=ev.margin,price=m.thin?null:Math.round(m.resale)-0.01;
+ var condWord=condClass(l.condition)==="NEW"?"New":condClass(l.condition)==="GENTLY"?"Gently Used":"Used";
+ var title=(l.brand+" "+l.gender+" "+l.model+" Running Shoes Size US "+l.size+" "+l.width+" - "+condWord).slice(0,140);
+ var conditionLine=condClass(l.condition)==="NEW"
+  ?"New, never worn. Inspected on arrival; any box wear is photographed."
+  :condClass(l.condition)==="GENTLY"
+  ?"Previously owned, light use. Outsole wear, creasing, and any scuffs are measured and photographed — the pair pictured is the pair shipped."
+  :"Previously owned and inspected. Tread wear, heel counters, uppers, and insoles are photographed; every defect found is disclosed in the photos.";
+ return {listingId:l.id,title:title,price:price,
+  condition:conditionLine,
+  specifics:"Brand: "+l.brand+" · Gender: "+l.gender+" · Model: "+l.model+" · US Size: "+l.size+" · Width: "+l.width+" · Condition: "+l.condition,
+  photos:PHOTO_CHECKLIST.slice(),
+  shipping:"Ships in a shoe box inside a poly mailer (sample template — replace with Grivet's real shipping template and handling time).",
+  basis:m.thin?"No confident price — thin comp evidence ("+m.stats.n+" comps). Price after more comps or in-hand grading."
+   :"Priced from sample sold comps: median $"+m.resale+" over n="+m.stats.n+" (range $"+m.stats.low+"–$"+m.stats.high+"). Sample numbers — reprice from real sold history before posting."};
+}
+function parseCSV(text){
+ var rows=[],row=[],cur="",q=false,i,c;
+ for(i=0;i<text.length;i++){c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+  else if(c==='"')q=true;
+  else if(c===","){row.push(cur);cur="";}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;
+   row.push(cur);cur="";if(row.some(function(x){return x.trim();}))rows.push(row);row=[];}
+  else cur+=c;}
+ row.push(cur);if(row.some(function(x){return x.trim();}))rows.push(row);
+ return rows;
+}
+function importListings(text,startId){
+ var t=String(text||"").trim(),out=[],errors=[];
+ if(!t)return {listings:[],errors:["Nothing pasted."]};
+ var raw=[];
+ if(t[0]==="["||t[0]==="{"){
+  try{var parsed=JSON.parse(t);raw=Array.isArray(parsed)?parsed:[parsed];}
+  catch(e){return {listings:[],errors:["JSON didn't parse: "+e.message]};}
+ }else{
+  var rows=parseCSV(t);
+  if(rows.length<2)return {listings:[],errors:["CSV needs a header row plus at least one listing row."]};
+  var head=rows[0].map(function(h){return h.trim();});
+  raw=rows.slice(1).map(function(r){var o={};head.forEach(function(h,i){o[h]=r[i];});return o;});
+ }
+ raw.forEach(function(o,i){
+  var buy=parseFloat(o.buyPrice);
+  if(!o.brand||!o.model||!isFinite(buy)||buy<0){
+   errors.push("Row "+(i+1)+" skipped: needs brand, model, and a numeric buyPrice.");return;}
+  out.push({id:"IMP-"+(startId+out.length),brand:String(o.brand).trim(),model:String(o.model).trim(),
+   gender:String(o.gender||"Men").trim(),size:String(o.size||"").trim(),
+   width:String(o.width||"Medium").trim(),condition:String(o.condition||"Used - good").trim(),
+   buyPrice:buy,inboundShip:isFinite(parseFloat(o.inboundShip))?parseFloat(o.inboundShip):0,
+   sellerSales:isFinite(parseInt(o.sellerSales,10))?parseInt(o.sellerSales,10):0,
+   sellerPositive:isFinite(parseFloat(o.sellerPositive))?parseFloat(o.sellerPositive):null,
+   desc:String(o.desc||"").trim()});
+ });
+ return {listings:out,errors:errors};
+}
+/*LOGIC_END*/
+var KEY="grivet-s115-v1",state=null,selId=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+function money(x){return x==null?"—":"$"+Number(x).toFixed(2);}
+function freshState(){return {listings:JSON.parse(JSON.stringify(SAMPLE_LISTINGS)),
+ assumptions:JSON.parse(JSON.stringify(DEFAULT_ASSUMPTIONS)),
+ watch:JSON.parse(JSON.stringify(DEFAULT_WATCH)),status:{},drafts:{},importCount:1};}
+function load(){try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){state=null;}
+ if(!state||!state.listings)state=freshState();
+ selId=state.listings[0].id;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function evalAll(){return state.listings.map(function(l){
+ return evaluate(l,state.assumptions,state.watch);});}
+function selEv(){return evalAll().filter(function(e){return e.listing.id===selId;})[0];}
+function pill(v){return v==="OPPORTUNITY"?'<span class="pill green">OPPORTUNITY</span>'
+ :v==="REVIEW"?'<span class="pill amber">REVIEW — hard risk</span>'
+ :v==="THIN"?'<span class="pill grey">THIN EVIDENCE</span>'
+ :'<span class="pill grey">PASS</span>';}
+function statusOf(id){return state.status[id]||"NEW";}
+function render(){
+ var evs=evalAll(),a=state.assumptions;
+ var alerts=evs.filter(function(e){return e.verdict==="OPPORTUNITY"||e.verdict==="REVIEW";})
+  .sort(function(x,y){return y.margin.net-x.margin.net;});
+ $("alerts").innerHTML=alerts.length?alerts.map(function(e){var l=e.listing;
+  return '<div class="card '+(e.verdict==="OPPORTUNITY"?"good":"warn")+(l.id===selId?" sel":"")+'" data-id="'+l.id+'" role="button" tabindex="0">'
+   +'<div class="l">'+esc(l.id)+" · "+esc(l.brand)+" "+esc(l.model)+" · "+esc(l.gender)+" "+esc(l.size)+" "+esc(l.width)+" · "+esc(l.condition)+'</div>'
+   +'<div class="v">'+money(e.margin.net)+' net</div>'
+   +'<div class="l">buy '+money(l.buyPrice)+" + "+money(l.inboundShip)+" ship → resale "+money(e.margin.resale)
+   +" sample median (n="+e.margin.stats.n+") · "+e.margin.marginPct+"% of resale · "+statusOf(l.id)+"</div>"
+   +"<div>"+pill(e.verdict)+(e.watch.match?' <span class="pill orange">watch match</span>':"")+"</div></div>";}).join("")
+  :'<p class="sub">No opportunities clear the current thresholds. Loosen the watch rules or margin floors — or wait for the next scan.</p>';
+ var opps=alerts.filter(function(e){return e.verdict==="OPPORTUNITY";});
+ $("alertMsg").textContent=opps.length+" sample opportunit"+(opps.length===1?"y":"ies")
+  +(opps.length?" — best: "+opps[0].listing.brand+" "+opps[0].listing.model+" at "+money(opps[0].margin.net)
+   +" sample net after fees/shipping. Sample numbers; a human still taps buy.":"")
+  +" Scribe (#23) logs every alert and decision in the live version.";
+ /* watch + assumptions fields */
+ if(document.activeElement!==$("wBrands"))$("wBrands").value=state.watch.brands.join(", ");
+ if(document.activeElement!==$("wModels"))$("wModels").value=state.watch.models.join(", ");
+ if(document.activeElement!==$("wSizes"))$("wSizes").value=state.watch.sizes.join(", ");
+ if(document.activeElement!==$("wMaxBuy"))$("wMaxBuy").value=state.watch.maxBuy;
+ var only=$("wOnly").checked;
+ var feed=evs.filter(function(e){return !only||e.watch.match;});
+ $("feed").innerHTML="<tr><th>Listing (SAMPLE)</th><th>Condition</th><th class='n'>Buy + ship</th>"
+  +"<th class='n'>Sold comps</th><th class='n'>Net margin</th><th>Verdict</th><th>Status</th></tr>"
+  +feed.map(function(e){var l=e.listing;
+   return "<tr data-id='"+l.id+"' style='cursor:pointer"+(l.id===selId?";background:#FFF6E8":"")+"'><td><strong>"
+    +esc(l.brand)+" "+esc(l.model)+"</strong><br>"+esc(l.gender)+" "+esc(l.size)+" "+esc(l.width)
+    +"<br><span class='small'>seller "+l.sellerSales+" sales"+(l.sellerPositive!=null?", "+l.sellerPositive+"%":"")+"</span></td>"
+    +"<td>"+esc(l.condition)+"</td><td class='n'>"+money(l.buyPrice)+"<br>+"+money(l.inboundShip)+"</td>"
+    +"<td class='n'>n="+e.margin.stats.n+(e.margin.resale!=null?"<br>med "+money(e.margin.resale):"")+"</td>"
+    +"<td class='n'>"+(e.margin.thin?"refused — thin":money(e.margin.net)+"<br>"+e.margin.marginPct+"%")+"</td>"
+    +"<td>"+pill(e.verdict)+(e.watch.match?"<br><span class='small'>watch match</span>":"")+"</td>"
+    +"<td>"+statusOf(l.id)+"</td></tr>";}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-id]"),function(el){
+  el.addEventListener("click",function(){selId=el.getAttribute("data-id");render();});});
+ /* assumptions fields */
+ [["aFee",a.feePct],["aOut",a.outboundShip],["aPack",a.packaging],["aHandle",a.handling],
+  ["aMinComps",a.minComps],["aMinMargin",a.minMargin],["aMinPct",a.minMarginPct]].forEach(function(p){
+  if(document.activeElement!==$(p[0]))$(p[0]).value=p[1];});
+ renderDetail();renderDrafts();
+}
+function renderDetail(){
+ var e=selEv();if(!e){$("detail").innerHTML="";return;}
+ var l=e.listing,m=e.margin,a=state.assumptions;
+ var html="<h3 style='margin-top:0'>"+esc(l.id)+" — "+esc(l.brand)+" "+esc(l.model)+", "+esc(l.gender)
+  +" "+esc(l.size)+" "+esc(l.width)+" ("+esc(l.condition)+") "+pill(e.verdict)+"</h3>"
+  +"<p class='sub'>“"+esc(l.desc)+"” · seller "+l.sellerSales+" sales"
+  +(l.sellerPositive!=null?", "+l.sellerPositive+"% positive":"")+" · status "+statusOf(l.id)+"</p>"
+  +"<p class='small'>Sample sold comps ("+esc(l.brand)+" "+esc(l.model)+" "+esc(l.size)+" "+esc(l.width)
+  +", "+condClass(l.condition)+"): "+(e.prices.length?e.prices.map(money).join(", "):"none on file")
+  +" — n="+m.stats.n+(m.stats.median!=null?", median "+money(m.stats.median)
+  +", range "+money(m.stats.low)+"–"+money(m.stats.high):"")+". Sample comps, invented.</p>";
+ if(m.thin){
+  html+="<div class='note'><strong>Thin evidence — margin refused.</strong> "+esc(m.reason)
+   +" The scanner will not call this an opportunity until more sold comps exist. That refusal is the feature: it stops a confident-looking buy built on three sales.</div>";
+ }else{
+  html+="<div class='math'><table>"
+   +"<tr><td>Expected resale (sample sold-comp median, n="+m.stats.n+")</td><td class='n'>"+money(m.resale)+"</td></tr>"
+   +"<tr><td>Buy price</td><td class='n'>−"+money(l.buyPrice)+"</td></tr>"
+   +"<tr><td>Inbound shipping</td><td class='n'>−"+money(l.inboundShip)+"</td></tr>"
+   +"<tr><td>eBay fees at "+a.feePct+"% of resale (SAMPLE % — verify in account)</td><td class='n'>−"+money(m.fees)+"</td></tr>"
+   +"<tr><td>Outbound shipping (sample)</td><td class='n'>−"+money(a.outboundShip)+"</td></tr>"
+   +"<tr><td>Packaging (sample)</td><td class='n'>−"+money(a.packaging)+"</td></tr>"
+   +"<tr><td>Restock / handling (sample)</td><td class='n'>−"+money(a.handling)+"</td></tr>"
+   +"<tr><td><strong>Net margin</strong></td><td class='n'><strong>"+money(m.net)+" ("+m.marginPct+"% of resale)</strong></td></tr>"
+   +"<tr><td>Break-even buy price (net = $0 at these assumptions)</td><td class='n'>"+money(m.breakEvenBuy)+"</td></tr>"
+   +"<tr><td>Max buy for the $"+a.minMargin+" target margin</td><td class='n'>"+money(m.maxBuyForTarget)+"</td></tr>"
+   +"</table></div>";
+ }
+ if(e.flags.length)html+="<h3>Opportunity flags</h3><ul>"
+  +e.flags.map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+"</ul>";
+ if(e.risks.hard.length||e.risks.soft.length)html+="<h3>Risk flags</h3><ul>"
+  +e.risks.hard.map(function(f){return "<li><strong>Hard:</strong> "+esc(f)+"</li>";}).join("")
+  +e.risks.soft.map(function(f){return "<li>Caution: "+esc(f)+"</li>";}).join("")+"</ul>";
+ if(!e.watch.match)html+="<p class='small'>Outside watch rules: "+esc(e.watch.reasons.join("; "))+".</p>";
+ html+="<div class='controls'>"
+  +"<button id='prepBtn'>One button: prepare relist draft</button>"
+  +"<button id='reviewBtn' class='secondary'>Mark reviewed</button>"
+  +"<button id='boughtBtn' class='secondary'>I bought it on eBay myself — mark purchased</button>"
+  +"<button id='passBtn' class='ghost'>Pass</button></div>"
+  +"<p class='small'><a href='#' id='placeholderLink'>eBay listing link — PLACEHOLDER</a> "
+  +"(live version: the real listing URL from the Browse API, opened by the human who taps buy. "
+  +"This prototype buys nothing and links nowhere.)</p><p class='small' id='detailMsg'></p>";
+ $("detail").innerHTML=html;
+ $("placeholderLink").addEventListener("click",function(ev){ev.preventDefault();
+  $("detailMsg").textContent="Placeholder only — no listing is linked and nothing was bought. In the live version this opens the real eBay listing for the human buyer.";});
+ $("prepBtn").addEventListener("click",function(){
+  state.drafts[l.id]=relistDraft(l,e);
+  if(statusOf(l.id)==="NEW")state.status[l.id]="REVIEWED";
+  save();render();
+  $("detailMsg").textContent="Relist draft prepared for "+l.id+" — see the draft queue below. Scribe would log this alert + preparation.";});
+ $("reviewBtn").addEventListener("click",function(){
+  state.status[l.id]="REVIEWED";save();render();});
+ $("boughtBtn").addEventListener("click",function(){
+  state.status[l.id]="PURCHASED";
+  if(!state.drafts[l.id])state.drafts[l.id]=relistDraft(l,e);
+  save();render();
+  $("detailMsg").textContent="Marked purchased by a human. The relist draft for "+l.id+" is now ACTIVE — photograph the pair on arrival, check condition against the listing, then post. Scribe would log the purchase.";});
+ $("passBtn").addEventListener("click",function(){
+  state.status[l.id]="PASSED";save();render();});
+}
+function renderDrafts(){
+ var ids=Object.keys(state.drafts);
+ if(!ids.length){$("drafts").innerHTML="<p class='sub'>No drafts yet. Tap “One button: prepare relist draft” on a flagged item and it lands here, ready before the pair does.</p>";return;}
+ $("drafts").innerHTML=ids.map(function(id){
+  var d=state.drafts[id],active=statusOf(id)==="PURCHASED";
+  return "<h3>"+esc(id)+" "+(active?'<span class="pill green">ACTIVE — purchased, ready to post</span>'
+    :'<span class="pill amber">PREPARED — waiting on human buy</span>')+"</h3>"
+   +"<pre>Title ("+d.title.length+"/140): "+esc(d.title)
+   +"\nPrice: "+(d.price==null?"not set — thin evidence":money(d.price))
+   +"\nSpecifics: "+esc(d.specifics)
+   +"\nCondition: "+esc(d.condition)
+   +"\nPhotos: "+d.photos.map(esc).join(" · ")
+   +"\nShipping: "+esc(d.shipping)
+   +"\nBasis: "+esc(d.basis)+"</pre>";}).join("");
+}
+function splitList(v){return v.split(",").map(function(x){return x.trim();}).filter(Boolean);}
+$("wSave").addEventListener("click",function(){
+ state.watch={brands:splitList($("wBrands").value),models:splitList($("wModels").value),
+  sizes:splitList($("wSizes").value),maxBuy:parseFloat($("wMaxBuy").value)};
+ if(!isFinite(state.watch.maxBuy))state.watch.maxBuy=null;
+ save();render();});
+$("wOnly").addEventListener("change",render);
+$("aSave").addEventListener("click",function(){
+ var a={feePct:parseFloat($("aFee").value),outboundShip:parseFloat($("aOut").value),
+  packaging:parseFloat($("aPack").value),handling:parseFloat($("aHandle").value),
+  minComps:parseInt($("aMinComps").value,10),minMargin:parseFloat($("aMinMargin").value),
+  minMarginPct:parseFloat($("aMinPct").value)};
+ for(var k in a)if(!isFinite(a[k])||a[k]<0){alert("Assumptions must be numbers at or above 0 — check "+k+".");return;}
+ if(a.minComps<1){alert("Min comps must be at least 1.");return;}
+ state.assumptions=a;save();render();});
+$("resetBtn").addEventListener("click",function(){
+ state=freshState();selId=state.listings[0].id;save();$("wOnly").checked=false;render();});
+$("importBtn").addEventListener("click",function(){
+ var res=importListings($("importText").value,state.importCount);
+ state.importCount+=res.listings.length;
+ state.listings=state.listings.concat(res.listings);
+ if(res.listings.length)selId=res.listings[0].id;
+ save();render();
+ $("importMsg").textContent="Imported "+res.listings.length+" listing(s)."
+  +(res.errors.length?" "+res.errors.join(" "):"")
+  +" Imported pairs with no matching sample comp set report thin evidence — no price is invented for them.";});
+load();render();
+</script></body></html>

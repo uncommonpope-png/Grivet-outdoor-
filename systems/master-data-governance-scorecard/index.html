@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master-Data Governance Scorecard — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.guard{background:#EEF5F0;border-left:5px solid #1E7A46;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 56 · Master-Data Governance Scorecard<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: the golden record scored per brand — weight, dimensions and GTIN completeness first, because those three gate channel onboarding, cartonization and honest freight. Missing-data queue, duplicate-GTIN and pack-size detection, and dim-weight impact flags, so listing QA stops checking outputs while the source record stays broken. All SKUs and brands are SAMPLE; the dim-weight divisor is a sample assumption — verify carrier terms.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Master data at a glance (SAMPLE)</h2>
+<p class="sub">Sample golden-record completeness across brands. Weight, dimensions and GTIN are the gating fields: without them a SKU cannot onboard to a new channel, cannot be cartonized honestly, and freight bills on somebody's guess. That is the wall every multi-brand retailer hits when a channel asks for weights and dims across every brand at once.</p>
+<div class="cards" id="cards"></div><div id="wallNote"></div></section>
+<section><h2>Brand scorecard</h2><div id="scorecard"></div></section>
+<section><h2>Missing-data queue — gating fields first</h2>
+<div class="controls"><button id="exportCsv" class="ghost">Export scorecard (.csv)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Marking a field fixed saves in this browser (sample fix — the real fix lands in the golden record).</p>
+<div id="queue"></div></section>
+<section><h2>Dim-weight impact flags (SAMPLE divisor — verify carrier terms)</h2><div id="dimflags"></div></section>
+<section><h2>Duplicates &amp; pack-size errors</h2><div id="dupes"></div></section>
+<section><h2>All sample SKUs</h2><div id="skus"></div></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every record, name and amount on this page is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected to any Grivet system, nothing is sent or filed, and nobody has been contacted. An AI trained on Grivet's own data is a post-hiring step only — not a current capability and not assumed here. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   ALL SKUs, brands, weights and dims are SAMPLE. The dim-weight
+   divisor is a SAMPLE assumption — verify each carrier's divisor. */
+var BRANDS56=["Brand A (SAMPLE)","Brand B (SAMPLE)","Brand C (SAMPLE)","Brand E (SAMPLE)","Brand F (SAMPLE)","Brand G (SAMPLE)"];
+/* Field order matters: weight/dims/GTIN gate channels and freight. */
+var FIELDS56=["weight","dims","gtin","packSize","images","sizeChart","colorFamily"];
+var FIELD_LABELS={weight:"Weight",dims:"Dimensions",gtin:"GTIN / UPC",packSize:"Pack size",
+  images:"Images",sizeChart:"Size chart",colorFamily:"Color family"};
+var FIELD_WEIGHTS={weight:3,dims:3,gtin:3,packSize:2,images:1,sizeChart:1,colorFamily:1};
+var SAMPLE_DIVISOR=139; /* SAMPLE dim-weight divisor (in/lb) — verify carrier terms */
+/* f = present-field flags in FIELDS56 order. dims in inches, weight lb.
+   packListed vs packActual catches the multipack master-data error. */
+var SKUS56=[
+ {id:"SKU-1001",brand:0,style:"Trail Runner X (SAMPLE)",f:[1,1,1,1,1,1,1],weightLb:2.8,dims:[12,8,5],gtin:"SAMPLE-GTIN-001",packListed:1,packActual:1},
+ {id:"SKU-1002",brand:0,style:"Trail Runner X Wide (SAMPLE)",f:[1,0,1,1,1,0,1],weightLb:2.3,dims:null,gtin:"SAMPLE-GTIN-002",packListed:1,packActual:1},
+ {id:"SKU-1003",brand:0,style:"Spike Plate (SAMPLE)",f:[0,0,1,1,0,1,1],weightLb:null,dims:null,gtin:"SAMPLE-GTIN-003",packListed:1,packActual:1},
+ {id:"SKU-1004",brand:0,style:"Crew Sock 4-Pack (SAMPLE)",f:[1,1,1,0,1,1,1],weightLb:1.2,dims:[10,7,3],gtin:"SAMPLE-GTIN-004",packListed:1,packActual:4},
+ {id:"SKU-2001",brand:1,style:"Road Racer 2 (SAMPLE)",f:[1,1,1,1,1,1,1],weightLb:2.8,dims:[12,8,5],gtin:"SAMPLE-GTIN-101",packListed:1,packActual:1},
+ {id:"SKU-2002",brand:1,style:"Road Racer 2 (SAMPLE) dup listing",f:[1,1,1,1,0,1,1],weightLb:2.8,dims:[12,8,5],gtin:"SAMPLE-GTIN-101",packListed:1,packActual:1},
+ {id:"SKU-2003",brand:1,style:"Trainer Daily (SAMPLE)",f:[1,0,0,1,1,1,0],weightLb:2.0,dims:null,gtin:null,packListed:1,packActual:1},
+ {id:"SKU-2004",brand:1,style:"Trainer Daily Wide (SAMPLE)",f:[0,0,0,1,0,0,1],weightLb:null,dims:null,gtin:null,packListed:1,packActual:1},
+ {id:"SKU-3001",brand:2,style:"Court Classic (SAMPLE)",f:[1,1,1,1,1,0,1],weightLb:3.0,dims:[14,10,6],gtin:"SAMPLE-GTIN-201",packListed:1,packActual:1},
+ {id:"SKU-3002",brand:2,style:"Sandal Trail (SAMPLE)",f:[1,1,0,1,1,1,1],weightLb:1.8,dims:[11,7,4],gtin:null,packListed:1,packActual:1},
+ {id:"SKU-3003",brand:2,style:"Court Sock 3-Pack (SAMPLE)",f:[1,1,1,0,1,1,1],weightLb:1.0,dims:[9,6,3],gtin:"SAMPLE-GTIN-203",packListed:3,packActual:3},
+ {id:"SKU-3004",brand:2,style:"Cap Run (SAMPLE)",f:[0,1,1,1,1,0,0],weightLb:null,dims:[11,8,4],gtin:"SAMPLE-GTIN-204",packListed:1,packActual:1},
+ {id:"SKU-4001",brand:3,style:"Hiker Mid (SAMPLE)",f:[1,1,1,1,1,1,1],weightLb:4.5,dims:[13,10,6],gtin:"SAMPLE-GTIN-301",packListed:1,packActual:1},
+ {id:"SKU-4002",brand:3,style:"Boot Winter (SAMPLE)",f:[1,0,1,1,1,1,1],weightLb:4.1,dims:null,gtin:"SAMPLE-GTIN-302",packListed:1,packActual:1},
+ {id:"SKU-4003",brand:3,style:"Hiker Low (SAMPLE)",f:[0,0,1,1,0,0,1],weightLb:null,dims:null,gtin:"SAMPLE-GTIN-303",packListed:1,packActual:1},
+ {id:"SKU-4004",brand:3,style:"Lace Kit (SAMPLE)",f:[1,1,1,1,1,1,0],weightLb:0.2,dims:[6,4,1],gtin:"SAMPLE-GTIN-304",packListed:1,packActual:1},
+ {id:"SKU-5001",brand:4,style:"Singlet Race (SAMPLE)",f:[0,0,1,1,1,0,1],weightLb:null,dims:null,gtin:"SAMPLE-GTIN-401",packListed:1,packActual:1},
+ {id:"SKU-5002",brand:4,style:"Short Split (SAMPLE)",f:[1,0,1,1,0,0,1],weightLb:0.4,dims:null,gtin:"SAMPLE-GTIN-402",packListed:1,packActual:1},
+ {id:"SKU-5003",brand:4,style:"Tight Thermal (SAMPLE)",f:[1,1,0,1,1,1,1],weightLb:0.9,dims:[10,8,2],gtin:null,packListed:1,packActual:1},
+ {id:"SKU-5004",brand:4,style:"Jacket Shell (SAMPLE)",f:[1,1,1,1,1,1,1],weightLb:1.4,dims:[16,12,3],gtin:"SAMPLE-GTIN-404",packListed:1,packActual:1},
+ {id:"SKU-6001",brand:5,style:"Watch GPS Band (SAMPLE)",f:[1,1,1,1,0,0,1],weightLb:0.4,dims:[7,5,2],gtin:"SAMPLE-GTIN-501",packListed:1,packActual:1},
+ {id:"SKU-6002",brand:5,style:"Bottle Soft Flask (SAMPLE)",f:[0,0,0,1,1,0,0],weightLb:null,dims:null,gtin:null,packListed:1,packActual:1},
+ {id:"SKU-6003",brand:5,style:"Pack Hydration (SAMPLE)",f:[1,0,1,1,1,1,1],weightLb:1.6,dims:null,gtin:"SAMPLE-GTIN-503",packListed:1,packActual:1},
+ {id:"SKU-6004",brand:5,style:"Gel 12-Pack (SAMPLE)",f:[1,1,1,0,1,0,1],weightLb:1.4,dims:[9,7,4],gtin:"SAMPLE-GTIN-504",packListed:1,packActual:12}
+];
+function money(n){return "$"+Number(n).toFixed(2);}
+function fieldMap(sku){
+  var m={};FIELDS56.forEach(function(f,i){m[f]=!!sku.f[i];});return m;
+}
+function completeness(sku){
+  var m=fieldMap(sku),got=0,total=0,missing=[];
+  FIELDS56.forEach(function(f){total+=FIELD_WEIGHTS[f];
+    if(m[f])got+=FIELD_WEIGHTS[f];else missing.push(f);});
+  return {pct:Math.round(got/total*100),missing:missing,
+    missingLabels:missing.map(function(f){return FIELD_LABELS[f];})};
+}
+/* Channel-ready = the gating fields present: weight, dims, GTIN.
+   This is the wall a multi-brand retailer hits when a new channel
+   or marketplace asks for weights/dims across every brand at once. */
+function channelReady(sku){
+  var m=fieldMap(sku);return m.weight&&m.dims&&m.gtin;
+}
+function dimWeightLb(sku,divisor){
+  if(!sku.dims)return null;
+  var d=divisor||SAMPLE_DIVISOR;
+  return +(sku.dims[0]*sku.dims[1]*sku.dims[2]/d).toFixed(2);
+}
+/* Dim-weight impact: billed weight is the greater of actual and dim.
+   Flag when dim exceeds actual by 30%+ (box too big / data wrong),
+   or when dims/weight are missing so nobody can even compute it. */
+function dimImpact(sku,divisor){
+  var dim=dimWeightLb(sku,divisor);
+  if(dim==null||sku.weightLb==null)
+    return {flag:true,level:"unknown",dimLb:dim,actualLb:sku.weightLb,
+      reason:"Weight or dims missing — billed weight cannot be computed; carrier/channel will guess."};
+  var ratio=dim/sku.weightLb;
+  if(ratio>=1.3)return {flag:true,level:"high",dimLb:dim,actualLb:sku.weightLb,
+    reason:"Dim weight "+dim+" lb vs actual "+sku.weightLb+" lb ("+ratio.toFixed(1)+"×) — oversized box or wrong dims; freight bills on dim."};
+  return {flag:false,level:"ok",dimLb:dim,actualLb:sku.weightLb,
+    reason:"Dim "+dim+" lb vs actual "+sku.weightLb+" lb — within tolerance."};
+}
+function duplicateGtins(skus){
+  var map={};
+  (skus||[]).forEach(function(s){if(s.gtin){(map[s.gtin]=map[s.gtin]||[]).push(s.id);}});
+  return Object.keys(map).filter(function(g){return map[g].length>1;})
+    .map(function(g){return {gtin:g,skuIds:map[g]};});
+}
+function packMismatches(skus){
+  return (skus||[]).filter(function(s){return s.packListed!==s.packActual;})
+    .map(function(s){return {id:s.id,style:s.style,listed:s.packListed,actual:s.packActual};});
+}
+/* Missing-data queue priority: gating fields first, then pack-size
+   errors (wrong units ship), then the rest by field weight. */
+function missingQueue(skus){
+  var rows=[];
+  (skus||[]).forEach(function(s){
+    var c=completeness(s);
+    c.missing.forEach(function(f){
+      var gate=(f==="weight"||f==="dims"||f==="gtin");
+      rows.push({skuId:s.id,brand:s.brand,style:s.style,field:f,
+        label:FIELD_LABELS[f],gate:gate,
+        priority:(gate?100:0)+FIELD_WEIGHTS[f]*10-c.pct/10});
+    });
+    if(s.packListed!==s.packActual)
+      rows.push({skuId:s.id,brand:s.brand,style:s.style,field:"packMismatch",
+        label:"Pack size listed "+s.packListed+" vs actual "+s.packActual,
+        gate:true,priority:130-c.pct/10});
+  });
+  return rows.sort(function(a,b){return b.priority-a.priority;});
+}
+function brandScorecard(skus){
+  return BRANDS56.map(function(name,b){
+    var rows=(skus||[]).filter(function(s){return s.brand===b;});
+    if(!rows.length)return null;
+    var avg=rows.reduce(function(s,x){return s+completeness(x).pct;},0)/rows.length;
+    var ready=rows.filter(channelReady).length;
+    var fieldPct={};
+    FIELDS56.forEach(function(f,i){
+      fieldPct[f]=Math.round(rows.filter(function(s){return s.f[i];}).length/rows.length*100);});
+    return {brand:name,skus:rows.length,avgPct:Math.round(avg),
+      channelReady:ready,channelReadyPct:Math.round(ready/rows.length*100),
+      fieldPct:fieldPct};
+  }).filter(Boolean);
+}
+function summary56(skus){
+  skus=skus||[];
+  var ready=skus.filter(channelReady).length;
+  var dimFlags=skus.filter(function(s){return dimImpact(s).flag;});
+  return {skus:skus.length,brands:brandScorecard(skus).length,
+    avgPct:skus.length?Math.round(skus.reduce(function(s,x){return s+completeness(x).pct;},0)/skus.length):0,
+    channelReady:ready,
+    channelReadyPct:skus.length?Math.round(ready/skus.length*100):0,
+    missingWeightDims:skus.filter(function(s){var m=fieldMap(s);return !m.weight||!m.dims;}).length,
+    dimFlags:dimFlags.length,
+    dimUnknown:dimFlags.filter(function(s){return dimImpact(s).level==="unknown";}).length,
+    duplicates:duplicateGtins(skus).length,
+    packMismatches:packMismatches(skus).length,
+    queueLength:missingQueue(skus).length};
+}
+function skusCsv56(skus){
+  var rows=[["sku","brand_sample","style","completeness_pct","channel_ready","missing_fields","weight_lb_sample","dim_weight_lb_sample_divisor","gtin_sample","pack_listed","pack_actual"]];
+  (skus||[]).forEach(function(s){var c=completeness(s);
+    rows.push([s.id,BRANDS56[s.brand],s.style,c.pct,channelReady(s)?"yes":"no",
+      c.missingLabels.join("; "),s.weightLb==null?"":s.weightLb,
+      dimWeightLb(s)==null?"":dimWeightLb(s),s.gtin||"",s.packListed,s.packActual]);});
+  return rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={BRANDS56:BRANDS56,FIELDS56:FIELDS56,
+ FIELD_LABELS:FIELD_LABELS,FIELD_WEIGHTS:FIELD_WEIGHTS,SAMPLE_DIVISOR:SAMPLE_DIVISOR,SKUS56:SKUS56,
+ money:money,fieldMap:fieldMap,completeness:completeness,channelReady:channelReady,
+ dimWeightLb:dimWeightLb,dimImpact:dimImpact,duplicateGtins:duplicateGtins,
+ packMismatches:packMismatches,missingQueue:missingQueue,brandScorecard:brandScorecard,
+ summary56:summary56,skusCsv56:skusCsv56};}
+
+/*LOGIC_END*/
+/* ---------- Browser UI ---------- */
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(cls,label,value,sub){return "<div class='card "+cls+"'><div class='l'>"+esc(label)+"</div><div class='v'>"+esc(value)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head+"</tr>"+rows+"</table></div>";}
+function bind(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),function(b){b.onclick=function(){fn(b);};});}
+
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-master-data-";
+ var state={fixed:{}};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function skus(){return SKUS56.map(function(s){
+   var c={};Object.keys(s).forEach(function(k){c[k]=s[k];});c.f=s.f.slice();
+   FIELDS56.forEach(function(f,i){if(state.fixed[s.id+":"+f])c.f[i]=1;});
+   if(state.fixed[s.id+":packMismatch"])c.packListed=c.packActual;
+   return c;});}
+ function render(){
+   save();var all=skus(),sum=summary56(all);
+   document.getElementById("cards").innerHTML=
+     card("","Sample SKUs scored",String(sum.skus),"across "+sum.brands+" sample brands")+
+     card(sum.channelReadyPct>=80?"good":sum.channelReadyPct>=50?"warn":"bad","Channel-ready",sum.channelReady+"/"+sum.skus,
+       sum.channelReadyPct+"% have weight + dims + GTIN")+
+     card("","Avg completeness",sum.avgPct+"%","weighted: gating fields count triple")+
+     card(sum.missingWeightDims?"warn":"good","Missing weight or dims",String(sum.missingWeightDims),"SKUs that cannot be freighted honestly")+
+     card(sum.duplicates+sum.packMismatches?"bad":"good","Duplicates + pack errors",
+       String(sum.duplicates+sum.packMismatches),sum.duplicates+" duplicate GTIN · "+sum.packMismatches+" pack-size mismatches");
+   document.getElementById("wallNote").innerHTML=sum.channelReadyPct<100?
+     "<div class='note'><strong>The weights/dims wall:</strong> "+(sum.skus-sum.channelReady)+" of "+sum.skus+
+     " sample SKUs are not channel-ready. Onboarding a channel that demands weight + dims + GTIN per SKU stalls on exactly this list — work the queue below, gating fields first.</div>":"";
+   renderScorecard(all);renderQueue(all);renderDim(all);renderDupes(all);renderSkus(all);
+ }
+ function renderScorecard(all){
+   var rows=brandScorecard(all);
+   document.getElementById("scorecard").innerHTML=tbl(
+     "<th>Brand (SAMPLE)</th><th class='n'>SKUs</th><th class='n'>Avg completeness</th><th class='n'>Channel-ready</th><th class='n'>Weight %</th><th class='n'>Dims %</th><th class='n'>GTIN %</th><th></th>",
+     rows.map(function(r){return "<tr><td>"+esc(r.brand)+"</td><td class='n'>"+r.skus+"</td><td class='n'>"+r.avgPct+
+       "%</td><td class='n'>"+r.channelReady+"/"+r.skus+" ("+r.channelReadyPct+"%)</td><td class='n'>"+r.fieldPct.weight+
+       "%</td><td class='n'>"+r.fieldPct.dims+"%</td><td class='n'>"+r.fieldPct.gtin+"%</td>"+
+       "<td><div class='bar' style='width:"+Math.max(2,r.avgPct)+"%'></div></td></tr>";}).join(""));
+ }
+ function renderQueue(all){
+   var q=missingQueue(all);
+   document.getElementById("queue").innerHTML=q.length?tbl(
+     "<th>#</th><th>SKU</th><th>Brand</th><th>Missing / wrong</th><th>Gating?</th><th></th>",
+     q.slice(0,30).map(function(r,i){return "<tr><td>"+(i+1)+"</td><td><strong>"+esc(r.skuId)+"</strong><br><span class='small'>"+
+       esc(r.style)+"</span></td><td>"+esc(BRANDS56[r.brand])+"</td><td>"+esc(r.label)+"</td><td>"+
+       (r.gate?pill("GATING","red"):pill("standard","grey"))+"</td>"+
+       "<td><button class='ghost' data-fix='"+esc(r.skuId+":"+r.field)+"'>Mark fixed</button></td></tr>";}).join(""))+
+     (q.length>30?"<p class='small'>Showing top 30 of "+q.length+" queue items.</p>":"")
+     :"<p class='sub'>Queue empty — every sample SKU is complete.</p>";
+   bind("[data-fix]",function(b){state.fixed[b.getAttribute("data-fix")]=true;
+     document.getElementById("msg").textContent="Marked fixed (sample): "+b.getAttribute("data-fix")+". In production this writes back to the golden record with an owner and a change log.";
+     render();});
+ }
+ function renderDim(all){
+   var flags=all.map(function(s){return {sku:s,impact:dimImpact(s)};})
+     .filter(function(r){return r.impact.flag;});
+   document.getElementById("dimflags").innerHTML=
+     "<p class='sub'>Dim weight = L×W×H ÷ "+SAMPLE_DIVISOR+" (SAMPLE divisor — verify each carrier's). Billed weight is the greater of actual and dim.</p>"+
+     (flags.length?tbl("<th>SKU</th><th>Style</th><th class='n'>Actual lb</th><th class='n'>Dim lb</th><th>Flag</th>",
+     flags.map(function(r){return "<tr><td><strong>"+esc(r.sku.id)+"</strong></td><td>"+esc(r.sku.style)+
+       "</td><td class='n'>"+(r.impact.actualLb==null?"—":r.impact.actualLb)+"</td><td class='n'>"+
+       (r.impact.dimLb==null?"—":r.impact.dimLb)+"</td><td>"+
+       pill(r.impact.level.toUpperCase(),r.impact.level==="high"?"red":"amber")+
+       "<br><span class='small'>"+esc(r.impact.reason)+"</span></td></tr>";}).join(""))
+     :"<p class='sub'>No dim-weight flags in the sample set.</p>");
+ }
+ function renderDupes(all){
+   var dup=duplicateGtins(all),pack=packMismatches(all);
+   document.getElementById("dupes").innerHTML=
+     "<h3>Duplicate GTINs</h3>"+(dup.length?tbl("<th>GTIN (SAMPLE)</th><th>SKUs sharing it</th><th>Why it hurts</th>",
+       dup.map(function(d){return "<tr><td>"+esc(d.gtin)+"</td><td>"+esc(d.skuIds.join(", "))+
+         "</td><td>Duplicate offers/listings for one product; channels suppress or split reviews.</td></tr>";}).join(""))
+       :"<p class='sub'>No duplicate GTINs in the sample set.</p>")+
+     "<h3>Pack-size mismatches</h3>"+(pack.length?tbl("<th>SKU</th><th>Style</th><th class='n'>Listed pack</th><th class='n'>Actual pack</th><th>Why it hurts</th>",
+       pack.map(function(p){return "<tr><td><strong>"+esc(p.id)+"</strong></td><td>"+esc(p.style)+
+         "</td><td class='n'>"+p.listed+"</td><td class='n'>"+p.actual+
+         "</td><td>Wrong units ship — a 4-pack listed as 1 sends one sock pack and a refund.</td></tr>";}).join(""))
+       :"<p class='sub'>No pack-size mismatches in the sample set.</p>");
+ }
+ function renderSkus(all){
+   document.getElementById("skus").innerHTML=tbl(
+     "<th>SKU</th><th>Brand</th><th>Style</th><th class='n'>Complete</th><th>Channel-ready</th><th>Missing</th>",
+     all.map(function(s){var c=completeness(s);
+       return "<tr><td><strong>"+esc(s.id)+"</strong></td><td>"+esc(BRANDS56[s.brand])+"</td><td>"+esc(s.style)+
+        "</td><td class='n'>"+c.pct+"%</td><td>"+(channelReady(s)?pill("READY","green"):pill("BLOCKED","amber"))+
+        "</td><td>"+esc(c.missingLabels.join(", ")||"—")+"</td></tr>";}).join(""));
+ }
+ document.getElementById("exportCsv").onclick=function(){
+   download("master-data-scorecard-SAMPLE.csv",skusCsv56(skus()),"text/csv");};
+ document.getElementById("resetBtn").onclick=function(){state={fixed:{}};
+   document.getElementById("msg").textContent="Reset to sample data.";render();};
+ render();
+}
+
+</script></body></html>

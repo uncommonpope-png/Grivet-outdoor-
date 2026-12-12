@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New-Hire Buddy Matcher — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 93 · New-Hire Buddy Matcher<span class="badge">SAMPLE DATA</span></h1>
+<p>Match new hires to trained buddies by shift, station depth, language and load — capacity as a hard gate, unmatched hires explained, and a scanner-first first-week plan per hire.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Buddy matching at a glance (SAMPLE)</h2>
+<p class="sub">Every new hire gets a trained buddy on the same shift who can actually teach their starting station — matched on station depth, language, and current load, with capacity as a hard gate. Most-constrained hires match first so nobody with one possible buddy gets crowded out. Unmatched hires get a named reason, never a silent drop.</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>Matches</h2><div id="matches"></div><div id="unmatched"></div></section>
+<section><h2>First-week plan</h2>
+<div class="controls"><label>New hire<select id="planPick"></select></label></div>
+<div id="plan"></div></section>
+<section><h2>Add a new hire (sample entry)</h2>
+<div class="controls">
+<label>Starting station<select id="hireStation"></select></label>
+<label>Shift<select id="hireShift"><option>Day</option><option>Evening</option></select></label>
+<label>Preferred language<select id="hireLang"><option>English</option><option>Spanish</option><option>Vietnamese</option><option>French</option><option>Arabic</option></select></label>
+<button id="addBtn" class="secondary">Add hire + re-match</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Added hires save in this browser. Matching recommends; a lead confirms before day one.</p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count and date here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing sends, nobody has been contacted. An AI layer extending the systems Grivet already runs; a Seshat trained on Grivet's data is a post-hiring step only, not a current capability. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Match new hires to trained buddies. Hard gates first (same shift, buddy is
+   trainer-level at the hire's starting station, buddy under capacity), then
+   scored fit (language match, station depth, load balance). Unmatched hires
+   get a named reason, never a silent drop. Extends training hub (#6):
+   the hub owns content/sign-off; this owns pairing + the first week.
+   All SAMPLE people. */
+var STATIONS=["Receiving","Pick","Pack","Returns grading","FBA prep","Cycle count","Listing","Ship"];
+var HIRES=[
+ {id:"NH-9301",name:"Sample New Hire 1",station:"Pick",shift:"Day",language:"Spanish",startDay:"Mon"},
+ {id:"NH-9302",name:"Sample New Hire 2",station:"Pack",shift:"Day",language:"English",startDay:"Mon"},
+ {id:"NH-9303",name:"Sample New Hire 3",station:"Returns grading",shift:"Evening",language:"English",startDay:"Tue"},
+ {id:"NH-9304",name:"Sample New Hire 4",station:"Pick",shift:"Evening",language:"Spanish",startDay:"Wed"},
+ {id:"NH-9305",name:"Sample New Hire 5",station:"FBA prep",shift:"Day",language:"English",startDay:"Mon"},
+ {id:"NH-9306",name:"Sample New Hire 6",station:"Listing",shift:"Evening",language:"English",startDay:"Thu"}
+];
+/* trainerAt: stations where buddy is trainer-level (level 3 in system 92).
+   capacity: max simultaneous buddies. current: already assigned. */
+var BUDDIES=[
+ {id:"E-101",name:"Sample A. Rivera",shift:"Day",languages:["English","Spanish"],trainerAt:["Receiving"],soloAt:["Pick","Pack","Ship"],capacity:2,current:0},
+ {id:"E-102",name:"Sample J. Carter",shift:"Day",languages:["English"],trainerAt:["Pick"],soloAt:["Receiving","Pack","Returns grading"],capacity:2,current:1},
+ {id:"E-103",name:"Sample M. Nguyen",shift:"Day",languages:["English","Vietnamese"],trainerAt:["Pack","Returns grading"],soloAt:["Pick","FBA prep"],capacity:2,current:0},
+ {id:"E-104",name:"Sample T. Brooks",shift:"Day",languages:["English"],trainerAt:["FBA prep"],soloAt:["Receiving","Ship"],capacity:1,current:0},
+ {id:"E-106",name:"Sample D. Williams",shift:"Day",languages:["English"],trainerAt:["Listing"],soloAt:["Pack"],capacity:2,current:0},
+ {id:"E-107",name:"Sample K. Osei",shift:"Day",languages:["English","French"],trainerAt:["Ship"],soloAt:["Receiving","Pick","Returns grading","FBA prep"],capacity:2,current:0},
+ {id:"E-109",name:"Sample R. Thompson",shift:"Evening",languages:["English"],trainerAt:["Pick"],soloAt:["Receiving"],capacity:2,current:0},
+ {id:"E-111",name:"Sample B. Johnson",shift:"Evening",languages:["English","Spanish"],trainerAt:["Receiving"],soloAt:["FBA prep"],capacity:2,current:1},
+ {id:"E-112",name:"Sample N. Ahmed",shift:"Evening",languages:["English","Arabic"],trainerAt:[],soloAt:["Pick","Listing","Ship"],capacity:2,current:0}
+];
+function buddyScore(hire,buddy,assignedCount){
+  var reasons=[],score=0;
+  if(buddy.shift!==hire.shift)return null; /* hard gate */
+  var trainer=buddy.trainerAt.indexOf(hire.station)>=0;
+  var solo=buddy.soloAt.indexOf(hire.station)>=0;
+  if(!trainer&&!solo)return null; /* hard gate: must be able to teach the station */
+  var load=buddy.current+(assignedCount||0);
+  if(load>=buddy.capacity)return null; /* hard gate: capacity */
+  if(trainer){score+=50;reasons.push("trainer at "+hire.station);}
+  else{score+=30;reasons.push("solo at "+hire.station+" (no trainer available)");}
+  if(buddy.languages.indexOf(hire.language)>=0){score+=30;reasons.push("speaks "+hire.language);}
+  else reasons.push("language gap: hire prefers "+hire.language);
+  score+=Math.max(0,20-load*10);
+  if(load===0)reasons.push("no current buddies");
+  return {score:score,reasons:reasons,load:load};
+}
+/* Greedy, most-constrained hire first (fewest eligible buddies), so a hire
+   with one possible buddy is not crowded out by a hire with five. */
+function matchBuddies(hires,buddies){
+  var assigned={},matches=[],unmatched=[];
+  var order=(hires||[]).map(function(h){
+    var eligible=(buddies||[]).filter(function(b){return buddyScore(h,b,0);}).length;
+    return {hire:h,eligible:eligible};
+  }).sort(function(a,b){return a.eligible-b.eligible;});
+  order.forEach(function(o){
+    var h=o.hire,best=null;
+    (buddies||[]).forEach(function(b){
+      var s=buddyScore(h,b,assigned[b.id]||0);
+      if(s&&(!best||s.score>best.score))best={buddy:b,score:s.score,reasons:s.reasons};
+    });
+    if(best){assigned[best.buddy.id]=(assigned[best.buddy.id]||0)+1;
+      matches.push({hire:h,buddy:best.buddy,score:best.score,reasons:best.reasons});}
+    else unmatched.push({hire:h,reason:unmatchedReason(h,buddies,assigned)});
+  });
+  return {matches:matches,unmatched:unmatched,loadByBuddy:assigned};
+}
+function unmatchedReason(hire,buddies,assigned){
+  var sameShift=(buddies||[]).filter(function(b){return b.shift===hire.shift;});
+  if(!sameShift.length)return "No buddies on "+hire.shift+" shift at all.";
+  var canTeach=sameShift.filter(function(b){
+    return b.trainerAt.indexOf(hire.station)>=0||b.soloAt.indexOf(hire.station)>=0;});
+  if(!canTeach.length)return "Nobody on "+hire.shift+" shift is solo-or-better at "+hire.station+
+    " — cross-train first (system 92) or start the hire at another station.";
+  var withRoom=canTeach.filter(function(b){return b.current+((assigned||{})[b.id]||0)<b.capacity;});
+  if(!withRoom.length)return "Every "+hire.station+" buddy on "+hire.shift+
+    " shift is at capacity — stagger the start date or raise capacity deliberately.";
+  return "No eligible buddy under current rules.";
+}
+/* First-week plan: scanner-first habits from day one, sign-off gate at end. */
+function firstWeekPlan(hire,buddy){
+  var b=buddy?buddy.id:"(unassigned)";
+  return [
+   {day:"Day 1 ("+hire.startDay+")",focus:"Welcome + safety + scanner login",
+    detail:"Buddy "+b+" walks the floor, safety basics, scanner sign-in and first supervised scans at "+hire.station+"."},
+   {day:"Day 2",focus:"Shadow then hands-on",
+    detail:"Morning shadowing "+b+"; afternoon doing "+hire.station+" work with every scan checked."},
+   {day:"Day 3",focus:"Solo with spot-checks",
+    detail:"Runs "+hire.station+" solo; buddy spot-checks scans and answers the questions log."},
+   {day:"Day 4",focus:"Neighboring station tour",
+    detail:"Sees where "+hire.station+" work comes from and goes to; meets the next station's lead."},
+   {day:"Day 5",focus:"Check-in + sign-off path",
+    detail:"Lead check-in, training-hub module status, agree week-2 goals and solo sign-off target."}
+  ];
+}
+function validateHire(h){
+  if(!h||!h.station||STATIONS.indexOf(h.station)<0)return {ok:false,reason:"Pick a starting station."};
+  if(["Day","Evening"].indexOf(h.shift)<0)return {ok:false,reason:"Pick Day or Evening shift."};
+  if(!h.language)return {ok:false,reason:"Pick a preferred language."};
+  return {ok:true};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={STATIONS:STATIONS,HIRES:HIRES,
+ BUDDIES:BUDDIES,buddyScore:buddyScore,matchBuddies:matchBuddies,unmatchedReason:unmatchedReason,
+ firstWeekPlan:firstWeekPlan,validateHire:validateHire};}
+
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(l,v,sub,cls){return "<div class='card "+(cls||"")+"'><div class='l'>"+esc(l)+"</div><div class='v'>"+esc(v)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+
+
+var LS="grivet-93-";var state={extraHires:[]};
+try{var sv=JSON.parse(localStorage.getItem(LS+"state")||"null");if(sv)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+function hires(){return HIRES.concat(state.extraHires);}
+function render(){save();var r=matchBuddies(hires(),BUDDIES);
+ document.getElementById("cards").innerHTML=
+  card("New hires (SAMPLE)",hires().length,"starting this week")+
+  card("Matched",r.matches.length,"same shift · can teach station",r.unmatched.length?"warn":"good")+
+  card("Unmatched",r.unmatched.length,r.unmatched.length?"reasons named below":"everyone has a buddy",r.unmatched.length?"bad":"good")+
+  card("Buddies available",BUDDIES.length,"trainer/solo staff, capacity-gated");
+ document.getElementById("matches").innerHTML=r.matches.length?
+  "<div class='tblwrap'><table><tr><th>New hire</th><th>Buddy</th><th class='n'>Fit</th><th>Why</th></tr>"+
+  r.matches.map(function(m){return "<tr><td><strong>"+esc(m.hire.id)+"</strong><br><span class='small'>"+
+   esc(m.hire.station)+" · "+esc(m.hire.shift)+" · "+esc(m.hire.language)+"</span></td><td><strong>"+
+   esc(m.buddy.id)+"</strong><br><span class='small'>"+esc(m.buddy.name)+"</span></td><td class='n'>"+m.score+
+   "</td><td>"+esc(m.reasons.join("; "))+"</td></tr>";}).join("")+"</table></div>"
+  :"<p class='sub'>No matches under current rules.</p>";
+ document.getElementById("unmatched").innerHTML=r.unmatched.length?
+  "<div class='note'><strong>Unmatched — act before day one:</strong><br>"+
+  r.unmatched.map(function(u){return esc(u.hire.id)+" ("+esc(u.hire.station)+", "+esc(u.hire.shift)+"): "+esc(u.reason);}).join("<br>")+"</div>":"";
+ var pick=document.getElementById("planPick");
+ var current=pick.value;
+ pick.innerHTML=hires().map(function(h){return "<option value='"+esc(h.id)+"'>"+esc(h.id)+" — "+esc(h.station)+" ("+esc(h.shift)+")</option>";}).join("");
+ if(current)pick.value=current;
+ renderPlan(r);
+ document.getElementById("hireStation").innerHTML=STATIONS.map(function(s){
+   return "<option>"+esc(s)+"</option>";}).join("");
+}
+function renderPlan(r){
+ r=r||matchBuddies(hires(),BUDDIES);
+ var id=document.getElementById("planPick").value,h=null,buddy=null;
+ hires().forEach(function(x){if(x.id===id)h=x;});
+ r.matches.forEach(function(m){if(m.hire.id===id)buddy=m.buddy;});
+ if(!h)h=hires()[0];
+ document.getElementById("plan").innerHTML=
+  "<div class='tblwrap'><table><tr><th>Day</th><th>Focus</th><th>Detail</th></tr>"+
+  firstWeekPlan(h,buddy).map(function(d){return "<tr><td><strong>"+esc(d.day)+"</strong></td><td>"+esc(d.focus)+
+   "</td><td>"+esc(d.detail)+"</td></tr>";}).join("")+"</table></div>";
+}
+document.getElementById("planPick").onchange=function(){renderPlan();};
+document.getElementById("addBtn").onclick=function(){
+ var n=HIRES.length+state.extraHires.length+1;
+ var h={id:"NH-93"+(n<10?"0":"")+n,name:"Sample New Hire "+n,
+   station:document.getElementById("hireStation").value,
+   shift:document.getElementById("hireShift").value,
+   language:document.getElementById("hireLang").value,startDay:"Mon"};
+ var v=validateHire(h);
+ if(!v.ok){document.getElementById("msg").textContent=v.reason;return;}
+ state.extraHires.push(h);
+ document.getElementById("msg").textContent=h.id+" added and re-matched (saved locally).";render();};
+document.getElementById("resetBtn").onclick=function(){state={extraHires:[]};
+ document.getElementById("msg").textContent="Reset to sample data.";render();};
+render();
+
+}
+</script></body></html>

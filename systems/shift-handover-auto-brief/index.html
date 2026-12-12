@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift Handover Auto-Brief — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 94 · Shift Handover Auto-Brief<span class="badge">SAMPLE DATA</span></h1>
+<p>An auto-generated handover from scanner and system events: open items carried and aged across shifts, stuck items escalated, and a 60-second brief the outgoing lead reads aloud.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Handover brief at a glance (SAMPLE)</h2>
+<p class="sub">The brief writes itself from shift events — scanner records and system flags — instead of relying on memory at the door. Open items <strong>carry automatically</strong> and age at every handover; stuck items escalate on their own. Closing an item takes a scan or a lead sign-off, not a verbal.</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>Open items — priority order</h2><div id="open"></div></section>
+<section><h2>The 60-second brief</h2>
+<div class="controls">
+<label>From shift<select id="fromShift"><option>Day</option><option>Evening</option></select></label>
+<label>To shift<select id="toShift"><option>Evening</option><option>Day</option></select></label>
+<button id="exportBtn" class="ghost">Export brief (.txt)</button></div>
+<textarea id="brief" readonly aria-label="Shift handover brief"></textarea></section>
+<section><h2>Add a shift event (sample entry)</h2>
+<div class="controls">
+<label>Type<select id="evType"></select></label>
+<label>Station<select id="evStation"><option>Receiving</option><option>Pick</option><option>Pack</option><option>Returns grading</option><option>FBA prep</option><option>Cycle count</option><option>Listing</option><option>Ship</option></select></label>
+<label>Detail<input type="text" id="evDetail" value="Sample: scanner pool down to 9 charged units"></label>
+<button id="addBtn" class="secondary">Add open event</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Added events and closures save in this browser.</p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count and date here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing sends, nobody has been contacted. An AI layer extending the systems Grivet already runs; a Seshat trained on Grivet's data is a post-hiring step only, not a current capability. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Shift handover auto-brief: generated from shift events (scanner and system
+   feeds), not from memory at the door. Open items carry across shifts with
+   age and escalation; the brief leads with what the next shift must act on.
+   Scanner-first: most events are scan/system records with a station and a
+   count; free-text notes attach to a scanned item where possible.
+   All SAMPLE events. */
+var EVENT_TYPES={
+ "pick-error":{label:"Pick error",severity:2},
+ "receiving-short":{label:"Receiving short",severity:3},
+ "equipment-lockout":{label:"Equipment lockout",severity:4},
+ "count-variance":{label:"Count variance",severity:2},
+ "late-po":{label:"Late PO",severity:2},
+ "safety":{label:"Safety note",severity:4},
+ "returns-surge":{label:"Returns surge",severity:1},
+ "system-flag":{label:"System flag",severity:3},
+ "completed":{label:"Completed work",severity:0}
+};
+/* ageShifts: how many handovers this item has already survived open. */
+var EVENTS=[
+ {id:"EV-9401",type:"equipment-lockout",station:"Pack",detail:"Sample: pack bench 3 conveyor locked out, maintenance ticket open",open:true,ageShifts:1,count:1},
+ {id:"EV-9402",type:"receiving-short",station:"Receiving",detail:"Sample: PO short 24 pairs in 10 2E vs ASN",open:true,ageShifts:0,count:24},
+ {id:"EV-9403",type:"pick-error",station:"Pick",detail:"Sample: 6 pick errors, 4 in aisle C wide-width bays",open:true,ageShifts:0,count:6},
+ {id:"EV-9404",type:"count-variance",station:"Cycle count",detail:"Sample: bin C-14 variance -8 pairs, recount queued",open:true,ageShifts:2,count:8},
+ {id:"EV-9405",type:"safety",station:"Ship",detail:"Sample: dock door 2 sensor intermittent, cone placed",open:true,ageShifts:0,count:1},
+ {id:"EV-9406",type:"late-po",station:"Receiving",detail:"Sample: vendor shipment 6d past promise, unscanned",open:true,ageShifts:3,count:168},
+ {id:"EV-9407",type:"returns-surge",station:"Returns grading",detail:"Sample: returns intake 142 units vs 90 typical",open:false,ageShifts:0,count:142},
+ {id:"EV-9408",type:"completed",station:"FBA prep",detail:"Sample: FBA shipment prepped and signed off, 312 units",open:false,ageShifts:0,count:312},
+ {id:"EV-9409",type:"completed",station:"Pick",detail:"Sample: 1,840 picks completed, on-time ship held",open:false,ageShifts:0,count:1840},
+ {id:"EV-9410",type:"system-flag",station:"Listing",detail:"Sample: 3 listings flagged under MAP floor, fix queue updated",open:true,ageShifts:1,count:3}
+];
+function severityOf(e){var t=EVENT_TYPES[e.type];return t?t.severity:1;}
+/* Priority = severity, aged open items climb: surviving handovers is the
+   signal that an item is stuck, not just loud. */
+function priorityScore(e){
+  if(!e.open)return 0;
+  return severityOf(e)*10+Math.min(30,(e.ageShifts||0)*10);
+}
+function escalation(e){
+  if(!e.open)return null;
+  if(severityOf(e)>=4)return "lead-now";
+  if((e.ageShifts||0)>=3)return "escalate-to-leadership";
+  if((e.ageShifts||0)>=2)return "lead-review";
+  if((e.ageShifts||0)>=1)return "carried-once";
+  return "new";
+}
+function summarize(events){
+  var open=(events||[]).filter(function(e){return e.open;});
+  var done=(events||[]).filter(function(e){return !e.open;});
+  var byStation={};
+  (events||[]).forEach(function(e){byStation[e.station]=(byStation[e.station]||0)+1;});
+  return {total:(events||[]).length,open:open.length,closed:done.length,
+    critical:open.filter(function(e){return severityOf(e)>=4;}).length,
+    carried:open.filter(function(e){return (e.ageShifts||0)>=1;}).length,
+    escalated:open.filter(function(e){var x=escalation(e);
+      return x==="lead-now"||x==="escalate-to-leadership";}).length,
+    byStation:byStation};
+}
+function openItems(events){
+  return (events||[]).filter(function(e){return e.open;})
+    .map(function(e){return {event:e,severity:severityOf(e),priority:priorityScore(e),
+      escalation:escalation(e)};})
+    .sort(function(a,b){return b.priority-a.priority;});
+}
+/* The brief itself: plain text a lead can read aloud in 60 seconds.
+   Leads with act-first items, then carried items, then what got done. */
+function briefText(events,fromShift,toShift){
+  var s=summarize(events),open=openItems(events);
+  var done=(events||[]).filter(function(e){return !e.open;});
+  var lines=[];
+  lines.push("SHIFT HANDOVER — "+fromShift+" → "+toShift+" (SAMPLE DATA)");
+  lines.push(s.open+" open item(s), "+s.critical+" critical, "+s.carried+
+    " carried from earlier shifts, "+s.closed+" closed this shift.");
+  lines.push("");
+  lines.push("ACT FIRST:");
+  var act=open.filter(function(o){return o.escalation==="lead-now"||o.escalation==="escalate-to-leadership";});
+  if(act.length)act.forEach(function(o){lines.push("- ["+o.event.station+"] "+o.event.detail+
+    " ("+o.escalation.replace(/-/g," ")+", open "+(o.event.ageShifts||0)+" shift(s))");});
+  else lines.push("- Nothing critical. Work the open list top-down.");
+  lines.push("");
+  lines.push("OPEN ITEMS (priority order):");
+  if(open.length)open.forEach(function(o,i){lines.push((i+1)+". ["+o.event.station+"] "+
+    (EVENT_TYPES[o.event.type]?EVENT_TYPES[o.event.type].label:o.event.type)+": "+o.event.detail+
+    " — priority "+o.priority+", "+o.escalation.replace(/-/g," "));});
+  else lines.push("None. Clean handover.");
+  lines.push("");
+  lines.push("DONE THIS SHIFT:");
+  if(done.length)done.forEach(function(e){lines.push("- ["+e.station+"] "+e.detail);});
+  else lines.push("- Nothing closed recorded.");
+  lines.push("");
+  lines.push("Generated from scan/system events (SAMPLE). Open items carry automatically; closing one takes a scan or a lead sign-off, not a verbal.");
+  return lines.join("\n");
+}
+/* Carry-over: closing needs a reason; aging increments survivors. */
+function carryOver(events,closedIds){
+  return (events||[]).filter(function(e){return e.open&&(closedIds||[]).indexOf(e.id)<0;})
+    .map(function(e){return {id:e.id,type:e.type,station:e.station,detail:e.detail,
+      open:true,ageShifts:(e.ageShifts||0)+1,count:e.count};});
+}
+function validateEvent(e){
+  if(!e||!EVENT_TYPES[e.type])return {ok:false,reason:"Pick an event type."};
+  if(!e.station)return {ok:false,reason:"Pick a station."};
+  if(!e.detail||String(e.detail).trim().length<8)
+    return {ok:false,reason:"Detail needs at least 8 characters — the next shift cannot act on a shrug."};
+  return {ok:true};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={EVENT_TYPES:EVENT_TYPES,EVENTS:EVENTS,
+ severityOf:severityOf,priorityScore:priorityScore,escalation:escalation,summarize:summarize,
+ openItems:openItems,briefText:briefText,carryOver:carryOver,validateEvent:validateEvent};}
+
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(l,v,sub,cls){return "<div class='card "+(cls||"")+"'><div class='l'>"+esc(l)+"</div><div class='v'>"+esc(v)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+
+
+var LS="grivet-94-";var state={extra:[],closedIds:[]};
+try{var sv=JSON.parse(localStorage.getItem(LS+"state")||"null");if(sv)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+function events(){return EVENTS.concat(state.extra).map(function(e){
+  return {id:e.id,type:e.type,station:e.station,detail:e.detail,count:e.count,
+    ageShifts:e.ageShifts,open:e.open&&state.closedIds.indexOf(e.id)<0};});}
+function escPill(x){var cls=x==="lead-now"?"red":x==="escalate-to-leadership"?"red":
+  x==="lead-review"?"amber":x==="carried-once"?"orange":"grey";
+  return pill(x.replace(/-/g," ").toUpperCase(),cls);}
+function render(){save();var ev=events(),s=summarize(ev),open=openItems(ev);
+ document.getElementById("cards").innerHTML=
+  card("Shift events (SAMPLE)",s.total,"scan + system records")+
+  card("Open items",s.open,s.carried+" carried from earlier shifts",s.open?"warn":"good")+
+  card("Critical open",s.critical,"safety / lockout severity",s.critical?"bad":"good")+
+  card("Escalated",s.escalated,"lead-now or leadership",s.escalated?"bad":"good")+
+  card("Closed this shift",s.closed,"done and recorded","good");
+ document.getElementById("open").innerHTML=open.length?
+  "<div class='tblwrap'><table><tr><th>#</th><th>Station / type</th><th>Detail</th><th class='n'>Priority</th><th>Escalation</th><th></th></tr>"+
+  open.map(function(o,i){return "<tr><td>"+(i+1)+"</td><td><strong>"+esc(o.event.station)+"</strong><br><span class='small'>"+
+   esc(EVENT_TYPES[o.event.type].label)+" · open "+(o.event.ageShifts||0)+" shift(s)</span></td><td>"+esc(o.event.detail)+
+   "</td><td class='n'>"+o.priority+"</td><td>"+escPill(o.escalation)+"</td>"+
+   "<td><button class='ghost' data-close='"+esc(o.event.id)+"'>Close</button></td></tr>";}).join("")+"</table></div>"
+  :"<p class='sub'>No open items — clean handover.</p>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){
+  b.onclick=function(){state.closedIds.push(b.getAttribute("data-close"));
+   document.getElementById("msg").textContent=b.getAttribute("data-close")+" closed with sign-off (saved locally).";render();};});
+ document.getElementById("brief").value=briefText(ev,
+   document.getElementById("fromShift").value,document.getElementById("toShift").value);
+ document.getElementById("evType").innerHTML=Object.keys(EVENT_TYPES).map(function(k){
+   return "<option value='"+k+"'>"+esc(EVENT_TYPES[k].label)+"</option>";}).join("");
+}
+document.getElementById("fromShift").onchange=render;
+document.getElementById("toShift").onchange=render;
+document.getElementById("exportBtn").onclick=function(){
+ download("shift-handover-brief-SAMPLE.txt",document.getElementById("brief").value,"text/plain");};
+document.getElementById("addBtn").onclick=function(){
+ var e={id:"EV-94"+(EVENTS.length+state.extra.length+1),
+   type:document.getElementById("evType").value,
+   station:document.getElementById("evStation").value,
+   detail:document.getElementById("evDetail").value,open:true,ageShifts:0,count:1};
+ var v=validateEvent(e);
+ if(!v.ok){document.getElementById("msg").textContent=v.reason;return;}
+ state.extra.push(e);
+ document.getElementById("msg").textContent=e.id+" added to the open list (saved locally).";render();};
+document.getElementById("resetBtn").onclick=function(){state={extra:[],closedIds:[]};
+ document.getElementById("msg").textContent="Reset to sample data.";render();};
+render();
+
+}
+</script></body></html>

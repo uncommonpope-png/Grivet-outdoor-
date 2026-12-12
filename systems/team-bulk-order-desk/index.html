@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School / Team Bulk Order Desk — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:2px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.boundary{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+pre{background:#14342B;color:#fff;padding:14px;border-radius:10px;overflow-x:auto;font-size:15px;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 100 · School / Team Bulk Order Desk<span class="badge">SAMPLE DATA</span></h1>
+<p>Cross-country and track teams order in size runs, on a deadline, with a coach collecting sizes on a clipboard. This desk tracks each team's roster completeness, aggregates the size run, applies a labeled sample bulk-tier workflow, and gates the order until sizes are actually in.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Team orders (SAMPLE)</h2>
+<p class="sub">Sample bulk tiers, labeled (Grivet sets real terms; no unit prices invented): 12+ pairs = tier 1, 25+ = tier 2, 50+ = tier 3 — each tier is a workflow step needing manager approval, not an automatic discount promise. An order can't move to 'ready to order' until every roster size is collected.</p>
+<div class="cards" id="cards"></div>
+<div class="controls"><button id="resetBtn" class="ghost">Reset sample</button></div>
+<p class="small" id="msg">State saves in this browser.</p></section>
+<section><h2>Teams &amp; size-run collection</h2><div id="teams"></div></section>
+<section><h2>Aggregated size run — ready teams</h2><div id="sizes"></div></section>
+<section><h2>Delivery scheduling</h2><div id="delivery"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, order and rule is invented and labeled SAMPLE; no Grivet revenue figure and no invented price appears anywhere. Nothing is connected, deployed or sent. An AI layer that extends the owner's own systems, not a replacement for them; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* SAMPLE tiers: workflow gates, not promised discounts. No unit prices anywhere. */
+var TIERS=[{min:50,name:"Tier 3 (SAMPLE)"},{min:25,name:"Tier 2 (SAMPLE)"},{min:12,name:"Tier 1 (SAMPLE)"},{min:0,name:"Standard"}];
+var DELIVERY_CAPACITY=3; /* SAMPLE team deliveries per day */
+function seedState(){return {v:1,teams:[
+ {id:"TM-1",name:"Sample High XC (SAMPLE)",coach:"Coach A (SAMPLE)",roster:28,sizesCollected:28,status:"collecting",deliveryDay:"Thu",sizeRun:{"7":2,"7.5":3,"8":5,"8.5":5,"9":6,"9.5":4,"10":3}},
+ {id:"TM-2",name:"Sample Middle Track (SAMPLE)",coach:"Coach B (SAMPLE)",roster:42,sizesCollected:31,status:"collecting",deliveryDay:null,sizeRun:{"5":4,"5.5":5,"6":7,"6.5":6,"7":5,"7.5":4}},
+ {id:"TM-3",name:"Sample Academy XC (SAMPLE)",coach:"Coach C (SAMPLE)",roster:16,sizesCollected:16,status:"ready",deliveryDay:"Thu",sizeRun:{"8":3,"8.5":4,"9":4,"9.5":3,"10":2}},
+ {id:"TM-4",name:"Sample College Club (SAMPLE)",coach:"Coach D (SAMPLE)",roster:55,sizesCollected:55,status:"ordered",deliveryDay:"Fri",sizeRun:{"8":6,"8.5":8,"9":10,"9.5":9,"10":9,"10.5":7,"11":6}},
+ {id:"TM-5",name:"Sample Youth League (SAMPLE)",coach:"Coach E (SAMPLE)",roster:20,sizesCollected:9,status:"collecting",deliveryDay:null,sizeRun:{"3":2,"3.5":3,"4":4}},
+ {id:"TM-6",name:"Sample High Track (SAMPLE)",coach:"Coach F (SAMPLE)",roster:34,sizesCollected:34,status:"collecting",deliveryDay:"Thu",sizeRun:{"7.5":4,"8":6,"8.5":7,"9":7,"9.5":5,"10":5}}
+]};}
+function pairsInRun(team){return Object.keys(team.sizeRun).reduce(function(a,k){return a+team.sizeRun[k];},0);}
+function completeness(team){return team.roster?Math.round(team.sizesCollected/team.roster*100):0;}
+function missingSizes(team){return Math.max(0,team.roster-team.sizesCollected);}
+function tierFor(pairs){for(var i=0;i<TIERS.length;i++)if(pairs>=TIERS[i].min)return TIERS[i].name;return "Standard";}
+function runMismatch(team){return pairsInRun(team)!==team.sizesCollected;}
+function markReady(state,id){
+ var t=find(state,id);
+ if(missingSizes(t)>0)throw new Error(t.name+": "+missingSizes(t)+" roster size(s) still missing — chase the coach before ordering.");
+ if(runMismatch(t))throw new Error(t.name+": size run totals "+pairsInRun(t)+" but "+t.sizesCollected+" collected — reconcile first.");
+ if(t.status!=="collecting")throw new Error(t.name+" is already "+t.status+".");
+ t.status="ready";return t;
+}
+function scheduleDelivery(state,id,day){
+ var t=find(state,id);
+ if(t.status!=="ready"&&t.status!=="ordered")throw new Error("Only ready/ordered teams get a delivery slot — "+t.name+" is "+t.status+".");
+ var booked=state.teams.filter(function(x){return x.deliveryDay===day&&x.id!==id;}).length;
+ if(booked>=DELIVERY_CAPACITY)throw new Error(day+" is full ("+DELIVERY_CAPACITY+" team deliveries, SAMPLE capacity) — pick another day.");
+ t.deliveryDay=day;return t;
+}
+function find(state,id){var t=state.teams.filter(function(x){return x.id===id;})[0];if(!t)throw new Error(id+" not found.");return t;}
+function aggregateSizes(teams){
+ var agg={};
+ teams.forEach(function(t){Object.keys(t.sizeRun).forEach(function(k){agg[k]=(agg[k]||0)+t.sizeRun[k];});});
+ return Object.keys(agg).sort(function(a,b){return parseFloat(a)-parseFloat(b);})
+  .map(function(k){return {size:k,pairs:agg[k]};});
+}
+function deskStats(state){
+ var ready=state.teams.filter(function(t){return t.status==="ready"||t.status==="ordered";});
+ return {teams:state.teams.length,
+  collecting:state.teams.filter(function(t){return t.status==="collecting";}).length,
+  ready:ready.length,
+  missingTotal:state.teams.reduce(function(a,t){return a+missingSizes(t);},0),
+  readyPairs:ready.reduce(function(a,t){return a+pairsInRun(t);},0),
+  mismatches:state.teams.filter(runMismatch).length};
+}
+
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-team-bulk-order-desk-v1";
+var state=null;
+try{state=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!state||!state.v)state=seedState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function cards(el,arr){$(el).innerHTML=arr.map(function(c){return "<div class='card "+(c[2]||"")+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+function msg(t){var m=$("msg");if(m)m.textContent=t;}
+
+function render(){
+ var st=deskStats(state);
+ cards("cards",[[st.teams,"SAMPLE team orders"],[st.collecting,"still collecting sizes",st.collecting?"warn":"good"],
+  [st.missingTotal,"roster sizes missing overall",st.missingTotal?"bad":"good"],
+  [st.readyPairs,"pairs across ready/ordered teams"]]);
+ $("teams").innerHTML=tbl(["Team (SAMPLE)","Roster","Sizes in","Complete","Pairs in run","Bulk tier (SAMPLE)","Status","Action"],
+  state.teams.map(function(t){var c=completeness(t);return "<tr><td><strong>"+esc(t.name)+"</strong><br><span class='small'>"+esc(t.coach)+"</span></td><td>"+t.roster+"</td><td>"+t.sizesCollected+"</td><td>"+pill(c+"%",c===100?"green":c>=75?"amber":"red")+"</td><td>"+pairsInRun(t)+(runMismatch(t)?" "+pill("mismatch","red"):"")+"</td><td>"+tierFor(pairsInRun(t))+"</td><td>"+esc(t.status)+"</td><td>"+
+   (t.status==="collecting"?"<button data-act='ready' data-id='"+t.id+"'>Mark ready</button>":"")+
+   ((t.status==="ready"||t.status==="ordered")?"<button data-act='deliver' data-id='"+t.id+"' class='secondary'>Schedule Fri</button>":"")+"</td></tr>";}));
+ var ready=state.teams.filter(function(t){return t.status==="ready"||t.status==="ordered";});
+ var agg=aggregateSizes(ready);
+ $("sizes").innerHTML=agg.length?tbl(["Size","Pairs (ready/ordered teams)"],
+  agg.map(function(x){return "<tr><td>"+esc(x.size)+"</td><td>"+x.pairs+"</td></tr>";})
+  .concat(["<tr><td><strong>Total</strong></td><td><strong>"+st.readyPairs+"</strong></td></tr>"]))
+  :"<p class='sub'>No ready teams yet.</p>";
+ var days=["Thu","Fri","Sat"];
+ $("delivery").innerHTML=tbl(["Day","Booked","Capacity (SAMPLE)","Teams"],
+  days.map(function(d){var ts=state.teams.filter(function(t){return t.deliveryDay===d;});
+   return "<tr><td>"+d+"</td><td>"+ts.length+"</td><td>"+DELIVERY_CAPACITY+"</td><td>"+ts.map(function(t){return esc(t.name);}).join(" · ")+"</td></tr>";}));
+}
+function handle(act,id){
+ try{
+  if(act==="ready"){markReady(state,id);save();render();msg(id+" ready to order — tier "+tierFor(pairsInRun(find(state,id)))+" needs manager approval (SAMPLE workflow).");}
+  else if(act==="deliver"){scheduleDelivery(state,id,"Fri");save();render();msg(id+" delivery scheduled Fri.");}
+ }catch(e){msg(e.message);}
+}
+
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ handle(b.getAttribute("data-act"),b.getAttribute("data-id"));
+});
+var rb=$("resetBtn");if(rb)rb.addEventListener("click",function(){state=seedState();save();render();msg("Sample data reset.");});
+render();
+</script></body></html>

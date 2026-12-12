@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak-Day War Room — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 123 · Peak-Day War Room<span class="badge">SAMPLE DATA</span></h1>
+<p>One board for the day everything peaks: backlog vs rate per station, clear-time math against carrier cutoff, and staff-move suggestions before the miss, not after.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">Pack clears in 3.58h against a 3h SAMPLE cutoff (3 stations projected to miss) — war room calls the staff move before the miss.</p><div class="cards" id="cards"></div></section>
+<section><h2>Staff-move call — SAMPLE</h2><p class="sub" id="moveCall"></p></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Station</th><th>Backlog</th><th>Rate/hr</th><th>Staff</th><th>Clear time</th><th>State (3h cutoff)</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Station<input id="f_station" type="text" value="Ship dock"></label><label>Backlog<input id="f_backlog" type="number" value="300"></label><label>Rate/hr<input id="f_rate" type="number" value="120"></label><label>Staff<input id="f_staff" type="number" value="3"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Cutoff Countdown (#86) watches the clock; Peak Temp Planner (#60) staffs the season. Neither runs the day itself. The war room turns backlog ÷ rate into 'we miss cutoff by 40 minutes unless two people move to pack' while there's still time to move them.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Live backlog + scan-rate feeds per station (Scanner Station events); Real carrier cutoff times per channel; Who may move staff between stations, and overtime/temp triggers; Scribe feed: projected misses as same-day alerts, not next-day reports.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+/*LOGIC*/
+function clearHrs(s){return s.rate>0? +(s.backlog/s.rate).toFixed(2):99;}
+function stationState(s,cutoffH){var c=clearHrs(s); if(c>cutoffH)return 'will-miss'; if(c>cutoffH*0.8)return 'tight'; return 'on-track';}
+function moveSuggestion(rows,cutoffH){var miss=rows.filter(function(s){return stationState(s,cutoffH)==='will-miss'}).sort(function(a,b){return clearHrs(b)-clearHrs(a)})[0];
+var donor=rows.filter(function(s){return stationState(s,cutoffH)==='on-track'&&s.staff>2}).sort(function(a,b){return clearHrs(a)-clearHrs(b)})[0];
+if(!miss)return 'No station projected to miss cutoff — hold positions.';
+if(!donor)return miss.station+' will miss cutoff and no station can spare staff — call lead / split shipment decision.';
+var need=Math.ceil((miss.backlog/cutoffH-miss.rate)/miss.perPerson);
+return 'Move '+need+' from '+donor.station+' to '+miss.station+' now — projected clear '+clearHrs(miss)+'h vs '+cutoffH+'h to cutoff.';}
+/*ENDLOGIC*/
+var SEED=[
+{id:'W-1',station:'Pick',backlog:1240,rate:420,staff:9,perPerson:47,done:false},
+{id:'W-2',station:'Pack',backlog:860,rate:240,staff:6,perPerson:40,done:false},
+{id:'W-3',station:'Returns grading',backlog:310,rate:95,staff:4,perPerson:24,done:false},
+{id:'W-4',station:'Receiving',backlog:140,rate:120,staff:3,perPerson:40,done:false},
+{id:'W-5',station:'FBA prep',backlog:480,rate:150,staff:4,perPerson:38,done:false},
+{id:'W-6',station:'Store transfers',backlog:90,rate:80,staff:2,perPerson:40,done:false}];
+var KEY='grivet-wave5-peak-day-war-room-v1', FEED='grivet-peak-day-war-room-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:123,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ rows.sort(function(a,b){return clearHrs(b)-clearHrs(a)});
+ var cards=(function(){var cut=3;var miss=rows.filter(function(r){return stationState(r,cut)==='will-miss'});
+return [[cut+'h to cutoff','SAMPLE carrier cutoff window','warn'],[miss.length+' stations will miss',miss.map(function(r){return r.station}).join(', ')||'none',miss.length?'bad':'good'],[rows.reduce(function(a,r){return a+r.backlog},0).toLocaleString()+' units','total SAMPLE backlog',''],['Move call','see suggestion below the table','warn']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){var s=stationState(r,3);return ['<b>'+esc(r.station)+'</b>',r.backlog.toLocaleString(),r.rate,r.staff,clearHrs(r)+'h',pill(s==='will-miss'?'red':s==='tight'?'amber':'green',s)];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Apply move (+2 staff)')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){r.staff+=2;r.rate+=r.perPerson*2;r.done=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+ document.getElementById('moveCall').textContent=moveSuggestion(rows,3);
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.station=document.getElementById('f_station').value;f.backlog=document.getElementById('f_backlog').value;f.rate=document.getElementById('f_rate').value;f.staff=document.getElementById('f_staff').value;
+ var rec=(function(f){return {id:'W-'+Date.now()%100000,station:f.station,backlog:+f.backlog,rate:+f.rate,staff:+f.staff,perPerson:Math.round(+f.rate/Math.max(1,+f.staff)),done:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='peak-day-war-room-sample.csv';a.click();};
+render();
+</script></body></html>

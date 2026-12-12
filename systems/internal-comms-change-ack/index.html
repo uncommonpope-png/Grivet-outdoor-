@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internal Comms & Change Acknowledgment — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:210px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.good-note{background:#EAF5EE;border-left-color:#1E7A46}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+.barwrap{background:#E9E4D8;border-radius:4px;min-width:90px}
+ul{padding-left:22px}li{margin:4px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 70 · Internal Comms & Change Acknowledgment<span class="badge">SAMPLE DATA</span></h1>
+<p>One change log pushed to 9 sites with read acknowledgment by site, escalation when a critical change sits unread, and a stale-listing audit — communication at 200 people is a system, not a shout.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>At 200 people, communication is a system</h2>
+<p class="sub">One change log — price, policy, hours, address, MAP breaks — pushed to 9 sites (warehouse + 8 locations) with read acknowledgment by site. Stale addresses, a missing location on the own site, and a policy/FAQ disagreement are what happens when changes travel by shout.</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>Change log & acknowledgments (SAMPLE)</h2>
+<div class="controls"><button id="csvBtn" class="secondary">Download ack matrix (.csv)</button><button id="resetBtn" class="ghost">Reset sample</button></div>
+<div id="changes"></div>
+<p class="small">Tap a site chip in the table to toggle its acknowledgment (demo of the site-lead tap).</p></section>
+<section><h2>Issue a change</h2>
+<div class="controls"><label>Title<input type="text" id="nTitle" placeholder="What changed, plainly"></label>
+<label>Type<select id="nType"><option>policy</option><option>price</option><option>hours</option><option>address</option><option>ops</option><option>process</option><option>info</option></select></label>
+<label>Severity<select id="nSev"><option>critical</option><option>major</option><option>minor</option><option>info</option></select></label>
+<button id="addBtn">Issue to 9 sites</button></div></section>
+<section><h2>Site acknowledgment scoreboard</h2><div id="sites"></div></section>
+<section><h2>Stale-listing audit</h2><p class="sub">Weekly cross-check of what customers see vs what is true. SAMPLE findings seeded from the study's verified stale-listing theme.</p>
+<div id="stale"></div></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every figure is invented and labeled SAMPLE unless it is a field for a real quote or measurement to be entered and verified; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems at ~200-employee, 8-location scale; a Seshat trained on Grivet data is a post-hiring possibility only, not a current capability.</p></footer>
+<script>
+/*LOGIC-START*/
+
+const TODAY='2026-12-11';
+const SITES=['Warehouse','Store 1 — Memphis','Store 2 — Memphis','Store 3 — Memphis','Store 4 — Germantown','Store 5 — Nashville','Store 6 — Nashville','Store 7 — Jackson','Store 8 — Online/Will-call'];
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000)}
+function ackRate(ch){return ch.acks.length?ch.acks.filter(Boolean).length/ch.acks.length:0}
+function missingSites(ch){return SITES.filter((s,i)=>!ch.acks[i])}
+function escalation(ch,today){const age=daysBetween(ch.issued,today||TODAY);const miss=missingSites(ch).length;
+ if(!miss)return {level:'COMPLETE',cls:'green',age};
+ if(ch.severity==='critical'&&age>=1)return {level:'ESCALATE — call sites',cls:'red',age};
+ if(age>=3)return {level:'ESCALATE — manager follow-up',cls:'red',age};
+ if(age>=1)return {level:'NUDGE',cls:'amber',age};
+ return {level:'OPEN',cls:'grey',age}}
+function siteScores(changes){return SITES.map((s,i)=>{const rel=changes.filter(c=>c.severity!=='info');
+  const acked=rel.filter(c=>c.acks[i]).length;
+  return {site:s,acked,total:rel.length,rate:rel.length?acked/rel.length:1}}).sort((a,b)=>a.rate-b.rate)}
+function staleChecks(){return [
+ {check:'Store addresses on website vs lease list',status:'MISMATCH (SAMPLE)',detail:'1 address differs — verify before customers drive there'},
+ {check:'Nashville locations listed on own site',status:'MISSING (SAMPLE)',detail:'Banner page omits a location'},
+ {check:'Returns policy page vs FAQ (restocking / label fee)',status:'CONFLICT (SAMPLE)',detail:'Two promises published; confirm which governs (#1 follows policy page)'},
+ {check:'Marketplace store hours vs holiday hours',status:'OK (SAMPLE)',detail:'All channels match this week'},
+ {check:'MAP price breaks reflected in store signage',status:'PENDING ACK (SAMPLE)',detail:'2 stores have not acknowledged'}]}
+const CHANGES=[
+ {id:'CHG-104',title:'Returns label fee wording — policy page governs',type:'policy',severity:'critical',issued:'2026-12-09',acks:[1,1,1,0,1,0,1,1,1]},
+ {id:'CHG-105',title:'Holiday hours + shipping cutoff dates',type:'hours',severity:'major',issued:'2026-12-08',acks:[1,1,1,1,1,1,1,0,1]},
+ {id:'CHG-106',title:'MAP break: Brand B trail line signage swap',type:'price',severity:'major',issued:'2026-12-10',acks:[1,1,0,1,1,0,1,1,0]},
+ {id:'CHG-107',title:'Warehouse gate code rotation Friday',type:'ops',severity:'critical',issued:'2026-12-11',acks:[1,0,0,0,0,0,0,0,0]},
+ {id:'CHG-108',title:'New fit-intake script at fitting bench (#20)',type:'process',severity:'minor',issued:'2026-12-05',acks:[1,1,1,1,1,1,1,1,1]},
+ {id:'CHG-109',title:'Run-club route change Saturday',type:'info',severity:'info',issued:'2026-12-10',acks:[1,1,0,0,1,0,0,0,1]}];
+const LOGIC={TODAY,SITES,daysBetween,ackRate,missingSites,escalation,siteScores,staleChecks,CHANGES};
+
+/*LOGIC-END*/
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>'$'+fmt(n,2);
+const pct=(n,d=1)=>fmt(n*100,d)+'%';
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function table(head,rows){return '<div class="tblwrap"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function loadState(key,seed){try{const s=localStorage.getItem(key);return s?JSON.parse(s):JSON.parse(JSON.stringify(seed))}catch(e){return JSON.parse(JSON.stringify(seed))}}
+function saveState(key,s){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+
+
+const KEY='grivet70';let state=loadState(KEY,{changes:CHANGES});
+function render(){const C=state.changes;
+ const open=C.filter(c=>missingSites(c).length),esc2=C.filter(c=>escalation(c).level.startsWith('ESCALATE'));
+ $('cards').innerHTML='<div class="card"><div class="v">'+C.length+'</div><div class="l">SAMPLE changes issued to 9 sites</div></div>'
+ +'<div class="card '+(esc2.length?'bad':'good')+'"><div class="v">'+esc2.length+'</div><div class="l">escalated (critical ≥1d or any ≥3d unacknowledged)</div></div>'
+ +'<div class="card"><div class="v">'+fmt(C.reduce((a,c)=>a+ackRate(c),0)/Math.max(C.length,1)*100,0)+'%</div><div class="l">mean acknowledgment rate</div></div>';
+ $('changes').innerHTML=table(['Change','Severity','Issued','Ack','Missing sites','State'],
+  C.map((c,ci)=>{const e=escalation(c);return '<tr><td><strong>'+esc(c.id)+'</strong> '+esc(c.title)+'<br><span class="small">'+esc(c.type)+'</span></td>'
+   +'<td>'+pill(c.severity,c.severity==='critical'?'red':c.severity==='major'?'amber':'grey')+'</td><td>'+esc(c.issued)+'<br><span class="small">'+e.age+'d ago</span></td>'
+   +'<td class="n">'+c.acks.filter(Boolean).length+'/9<br><span class="small">'+fmt(ackRate(c)*100,0)+'%</span></td>'
+   +'<td>'+(missingSites(c).length?SITES.map((s,i)=>c.acks[i]?'':'<button class="ghost" style="min-height:36px;padding:4px 9px;margin:2px" data-ack="'+ci+':'+i+'">'+esc(s)+'</button>').join(''):'—')+'</td>'
+   +'<td>'+pill(e.level,e.cls)+'</td></tr>'}));
+ document.querySelectorAll('[data-ack]').forEach(b=>b.onclick=()=>{const [ci,i]=b.dataset.ack.split(':').map(Number);
+   state.changes[ci].acks[i]=1;saveState(KEY,state);render()});
+ $('sites').innerHTML=table(['Site','Acknowledged (non-info)','Rate',''],
+  siteScores(C).map(s=>'<tr><td>'+esc(s.site)+'</td><td class="n">'+s.acked+' / '+s.total+'</td><td class="n">'+fmt(s.rate*100,0)+'%</td>'
+   +'<td><div class="barwrap"><div class="bar" style="width:'+Math.round(s.rate*100)+'%"></div></div></td></tr>'));
+ $('stale').innerHTML=table(['Check','Status','Detail'],
+  staleChecks().map(s=>'<tr><td>'+esc(s.check)+'</td><td>'+pill(s.status,s.status.startsWith('OK')?'green':s.status.startsWith('PENDING')?'amber':'red')+'</td><td>'+esc(s.detail)+'</td></tr>'));}
+$('addBtn').onclick=()=>{if(!$('nTitle').value){alert('Title required.');return}
+ state.changes.unshift({id:'CHG-'+(110+state.changes.length),title:$('nTitle').value,type:$('nType').value,severity:$('nSev').value,issued:TODAY,acks:SITES.map(()=>0)});
+ saveState(KEY,state);$('nTitle').value='';render()};
+$('resetBtn').onclick=()=>{state={changes:JSON.parse(JSON.stringify(CHANGES))};saveState(KEY,state);render()};
+$('csvBtn').onclick=()=>download('change-ack-matrix-sample.csv','change,title,severity,issued,'+SITES.join(',')+'\n'
+ +state.changes.map(c=>[c.id,'"'+c.title+'"',c.severity,c.issued].concat(c.acks).join(',')).join('\n'),'text/csv');
+render();
+
+</script></body></html>

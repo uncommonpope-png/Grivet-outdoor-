@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break-Room KPI TV Board — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+
+.tvwrap{background:#14342B;border:0;color:#fff;padding:22px}
+.tvhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tvbrand{font-weight:800;letter-spacing:.08em;color:#F2C49B}
+#slide{text-align:center;padding:28px 8px 10px;min-height:300px}
+#slide .slabel{font-size:clamp(22px,4vw,40px);font-weight:700;color:#DCE8E1}
+#slide .svalue{font-size:clamp(72px,16vw,190px);font-weight:900;line-height:1.02;color:#fff}
+#slide .sunit{font-size:clamp(20px,3.5vw,34px);color:#FFB27A;font-weight:800}
+#slide .starget{font-size:clamp(17px,2.6vw,26px);color:#DCE8E1;margin-top:6px}
+#slide .smsg{font-size:clamp(18px,3vw,28px);font-weight:700;margin-top:14px}
+#slide .smsg.on-target{color:#7BD88F}#slide .smsg.close{color:#F2C49B}#slide .smsg.behind{color:#FFB27A}
+#slide .strend{font-size:clamp(15px,2.2vw,21px);color:#B9CCC2;margin-top:6px}
+.tvfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;color:#DCE8E1;font-weight:700}
+#dots{letter-spacing:.35em;color:#F2C49B}
+.tvcontrols{justify-content:center}
+.tvwrap .small{color:#B9CCC2;text-align:center}
+@media(min-width:1000px){#slide{min-height:420px}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 95 · Break-Room KPI TV Board<span class="badge">SAMPLE DATA</span></h1>
+<p>A big-screen rotating board of team metrics — whole team against its own target and baseline, no individual names or rankings — with pause, manual stepping and fullscreen for the break-room TV.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section class="tvwrap">
+<div class="tvhead"><span class="tvbrand">GRIVET OUTDOORS — TEAM BOARD</span><span class="badge">SAMPLE DATA</span></div>
+<div id="slide" aria-live="polite"></div>
+<div class="tvfoot"><span id="summary"></span><span id="dots"></span></div>
+<div class="controls tvcontrols">
+<button id="prevBtn" class="ghost">← Prev</button>
+<button id="pauseBtn" class="secondary">Pause rotation</button>
+<button id="nextBtn" class="ghost">Next →</button>
+<button id="fsBtn" class="ghost">Fullscreen</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Rotates every 8 seconds. Team metrics only — no individual names, no rankings, no shift-vs-shift shaming. Pause state saves in this browser.</p>
+</section>
+<section><h2>All team metrics (SAMPLE)</h2>
+<p class="sub">The same slides as a list, for a phone or a lead checking the board. Each metric is the whole team against its own target and its own recent baseline.</p>
+<div class="cards" id="cards"></div><div id="allSlides"></div></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count and date here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing sends, nobody has been contacted. An AI layer extending the systems Grivet already runs; a Seshat trained on Grivet's data is a post-hiring step only, not a current capability. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Break-room KPI TV board: big-screen rotating TEAM metrics.
+   Fairness-aware by construction: no individual names, no per-person
+   ranking, no shift-vs-shift shaming — each metric is the whole team
+   against its own target and its own recent baseline. Display-only;
+   analysis lives in the KPI dashboard (#19), individual coaching in the
+   productivity board (#42) where it stays private. All SAMPLE numbers. */
+var SLIDES=[
+ {id:"picks",label:"Orders picked — team",value:1840,target:1750,unit:"orders",direction:"higher",baseline:1690,note:"Whole warehouse, this shift so far"},
+ {id:"accuracy",label:"Pick accuracy — team",value:99.2,target:99.0,unit:"%",direction:"higher",baseline:98.8,note:"Scan-verified picks"},
+ {id:"dock",label:"Dock-to-stock",value:5.5,target:6,unit:"hrs",direction:"lower",baseline:7.2,note:"Receiving scan to shelf-ready"},
+ {id:"returns",label:"Returns graded",value:142,target:120,unit:"units",direction:"higher",baseline:118,note:"Graded and routed this shift"},
+ {id:"ship",label:"On-time ship",value:98.6,target:98,unit:"%",direction:"higher",baseline:97.9,note:"Orders out by carrier cutoff"},
+ {id:"counts",label:"Cycle counts done",value:86,target:100,unit:"bins",direction:"higher",baseline:74,note:"Bins counted this week"},
+ {id:"safety",label:"Days since last incident",value:47,target:30,unit:"days",direction:"higher",baseline:30,note:"Everyone goes home whole"},
+ {id:"training",label:"Cross-training in progress",value:9,target:8,unit:"people",direction:"higher",baseline:5,note:"Teammates learning a new station"}
+];
+var ROTATE_SECONDS=8;
+function r1(x){return Math.round(x*10)/10;}
+/* Band vs target, direction-aware. Language celebrates or encourages —
+   never names a person or a losing shift. */
+function bandFor(slide){
+  var ratio=slide.direction==="lower"
+    ? (slide.value>0?slide.target/slide.value:1)
+    : (slide.target>0?slide.value/slide.target:1);
+  if(ratio>=1)return {band:"on-target",ratio:r1(ratio*100)/100,message:"On target — nice work, team."};
+  if(ratio>=0.92)return {band:"close",ratio:r1(ratio*100)/100,message:"Close — within reach this shift."};
+  return {band:"behind",ratio:r1(ratio*100)/100,message:"Behind target — leads have the plan; keep scanning clean."};
+}
+function trendFor(slide){
+  var diff=r1(slide.value-slide.baseline);
+  var better=slide.direction==="lower"?diff<0:diff>0;
+  return {diff:diff,better:diff===0?null:better,
+    label:diff===0?"flat vs recent baseline"
+      :(better?"improving":"slipping")+" vs recent baseline ("+(diff>0?"+":"")+diff+" "+slide.unit+")"};
+}
+function boardSlides(slides){
+  return (slides||[]).map(function(s){
+    var b=bandFor(s),t=trendFor(s);
+    return {id:s.id,label:s.label,value:s.value,target:s.target,unit:s.unit,note:s.note,
+      band:b.band,message:b.message,trend:t.label,trendBetter:t.better};
+  });
+}
+/* Fairness guard: a slide may not carry person-level fields. If a future
+   feed tries to add names/rankings, the board refuses the slide. */
+var FORBIDDEN_FIELDS=["person","employee","name","ranking","rank","leaderboard","shiftVs"];
+function fairnessCheck(slides){
+  var violations=[];
+  (slides||[]).forEach(function(s){
+    FORBIDDEN_FIELDS.forEach(function(f){
+      if(Object.prototype.hasOwnProperty.call(s,f))
+        violations.push({slide:s.id,field:f,reason:"person-level field '"+f+"' not allowed on a team board"});
+    });
+  });
+  return {ok:violations.length===0,violations:violations};
+}
+function nextIndex(current,count,step){
+  if(count<=0)return 0;
+  return ((current+(step==null?1:step))%count+count)%count;
+}
+function summaryLine(slides){
+  var b=boardSlides(slides);
+  var on=b.filter(function(s){return s.band==="on-target";}).length;
+  return on+" of "+b.length+" team metrics on target (SAMPLE)";
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={SLIDES:SLIDES,
+ ROTATE_SECONDS:ROTATE_SECONDS,bandFor:bandFor,trendFor:trendFor,boardSlides:boardSlides,
+ fairnessCheck:fairnessCheck,nextIndex:nextIndex,summaryLine:summaryLine};}
+
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(l,v,sub,cls){return "<div class='card "+(cls||"")+"'><div class='l'>"+esc(l)+"</div><div class='v'>"+esc(v)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+
+
+var LS="grivet-95-";var state={paused:false,index:0};
+try{var sv=JSON.parse(localStorage.getItem(LS+"state")||"null");if(sv)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+var slides=boardSlides(SLIDES);
+var timer=null;
+function renderSlide(){
+ var s=slides[state.index];
+ document.getElementById("slide").innerHTML=
+  "<div class='slabel'>"+esc(s.label)+"</div>"+
+  "<div class='svalue'>"+esc(s.value)+"<span class='sunit'> "+esc(s.unit)+"</span></div>"+
+  "<div class='starget'>Team target: "+esc(s.target)+" "+esc(s.unit)+" · "+esc(s.note)+"</div>"+
+  "<div class='smsg "+esc(s.band)+"'>"+esc(s.message)+"</div>"+
+  "<div class='strend'>"+esc(s.trend)+"</div>";
+ document.getElementById("summary").textContent=summaryLine(SLIDES);
+ document.getElementById("dots").textContent=slides.map(function(_,i){
+   return i===state.index?"●":"○";}).join("");
+ document.getElementById("pauseBtn").textContent=state.paused?"Resume rotation":"Pause rotation";
+ save();
+}
+function render(){renderSlide();
+ var on=slides.filter(function(s){return s.band==="on-target";}).length;
+ var improving=slides.filter(function(s){return s.trendBetter===true;}).length;
+ var fc=fairnessCheck(SLIDES);
+ document.getElementById("cards").innerHTML=
+  card("Team metrics (SAMPLE)",slides.length,"rotating every "+ROTATE_SECONDS+"s")+
+  card("On target",on+" of "+slides.length,"whole team vs own target",on>=slides.length-1?"good":"warn")+
+  card("Improving vs baseline",improving,"team trend, no names attached","good")+
+  card("Fairness guard",fc.ok?"PASS":"FAIL","no person-level fields allowed",fc.ok?"good":"bad");
+ document.getElementById("allSlides").innerHTML=
+  "<div class='tblwrap'><table><tr><th>Team metric</th><th class='n'>Value</th><th class='n'>Target</th><th>Band</th><th>Trend</th></tr>"+
+  slides.map(function(s){var cls=s.band==="on-target"?"green":s.band==="close"?"amber":"orange";
+   return "<tr><td><strong>"+esc(s.label)+"</strong><br><span class='small'>"+esc(s.note)+
+    "</span></td><td class='n'><strong>"+esc(s.value)+" "+esc(s.unit)+"</strong></td><td class='n'>"+
+    esc(s.target)+" "+esc(s.unit)+"</td><td>"+pill(s.band.replace(/-/g," ").toUpperCase(),cls)+
+    "</td><td>"+esc(s.trend)+"</td></tr>";}).join("")+"</table></div>";
+}
+function startTimer(){stopTimer();
+ if(!state.paused)timer=setInterval(function(){
+   state.index=nextIndex(state.index,slides.length,1);renderSlide();},ROTATE_SECONDS*1000);}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+document.getElementById("nextBtn").onclick=function(){
+ state.index=nextIndex(state.index,slides.length,1);renderSlide();startTimer();};
+document.getElementById("prevBtn").onclick=function(){
+ state.index=nextIndex(state.index,slides.length,-1);renderSlide();startTimer();};
+document.getElementById("pauseBtn").onclick=function(){
+ state.paused=!state.paused;renderSlide();startTimer();
+ document.getElementById("msg").textContent=state.paused?
+   "Rotation paused (saved locally).":"Rotating every "+ROTATE_SECONDS+" seconds.";};
+document.getElementById("fsBtn").onclick=function(){
+ var el=document.querySelector(".tvwrap");
+ if(el&&el.requestFullscreen)el.requestFullscreen();
+ else document.getElementById("msg").textContent="Fullscreen not available in this browser — the board still fills the page.";};
+document.getElementById("resetBtn").onclick=function(){state={paused:false,index:0};
+ render();startTimer();
+ document.getElementById("msg").textContent="Reset to sample data.";};
+render();startTimer();
+
+}
+</script></body></html>

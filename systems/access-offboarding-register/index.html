@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access &amp; Offboarding Register — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:10px 15px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;min-height:38px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 62 · Access &amp; Offboarding Register<span class="badge">SAMPLE DATA</span></h1>
+<p>Two hundred people, four sales channels, POS, scanners and payroll — who can log into what, and what happens the day someone leaves? This register tracks system access by employee, flags stale and risky access, and turns offboarding into a same-day checklist instead of a memory test.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Access at a glance (SAMPLE)</h2>
+<p class="sub">Sample register slice: 24 people of ~200 staff, 10 systems. Flags are hygiene leads for a human to review — never proof of misuse.</p>
+<div class="controls"><label>Show<select id="viewFilter"><option value="flags">Flagged access only</option><option value="all">All access</option><option value="people">People summary</option></select></label>
+<button id="exportBtn" class="secondary">Download register (.csv)</button>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<div class="cards" id="cards"></div><div id="main"></div></section>
+<section><h2>Offboarding checklist</h2>
+<div class="controls"><label>Departing employee<select id="offSel"></select></label></div>
+<div id="offboard"></div>
+<p class="small">Revoke buttons act on the sample register only and save in this browser. A live version revokes in each real system and journals who did it.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count, date and dollar figure here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing is sent, deployed or posted, and this has not been sent to Grivet. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var SYSTEMS_LIST=["Amazon Seller Central","eBay","Walmart Seller","Shopify","POS","WMS / scanners","Company email","Payroll","Social accounts","Bank view-only"];
+/* SAMPLE people. status: active / departed / moved (changed role). */
+var SEED_PEOPLE=[
+ {id:"E01",name:"Sample A. Rivera",role:"Warehouse lead",loc:"Warehouse",status:"active"},
+ {id:"E02",name:"Sample B. Chen",role:"Marketplace manager",loc:"Warehouse",status:"active"},
+ {id:"E03",name:"Sample C. Okafor",role:"Returns grader",loc:"Warehouse",status:"active"},
+ {id:"E04",name:"Sample D. Smith",role:"Store manager",loc:"Memphis — East",status:"active"},
+ {id:"E05",name:"Sample E. Jones",role:"Picker",loc:"Warehouse",status:"departed"},
+ {id:"E06",name:"Sample F. Garcia",role:"Bookkeeper",loc:"Warehouse",status:"active"},
+ {id:"E07",name:"Sample G. Kim",role:"FBA prep",loc:"Warehouse",status:"active"},
+ {id:"E08",name:"Sample H. Brown",role:"Store associate",loc:"Nashville",status:"departed"},
+ {id:"E09",name:"Sample I. Patel",role:"E-commerce associate",loc:"Warehouse",status:"moved"},
+ {id:"E10",name:"Sample J. Wilson",role:"Owner-office admin",loc:"Warehouse",status:"active"},
+ {id:"E11",name:"Sample K. Davis",role:"Seasonal packer",loc:"Warehouse",status:"departed"},
+ {id:"E12",name:"Sample L. Moore",role:"Store manager",loc:"Germantown",status:"active"},
+ {id:"E13",name:"Sample M. Taylor",role:"Receiving",loc:"Warehouse",status:"active"},
+ {id:"E14",name:"Sample N. Anderson",role:"Customer service",loc:"Warehouse",status:"active"},
+ {id:"E15",name:"Sample O. Thomas",role:"Store associate",loc:"Oxford",status:"active"},
+ {id:"E16",name:"Sample P. Jackson",role:"Shift supervisor",loc:"Warehouse",status:"active"},
+ {id:"E17",name:"Sample Q. White",role:"Photo studio",loc:"Warehouse",status:"active"},
+ {id:"E18",name:"Sample R. Harris",role:"Store associate",loc:"Little Rock",status:"moved"},
+ {id:"E19",name:"Sample S. Martin",role:"Inventory counter",loc:"Warehouse",status:"active"},
+ {id:"E20",name:"Sample T. Lee",role:"Marketing",loc:"Warehouse",status:"active"},
+ {id:"E21",name:"Sample U. Walker",role:"Driver / transfers",loc:"Warehouse",status:"active"},
+ {id:"E22",name:"Sample V. Hall",role:"Store manager",loc:"Memphis — Midtown",status:"active"},
+ {id:"E23",name:"Sample W. Allen",role:"Returns grader",loc:"Warehouse",status:"active"},
+ {id:"E24",name:"Sample X. Young",role:"Seasonal picker",loc:"Warehouse",status:"active"}
+];
+/* SAMPLE access grants. level: admin/standard/view. idleDays = days since last use. */
+function g(person,system,level,mfa,idleDays,shared){return {person:person,system:system,level:level,mfa:!!mfa,idleDays:idleDays,shared:!!shared,revoked:false};}
+var SEED_GRANTS=[
+ g("E01","WMS / scanners","admin",true,0),g("E01","Company email","standard",true,1),g("E01","POS","standard",true,12),
+ g("E02","Amazon Seller Central","admin",true,0),g("E02","eBay","admin",true,1),g("E02","Walmart Seller","admin",false,3),g("E02","Shopify","admin",true,0),
+ g("E03","WMS / scanners","standard",true,0),g("E03","eBay","standard",true,2),
+ g("E04","POS","admin",true,0),g("E04","Company email","standard",true,0),
+ g("E05","WMS / scanners","standard",true,21),g("E05","Company email","standard",true,21),
+ g("E06","Payroll","admin",true,2),g("E06","Bank view-only","view",true,1),g("E06","Shopify","view",true,45),
+ g("E07","WMS / scanners","standard",true,0),g("E07","Amazon Seller Central","standard",true,1),
+ g("E08","POS","standard",false,34),g("E08","Social accounts","standard",false,34),
+ g("E09","Shopify","standard",true,0),g("E09","Amazon Seller Central","admin",true,120),g("E09","eBay","standard",true,98),
+ g("E10","Company email","admin",true,0),g("E10","Payroll","view",true,6),g("E10","Bank view-only","view",true,3),g("E10","Shopify","admin",false,15),
+ g("E11","WMS / scanners","standard",false,9),
+ g("E12","POS","admin",true,1),g("E12","Company email","standard",true,2),
+ g("E13","WMS / scanners","standard",true,0),
+ g("E14","Shopify","standard",true,0),g("E14","Company email","standard",true,0),g("E14","eBay","standard",true,4),
+ g("E15","POS","standard",true,1),
+ g("E16","WMS / scanners","admin",true,0),g("E16","POS","admin",true,30),
+ g("E17","Shopify","standard",true,1),g("E17","Social accounts","standard",true,5),
+ g("E18","POS","standard",true,0),g("E18","WMS / scanners","standard",true,140),
+ g("E19","WMS / scanners","standard",true,1),
+ g("E20","Social accounts","admin",true,0),g("E20","Shopify","standard",true,2),g("E20","Company email","standard",true,0),
+ g("E21","WMS / scanners","standard",true,3),
+ g("E22","POS","admin",false,0),g("E22","Company email","standard",true,1),
+ g("E23","WMS / scanners","standard",true,0),g("E23","eBay","view",true,60),
+ g("E24","WMS / scanners","standard",false,0),g("E24","POS","standard",false,0,true)
+];
+function personById(people,id){return people.filter(function(p){return p.id===id;})[0];}
+/* Hygiene flags for one grant. Severity: critical / warn. */
+function grantFlags(grant,person){
+ if(grant.revoked)return [];
+ var flags=[];
+ if(person&&person.status==="departed")flags.push({sev:"critical",why:"Departed employee still has access"});
+ if(grant.shared)flags.push({sev:"critical",why:"Shared login — no individual accountability"});
+ if(grant.level==="admin"&&!grant.mfa)flags.push({sev:"critical",why:"Admin access without MFA"});
+ if(grant.idleDays>90)flags.push({sev:"warn",why:"Unused "+grant.idleDays+" days — stale access"});
+ if(person&&person.status==="moved"&&grant.idleDays>60)flags.push({sev:"warn",why:"Role changed; old-role access unused "+grant.idleDays+" days"});
+ if(grant.level!=="admin"&&!grant.mfa&&!(person&&person.status==="departed"))flags.push({sev:"warn",why:"No MFA on account"});
+ return flags;
+}
+function registerSummary(people,grants){
+ var flagged=0,critical=0,active=0,admins=0,departedWithAccess={};
+ grants.forEach(function(gr){
+  if(gr.revoked)return;active++;if(gr.level==="admin")admins++;
+  var f=grantFlags(gr,personById(people,gr.person));
+  if(f.length)flagged++;
+  if(f.some(function(x){return x.sev==="critical";}))critical++;
+  var p=personById(people,gr.person);
+  if(p&&p.status==="departed")departedWithAccess[p.id]=true;
+ });
+ return {people:people.length,grants:active,flagged:flagged,critical:critical,admins:admins,
+  departedWithAccess:Object.keys(departedWithAccess).length,
+  systems:SYSTEMS_LIST.length};
+}
+function offboardingChecklist(person,grants){
+ var mine=grants.filter(function(gr){return gr.person===person.id;});
+ var steps=mine.map(function(gr){return {label:"Revoke "+gr.system+" ("+gr.level+")",done:gr.revoked,kind:"access",system:gr.system};});
+ steps.push({label:"Collect keys / badge / scanner login",done:false,kind:"physical"});
+ steps.push({label:"Forward company email, then disable mailbox",done:false,kind:"email"});
+ steps.push({label:"Remove from schedules, groups and shared drives",done:false,kind:"groups"});
+ steps.push({label:"Confirm zero active grants in register",done:mine.every(function(gr){return gr.revoked;}),kind:"verify"});
+ return {steps:steps,done:steps.filter(function(s){return s.done;}).length,of:steps.length,
+  complete:steps.every(function(s){return s.done;})};
+}
+function registerCsv(people,grants){
+ var lines=["person_sample,role,status,system,level,mfa,idle_days,shared,revoked,flags"];
+ grants.forEach(function(gr){var p=personById(people,gr.person);
+  lines.push([JSON.stringify(p?p.name:gr.person),JSON.stringify(p?p.role:""),p?p.status:"",JSON.stringify(gr.system),
+   gr.level,gr.mfa?"yes":"no",gr.idleDays,gr.shared?"yes":"no",gr.revoked?"yes":"no",
+   JSON.stringify(grantFlags(gr,p).map(function(f){return f.why;}).join("; "))].join(","));});
+ return lines.join("\n");
+}
+
+/*LOGIC_END*/
+
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function download(name,text,type){var b=new Blob([text],{type:type||"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th"+(h[0]==="#"?" class='n'":"")+">"+esc(h.replace(/^#/,""))+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+
+var KEY="grivet-access-offboarding-register-v1";
+
+var state={people:JSON.parse(JSON.stringify(SEED_PEOPLE)),grants:JSON.parse(JSON.stringify(SEED_GRANTS)),view:"flags",off:"E05"};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.grants)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function grantRow(gr){
+ var p=personById(state.people,gr.person),f=grantFlags(gr,p);
+ var idx=state.grants.indexOf(gr);
+ return "<tr><td><strong>"+esc(p?p.name:gr.person)+"</strong><br><span class='small'>"+esc(p?p.role+" · "+p.status:"")+"</span></td>"+
+  "<td>"+esc(gr.system)+"</td><td>"+gr.level+(gr.mfa?" · MFA":" · no MFA")+"</td><td class='n'>"+gr.idleDays+"d</td>"+
+  "<td>"+(gr.revoked?pill("revoked","grey"):f.map(function(x){return pill(x.why,x.sev==="critical"?"red":"amber");}).join("<br>")||pill("clean","green"))+"</td>"+
+  "<td>"+(gr.revoked?"":"<button class='smallbtn' data-revoke='"+idx+"'>Revoke</button>")+"</td></tr>";
+}
+function render(){
+ var s=registerSummary(state.people,state.grants);$("viewFilter").value=state.view;
+ $("cards").innerHTML=
+  "<div class='card'><div class='v'>"+s.grants+"</div><div class='l'>SAMPLE active grants ("+s.people+" people × "+s.systems+" systems)</div></div>"+
+  "<div class='card bad'><div class='v'>"+s.critical+"</div><div class='l'>SAMPLE critical flags (departed / shared / admin-no-MFA)</div></div>"+
+  "<div class='card warn'><div class='v'>"+s.flagged+"</div><div class='l'>SAMPLE grants with any hygiene flag</div></div>"+
+  "<div class='card "+(s.departedWithAccess?"bad":"good")+"'><div class='v'>"+s.departedWithAccess+"</div><div class='l'>SAMPLE departed people still holding access</div></div>"+
+  "<div class='card'><div class='v'>"+s.admins+"</div><div class='l'>SAMPLE admin-level grants to review</div></div>";
+ if(state.view==="people"){
+  var rows=state.people.map(function(p){
+   var mine=state.grants.filter(function(gr){return gr.person===p.id&&!gr.revoked;});
+   var fl=mine.filter(function(gr){return grantFlags(gr,p).length;}).length;
+   return "<tr><td><strong>"+esc(p.name)+"</strong></td><td>"+esc(p.role)+"</td><td>"+esc(p.loc)+"</td><td>"+pill(p.status,p.status==="departed"?"red":p.status==="moved"?"amber":"green")+"</td><td class='n'>"+mine.length+"</td><td class='n'>"+fl+"</td></tr>";});
+  $("main").innerHTML=tbl(["Person (SAMPLE)","Role","Location","Status","#Active grants","#Flagged"],rows);
+ }else{
+  var list=state.grants.filter(function(gr){
+   return state.view==="all"||grantFlags(gr,personById(state.people,gr.person)).length;});
+  list.sort(function(a,b){
+   var ca=grantFlags(a,personById(state.people,a.person)).some(function(f){return f.sev==="critical";})?0:1;
+   var cb=grantFlags(b,personById(state.people,b.person)).some(function(f){return f.sev==="critical";})?0:1;
+   return ca-cb||b.idleDays-a.idleDays;});
+  $("main").innerHTML=list.length?tbl(["Person (SAMPLE)","System","Level","#Idle","Flags",""],list.map(grantRow))
+   :"<p class='sub'>No flagged access. Register is clean.</p>";
+ }
+ var sel=$("offSel");sel.innerHTML=state.people.map(function(p){
+  return "<option value='"+p.id+"'"+(p.id===state.off?" selected":"")+">"+esc(p.name)+" — "+esc(p.role)+" ("+p.status+")</option>";}).join("");
+ var person=personById(state.people,state.off),chk=offboardingChecklist(person,state.grants);
+ $("offboard").innerHTML="<p class='sub'>Checklist for <strong>"+esc(person.name)+"</strong>: "+chk.done+" of "+chk.of+" done"+
+  (chk.complete?" — "+pill("complete","green"):"")+"</p>"+
+  tbl(["Step","Status"],chk.steps.map(function(st){
+   return "<tr><td>"+esc(st.label)+"</td><td>"+pill(st.done?"done":"open",st.done?"green":"amber")+"</td></tr>";}))+
+  "<div class='note'>Same-day rule: access ends the day employment does. In this sample, "+s.departedWithAccess+" departed people still hold access — that is the exact failure this register exists to catch.</div>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-revoke]"),function(b){
+  b.addEventListener("click",function(){state.grants[Number(b.getAttribute("data-revoke"))].revoked=true;save();render();});});
+}
+$("viewFilter").addEventListener("change",function(){state.view=this.value;save();render();});
+$("offSel").addEventListener("change",function(){state.off=this.value;save();render();});
+$("exportBtn").addEventListener("click",function(){download("access-register-sample.csv",registerCsv(state.people,state.grants),"text/csv");});
+$("resetBtn").addEventListener("click",function(){state={people:JSON.parse(JSON.stringify(SEED_PEOPLE)),grants:JSON.parse(JSON.stringify(SEED_GRANTS)),view:"flags",off:"E05"};save();render();});
+render();
+
+</script></body></html>

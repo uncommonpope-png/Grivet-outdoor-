@@ -4,25 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grivet Outdoors — Warehouse AI, Working Prototypes</title>
-<meta name="description" content="A mock Grivet warehouse and 53 working AI system prototypes for returns, inventory, picking, listings, training and more. Sample data, real logic — flip systems on and off and watch the flow change.">
+<meta name="description" content="A mock Grivet warehouse and 142 working AI system prototypes for returns, inventory, picking, listings, training and more. Sample data, real logic — flip systems on and off and watch the flow change.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Grivet Outdoors — Warehouse AI, Working Prototypes">
-<meta property="og:description" content="Watch a mock Grivet warehouse run with AI systems on vs off. 53 working prototypes, sample data, real logic.">
+<meta property="og:description" content="Watch a mock Grivet warehouse run with AI systems on vs off. 142 working prototypes, sample data, real logic.">
 <meta property="og:image" content="https://uncommonpope-png.github.io/Grivet-outdoor-/hero.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grivet Outdoors, Memphis — your warehouse, with AI switched on. Sample data, real logic, every scan to the Scribe.">
+<meta property="og:site_name" content="Grivet Outdoors — Warehouse AI">
 <meta property="og:url" content="https://uncommonpope-png.github.io/Grivet-outdoor-/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grivet Outdoors — Warehouse AI, Working Prototypes">
+<meta name="twitter:description" content="Watch a mock Grivet warehouse run with AI systems on vs off. Sample data, real logic, every scan to the Scribe.">
+<meta name="twitter:image" content="https://uncommonpope-png.github.io/Grivet-outdoor-/hero.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%2314342B%27/%3E%3Crect x=%2712%27 y=%2712%27 width=%2710%27 height=%2740%27 fill=%27none%27 stroke=%27%23F2B183%27 stroke-width=%274%27/%3E%3Crect x=%2727%27 y=%2712%27 width=%2710%27 height=%2740%27 fill=%27none%27 stroke=%27%23F2B183%27 stroke-width=%274%27/%3E%3Crect x=%2742%27 y=%2712%27 width=%2710%27 height=%2740%27 fill=%27none%27 stroke=%27%23F2B183%27 stroke-width=%274%27/%3E%3Crect x=%2727%27 y=%2716%27 width=%2710%27 height=%2710%27 fill=%27%23E86A2C%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14342B">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="hero">
   <div class="brand">Grivet Outdoors · Memphis</div>
   <h1>Your warehouse, with AI switched on. <span class="badge">SAMPLE DATA</span></h1>
-  <p>Grivet runs no AI systems today — so we built the before-and-after. A mock warehouse with mock products and product numbers, 53 working AI prototypes, and a creative space that maps every warehouse function. Flip systems on and off and watch the flow change. Nothing here touches your real data; every number is labeled sample until you say otherwise.</p>
+  <p>Grivet runs no AI systems today — so we built the before-and-after. A mock warehouse, 142 working AI prototypes, and a creative space that maps every warehouse function — all built around the scanner: every scan on the floor reports to one Scribe agent leadership can conversate with. Flip systems on and off and watch the flow change. Nothing here touches your real data; every number is labeled sample until you say otherwise.</p>
 </header>
-<nav class="menu">
+<nav class="menu" aria-label="Site">
   <a href="mock-warehouse/index.html">▶ Mock Warehouse</a>
-  <a href="systems/index.html">53 Systems</a>
+  <a href="systems/index.html">142 Systems</a>
   <a href="creative-space.html">Creative Space</a>
+  <a href="implementation.html">How It Implements</a>
+  <a href="pitch.html">The Pitch</a>
+  <a href="#scanner">Scanner → Scribe</a>
   <a href="#pilot">Pilot Path</a>
   <a href="#honest">Honest Limits</a>
 </nav>
@@ -30,7 +43,7 @@
   <div class="note"><b>How to read this site:</b> the logic is real and coded — grading math, refund rules, oversell detection, MAP checks. The data is mock, built from public information about how Grivet operates: one Memphis warehouse feeding Shopify, Amazon, eBay, Walmart and the stores. Your real exports would replace the sample data, system by system.</div>
 
   <section>
-    <h2>Three doors in</h2>
+    <h2>Five doors in</h2>
     <p class="sub">Start with the warehouse floor, then open any system and play with it.</p>
     <div class="grid">
       <div class="card">
@@ -40,18 +53,44 @@
         <a class="open" href="mock-warehouse/index.html">Run the warehouse</a>
       </div>
       <div class="card">
-        <div class="kicker">53 working prototypes</div>
+        <div class="kicker">142 working prototypes</div>
         <h3>The Systems</h3>
-        <p>Returns grading triage, staff assistant, inventory-truth digest, listing QA/MAP, FBA prep QC, training hub, pick-error digest, cycle counts, customer deflection, compliance — plus receiving, slotting, routing, pack verification, transfers, seasonality, markdowns, scheduling, KPI dashboard, fit intake, review mining and price monitoring — plus thirty more, from heat monitoring and invoice matching to Amazon account health and back-in-stock alerts, all under the master Scribe agent the owner can conversate with.</p>
+        <p>Returns grading, staff assistant, inventory truth, listing QA/MAP, FBA prep QC, training, pick-error warning, cycle counts, compliance — and over a hundred more, from the scanner station and scan-path optimizer to vendor deductions, access registers, and the eBay buy-side scanner (alerts and prepares; a human taps buy — no automated buying, ever). The first 22 live inside the master Scribe agent today, the scanner feed already collects into it, and the rest are its named next sources — leadership conversates with one agent, not 142 dashboards. Count, honestly: numbering runs 1–72, 75–114, and 116–143 (73 and 74 unused), the Scanner Station is unnumbered, and the eBay scanner carries provisional #115 — highest number 143, true total 142.</p>
         <a class="open" href="systems/index.html">Open the systems</a>
       </div>
       <div class="card">
         <div class="kicker">Your picks save</div>
         <h3>Creative Space</h3>
-        <p>Every warehouse function mapped deep, pain points to rank, builds to star, and the questions we'd ask before building anything real. Leave and come back — your picks are still here.</p>
+        <p>Every warehouse function mapped deep, pain points to rank, builds to star, and the questions we'd ask before building anything real. Leave and come back — your picks are still here. Inside: the scan-to-Scribe headline layer, all 142 systems searchable to star and rank, and the eBay buy-side loop (a human taps buy — no automated buying, ever).</p>
         <a class="open" href="creative-space.html">Enter the creative space</a>
       </div>
+      <div class="card">
+        <div class="kicker">The full flow, no bullshit</div>
+        <h3>How It Implements</h3>
+        <p>Do you have to replace your scanners? No — your guns stay in your people's hands. The full implementation flow: how each of the 142 systems connects to what you already run, where it sits, what it replaces or sits beside, what it needs from you, and the phase ladder — export watcher first, one-station pilot measured against baseline, trained assistant last and only after hiring.</p>
+        <a class="open" href="implementation.html">Read the implementation flow</a>
+      </div>
+      <div class="card">
+        <div class="kicker">Why Grivet, why now</div>
+        <h3>The Pitch</h3>
+        <p>The plain-English case in one page: a layer on top of the systems you built, not a replacement — the one-pager, a 10-minute walkthrough script, straight answers to objections (including what it costs and what we assumed), and the owner FAQ. Honest limits up front.</p>
+        <a class="open" href="pitch.html">Read the pitch</a>
+      </div>
     </div>
+  </section>
+
+
+  <section id="scanner">
+    <h2>Built around the scanner <span class="badge">SAMPLE DATA</span></h2>
+    <p class="sub">The warehouse already moves by scan — receive, put away, pick, pack, grade, count. Today each scan proves one step and then disappears. In this build, <b>every scan reports to the Scribe</b>: who scanned, what pair, which size and width, where, and when. The Scribe keeps the record, the systems read it, and leadership asks it plain questions — "how many errors today, who made them, when?" — answered from scans, with citations.</p>
+    <div class="scanflow">
+      <div class="scanstep"><div class="kicker">Station scans</div><b>Receive · Putaway · Pick · Pack</b><p>Each scan verifies the exact model, size and width before the pair moves — a 10D never fills a 10 2E.</p></div>
+      <div class="scanstep"><div class="kicker">Bench scans</div><b>Returns grade · Cycle count</b><p>Grading and counts scan in too, so refunds, restocks and stock truth come from the same record.</p></div>
+      <div class="scanstep"><div class="kicker">One record</div><b>Every scan → the Scribe</b><p>One timestamped trail per pair, per person, per station. Nothing reconstructed later from memory.</p></div>
+      <div class="scanstep"><div class="kicker">Ask it</div><b>Leadership conversates</b><p>Errors by who and when, locations falling behind, counts gone stale — asked in plain words, answered from the scan record.</p></div>
+    </div>
+    <p class="sub">In the mock warehouse (seed 222, 7 sample days, 700 orders/day) the toggle is the demo: scans recorded to the Scribe go 0 → 11,370, gate catches 0 → 23, scan mismatches shipped 38 → 0 — blindness versus sight on identical sample demand. Honest line: the scanners and printers themselves are hardware to buy, not build — we'd recommend the right ones. What we build is the layer that makes every scan count. Try the station flow on sample scans:</p>
+    <p><a class="open" href="systems/scanner-station/index.html">Open the scanner station</a> <a class="open" href="creative-space.html#scan">Scan → Scribe in the creative space</a> <a class="open" href="creative-space.html#catalog">Star &amp; rank all 142</a> <a class="open" href="creative-space.html#ebay">eBay buy side</a></p>
   </section>
 
   <section id="pilot">
@@ -69,14 +108,12 @@
     <h2>Honest limits</h2>
     <ul class="tight">
       <li>Every prototype runs on <b>sample/mock data</b>, labeled as such. No Grivet system has been accessed; nobody at Grivet has been contacted through this site.</li>
-      <li>Some things should be <b>bought, not built</b>: real-time channel sync, a WMS, rate shopping, returns labels, scanners. We'll say so plainly — recommending the right buys is part of the value.</li>
+      <li>Some things should be <b>bought, not built</b>: real-time channel sync, a WMS, rate shopping, returns labels, and the scanner/printer hardware itself. We'll say so plainly — recommending the right buys is part of the value. The scan-to-Scribe layer above that hardware is the build.</li>
       <li>Returns logic follows your published policy page and flags where your FAQ reads differently. You'd confirm which promise governs before anything goes live.</li>
       <li>Thresholds and assumptions are study-derived defaults, shown in the open, ready to be replaced by your real numbers.</li>
     </ul>
   </section>
 </main>
-<footer>Built for Grivet Outdoors by Craig Jones. Sample-data prototypes — not connected to any Grivet system.</footer>
-<div id="toast" role="status"></div>
-<script src="assets/save.js"></script>
+<footer><nav class="footnav" aria-label="Footer"><a href="mock-warehouse/index.html">Mock Warehouse</a><a href="systems/index.html">142 Systems</a><a href="creative-space.html">Creative Space</a><a href="implementation.html">How It Implements</a><a href="pitch.html">The Pitch</a><a href="#scanner">Scanner → Scribe</a><a href="#pilot">Pilot Path</a></nav>Built for Grivet Outdoors by Craig Jones. Sample-data prototypes — not connected to any Grivet system.</footer>
 </body>
 </html>

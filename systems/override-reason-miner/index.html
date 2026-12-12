@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Override Reason Miner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:25px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{background:#9AA39D;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#EDE8DC;border-radius:7px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:#E86A2C}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 129 · Override Reason Miner<span class="badge">SAMPLE DATA</span></h1>
+<p>Every gate override is a confession about the system, not the person. Reason-coded Pareto by station and brand that separates label problems from bin problems from training gaps — so the fix lands on the right thing.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE reason codes, real Pareto/diagnosis logic. Person view shows denominators and voids shared-login data instead of ranking it.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="note" id="diagnosis"></div>
+<div class="tblwrap"><table><thead><tr><th>Reason (top station · brand)</th><th>Category</th><th class="n">Count</th><th class="n">Share</th><th>Cumulative</th><th class="n">Trend w1→w4</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<h2 style="margin-top:16px">By station (SAMPLE)</h2><div class="tblwrap"><table><thead><tr><th>Station</th><th class="n">Overrides</th><th class="n">Share</th></tr></thead><tbody id="stations"></tbody></table></div>
+<h2 style="margin-top:16px">By person — denominators always, shared login void (SAMPLE)</h2><div class="tblwrap"><table><thead><tr><th>Person</th><th class="n">Overrides</th><th class="n">Per 100 scans</th><th>Note</th></tr></thead><tbody id="people"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Override reason<select id="f_reason"><option>LABEL_UNREADABLE</option><option>UNKNOWN_BARCODE</option><option>DAMAGED_BOX_LABEL</option><option>BIN_EMPTY</option><option>BIN_WRONG_ITEM</option><option>SYSTEM_QTY_WRONG</option><option>WIDTH_MISMATCH</option><option>OPERATOR_UNSURE</option></select></label><label>Station<input id="f_station" type="text" value="Pack 1"></label><button id="addBtn">Record override</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Scanner-landscape study §6.5/§6.6/§7: every unreadable label trains override behavior, and override becoming the workflow is a named failure mode — reason codes plus override-rate review are process health. This miner is the review: it stops leadership coaching people for what labels and bins caused, and it feeds #127 (master gaps), #118 (print quality), #116 (dead zones masquerading as overrides), and #126 (coaching, no shaming).</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. Assumed stack names (Zebra TC26/RS5100/DS2278/ZD421, ShipStation, no bought WMS) are ASSUMED — swap names when on their floor. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Reason codes enforced at the gate: lead override requires a code from this list (plus free-text note), on the ASSUMED companion app / wedge-catch page — swap names when on their floor.; Login-bound identity (badge/PIN) so person rates are real; until then person view stays void for shared logins, exactly as shown.; Event-level feed to the Scribe (reason × station × brand × operator × week) replacing these SAMPLE aggregates.; Weekly review ritual: dominant category gets the fix budget; trend, not snapshot, decides whether it worked.; Agreed category mapping with leads — especially WIDTH_MISMATCH (training vs master-data) once #127 data exists.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+/*LOGIC*/
+var CATEGORY_FIX={LABEL:'Fix labels/master data first: label audit, governed reprint, GTIN master (#127), print quality (#118) — do not coach people for unreadable labels',
+ BIN:'Fix bin truth first: cycle counts, putaway discipline, dead-bin/misplaced hunts (#80/#81) — the system sent them to an empty/wrong bin',
+ TRAINING:'Fix training/clarity first: width-code coaching, gate-screen wording, buddy shifts — but check #127 before blaming people for width traps'};
+function pareto(rows){var total=rows.reduce(function(a,r){return a+r.count},0);var cum=0;
+ return rows.slice().sort(function(a,b){return b.count-a.count}).map(function(r){cum+=r.count;
+  return {reason:r.reason,category:r.category,count:r.count,share:total?+(100*r.count/total).toFixed(1):0,cumShare:total?+(100*cum/total).toFixed(1):0};});}
+function categoryShares(rows){var total=rows.reduce(function(a,r){return a+r.count},0);var out={LABEL:0,BIN:0,TRAINING:0};
+ rows.forEach(function(r){out[r.category]=(out[r.category]||0)+r.count});
+ Object.keys(out).forEach(function(k){out[k]={count:out[k],share:total?+(100*out[k]/total).toFixed(1):0}});
+ return out;}
+function diagnosis(rows){var cs=categoryShares(rows);var top=Object.keys(cs).sort(function(a,b){return cs[b].count-cs[a].count})[0];
+ return {dominant:top,share:cs[top].share,verdict:cs[top].share>=40?top+' problem — dominant cause':top+' leads, but no single cause owns it — fix in Pareto order',fix:CATEGORY_FIX[top]};}
+function trendPct(weeks){if(!weeks||weeks.length<2||!weeks[0])return 0;return +(100*(weeks[weeks.length-1]-weeks[0])/weeks[0]).toFixed(0);}
+function personRates(people){return people.map(function(p){
+ if(p.person==='shared-login'||!p.scans)return {person:p.person,overrides:p.overrides,rate:null,note:'VOID — shared login, attribution honestly unknown; never rank this'};
+ return {person:p.person,overrides:p.overrides,rate:+(100*p.overrides/p.scans).toFixed(2),note:'per 100 scans, denominator shown'};});}
+/*ENDLOGIC*/
+var SEED=[{"id": "OV-01", "reason": "LABEL_UNREADABLE", "category": "LABEL", "count": 84, "weeks": [16, 19, 23, 26], "station": "Pack 1", "brand": "Brand A (sample)"}, {"id": "OV-02", "reason": "BIN_EMPTY", "category": "BIN", "count": 58, "weeks": [15, 14, 15, 14], "station": "Pick aisle C", "brand": "Brand B (sample)"}, {"id": "OV-03", "reason": "UNKNOWN_BARCODE", "category": "LABEL", "count": 41, "weeks": [8, 10, 11, 12], "station": "Receiving", "brand": "Brand C (sample)"}, {"id": "OV-04", "reason": "BIN_WRONG_ITEM", "category": "BIN", "count": 33, "weeks": [9, 8, 8, 8], "station": "Pick aisle C", "brand": "Brand A (sample)"}, {"id": "OV-05", "reason": "WIDTH_MISMATCH", "category": "TRAINING", "count": 27, "weeks": [5, 7, 7, 8], "station": "Pack 2", "brand": "Brand B (sample)"}, {"id": "OV-06", "reason": "SYSTEM_QTY_WRONG", "category": "BIN", "count": 22, "weeks": [6, 5, 6, 5], "station": "Returns", "brand": "Brand C (sample)"}, {"id": "OV-07", "reason": "OPERATOR_UNSURE", "category": "TRAINING", "count": 19, "weeks": [7, 5, 4, 3], "station": "Pack 2", "brand": "\u2014"}, {"id": "OV-08", "reason": "DAMAGED_BOX_LABEL", "category": "LABEL", "count": 14, "weeks": [3, 3, 4, 4], "station": "Returns", "brand": "Brand A (sample)"}];
+var KEY='grivet-wave5-override-reason-miner-v1', FEED='grivet-override-reason-miner-scribe-feed-v1';
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:129,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function msg(t){document.getElementById('msg').textContent=t}
+
+var PEOPLE=[{"person": "Operator A (sample)", "overrides": 31, "scans": 4210}, {"person": "Operator B (sample)", "overrides": 18, "scans": 3980}, {"person": "Operator C (sample)", "overrides": 9, "scans": 3105}, {"person": "shared-login", "overrides": 44, "scans": 0}];
+function render(){var p=pareto(rows),cs=categoryShares(rows),d=diagnosis(rows);
+ var total=rows.reduce(function(a,r){return a+r.count},0);
+ var cards=[[total+' SAMPLE overrides','4 sample weeks, reason-coded','warn'],
+  [d.dominant+' '+d.share+'%',d.verdict,d.share>=40?'bad':'warn'],
+  ['Top 2 reasons '+p[1].cumShare+'%','Pareto: fix these first','warn'],
+  ['LABEL trend '+trendPct(rows.filter(function(r){return r.reason==='LABEL_UNREADABLE'})[0].weeks)+'%','LABEL_UNREADABLE, week 1 → week 4','bad']];
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('diagnosis').innerHTML='<b>Diagnosis:</b> '+esc(d.verdict)+'.<br>'+esc(d.fix)+'.<br><span class="small">Category split (SAMPLE): LABEL '+cs.LABEL.count+' ('+cs.LABEL.share+'%) · BIN '+cs.BIN.count+' ('+cs.BIN.share+'%) · TRAINING '+cs.TRAINING.count+' ('+cs.TRAINING.share+'%). Width mismatch sits in TRAINING only provisionally — if #127 shows width-code chaos, it moves to LABEL/master-data.</span>';
+ document.getElementById('tbody').innerHTML=p.map(function(r){var src=rows.filter(function(x){return x.reason===r.reason})[0];
+  return '<tr><td><b>'+esc(r.reason)+'</b><br><span class="small">'+esc(src.station)+' · '+esc(src.brand)+'</span></td><td>'+pill(r.category==='LABEL'?'red':r.category==='BIN'?'amber':'pine',r.category)+'</td><td class="n">'+r.count+'</td><td class="n">'+r.share+'%</td><td><div class="bar"><i style="width:'+r.cumShare+'%"></i></div><span class="small">cum '+r.cumShare+'%</span></td><td class="n">'+(trendPct(src.weeks)>=0?'+':'')+trendPct(src.weeks)+'%</td></tr>'}).join('');
+ document.getElementById('people').innerHTML=personRates(PEOPLE).map(function(x){
+  return '<tr><td>'+esc(x.person)+'</td><td class="n">'+x.overrides+'</td><td class="n">'+(x.rate===null?'—':x.rate)+'</td><td class="small">'+esc(x.note)+'</td></tr>'}).join('');
+ var byStation={};rows.forEach(function(r){byStation[r.station]=(byStation[r.station]||0)+r.count});
+ document.getElementById('stations').innerHTML=Object.keys(byStation).sort(function(a,b){return byStation[b]-byStation[a]}).map(function(s){
+  return '<tr><td>'+esc(s)+'</td><td class="n">'+byStation[s]+'</td><td class="n">'+(100*byStation[s]/total).toFixed(1)+'%</td></tr>'}).join('');
+}
+
+
+document.getElementById('addBtn').onclick=function(){var reason=document.getElementById('f_reason').value;
+ var cat={LABEL_UNREADABLE:'LABEL',UNKNOWN_BARCODE:'LABEL',DAMAGED_BOX_LABEL:'LABEL',BIN_EMPTY:'BIN',BIN_WRONG_ITEM:'BIN',SYSTEM_QTY_WRONG:'BIN',WIDTH_MISMATCH:'TRAINING',OPERATOR_UNSURE:'TRAINING'}[reason];
+ var hit=rows.filter(function(r){return r.reason===reason})[0];
+ if(hit){hit.count++;hit.weeks[3]++;}else{rows.push({id:'OV-'+Date.now()%100000,reason:reason,category:cat,count:1,weeks:[0,0,0,1],station:document.getElementById('f_station').value,brand:'—'});}
+ save();feed('override:'+reason);render();msg('Override recorded with reason (SAMPLE) — Pareto, diagnosis, and trend re-computed.');};
+
+var _reset=document.getElementById('resetBtn');
+if(_reset&&!_reset.onclick)_reset.onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':(Array.isArray(r[k])?r[k].join('/'):r[k])).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='override-reason-miner-sample.csv';a.click();};
+render();
+</script></body></html>

@@ -50,26 +50,32 @@
   .card .wave{background:#FFF4E8;border-left:4px solid #E86A2C;padding:8px 10px;font-size:15px}
   .card .headline{font-weight:700;color:#14342B}
   .nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.nav a{background:#fff;border:2px solid #14342B;color:#14342B;font-weight:700;text-decoration:none;padding:10px 14px;border-radius:999px;min-height:44px}
-  @media(max-width:480px){.stats{grid-template-columns:1fr}header h1{font-size:30px}}
+  @media(max-width:480px){.stats,.grid{grid-template-columns:1fr}header h1{font-size:30px}}
+  .grid>*,.stats>*{min-width:0}.card,.stat{overflow-wrap:break-word}img,table{max-width:100%}
 </style>
 </head>
-<body><nav style="background:#0E2A22;color:#fff;padding:10px 16px;display:flex;gap:14px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:16px"><a href="../index.html" style="color:#F2B183;font-weight:700;text-decoration:none">Grivet Warehouse AI — Home</a><a href="../mock-warehouse/index.html" style="color:#fff;text-decoration:none">Mock Warehouse</a><a href="../systems/index.html" style="color:#fff;text-decoration:none">53 Systems</a><a href="../creative-space.html" style="color:#fff;text-decoration:none">Creative Space</a></nav>
+<body><nav style="background:#0E2A22;color:#fff;padding:10px 16px;display:flex;gap:14px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:16px"><a href="../index.html" style="color:#F2B183;font-weight:700;text-decoration:none">Grivet Warehouse AI — Home</a><a href="../mock-warehouse/index.html" style="color:#fff;text-decoration:none">Mock Warehouse</a><a href="../systems/index.html" style="color:#fff;text-decoration:none">142 Systems</a><a href="../creative-space.html" style="color:#fff;text-decoration:none">Creative Space</a></nav>
 <header>
   <div class="brand">Grivet Outdoors — Warehouse Systems</div>
-  <h1>One agent, fifty-three systems under it<span class="badge">SAMPLE DATA</span></h1>
-  <p>Prototypes built for a Memphis running-shoe operation at its current scale — roughly <b>200 employees across 8 locations</b> — feeding Shopify, Amazon, eBay, Walmart, and the stores. Wave 2 added twelve systems (11–22) and deepened the original ten; wave 3 added thirty more (24–53). Capping them is <b>System 23, the Scribe agent</b>: one master agent the first 22 systems live inside today (wave-3 systems are named as its next sources as they go live), that the owner can conversate with in plain words and manage through the same conversation. Every system below runs real logic — rules engines, calculations, parsers — on clearly labeled sample data. Nothing here is connected to Grivet's real systems yet.</p>
+  <h1>One agent, 142 systems under it<span class="badge">SAMPLE DATA</span></h1>
+  <p>Working prototypes for a Memphis running-shoe operation at its current scale — roughly <b>200 employees across 8 locations</b>, feeding Shopify, Amazon, eBay, Walmart, and the stores — built around the scanner: <b>every scan reports to one Scribe agent</b> leadership can conversate with. Real logic on clearly labeled SAMPLE data; nothing is connected to Grivet's real systems yet.</p>
 </header>
 <main>
-  <div class="note"><b>How to read this:</b> open any system and use it — intake flows, digests, checklists, and queues all work, and your entries save in this browser. Sample shoes, orders, and numbers are invented to exercise the logic. Each system's README says exactly what real data or access would take it live.</div>
+  <div class="note"><b>How to read this:</b> open any system and use it — intake flows, digests, checklists, and queues all work, and your entries save in this browser. Sample shoes, orders, and numbers are invented to exercise the logic. Each system's README says exactly what real data or access would take it live. <b>Count, honestly:</b> 142 system folders on disk. Numbering runs 1–72, 75–114, and 116–143 (73 and 74 were never used), the Scanner Station is unnumbered/provisional in the scan layer, and the eBay Arbitrage Scanner carries provisional #115 — so the highest number is 143 while the true total is 142.</div>
 
   <nav class="nav" aria-label="Warehouse flow">
-    <a href="#master-agent">Master agent (#23)</a><a href="#inbound">Inbound</a><a href="#inventory">Inventory</a><a href="#outbound">Outbound</a><a href="#returns">Returns</a><a href="#people-planning">People &amp; planning</a><a href="#customer-marketplace">Customer &amp; marketplace</a><a href="#wave3">Wave 3 (24–53)</a>
+    <a href="#master-agent">Master agent (#23)</a><a href="#inbound">Inbound</a><a href="#inventory">Inventory</a><a href="#outbound">Outbound</a><a href="#returns">Returns</a><a href="#people-planning">People &amp; planning</a><a href="#customer-marketplace">Customer &amp; marketplace</a><a href="#wave3">Wave 3 (24–53)</a><a href="#wave4">Wave 4 (54–72)</a><a href="#scan-layer">Scan layer (75–88)</a><a href="#supply-people">Supply &amp; people (89–97)</a><a href="#customer-growth">Customer &amp; growth (98–108)</a><a href="#building-leadership">Building &amp; leadership (109–114)</a><a href="#ebay-buy">eBay buy side (#115)</a><a href="#wave5">Wave 5 (116–131)</a><a href="#wave5j">Wave 5J (132–143)</a>
   </nav>
 
   <section class="pilot" id="master-agent">
     <h2>Headline: the Scribe agent — one agent, every system inside it <span class="badge">SAMPLE DATA</span></h2>
-    <p>At ~200 employees and 8 locations nobody sees the whole board. The <a href="scribe-agent/index.html">Scribe agent (System 23)</a> is the master-agent front door: all 22 systems live inside the one agent, and the owner conversates with it in plain words — &ldquo;How many errors today, who made them, when?&rdquo;, &ldquo;Which location is behind?&rdquo;, &ldquo;What's going on over here / over there?&rdquo; Every answer is computed at ask-time over the collected records and cited to record IDs and source system; questions it cannot answer get an honest &ldquo;I don't have that — here's what I can see,&rdquo; never an invented number. The same conversation manages it: pause/resume a system's collection, re-tune anomaly thresholds, approve/dismiss recommendations, acknowledge a flag, undo — every action confirmed in-chat and journaled, and nothing executes externally.</p>
-    <p style="margin-top:10px">Three roles, honestly labeled: <b>Scribe collects</b> and records with provenance; <b>Seshat interprets</b> and recommends (explicit rules with evidence here — not trained on Grivet data); the <b>GSK kernel is a designed connection point, NOT connected</b> — the socket is documented, nothing is wired into it. A Seshat trained on Grivet's own data is the one step that waits until after hiring, when their data and hardware are available. The conversational Scribe itself is presentable now, on SAMPLE data. Wave-3 systems (24–53) are named as its next sources as they go live — chargeback deadlines, account-health headroom, invoice variances, heat-band afternoons, device coverage gaps, nexus watch states; with the systems off, Scribe has nothing to collect and the digest shows the blindness — that contrast is the point. <a href="scribe-agent/index.html"><b>Open the Scribe agent</b></a></p>
+    <p>At ~200 employees and 8 locations nobody sees the whole board. The <a href="scribe-agent/index.html">Scribe agent (System 23)</a> is the master-agent front door: the first 22 systems live inside the one agent today, and leadership conversates with it in plain words — &ldquo;How many errors today, who made them, when?&rdquo;, &ldquo;Which location is behind?&rdquo;, &ldquo;What's going on over here / over there?&rdquo; Every answer is computed at ask-time over the collected records and cited to record IDs and source system; questions it cannot answer get an honest &ldquo;I don't have that — here's what I can see,&rdquo; never an invented number. The same conversation manages it: pause/resume a system's collection, re-tune anomaly thresholds, approve/dismiss recommendations, acknowledge a flag, undo — every action confirmed in-chat and journaled, and nothing executes externally.</p>
+    <p style="margin-top:10px">Three roles, honestly labeled: <b>Scribe collects</b> and records with provenance; <b>Seshat interprets</b> and recommends (explicit rules with evidence here — not trained on Grivet data); the <b>GSK kernel is a designed connection point, NOT connected</b> — the socket is documented, nothing is wired into it. A Seshat trained on Grivet's own data is the one step that waits until after hiring, when their data and hardware are available. The conversational Scribe itself is presentable now, on SAMPLE data. Systems 24–143 and the eBay buy-side scanner (#115, provisional) are named as its next sources as they go live — chargeback deadlines, account-health headroom, invoice variances, heat-band afternoons, device coverage gaps, nexus watch states, vendor deductions, access flags, scan-path and dead-bin signals, damage patterns, allocation and launch queues, skill coverage, handover briefs, price-match and competitor flags, space and utility anomalies, every eBay alert, human purchase, pass, and relist draft, and the wave-5 signals — Wi-Fi dead zones, scanner checkout/battery state, label print yield, shoebox routes, exchange lane, size-hunt confidence, vendor carton compliance, peak-day projected misses, launch-queue fairness, daily-question follow-ups, coaching states (denominators always, shared-login data void), and the scanner-landscape five (#127–131) — GTIN master conflicts and unknown-code rejects, pack-photo coverage and blocked orders, override-reason Pareto and dominant-cause diagnosis, ring-vs-handheld trial verdicts, and RFID pilot math gated on measured loss, and the wave-5J twelve (#132–143) — pilot go/no-go verdicts, rollout gates, vendor/TCO math on labeled published anchors, huddle briefs, access-review and export/exit clocks, WFS inbound, stranded-inventory hunts, fee leakage, promoted-listing guardrails, and foot-scan bookings; with the systems off, Scribe has nothing to collect and the digest shows the blindness — that contrast is the point. <a href="scribe-agent/index.html"><b>Open the Scribe agent</b></a></p>
+  </section>
+
+  <section class="pilot" id="scan-headline">
+    <h2>Headline: every scan to the Scribe <span class="badge">SAMPLE DATA</span></h2>
+    <p>The warehouse is focused around scanners, so the scan layer comes first: each touch — receive, put away, pick, pack-verify, grade, count, transfer, FBA prep — is a <b>login-bound scan event</b> the Scribe reads: who scanned what, where, at which station, what was expected, and what the gate decided. The <a href="scanner-station/index.html">Scanner Station</a> runs that gate today on SAMPLE scans (seeded session: 22 scans, 18 ok, 4 caught — wrong size, wrong bin, wrong width, unknown barcode under a shared login — $117.88 protected at SAMPLE cost assumptions), and System 23 collects its feed from this same browser. In the <a href="../mock-warehouse/index.html">mock warehouse</a> the same idea is one toggle: scans recorded to the Scribe go from 0 (manual baseline — blindness) to 11,370 with 23 gate catches and scan mismatches shipped falling 38 → 0 (seed 222, 7 SAMPLE days, 700 orders/day; sample pair value protected $3,315, not revenue). Shared logins are flagged with attribution void, overrides need a typed reason, and cause defaults to unknown until a lead reviews — the record helps people before it judges anyone.</p>
   </section>
 
   <section class="pilot">
@@ -142,6 +148,95 @@
       <div class="stat"><div class="sys">#51 · Gift Card & Store Credit Tracker</div><div class="big">$947.15 SAMPLE liability · 17 open cards</div><p>Aging buckets that sum exactly, breakage honesty — never book breakage early — fraud flags for rapid drain and duplicate numbers, POS reconciliation. <a href="gift-card-tracker/index.html">Open</a></p></div>
       <div class="stat"><div class="sys">#52 · Sales-Tax Nexus Tracker</div><div class="big">5 SAMPLE states to raise with the accountant</div><p>Marketplace-facilitator vs direct obligation map, threshold watch flags — never determinations. Verify-with-accountant framing throughout. <a href="sales-tax-nexus-tracker/index.html">Open</a></p></div>
       <div class="stat"><div class="sys">#53 · Packaging & Waste Tracker</div><div class="big">$1.08 SAMPLE packaging per order · 5/10 packs over-boxed</div><p>Materials by type and channel, damage-rate link, over-box flags — suggestions priced honestly, including one that costs money and says so. <a href="packaging-waste-tracker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#54 · Vendor Compliance &amp; Deduction Tracker</div><div class="big">Rule file: 9 sample rules across labeling, routing, packing, ASN/paperwork and channel/MAP, per vendor, with…</div><p>SAMPLE headline: Rule file: 9 sample rules across labeling, routing, packing, ASN/paperwork and channel/MAP, per vendor, with severity. <a href="vendor-compliance-deduction-tracker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#55 · RTV / Brand Warranty Claim Packer</div><div class="big">Defect-vs-wear split: 14 sample items (10 defect, 2 wear, 2 undetermined); wear can never move into the claim…</div><p>SAMPLE headline: Defect-vs-wear split: 14 sample items (10 defect, 2 wear, 2 undetermined); wear can never move into the claim flow, undetermined items queue first for a lead verdict. <a href="rtv-brand-warranty-claim-packer/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#56 · Master-Data Governance Scorecard</div><div class="big">Weighted completeness per SKU across 7 fields (weight/dims/GTIN count triple); 24 sample SKUs across 6 sample…</div><p>SAMPLE headline: Weighted completeness per SKU across 7 fields (weight/dims/GTIN count triple); 24 sample SKUs across 6 sample brands. <a href="master-data-governance-scorecard/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#57 · BOPIS / Will-Call Pickup Manager</div><div class="big">Pick queue across 8 sample locations, promise-late first (sample: 5 promise-late of 18 orders); per-store…</div><p>SAMPLE headline: Pick queue across 8 sample locations, promise-late first (sample: 5 promise-late of 18 orders); per-store board with to-pick / ready / late / release-due counts. <a href="bopis-manager/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#58 · Loss-Prevention Exception Digest</div><div class="big">Exception-pattern assessment: 16 coded sample records; rate per 100 transactions vs same-role peer mean + 1.5…</div><p>SAMPLE headline: Exception-pattern assessment: 16 coded sample records; rate per 100 transactions vs same-role peer mean + 1.5 SD (sample threshold). <a href="loss-prevention-digest/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#59 · Peak Temp Labor Planner</div><div class="big">Seasonal curve: 12 sample weeks (baseline → ramp → holiday peak → dip → January returns) with sample…</div><p>SAMPLE headline: Seasonal curve: 12 sample weeks (baseline → ramp → holiday peak → dip → January returns) with sample order/return units; scenario multiplier 0.8× / 1.0× / 1.2×. <a href="peak-temp-labor-planner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#60 · OSHA Log &amp; Safety Recordkeeper</div><div class="big">9 likely-recordable, 8 DART cases, 19 days away + 49 restricted days, 5 near misses, 2 late entries.</div><p>SAMPLE headline: 9 likely-recordable, 8 DART cases, 19 days away + 49 restricted days, 5 near misses, 2 late entries. <a href="osha-safety-recordkeeper/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#61 · Photo Studio Queue</div><div class="big">14 tasks, 3 fully listing-ready, 8 of 26 channel listings ready, 43 shots missing, 6 retakes, 3 due in ≤1 day…</div><p>SAMPLE headline: 14 tasks, 3 fully listing-ready, 8 of 26 channel listings ready, 43 shots missing, 6 retakes, 3 due in ≤1 day and not ready. <a href="photo-studio-queue/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#62 · Access &amp; Offboarding Register</div><div class="big">9 critical, 13 flagged, 3 departed people still holding access, 15 admin grants. Flags are leads for human…</div><p>SAMPLE headline: 9 critical, 13 flagged, 3 departed people still holding access, 15 admin grants. Flags are leads for human review, never proof of misuse. <a href="access-offboarding-register/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#63 · Donation &amp; Disposal Packet</div><div class="big">12 lots, 957 units, $11,078.75 sample cost value, 4 packet-ready lots, 14 documents missing, 2 lots aging &gt;90…</div><p>SAMPLE headline: 12 lots, 957 units, $11,078.75 sample cost value, 4 packet-ready lots, 14 documents missing, 2 lots aging &gt;90 days with incomplete packets. <a href="donation-disposal-packet/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#64 · Insurance Audit Packet</div><div class="big">Inventory valuation snapshots: 12 sample month-ends split warehouse vs 8 stores, with units.</div><p>SAMPLE headline: Inventory valuation snapshots: 12 sample month-ends split warehouse vs 8 stores, with units. <a href="insurance-audit-packet/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#65 · AI Evaluation &amp; Observability Harness</div><div class="big">Grades are refused below a minimum sample (default n=100): sample scorecard grades 5 of 8 systems and refuses…</div><p>SAMPLE headline: Grades are refused below a minimum sample (default n=100): sample scorecard grades 5 of 8 systems and refuses 3 — thin evidence gets no letter. <a href="ai-evaluation-harness/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#66 · Per-Pilot Baseline Pack</div><div class="big">Captures pre-AI baselines per function so pilot results are provable: - Baseline register for 8 pilotable…</div><p>SAMPLE headline: Captures pre-AI baselines per function so pilot results are provable: - Baseline register for 8 pilotable functions (pick errors, pack escapes, grading/refund cycle time, receiving variance, record accuracy, staff answer time, listing defects): mean ± 95% CI, median, days, n vs powered n needed to detect a target change (80% power, normal <a href="pilot-baseline-pack/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#67 · Sizing-Network Buy-Decision Pack</div><div class="big">An honest build-vs-buy pack for foot-scan / phone-scan sizing: - Says plainly that scan hardware/software is…</div><p>SAMPLE headline: An honest build-vs-buy pack for foot-scan / phone-scan sizing: - Says plainly that scan hardware/software is a buy category; the build layer is Grivet's own per-model fit evidence (#20) + baseline (#66). <a href="sizing-network-buy-decision/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#68 · Returns-Fraud-Vision Buy-Decision Pack</div><div class="big">An honest build-vs-buy pack for vision auditing of returns: - Says plainly that vision models are a vendor…</div><p>SAMPLE headline: An honest build-vs-buy pack for vision auditing of returns: - Says plainly that vision models are a vendor category now; training on Grivet photos is post-hiring/data-first. <a href="returns-fraud-vision-buy-decision/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#69 · Sample / Prototype / Seeding Registry</div><div class="big">Tagged registry of non-sellable samples/prototypes/seeding pairs: cage location, purpose, named holder…</div><p>SAMPLE headline: Tagged registry of non-sellable samples/prototypes/seeding pairs: cage location, purpose, named holder, due-back date, overdue flags with SAMPLE cost at risk. <a href="sample-seeding-registry/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#70 · Internal Comms &amp; Change Acknowledgment</div><div class="big">One change log (policy/price/hours/address/ops) issued to 9 sites (warehouse + 8 locations) with per-site…</div><p>SAMPLE headline: One change log (policy/price/hours/address/ops) issued to 9 sites (warehouse + 8 locations) with per-site read acknowledgment. <a href="internal-comms-change-ack/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#71 · Store Ops Audit Pack</div><div class="big">Weekly execution score per store (0–100): price-tag accuracy 35%, sign accuracy 20%, open/close checklist…</div><p>SAMPLE headline: Weekly execution score per store (0–100): price-tag accuracy 35%, sign accuracy 20%, open/close checklist completion 30%, message SLA 15%. <a href="store-ops-audit-pack/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#72 · Customer Return / Refund Status Visibility</div><div class="big">Contact-deflection estimate with editable SAMPLE inputs and an explicit measure-it-with-#66 caveat.</div><p>SAMPLE headline: Contact-deflection estimate with editable SAMPLE inputs and an explicit measure-it-with-#66 caveat. <a href="return-status-visibility/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#75 · Scan-Path Optimizer</div><div class="big">Three routes, same picks: order-entry order (as listed), serpentine aisle sweep, and optimized…</div><p>SAMPLE headline: Three routes, same picks: order-entry order (as listed), serpentine aisle sweep, and optimized (nearest-neighbour + 2-opt improvement) over SAMPLE bin geometry (aisles A–H, bays 1–12, pack station at the front). <a href="scan-path-optimizer/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#76 · Voice-Pick Assistant Demo</div><div class="big">Simulates a voice-directed picking session end to end as text, so the flow and its safety gates can be judged…</div><p>SAMPLE headline: Simulates a voice-directed picking session end to end as text, so the flow and its safety gates can be judged before any headset is bought. <a href="voice-pick-assistant/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#77 · Put-to-Light Wall Simulator</div><div class="big">Simulates a 24-slot put-to-light sort wall: batch-picked items are scanned one at a time and each scan lights…</div><p>SAMPLE headline: Simulates a 24-slot put-to-light sort wall: batch-picked items are scanned one at a time and each scan lights the slot whose order needs that exact model/size/width. <a href="put-to-light-wall/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#78 · Returns Photo Grader Queue</div><div class="big">A grading queue where a vision model suggests a condition grade (A/B/C/D) from return photos — and a human…</div><p>SAMPLE headline: A grading queue where a vision model suggests a condition grade (A/B/C/D) from return photos — and a human always makes the call. <a href="returns-photo-grader-queue/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#79 · Size-Run Heatmap by Store</div><div class="big">Shows size/width availability as heat across all 8 stores for a chosen model and width, and flags broken size…</div><p>SAMPLE headline: Shows size/width availability as heat across all 8 stores for a chosen model and width, and flags broken size runs. <a href="size-run-heatmap/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#80 · Dead-Bin Finder</div><div class="big">Finds bins holding stock that no scanner has touched in 90+ days (threshold selectable), and ranks them for…</div><p>SAMPLE headline: Finds bins holding stock that no scanner has touched in 90+ days (threshold selectable), and ranks them for action. <a href="dead-bin-finder/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#81 · Misplaced-Item Hunt</div><div class="big">Mines the scan stream for evidence that stock is not where the system thinks it is, and turns flags into a…</div><p>SAMPLE headline: Mines the scan stream for evidence that stock is not where the system thinks it is, and turns flags into a hunt list. <a href="misplaced-item-hunt/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#82 · Order Wave Planner</div><div class="big">15 PM): 42 open orders / 105 units → 8 waves, first latest-release 2:30 PM, tight waves flagged before…</div><p>SAMPLE headline: 15 PM): 42 open orders / 105 units → 8 waves, first latest-release 2:30 PM, tight waves flagged before release. <a href="order-wave-planner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#83 · Cutoff Countdown Board</div><div class="big">30 PM, 15-min buffer): 3 at-risk orders flagged before cutoff, 0 missed, next cutoff USPS/Shopify in 90…</div><p>SAMPLE headline: 30 PM, 15-min buffer): 3 at-risk orders flagged before cutoff, 0 missed, next cutoff USPS/Shopify in 90 minutes. <a href="cutoff-countdown-board/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#84 · Same-Day Store Courier Planner</div><div class="big">24 transfers → 16 bundles / 186 units → 11 runs, 403 sample miles, 3 stops landing after their due time.</div><p>SAMPLE headline: 24 transfers → 16 bundles / 186 units → 11 runs, 403 sample miles, 3 stops landing after their due time. <a href="store-courier-planner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#85 · Ship-from-Store Router</div><div class="big">30 orders → 26 routed whole (10 from a store, 16 from warehouse), 3 would-split, 1 hold, $8.61 sample saving…</div><p>SAMPLE headline: 30 orders → 26 routed whole (10 from a store, 16 from warehouse), 3 would-split, 1 hold, $8.61 sample saving vs warehouse-only routing. <a href="ship-from-store-router/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#86 · Split-Shipment Preventer</div><div class="big">12 orders → 4 ship whole, 8 would split, all 8 preventable at sample values, $75.50 sample cost avoided vs…</div><p>SAMPLE headline: 12 orders → 4 ship whole, 8 would split, all 8 preventable at sample values, $75.50 sample cost avoided vs splitting everything. <a href="split-shipment-preventer/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#87 · Box-Size Learning from Pack Scans</div><div class="big">96 pack scans, 33% override rate, 16 unjustified oversize picks wasting 15,888 in³ (≈114 sample dim-lb at…</div><p>SAMPLE headline: 96 pack scans, 33% override rate, 16 unjustified oversize picks wasting 15,888 in³ (≈114 sample dim-lb at divisor 139). Learned: "shoe + socks" → suggest one size up; "apparel" → coach/restock. <a href="box-size-learning/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#88 · Damage-in-Transit Pattern Tracker</div><div class="big">64 reports; worst evidenced pattern Mailer S at 1.86× overall lift; top combination Mailer S + spikes (13…</div><p>SAMPLE headline: 64 reports; worst evidenced pattern Mailer S at 1.86× overall lift; top combination Mailer S + spikes (13 reports); 30/64 reports claim-ready, 34 missing evidence. <a href="damage-pattern-tracker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#89 · Supplier Lead-Time Scorecard</div><div class="big">22 shipments, 5 vendors; Delta Trail Supply grades A while Riverbend Athletics carries a large positive bias…</div><p>SAMPLE headline: 22 shipments, 5 vendors; Delta Trail Supply grades A while Riverbend Athletics carries a large positive bias — order earlier or split the buy. (Exact figures render from the seeded SAMPLE data.) <a href="supplier-lead-time-scorecard/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#90 · Brand Allocation Tracker</div><div class="big">240-pair pool against 488 pairs of demand across 12 nodes; the floor keeps every store in the game while…</div><p>SAMPLE headline: 240-pair pool against 488 pairs of demand across 12 nodes; the floor keeps every store in the game while channels compete on demand. (Exact figures render from the seeded SAMPLE data.) <a href="brand-allocation-tracker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#91 · Launch-Day Release Manager</div><div class="big">180-pair drop in 3 waves; the seeded queue contains clear script-pattern entries (new account, many entries…</div><p>SAMPLE headline: 180-pair drop in 3 waves; the seeded queue contains clear script-pattern entries (new account, many entries per device, seconds-fast checkout) that land in hold-for-review with reasons named. <a href="launch-day-release-manager/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#92 · Staff Skill Matrix + Cross-Training Planner</div><div class="big">14-person warehouse roster sample, 8 stations × 2 shifts, Day shift fully covered, Evening thin at four…</div><p>SAMPLE headline: 14-person warehouse roster sample, 8 stations × 2 shifts, Day shift fully covered, Evening thin at four stations (Returns grading, FBA prep, Cycle count, Listing) plus two covered-but-no-trainer stations, and a ranked plan naming trainees and trainers. (Exact figures render from the seeded SAMPLE data.) <a href="staff-skill-matrix/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#93 · New-Hire Buddy Matcher</div><div class="big">6 hires against 9 buddies; language and trainer-depth reasons show on every match, and at least one seeded…</div><p>SAMPLE headline: 6 hires against 9 buddies; language and trainer-depth reasons show on every match, and at least one seeded hire demonstrates the unmatched-with-reason path. (Exact figures render from the seeded data.) <a href="new-hire-buddy-matcher/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#94 · Shift Handover Auto-Brief</div><div class="big">10 shift events, 7 open, with a safety note and an equipment lockout at lead-now and a 3-shift-old late PO…</div><p>SAMPLE headline: 10 shift events, 7 open, with a safety note and an equipment lockout at lead-now and a 3-shift-old late PO escalated. (Exact figures render from the seeded SAMPLE data.) <a href="shift-handover-auto-brief/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#95 · Break-Room KPI TV Board</div><div class="big">8 team metrics, most on target, all improving or flat vs baseline, fairness guard passing. (Exact figures…</div><p>SAMPLE headline: 8 team metrics, most on target, all improving or flat vs baseline, fairness guard passing. (Exact figures render from seeded data.) <a href="break-room-kpi-tv-board/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#96 · Customer Pickup Locker Manager</div><div class="big">Aging &amp; overdue — every order buckets fresh (&lt;24h) / aging (24–72h) / overdue (72h–7d) / return-to-stock…</div><p>SAMPLE headline: Aging &amp; overdue — every order buckets fresh (&lt;24h) / aging (24–72h) / overdue (72h–7d) / return-to-stock (7d+) under a labeled SAMPLE hold policy, oldest-first queue with the next human step. <a href="pickup-locker-manager/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#97 · Fitting-Room-to-Warehouse Size Request Runner</div><div class="big">Wait-time tracking — average, p90, breaches of the labeled SAMPLE 8-minute target, and not-found count (a…</div><p>SAMPLE headline: Wait-time tracking — average, p90, breaches of the labeled SAMPLE 8-minute target, and not-found count (a shelf-truth signal). <a href="fitting-room-size-runner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#98 · Medical Referral Partner Tracker</div><div class="big">Partner directory — SAMPLE podiatry/PT partners with referral counts by direction, card-stock flags, and…</div><p>SAMPLE headline: Partner directory — SAMPLE podiatry/PT partners with referral counts by direction, card-stock flags, and stale-relationship flags (&gt;60 days untouched). <a href="medical-referral-tracker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#99 · Run-Club Loyalty Engine</div><div class="big">Attendance → points under labeled SAMPLE rules (10/run, +5 guest bonus); check-in is idempotent per run date…</div><p>SAMPLE headline: Attendance → points under labeled SAMPLE rules (10/run, +5 guest bonus); check-in is idempotent per run date — no double points. <a href="run-club-loyalty-engine/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#100 · School / Team Bulk Order Desk</div><div class="big">Bulk-tier workflow — labeled SAMPLE tiers by pair count (12/25/50), each a manager-approval step; no unit…</div><p>SAMPLE headline: Bulk-tier workflow — labeled SAMPLE tiers by pair count (12/25/50), each a manager-approval step; no unit prices or discount percentages invented. <a href="team-bulk-order-desk/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#101 · Corporate Wellness Order Desk</div><div class="big">Fitting-event capacity — fitters × SAMPLE event shape (4h, 15-min slots) vs headcount; over-capacity events…</div><p>SAMPLE headline: Fitting-event capacity — fitters × SAMPLE event shape (4h, 15-min slots) vs headcount; over-capacity events flagged with the shortfall and the fix (more fitters or a second day). <a href="corporate-wellness-desk/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#102 · Gift-Wrap &amp; Note Station Queue</div><div class="big">Slack-sorted queue — promise minutes minus SAMPLE wrap estimate per wrap type; negative slack (already late)…</div><p>SAMPLE headline: Slack-sorted queue — promise minutes minus SAMPLE wrap estimate per wrap type; negative slack (already late) surfaces first for a human decision. <a href="gift-wrap-note-station/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#103 · Price-Match Request Handler</div><div class="big"># Price-Match Request Handler (System 103) Customer price-match requests checked against a SAMPLE policy…</div><p>SAMPLE headline: # Price-Match Request Handler (System 103) Customer price-match requests checked against a SAMPLE policy, queued oldest-first, each with named reasons and an editable response draft. <a href="price-match-request-handler/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#104 · Competitor Price Watcher</div><div class="big"># Competitor Price Watcher (System 104) Tracked sample SKUs against SAMPLE competitor observations entered by…</div><p>SAMPLE headline: # Competitor Price Watcher (System 104) Tracked sample SKUs against SAMPLE competitor observations entered by hand from public pages, with MAP-safe response flags. <a href="competitor-price-watcher/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#105 · Review-to-Listing Fix Loop</div><div class="big">## Limits - Theme assignment here is seeded/entered, not classified — pair with #21's classifier (and its…</div><p>SAMPLE headline: ## Limits - Theme assignment here is seeded/entered, not classified — pair with #21's classifier (and its keyword limits) for real feeds. <a href="review-to-listing-fix-loop/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#106 · Q&amp;A Answer Miner for Product Pages</div><div class="big"># Q&amp;A Answer Miner for Product Pages (System 106) Sample customer questions and review snippets clustered by…</div><p>SAMPLE headline: # Q&amp;A Answer Miner for Product Pages (System 106) Sample customer questions and review snippets clustered by product×topic and turned into evidence-counted draft answers for product pages. <a href="qa-answer-miner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#107 · Size-Guide Auto-Updater from Returns Data</div><div class="big">## What's real - Minimum-evidence guard: under 30 records, no proposal — the seeded Saucony Ride 17 (n=11…</div><p>SAMPLE headline: ## What's real - Minimum-evidence guard: under 30 records, no proposal — the seeded Saucony Ride 17 (n=11, heavily "too small") and New Balance 880v14 (n=29) demonstrate the guard holding at and below the boundary. <a href="size-guide-auto-updater/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#108 · Width-Availability Promise Checker</div><div class="big">## What's real - Promise verdicts (sample thresholds, core run 8–12): BROKEN (advertised, 0 units)…</div><p>SAMPLE headline: ## What's real - Promise verdicts (sample thresholds, core run 8–12): BROKEN (advertised, 0 units), FRINGE-ONLY (units exist, ≤1 core size — a practical dead end), THIN (≤2 units or 2+ core sizes missing), KEPT. <a href="width-availability-promise-checker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#109 · Warehouse Space Utilization Mapper</div><div class="big">## What's real - Flags (sample thresholds): OVERFULL ≥95%; CONGESTED ≥85% and 40+ picks/day; TIGHT ≥85%…</div><p>SAMPLE headline: ## What's real - Flags (sample thresholds): OVERFULL ≥95%; CONGESTED ≥85% and 40+ picks/day; TIGHT ≥85% quiet; UNDERUSED ≤40%; HEALTHY between. <a href="warehouse-space-utilization-mapper/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#110 · Seasonal Overflow Planner</div><div class="big">Puts a sample 12-week peak season against pallet positions and staffed pick capacity, week by week.</div><p>SAMPLE headline: Puts a sample 12-week peak season against pallet positions and staffed pick capacity, week by week. <a href="seasonal-overflow-planner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#111 · Pallet &amp; Supplies Reorder Point System</div><div class="big">Keeps the dock stocked: 10 sample supplies (pallets, stretch wrap, labels, ribbon, tape, gloves, blades…</div><p>SAMPLE headline: Keeps the dock stocked: 10 sample supplies (pallets, stretch wrap, labels, ribbon, tape, gloves, blades, dunnage, scanner batteries, shrink film) with consumption tracking and statistically sized reorder points. <a href="pallet-supplies-reorder/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#112 · Utility Cost Tracker</div><div class="big">8 sample zones (pick, pack, receiving, returns, charging, HVAC, office, wash) with kWh/day, water L/day…</div><p>SAMPLE headline: 8 sample zones (pick, pack, receiving, returns, charging, HVAC, office, wash) with kWh/day, water L/day, cost/day, share, $/order. <a href="utility-cost-tracker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#113 · Insurance &amp; Safety Audit Rehearsal</div><div class="big">Default sample rehearsal: 50/100, NOT READY — 2 critical gaps (egress, forklift cert records), 3 evidence…</div><p>SAMPLE headline: Default sample rehearsal: 50/100, NOT READY — 2 critical gaps (egress, forklift cert records), 3 evidence gaps (extinguishers, OSHA log, roof/HVAC), 8 auto-built corrective actions with owner roles and severity-scaled due days (critical 7d, major 30d, minor 60d). <a href="insurance-safety-audit-rehearsal/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#114 · Owner Morning Brief</div><div class="big">Yesterday's errors with who/when/where: 12 sample events 07:12–17:44, most by Marcus (sample) with 5…</div><p>SAMPLE headline: Yesterday's errors with who/when/where: 12 sample events 07:12–17:44, most by Marcus (sample) with 5, wrong-item share 42%, per-person and per-type breakdowns, every figure cited to event IDs [EVT-101…112]. <a href="owner-morning-brief/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#115 · provisional · eBay Arbitrage Scanner</div><div class="big">Best flagged SAMPLE opportunity: Altra Torin 7 (Men 11 Wide, new with box) — buy $48 + $7 inbound vs $118…</div><p>SAMPLE headline: Best flagged SAMPLE opportunity: Altra Torin 7 (Men 11 Wide, new with box) — buy $48 + $7 inbound vs $118 sample sold median (n=7) = $29.21 sample net (24.75% of resale) after sample fees/shipping/packaging/handling; break-even buy $77.21. Five sample opportunities, two REVIEW, one THIN EVIDENCE refused, two PASS. <a href="ebay-arbitrage-scanner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">Scan layer · provisional · Scanner Station — every scan to the Scribe</div><div class="big">Seeded SAMPLE session: 22 scans through the real gate — 18 ok, 4 caught (wrong size, wrong bin, wrong width…</div><p>SAMPLE headline: Seeded SAMPLE session: 22 scans through the real gate — 18 ok, 4 caught (wrong size, wrong bin, wrong width, unknown barcode under a shared login), $117.88 protected at SAMPLE cost assumptions, 18.2% caught rate (4 of 22). <a href="scanner-station/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#116 · Wi-Fi Dead-Zone Mapper for Scan Coverage</div><div class="big">3 dead zones on the SAMPLE walk (putaway aisles C–E worst at 47 failed scans); 111 of 3,197 SAMPLE scans failed.</div><p>SAMPLE headline: 3 dead zones on the SAMPLE walk (putaway aisles C–E worst at 47 failed scans); 111 of 3,197 SAMPLE scans failed. <a href="wifi-dead-zone-mapper/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#117 · Scanner Checkout &amp; Battery-Swap Board</div><div class="big">2 scanners under 15% battery mid-shift; swap queue of 3 against 2 charged spares — one station will wait.</div><p>SAMPLE headline: 2 scanners under 15% battery mid-shift; swap queue of 3 against 2 charged spares — one station will wait. <a href="scanner-checkout-battery-board/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#118 · Label Print Quality Checker</div><div class="big">Putaway-cart printer at 88.7% first-pass yield (grade F) — 26 SAMPLE bin labels that will not scan cleanly.</div><p>SAMPLE headline: Putaway-cart printer at 88.7% first-pass yield (grade F) — 26 SAMPLE bin labels that will not scan cleanly. <a href="label-print-quality-checker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#119 · Shoebox Condition Grader</div><div class="big">Only 2 of 7 SAMPLE boxes are full-price clean; 1 moisture quarantine overrides an otherwise fine score.</div><p>SAMPLE headline: Only 2 of 7 SAMPLE boxes are full-price clean; 1 moisture quarantine overrides an otherwise fine score. <a href="shoebox-condition-grader/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#120 · Size-Exchange Fast Lane</div><div class="big">1 SAMPLE exchange breached 48h with zero replacement stock — the lane says hunt-or-refund instead of promising.</div><p>SAMPLE headline: 1 SAMPLE exchange breached 48h with zero replacement stock — the lane says hunt-or-refund instead of promising. <a href="size-exchange-fast-lane/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#121 · Store-to-Store Size Hunt</div><div class="big">Warehouse pair at 97% confidence vs a nearer store&#x27;s single pair at 31h-old count — promise the sure one.</div><p>SAMPLE headline: Warehouse pair at 97% confidence vs a nearer store&#x27;s single pair at 31h-old count — promise the sure one. <a href="store-to-store-size-hunt/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#122 · Vendor Carton Compliance Scanner</div><div class="big">3 of 7 SAMPLE cartons accepted clean; Brand C averages 62/100 — a vendor conversation with receipts.</div><p>SAMPLE headline: 3 of 7 SAMPLE cartons accepted clean; Brand C averages 62/100 — a vendor conversation with receipts. <a href="vendor-carton-compliance-scanner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#123 · Peak-Day War Room</div><div class="big">Pack clears in 3.58h against a 3h SAMPLE cutoff (3 stations projected to miss) — war room calls the staff move before the miss.</div><p>SAMPLE headline: Pack clears in 3.58h against a 3h SAMPLE cutoff (3 stations projected to miss) — war room calls the staff move before the miss. <a href="peak-day-war-room/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#124 · Launch-Day Queue Manager</div><div class="big">8 SAMPLE entrants: 5 eligible, 2 flagged for human review, 1 unverified — nobody auto-banned.</div><p>SAMPLE headline: 8 SAMPLE entrants: 5 eligible, 2 flagged for human review, 1 unverified — nobody auto-banned. <a href="launch-day-queue-manager/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#125 · Scribe Question of the Day</div><div class="big">Question bank of 8 leadership questions; 2 SAMPLE follow-ups overdue — visible, owned, dated.</div><p>SAMPLE headline: Question bank of 8 leadership questions; 2 SAMPLE follow-ups overdue — visible, owned, dated. <a href="scribe-question-of-the-day/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#126 · Staff Scan-Accuracy Coaching Board (No Shaming)</div><div class="big">1 SAMPLE coaching focus at 2.56% (31/1,210); shared-login data voided, 96-scan operator labeled not-enough-data.</div><p>SAMPLE headline: 1 SAMPLE coaching focus at 2.56% (31/1,210); shared-login data voided, 96-scan operator labeled not-enough-data. <a href="scan-accuracy-coaching-board/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#127 · GTIN Variant Master</div><div class="big">9 open issues across 12 SAMPLE master rows — duplicate GTIN, FNSKU conflict, exposed UPC, missing width, bad check digit.</div><p>SAMPLE headline: 9 open issues across 12 SAMPLE master rows — duplicate GTIN, FNSKU conflict, exposed UPC, missing width, bad check digit. <a href="gtin-variant-master/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#128 · Pack Photo Evidence</div><div class="big">3 of 8 SAMPLE orders photo-complete (37.5%); 5 blocked at the gate, 2 of them high-risk at 24h+.</div><p>SAMPLE headline: 3 of 8 SAMPLE orders photo-complete (37.5%); 5 blocked at the gate, 2 of them high-risk at 24h+. <a href="pack-photo-evidence/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#129 · Override Reason Miner</div><div class="big">298 SAMPLE overrides in 4 weeks: LABEL causes 46.6% and rising — a label/master-data problem, not a people problem.</div><p>SAMPLE headline: 298 SAMPLE overrides in 4 weeks: LABEL causes 46.6% and rising — a label/master-data problem, not a people problem. <a href="override-reason-miner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#130 · Ring-vs-Handheld Trial Kit</div><div class="big">SAMPLE trial: ring (ASSUMED RS5100) beats handheld (ASSUMED TC26) on composite score across 12 runs / 3 operators — shoeboxes are two-handed.</div><p>SAMPLE headline: SAMPLE trial: ring (ASSUMED RS5100) beats handheld (ASSUMED TC26) on composite score across 12 runs / 3 operators — shoeboxes are two-handed. <a href="ring-vs-handheld-trial-kit/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#131 · RFID Count Pilot Simulator</div><div class="big">SAMPLE inputs show fast payback — and the verdict still says PILOT MATH ONLY until inventory loss is measured from Phase 1–2 scan data.</div><p>SAMPLE headline: SAMPLE inputs show fast payback — and the verdict still says PILOT MATH ONLY until inventory loss is measured from Phase 1–2 scan data. <a href="rfid-count-pilot-simulator/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#132 · Pilot Scorecard &amp; Go/No-Go Gate</div><div class="big">gate verdict: EXTEND — 2 of 4 metrics met, 1 on track, 1 behind; no metric judged on too-small a sample.</div><p>SAMPLE gate verdict: EXTEND — 2 of 4 metrics met, 1 on track, 1 behind; no metric judged on too-small a sample. <a href="pilot-scorecard-go-no-go/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#133 · Rollout Station-by-Station Tracker</div><div class="big">2 of 6 stations GO LIVE-ready; 1 held by peak freeze, 2 blocked by the training gate.</div><p>SAMPLE: 2 of 6 stations GO LIVE-ready; 1 held by peak freeze, 2 blocked by the training gate. <a href="rollout-station-tracker/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#134 · Vendor Comparison Scorecard (Published Pricing)</div><div class="big">scoring: 3 shortlisted, 2 consider, 1 pass/wrong-size — quote-required vendors lose transparency points by design.</div><p>SAMPLE scoring: 3 shortlisted, 2 consider, 1 pass/wrong-size — quote-required vendors lose transparency points by design. <a href="vendor-comparison-scorecard/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#135 · Three-Year TCO Calculator (Labeled Anchors)</div><div class="big">scenarios: the shipping-platform scenario is cheapest over three years, the internal-time-only digest scenario still costs real money in hours, and the WMS scenario carries a 31% hidden share (one-time + internal time) its headline anchor never mentions.</div><p>SAMPLE scenarios: the shipping-platform scenario is cheapest over three years, the internal-time-only digest scenario still costs real money in hours, and the WMS scenario carries a 31% hidden share (one-time + internal time) its headline anchor never mentions. <a href="tco-calculator/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#136 · Supervisor Huddle Brief (Team Streaks, No Shaming)</div><div class="big">2 teams talk-first today, longest team scan streak 9 days, every line generated from the record.</div><p>SAMPLE: 2 teams talk-first today, longest team scan streak 9 days, every line generated from the record. <a href="supervisor-huddle-brief/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#137 · Access Review &amp; Credential Rotation Board</div><div class="big">2 accounts critical (shared login / no MFA / stale review), 1 due, 0 passwords stored — by design.</div><p>SAMPLE: 2 accounts critical (shared login / no MFA / stale review), 1 due, 0 passwords stored — by design. <a href="access-review-credential-rotation/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#138 · Data Export &amp; Exit Inventory</div><div class="big">3 systems portable, 2 trapped (untested export / long notice), every assumed-stack row labeled assumed.</div><p>SAMPLE: 3 systems portable, 2 trapped (untested export / long notice), every assumed-stack row labeled assumed. <a href="data-export-exit-inventory/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#139 · Walmart WFS Inbound Planner</div><div class="big">2 inbound lines ready to pack, 2 blocked (label/prep), 1 hold, 1 do-not-ship on 16 weeks of WFS cover.</div><p>SAMPLE: 2 inbound lines ready to pack, 2 blocked (label/prep), 1 hold, 1 do-not-ship on 16 weeks of WFS cover. <a href="walmart-wfs-inbound-planner/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#140 · Amazon Stranded &amp; Duplicate Inventory Hunter</div><div class="big">214 units hunted across 6 findings — 3 fix-the-listing, 2 merge-mapping, 1 removal candidate.</div><p>SAMPLE: 214 units hunted across 6 findings — 3 fix-the-listing, 2 merge-mapping, 1 removal candidate. <a href="amazon-stranded-inventory-hunter/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#141 · Marketplace Fee Leakage Finder</div><div class="big">$1,084 leakage found across 4 channels; $936 dispute-ready with evidence inside the window.</div><p>SAMPLE: $1,084 leakage found across 4 channels; $936 dispute-ready with evidence inside the window. <a href="marketplace-fee-leakage-finder/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#142 · eBay Promoted-Listing ROI Guardrail</div><div class="big">2 listings paying an ad rate above their margin, 1 click-bleed pause candidate, 0 incrementality claims without a holdout.</div><p>SAMPLE: 2 listings paying an ad rate above their margin, 1 click-bleed pause candidate, 0 incrementality claims without a holdout. <a href="ebay-promoted-listing-roi/index.html">Open</a></p></div>
+      <div class="stat"><div class="sys">#143 · Foot-Scan Appointment Book (8 Stores)</div><div class="big">Saturday: 3 slots full with waitlists, 1 device-down risk flagged before customers arrive, 7 follow-ups due.</div><p>SAMPLE Saturday: 3 slots full with waitlists, 1 device-down risk flagged before customers arrive, 7 follow-ups due. <a href="foot-scan-appointment-book/index.html">Open</a></p></div>
 
     </div>
   </section>
@@ -172,7 +267,7 @@
     </div>
   </section>
 
-  <section class="flow" id="scribe-system"><h2>Master agent — one door over everything</h2><p>System 23 sits above the warehouse flow, not inside it: the other 22 systems live inside this one agent.</p></section>
+  <section class="flow" id="scribe-system"><h2>Master agent — one door over everything</h2><p>System 23 sits above the warehouse flow, not inside it: the first 22 systems live inside this one agent today, the Scanner Station feed already collects into it in-browser, and systems 24–143 plus the eBay buy-side scanner are its named next sources as they go live.</p></section>
   <div class="grid">
     <article class="card">
       <div class="rank">#23 · Master agent</div>
@@ -727,6 +822,895 @@
     </article>
   </div>
 
+
+  <section class="flow" id="wave4"><h2>Wave 4 — nineteen more systems (54–72)</h2><p>Vendor compliance, claims, master data, pickup, loss prevention, labor, safety records, access, insurance, AI evaluation, baselines, buy-vs-buy decision packs, and customer visibility — the operating-system layer around the warehouse floor. Same standard: real logic, labeled SAMPLE data, human decides.</p></section>
+  <div class="grid">
+    <article class="card">
+      <div class="rank">#54 · Wave 4</div>
+      <h3>Vendor Compliance &amp; Deduction Tracker</h3>
+      <span class="status">Working prototype</span>
+      <p>Rule file: 9 sample rules across labeling, routing, packing, ASN/paperwork and channel/MAP, per vendor, with severity.</p>
+      <p class="headline">SAMPLE headline: Rule file: 9 sample rules across labeling, routing, packing, ASN/paperwork and channel/MAP, per vendor, with severity.</p>
+      <p class="needs"><b>To go live:</b> Each brand/channel partner's actual routing guide, labeling/packing rules and MAP terms, replacing the sample; Each partner's real deduction dispute window and evidence requirements; A deduction-notice intake habit: notice logged the day it arrives, evidence photos taken at pack-out, not reco; Who disputes, who accepts, and where won-back money is booked.</p>
+      <a class="open" href="vendor-compliance-deduction-tracker/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#55 · Wave 4</div>
+      <h3>RTV / Brand Warranty Claim Packer</h3>
+      <span class="status">Working prototype</span>
+      <p>Defect-vs-wear split: 14 sample items (10 defect, 2 wear, 2 undetermined); wear can never move into the claim flow, undetermined items queue first for a lead verdict.</p>
+      <p class="headline">SAMPLE headline: Defect-vs-wear split: 14 sample items (10 defect, 2 wear, 2 undetermined); wear can never move into the claim flow, undetermined items queue first for a lead verdict.</p>
+      <p class="needs"><b>To go live:</b> Each brand's actual defect/RTV terms: window, packet requirements, authorization route, credit method; A grading habit that calls defect vs wear at intake, with photos taken then; Where recovered credit is booked and who reconciles short credits (sample RTV-314 recovered less than expected; Disposition for denied and wear items (outlet, donation, disposal)….</p>
+      <a class="open" href="rtv-brand-warranty-claim-packer/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#56 · Wave 4</div>
+      <h3>Master-Data Governance Scorecard</h3>
+      <span class="status">Working prototype</span>
+      <p>Weighted completeness per SKU across 7 fields (weight/dims/GTIN count triple); 24 sample SKUs across 6 sample brands.</p>
+      <p class="headline">SAMPLE headline: Weighted completeness per SKU across 7 fields (weight/dims/GTIN count triple); 24 sample SKUs across 6 sample brands.</p>
+      <p class="needs"><b>To go live:</b> A catalog/master-data export (SKU, brand, weight, dims, GTIN, pack size, image/size-chart presence) from the e; An owner per field (who fixes weight vs images vs GTIN) and a change log on the golden record; Each carrier's actual dim-weight divisor(s) and each channel's required-attribute list; A receiving habit: weigh/measure new styles once at first….</p>
+      <a class="open" href="master-data-governance-scorecard/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#57 · Wave 4</div>
+      <h3>BOPIS / Will-Call Pickup Manager</h3>
+      <span class="status">Working prototype</span>
+      <p>Order flow placed → picking → ready → picked-up, with gates: ready requires picking first (scan-verify units), picked-up requires the customer pickup code — a bare status change is refused.</p>
+      <p class="headline">SAMPLE headline: Pick queue across 8 sample locations, promise-late first (sample: 5 promise-late of 18 orders); per-store board with to-pick / ready / late / release-due counts.</p>
+      <p class="needs"><b>To go live:</b> Real per-store promise windows and the no-show hold/reminder/refund policy; Order feed from the existing storefront/POS and per-location stock accuracy good enough to promise against; Where ready orders stage in each store and who owns the reminder call; How the pickup code reaches the customer (email/SMS) in the real flow.</p>
+      <a class="open" href="bopis-manager/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#58 · Wave 4</div>
+      <h3>Loss-Prevention Exception Digest</h3>
+      <span class="status">Working prototype</span>
+      <p>Exception-pattern assessment: 16 coded sample records; rate per 100 transactions vs same-role peer mean + 1.5 SD (sample threshold). Sample outcome: 2 review leads, the rest within range or suppressed.</p>
+      <p class="headline">SAMPLE headline: Exception-pattern assessment: 16 coded sample records; rate per 100 transactions vs same-role peer mean + 1.5 SD (sample threshold).</p>
+      <p class="needs"><b>To go live:</b> POS exception exports (voids, refunds, overrides, no-sales) with per-person logins; Cycle-count results by area (system 8) and inventory adjustment logs with reason codes; Written policy, reviewed by ownership/HR: who sees leads, how review works, what a lead can and cannot trigger; Agreed thresholds (volume minimum, deviation) set from real distributions….</p>
+      <a class="open" href="loss-prevention-digest/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#59 · Wave 4</div>
+      <h3>Peak Temp Labor Planner</h3>
+      <span class="status">Working prototype</span>
+      <p>Seasonal curve: 12 sample weeks (baseline → ramp → holiday peak → dip → January returns) with sample order/return units; scenario multiplier 0.8× / 1.0× / 1.2×.</p>
+      <p class="headline">SAMPLE headline: Seasonal curve: 12 sample weeks (baseline → ramp → holiday peak → dip → January returns) with sample order/return units; scenario multiplier 0.8× / 1.0× / 1.2×.</p>
+      <p class="needs"><b>To go live:</b> Order and returns history by week (last season) to replace the sample curve, plus this season's forecast call; Measured units-per-hour per station and core-staff available hours by function; Agency terms: real lead time, rates, temp-to-hire rules, joint-employer safety responsibilities; Which functions ownership will and will not staff with temps, and the….</p>
+      <a class="open" href="peak-temp-labor-planner/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#60 · Wave 4</div>
+      <h3>OSHA Log &amp; Safety Recordkeeper</h3>
+      <span class="status">Working prototype</span>
+      <p>Incident + near-miss log across the warehouse and 8 locations (18 sample entries), filterable by location, with an add-entry form that persists in localStorage.</p>
+      <p class="headline">SAMPLE headline: 9 likely-recordable, 8 DART cases, 19 days away + 49 restricted days, 5 near misses, 2 late entries.</p>
+      <p class="needs"><b>To go live:</b> Who keeps the 300 log today, and the current log itself; A safety professional / TOSHA guidance contact to own classifications; How incidents are reported from the 8 locations today (paper, text, form); Forklift certification roster if cert-expiry tracking is wanted next.</p>
+      <a class="open" href="osha-safety-recordkeeper/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#61 · Wave 4</div>
+      <h3>Photo Studio Queue</h3>
+      <span class="status">Working prototype</span>
+      <p>Photo tasks by channel need: each task carries the channels it feeds (eBay / Shopify / Amazon / Walmart), and each channel has its own required shot set — eBay open-box needs flaw close-up + size label + scale; Amazon/Walmart need white-background hero; Shopify needs on-foot.</p>
+      <p class="headline">SAMPLE headline: 14 tasks, 3 fully listing-ready, 8 of 26 channel listings ready, 43 shots missing, 6 retakes, 3 due in ≤1 day and not ready.</p>
+      <p class="needs"><b>To go live:</b> Real shot standards per channel (and per category: footwear vs apparel); Where photos live today and the file-naming convention; Who shoots/selects/retouches, and daily throughput; How listing tools (#4, #31–33) should consume readiness.</p>
+      <a class="open" href="photo-studio-queue/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#62 · Wave 4</div>
+      <h3>Access &amp; Offboarding Register</h3>
+      <span class="status">Working prototype</span>
+      <p>Access register: who holds what across 10 systems (Amazon Seller Central, eBay, Walmart Seller, Shopify, POS, WMS/scanners, email, payroll, social, bank view-only), with level (admin/standard/view), MFA status, idle days and shared-login marking. Sample slice: 24 people, 52 grants.</p>
+      <p class="headline">SAMPLE headline: 9 critical, 13 flagged, 3 departed people still holding access, 15 admin grants. Flags are leads for human review, never proof of misuse.</p>
+      <p class="needs"><b>To go live:</b> Current user lists exported from each system (seller centrals, Shopify, POS, payroll); Who approves access changes and who executes revocation same-day; MFA policy and whether shared logins exist anywhere today; Joiner/mover/leaver trigger: how HR/payroll tells IT someone left.</p>
+      <a class="open" href="access-offboarding-register/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#63 · Wave 4</div>
+      <h3>Donation &amp; Disposal Packet</h3>
+      <span class="status">Working prototype</span>
+      <p>Unsellable-lot register: each lot (Grade-D returns, single shoes, moldy cartons, demo fleet) with quantity, sample cost value, age sitting unsellable, and chosen disposition — donate / destroy / recycle / pending.</p>
+      <p class="headline">SAMPLE headline: 12 lots, 957 units, $11,078.75 sample cost value, 4 packet-ready lots, 14 documents missing, 2 lots aging &gt;90 days with incomplete packets.</p>
+      <p class="needs"><b>To go live:</b> Where Grade-D / unsellable stock physically sits today and who decides its exit; Charity partners and acknowledgment letters; Cost-basis source per lot (landed cost) and the CPA's documentation requirements, including subnormal-goods ev; Brand rules for counterfeit-suspect / recalled product destruction.</p>
+      <a class="open" href="donation-disposal-packet/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#64 · Wave 4</div>
+      <h3>Insurance Audit Packet</h3>
+      <span class="status">Working prototype</span>
+      <p>Inventory valuation snapshots: 12 sample month-ends split warehouse vs 8 stores, with units. Peak month, average month and peak/average ratio computed live — sample peak $2,012,000 (2026-10) against a $1,535,000 average (1.31×).</p>
+      <p class="headline">SAMPLE headline: Inventory valuation snapshots: 12 sample month-ends split warehouse vs 8 stores, with units.</p>
+      <p class="needs"><b>To go live:</b> Month-end inventory value by location (cost basis confirmed with broker); Current policy structure: reporting form vs fixed limit, peak-season endorsement, declared values; Payroll by class code and loss-run reports for the workers-comp audit; Claim files and inspection certificates as they actually exist.</p>
+      <a class="open" href="insurance-audit-packet/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#65 · Wave 4</div>
+      <h3>AI Evaluation &amp; Observability Harness</h3>
+      <span class="status">Working prototype</span>
+      <p>The meta-system: how Grivet would measure any AI system — including systems 1–64 in this set — before and after trusting it.</p>
+      <p class="headline">SAMPLE headline: Grades are refused below a minimum sample (default n=100): sample scorecard grades 5 of 8 systems and refuses 3 — thin evidence gets no letter.</p>
+      <p class="needs"><b>To go live:</b> A human reviewer pool and sampling cadence per system (who judges, how many cases a week); Baselines measured before each system switches on; Thresholds leadership will act on: what accuracy/drift/override rate pauses a system; Logging from each live system so sampled outputs carry provenance.</p>
+      <a class="open" href="ai-evaluation-harness/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#66 · Wave 4</div>
+      <h3>Per-Pilot Baseline Pack</h3>
+      <span class="status">Working prototype</span>
+      <p>Captures pre-AI baselines per function so pilot results are provable. Captures pre-AI baselines per function so pilot results are provable: - Baseline register for 8 pilotable functions (pick errors, pack escapes, grading/refund cycle time, receiving variance, record accuracy, staff answer time, listing defects): mean ± 95% CI, median, days, n vs powered n needed to detect a…</p>
+      <p class="headline">SAMPLE headline: Captures pre-AI baselines per function so pilot results are provable: - Baseline register for 8 pilotable functions (pick errors, pack escapes, grading/refund cycle time, receiving variance, record accuracy, staff answer time, listing defects): mean ± 95% CI, median, days, n vs powered n needed to detect a target change (80% power, normal</p>
+      <p class="needs"><b>To go live:</b> Real daily counts per function from scanner/POS/returns logs; A named measurement owner per pilot and frozen metric definitions; Labor hours by station.</p>
+      <a class="open" href="pilot-baseline-pack/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#67 · Wave 4</div>
+      <h3>Sizing-Network Buy-Decision Pack</h3>
+      <span class="status">Working prototype</span>
+      <p>An honest build-vs-buy pack for foot-scan / phone-scan sizing. An honest build-vs-buy pack for foot-scan / phone-scan sizing: - Says plainly that scan hardware/software is a buy category; the build layer is Grivet's own per-model fit evidence (#20) + baseline (#66).</p>
+      <p class="headline">SAMPLE headline: An honest build-vs-buy pack for foot-scan / phone-scan sizing: - Says plainly that scan hardware/software is a buy category; the build layer is Grivet's own per-model fit evidence (#20) + baseline (#66).</p>
+      <p class="needs"><b>To go live:</b> Written all-in vendor quotes; Real size-return rate and handling cost from returns data (#1, #66); POS/inventory integration requirements and privacy review.</p>
+      <a class="open" href="sizing-network-buy-decision/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#68 · Wave 4</div>
+      <h3>Returns-Fraud-Vision Buy-Decision Pack</h3>
+      <span class="status">Working prototype</span>
+      <p>An honest build-vs-buy pack for vision auditing of returns: Says plainly that vision models are a vendor category now; training on Grivet photos is post-hiring/data-first. Flags are leads for human review, never auto-denials.</p>
+      <p class="headline">SAMPLE headline: An honest build-vs-buy pack for vision auditing of returns: - Says plainly that vision models are a vendor category now; training on Grivet photos is post-hiring/data-first.</p>
+      <p class="needs"><b>To go live:</b> Written vendor quotes; Real flag rate and confirmed-fraud rate from #39/#1 (baseline #66); Appeal/override policy signed off before any flag reaches a customer.</p>
+      <a class="open" href="returns-fraud-vision-buy-decision/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#69 · Wave 4</div>
+      <h3>Sample / Prototype / Seeding Registry</h3>
+      <span class="status">Working prototype</span>
+      <p>Tagged registry of non-sellable samples/prototypes/seeding pairs: cage location, purpose, named holder, due-back date, overdue flags with SAMPLE cost at risk.</p>
+      <p class="headline">SAMPLE headline: Tagged registry of non-sellable samples/prototypes/seeding pairs: cage location, purpose, named holder, due-back date, overdue flags with SAMPLE cost at risk.</p>
+      <p class="needs"><b>To go live:</b> Brand sample agreements (disposition rules per brand); Tagging standard + cage locations; Feedback form fields the run-club/wear-test leads will actually fill.</p>
+      <a class="open" href="sample-seeding-registry/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#70 · Wave 4</div>
+      <h3>Internal Comms &amp; Change Acknowledgment</h3>
+      <span class="status">Working prototype</span>
+      <p>One change log (policy/price/hours/address/ops) issued to 9 sites (warehouse + 8 locations) with per-site read acknowledgment.</p>
+      <p class="headline">SAMPLE headline: One change log (policy/price/hours/address/ops) issued to 9 sites (warehouse + 8 locations) with per-site read acknowledgment.</p>
+      <p class="needs"><b>To go live:</b> Site list + named lead per site; Source-of-truth list for addresses/hours/policy to audit against; Escalation owner and call tree for critical changes.</p>
+      <a class="open" href="internal-comms-change-ack/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#71 · Wave 4</div>
+      <h3>Store Ops Audit Pack</h3>
+      <span class="status">Working prototype</span>
+      <p>Weekly execution score per store (0–100): price-tag accuracy 35%, sign accuracy 20%, open/close checklist completion 30%, message SLA 15%.</p>
+      <p class="headline">SAMPLE headline: Weekly execution score per store (0–100): price-tag accuracy 35%, sign accuracy 20%, open/close checklist completion 30%, message SLA 15%.</p>
+      <p class="needs"><b>To go live:</b> POS exports (visitors/transactions/labor) and price file access; Photo-audit routine owner per store; Message queue export with timestamps per channel.</p>
+      <a class="open" href="store-ops-audit-pack/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#72 · Wave 4</div>
+      <h3>Customer Return / Refund Status Visibility</h3>
+      <span class="status">Working prototype</span>
+      <p>Customer-visible return journey: label → transit → received → grading → refund, each step with an SLA in days and a plain-language message.</p>
+      <p class="headline">SAMPLE headline: Contact-deflection estimate with editable SAMPLE inputs and an explicit measure-it-with-#66 caveat.</p>
+      <p class="needs"><b>To go live:</b> Event feed from returns triage (#1): label, carrier scan, intake, grade, refund timestamps; Confirmed refund policy wording (policy page vs FAQ conflict) and per-channel SLA deadlines; Customer contact channel + consent rules for proactive messages.</p>
+      <a class="open" href="return-status-visibility/index.html">Open system</a>
+    </article>
+  </div>
+
+  <section class="flow" id="scan-layer"><h2>The scan layer &amp; floor flow — scanner first (75–88)</h2><p>Headlined by the Scanner Station: every scan login-bound to the Scribe, gate catches at scan time. Around it, the floor-flow systems that read the same scan stream — path, voice, put-to-light, photo grading, heatmaps, dead bins, misplaced stock, waves, cutoffs, courier, ship-from-store, split prevention, box learning, damage patterns.</p></section>
+  <div class="grid">
+    <article class="card">
+      <div class="rank">Scan layer · provisional · Scan layer &amp; floor</div>
+      <h3>Scanner Station — every scan to the Scribe</h3>
+      <span class="status">Working prototype</span>
+      <p>The scan layer itself: login-bound operator switching (shared login flagged, attribution void — never faked), 8 station modes (receiving, putaway, pick, pack, returns bench, cycle count, store transfer, FBA prep), wedge-style scan input with deliberate trap chips, and hard-stop gates for wrong item/size/width/bin, unknown barcode, duplicates, and out-of-sequence scans. Every…</p>
+      <p class="headline">SAMPLE headline: Seeded SAMPLE session: 22 scans through the real gate — 18 ok, 4 caught (wrong size, wrong bin, wrong width, unknown barcode under a shared login), $117.88 protected at SAMPLE cost assumptions, 18.2% caught rate (4 of 22).</p>
+      <p class="needs"><b>To go live:</b> Real barcode/SKU scheme and SKU→variant map; task feeds so “expected” comes from Grivet systems; operator roster + login method and override policy; scanner hardware and bin labels; shared backend so one Scribe stream spans stations; Grivet’s own error costs to replace SAMPLE assumptions.</p>
+      <a class="open" href="scanner-station/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#75 · Scan layer &amp; floor</div>
+      <h3>Scan-Path Optimizer</h3>
+      <span class="status">Working prototype</span>
+      <p>Orders a pick wave by warehouse geography instead of order-entry sequence and shows the travel difference honestly, three ways.</p>
+      <p class="headline">SAMPLE headline: Three routes, same picks: order-entry order (as listed), serpentine aisle sweep, and optimized (nearest-neighbour + 2-opt improvement) over SAMPLE bin geometry (aisles A–H, bays 1–12, pack station at the front).</p>
+      <p class="needs"><b>To go live:</b> Bin map with real coordinates (aisle/bay/level per bin) and pack-station location(s); Wave feed: picks per wave (bin, SKU/size/width, order) from the owner's system, plus scan history export to se; Agreed walk/handling rates if minutes estimates will be quoted.</p>
+      <a class="open" href="scan-path-optimizer/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#76 · Scan layer &amp; floor</div>
+      <h3>Voice-Pick Assistant Demo</h3>
+      <span class="status">Working prototype</span>
+      <p>Simulates a voice-directed picking session end to end as text, so the flow and its safety gates can be judged before any headset is bought.</p>
+      <p class="headline">SAMPLE headline: Simulates a voice-directed picking session end to end as text, so the flow and its safety gates can be judged before any headset is bought.</p>
+      <p class="needs"><b>To go live:</b> Headsets + speech service choice, tested for warehouse noise and the team's accents; Check digits printed on bin labels (System 24 can batch them) and the wave feed from the owner's system; Lead-escalation route: who gets pinged on a hard stop, and how unblock is authorized.</p>
+      <a class="open" href="voice-pick-assistant/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#77 · Scan layer &amp; floor</div>
+      <h3>Put-to-Light Wall Simulator</h3>
+      <span class="status">Working prototype</span>
+      <p>Simulates a 24-slot put-to-light sort wall: batch-picked items are scanned one at a time and each scan lights the slot whose order needs that exact model/size/width.</p>
+      <p class="headline">SAMPLE headline: Simulates a 24-slot put-to-light sort wall: batch-picked items are scanned one at a time and each scan lights the slot whose order needs that exact model/size/width.</p>
+      <p class="needs"><b>To go live:</b> Light hardware choice (per-slot lamp/display) and wall size matched to real batch sizes; Order feed: open orders with exact size/width lines from the owner's system, and batch-tote assignment rules; Policy: who may clear a hard stop, and where mis-sorted items go.</p>
+      <a class="open" href="put-to-light-wall/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#78 · Scan layer &amp; floor</div>
+      <h3>Returns Photo Grader Queue</h3>
+      <span class="status">Working prototype</span>
+      <p>A grading queue where a vision model suggests a condition grade (A/B/C/D) from return photos — and a human always makes the call.</p>
+      <p class="headline">SAMPLE headline: A grading queue where a vision model suggests a condition grade (A/B/C/D) from return photos — and a human always makes the call.</p>
+      <p class="needs"><b>To go live:</b> Photo capture standard at returns intake (angles/lighting; A vision model evaluated on Grivet's own graded returns; Agreed blind threshold and calibration cadence.</p>
+      <a class="open" href="returns-photo-grader-queue/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#79 · Scan layer &amp; floor</div>
+      <h3>Size-Run Heatmap by Store</h3>
+      <span class="status">Working prototype</span>
+      <p>Shows size/width availability as heat across all 8 stores for a chosen model and width, and flags broken size runs.</p>
+      <p class="headline">SAMPLE headline: Shows size/width availability as heat across all 8 stores for a chosen model and width, and flags broken size runs.</p>
+      <p class="needs"><b>To go live:</b> Stock snapshot feed per store (model/size/width quantities) at an agreed cadence, plus which sizes Grivet coun; Reserve rules (how many pairs a donor must keep); Whether the warehouse counts as a ninth 'store' in the heatmap.</p>
+      <a class="open" href="size-run-heatmap/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#80 · Scan layer &amp; floor</div>
+      <h3>Dead-Bin Finder</h3>
+      <span class="status">Working prototype</span>
+      <p>Finds bins holding stock that no scanner has touched in 90+ days (threshold selectable), and ranks them for action.</p>
+      <p class="headline">SAMPLE headline: Finds bins holding stock that no scanner has touched in 90+ days (threshold selectable), and ranks them for action.</p>
+      <p class="needs"><b>To go live:</b> Scan-history export (bin, last scan timestamp) or the live scan feed; Real unit costs if value-at-risk will be quoted beyond ranking; Agreed thresholds and who owns each age band's action.</p>
+      <a class="open" href="dead-bin-finder/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#81 · Scan layer &amp; floor</div>
+      <h3>Misplaced-Item Hunt</h3>
+      <span class="status">Working prototype</span>
+      <p>Mines the scan stream for evidence that stock is not where the system thinks it is, and turns flags into a hunt list.</p>
+      <p class="headline">SAMPLE headline: Mines the scan stream for evidence that stock is not where the system thinks it is, and turns flags into a hunt list.</p>
+      <p class="needs"><b>To go live:</b> The real zone/slotting map (which models live in which aisles); Live scan feed with the event shape above; Who works the hunt list and how 'found' writes back to inventory.</p>
+      <a class="open" href="misplaced-item-hunt/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#82 · Scan layer &amp; floor</div>
+      <h3>Order Wave Planner</h3>
+      <span class="status">Working prototype</span>
+      <p>Groups open orders into pick waves by carrier cutoff and channel, caps each wave by orders and units, estimates pick time (setup + units ÷ sample pick rate), and sequences releases by latest safe release time (earliest cutoff in wave − estimate − pack buffer). Waves that cannot make cutoff are flagged LATE, under-30-minute slack flagged tight. The lead releases a wave with one…</p>
+      <p class="headline">SAMPLE headline: 15 PM): 42 open orders / 105 units → 8 waves, first latest-release 2:30 PM, tight waves flagged before release.</p>
+      <p class="needs"><b>To go live:</b> Real carrier/channel cutoffs per location; Measured pick rates by zone and order profile; The open-order feed from the owner's order system (read-only first).</p>
+      <a class="open" href="order-wave-planner/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#83 · Scan layer &amp; floor</div>
+      <h3>Cutoff Countdown Board</h3>
+      <span class="status">Working prototype</span>
+      <p>Live countdowns to every carrier/channel cutoff on a ticking sample clock (jump +15 min or pause to rehearse the afternoon). An order is flagged at-risk when its estimated pick+pack time plus the safety buffer no longer fits before cutoff, missed once cutoff passes with the order still open, watch inside the last hour. Flagged orders sort by minutes short, so the worst one is…</p>
+      <p class="headline">SAMPLE headline: 30 PM, 15-min buffer): 3 at-risk orders flagged before cutoff, 0 missed, next cutoff USPS/Shopify in 90 minutes.</p>
+      <p class="needs"><b>To go live:</b> Real carrier cutoffs per channel/location (verify in carrier accounts); Measured pick+pack times by order profile; Open-order feed with promised ship dates.</p>
+      <a class="open" href="cutoff-countdown-board/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#84 · Scan layer &amp; floor</div>
+      <h3>Same-Day Store Courier Planner</h3>
+      <span class="status">Working prototype</span>
+      <p>Bundles inter-store transfers by lane (same origin → same destination rides together; bundle ready time is the latest, due time the earliest), then routes courier runs nearest-stop-first under van capacity with per-stop ETA, late flags, route miles, and a driver manifest per run. A bundle bigger than the van is flagged over-capacity, never silently dropped.</p>
+      <p class="headline">SAMPLE headline: 24 transfers → 16 bundles / 186 units → 11 runs, 403 sample miles, 3 stops landing after their due time.</p>
+      <p class="needs"><b>To go live:</b> The real 8 locations and measured drive times between them; Transfer list from the owner's system (Systems 15/48 output); Van capacity and courier shift windows.</p>
+      <a class="open" href="store-courier-planner/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#85 · Scan layer &amp; floor</div>
+      <h3>Ship-from-Store Router</h3>
+      <span class="status">Working prototype</span>
+      <p>Routes each order to the warehouse or one of 8 sample stores. Order of tests is deliberate: whole-order stock first (split avoidance), then promise feasibility (handling + transit vs promise hours), then remaining daily node capacity, then sample cost (handling + per-mile). Orders no single node can fill are flagged would-split for System 86; orders with insufficient stock…</p>
+      <p class="headline">SAMPLE headline: 30 orders → 26 routed whole (10 from a store, 16 from warehouse), 3 would-split, 1 hold, $8.61 sample saving vs warehouse-only routing.</p>
+      <p class="needs"><b>To go live:</b> Real-time store inventory by variant (routing is only as honest as this feed; Real handling capacity per store per day; Carrier transit times by zone.</p>
+      <a class="open" href="ship-from-store-router/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#86 · Scan layer &amp; floor</div>
+      <h3>Split-Shipment Preventer</h3>
+      <span class="status">Working prototype</span>
+      <p>Detects orders that would split (no single node holds every line; minimum parcels computed by greedy set cover) and scores four options side by side: split, consolidate by courier then ship whole, wait for replenishment, or partial-ship with backorder. Score = sample cost + delay × sample delay penalty; any option breaking the promise is pushed to the back with a heavy…</p>
+      <p class="headline">SAMPLE headline: 12 orders → 4 ship whole, 8 would split, all 8 preventable at sample values, $75.50 sample cost avoided vs splitting everything.</p>
+      <p class="needs"><b>To go live:</b> Line-level stock by node (same feed as System 85); Real extra-parcel cost by carrier/zone and courier transfer cost; Promise policy: when waiting is acceptable vs when to split and tell the customer.</p>
+      <a class="open" href="split-shipment-preventer/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#87 · Scan layer &amp; floor</div>
+      <h3>Box-Size Learning from Pack Scans</h3>
+      <span class="status">Working prototype</span>
+      <p>Learns from suggested-vs-actual box pairs captured at pack time. An oversize override at fill over 85% is justified (the suggestion rule was wrong); at low fill it is unjustified (wasted cube, possibly an empty suggested-box slot at the bench). Patterns are grouped by order profile and by suggested box, and the feedback loop adjusts future suggestions: a profile overridden…</p>
+      <p class="headline">SAMPLE headline: 96 pack scans, 33% override rate, 16 unjustified oversize picks wasting 15,888 in³ (≈114 sample dim-lb at divisor 139). Learned: "shoe + socks" → suggest one size up; "apparel" → coach/restock.</p>
+      <p class="needs"><b>To go live:</b> Pack-station capture of suggested vs actual box (scanner + one tap); Real carton catalog with inner dims (shared with System 25); Fill estimate source.</p>
+      <a class="open" href="box-size-learning/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#88 · Scan layer &amp; floor</div>
+      <h3>Damage-in-Transit Pattern Tracker</h3>
+      <span class="status">Working prototype</span>
+      <p>Damage rates by carrier, packaging, and category — always with shipped- volume denominators (sample) and lift versus the overall rate, so a big carrier with many reports is not confused with a damaging one. Thin slices (small volume or under 5 reports) are labeled thin and excluded from the worst-pattern call. Recurring packaging+category combinations (4+ reports) are listed.…</p>
+      <p class="headline">SAMPLE headline: 64 reports; worst evidenced pattern Mailer S at 1.86× overall lift; top combination Mailer S + spikes (13 reports); 30/64 reports claim-ready, 34 missing evidence.</p>
+      <p class="needs"><b>To go live:</b> Damage intake habit: scan + photos + retain packaging (the evidence checklist becomes the SOP); Shipped volume by carrier/packaging/category from the owner's system; Each carrier's real claim evidence requirements (verify in account) before any filing.</p>
+      <a class="open" href="damage-pattern-tracker/index.html">Open system</a>
+    </article>
+  </div>
+
+  <section class="flow" id="supply-people"><h2>Supply, stores &amp; people (89–97)</h2><p>Supplier lead times, brand allocation, launch drops, skill coverage, buddy matching, shift handover, the break-room board, pickup lockers, and the fitting-room runner.</p></section>
+  <div class="grid">
+    <article class="card">
+      <div class="rank">#89 · Supply, stores &amp; people</div>
+      <h3>Supplier Lead-Time Scorecard</h3>
+      <span class="status">Working prototype</span>
+      <p>Promised vs actual lead time per shipment, where actual is closed by the receiving scan (scanner-first) rather than a typed date.</p>
+      <p class="headline">SAMPLE headline: 22 shipments, 5 vendors; Delta Trail Supply grades A while Riverbend Athletics carries a large positive bias — order earlier or split the buy. (Exact figures render from the seeded SAMPLE data.)</p>
+      <p class="needs"><b>To go live:</b> PO promised dates (already tracked in system 36's world); Receiving-scan timestamps against PO/shipment IDs; Agreed grace window and grade use (split buys, safety stock, vendor conversations).</p>
+      <a class="open" href="supplier-lead-time-scorecard/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#90 · Supply, stores &amp; people</div>
+      <h3>Brand Allocation Tracker</h3>
+      <span class="status">Working prototype</span>
+      <p>Fairness rules, visible and uniform: store floor first (no location zeroed out), remainder proportional to requested demand (largest-remainder rounding, deterministic), per-node cap as a share of the pool.</p>
+      <p class="headline">SAMPLE headline: 240-pair pool against 488 pairs of demand across 12 nodes; the floor keeps every store in the game while channels compete on demand. (Exact figures render from the seeded SAMPLE data.)</p>
+      <p class="needs"><b>To go live:</b> Allocation pools as brands confirm them (model, size run, pairs); Demand signal per node (requests, waitlist, sell-through of prior drops); Agreed floor/cap policy and who may override it, with the override logged.</p>
+      <a class="open" href="brand-allocation-tracker/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#91 · Supply, stores &amp; people</div>
+      <h3>Launch-Day Release Manager</h3>
+      <span class="status">Working prototype</span>
+      <p>Channel allocation of the drop (store / Shopify / app shares, largest-remainder, sums exactly) and a wave plan so one script burst cannot take the whole release.</p>
+      <p class="headline">SAMPLE headline: 180-pair drop in 3 waves; the seeded queue contains clear script-pattern entries (new account, many entries per device, seconds-fast checkout) that land in hold-for-review with reasons named.</p>
+      <p class="needs"><b>To go live:</b> Drop pool and channel-share policy per release; Queue/platform signal feed (account age, device/address entry counts, checkout timing); A named human reviewer for flags, and the pickup-code format scanners will read.</p>
+      <a class="open" href="launch-day-release-manager/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#92 · Supply, stores &amp; people</div>
+      <h3>Staff Skill Matrix + Cross-Training Planner</h3>
+      <span class="status">Working prototype</span>
+      <p>Coverage by station × shift against a target (default 2 solo-or-better each): covered / thin / uncovered, trainer presence, who holds each station.</p>
+      <p class="headline">SAMPLE headline: 14-person warehouse roster sample, 8 stations × 2 shifts, Day shift fully covered, Evening thin at four stations (Returns grading, FBA prep, Cycle count, Listing) plus two covered-but-no-trainer stations, and a ranked plan naming trainees and trainers. (Exact figures render from the seeded SAMPLE data.)</p>
+      <p class="needs"><b>To go live:</b> Roster with shift assignments (the sample shows a warehouse subset); Sign-off levels per station; Coverage targets per station/shift and who may approve a plan line.</p>
+      <a class="open" href="staff-skill-matrix/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#93 · Supply, stores &amp; people</div>
+      <h3>New-Hire Buddy Matcher</h3>
+      <span class="status">Working prototype</span>
+      <p>Hard gates before scoring: same shift, buddy solo-or-better at the hire's starting station (trainer preferred), buddy under capacity.</p>
+      <p class="headline">SAMPLE headline: 6 hires against 9 buddies; language and trainer-depth reasons show on every match, and at least one seeded hire demonstrates the unmatched-with-reason path. (Exact figures render from the seeded data.)</p>
+      <p class="needs"><b>To go live:</b> Incoming hire list (station, shift, language preference, start date); Buddy pool from sign-off levels (#6/#92) with agreed capacity; Who confirms matches, and the fallback when a buddy calls out.</p>
+      <a class="open" href="new-hire-buddy-matcher/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#94 · Supply, stores &amp; people</div>
+      <h3>Shift Handover Auto-Brief</h3>
+      <span class="status">Working prototype</span>
+      <p>Auto-generated 60-second brief from shift events: act-first items, open items in priority order, what got done — plain text, exportable.</p>
+      <p class="headline">SAMPLE headline: 10 shift events, 7 open, with a safety note and an equipment lockout at lead-now and a 3-shift-old late PO escalated. (Exact figures render from the seeded SAMPLE data.)</p>
+      <p class="needs"><b>To go live:</b> Event feeds: scanner exceptions, equipment lockouts, count variances, system flags (most already exist inside; Handover times and who signs the brief on each shift; Escalation owners per severity.</p>
+      <a class="open" href="shift-handover-auto-brief/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#95 · Supply, stores &amp; people</div>
+      <h3>Break-Room KPI TV Board</h3>
+      <span class="status">Working prototype</span>
+      <p>Rotating big-screen slides (8 seconds each): orders picked, pick accuracy, dock-to-stock, returns graded, on-time ship, cycle counts, safety days, cross-training in progress — whole team vs its own target and its own recent baseline, never shift-vs-shift.</p>
+      <p class="headline">SAMPLE headline: 8 team metrics, most on target, all improving or flat vs baseline, fairness guard passing. (Exact figures render from seeded data.)</p>
+      <p class="needs"><b>To go live:</b> Team metric feeds (scanner/system counts already exist in other systems); Targets agreed with leads and team; A screen/browser in the break room and who owns the metric list.</p>
+      <a class="open" href="break-room-kpi-tv-board/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#96 · Supply, stores &amp; people</div>
+      <h3>Customer Pickup Locker Manager</h3>
+      <span class="status">Working prototype</span>
+      <p>Assign by scan — type/scan an order ID; the smallest free locker that fits the parcel size (S/M/L) is chosen, so big lockers stay free for big boxes.</p>
+      <p class="headline">SAMPLE headline: Aging &amp; overdue — every order buckets fresh (&lt;24h) / aging (24–72h) / overdue (72h–7d) / return-to-stock (7d+) under a labeled SAMPLE hold policy, oldest-first queue with the next human step.</p>
+      <p class="needs"><b>To go live:</b> Real locker hardware/API (or shelf-bin locations) and which stores have them; Order feed from POS/Shopify pickup orders + customer notification channel for codes; Grivet's real hold policy (reminder timing, return-to-stock day, refund handling); Who clears the overdue queue each day, per store.</p>
+      <a class="open" href="pickup-locker-manager/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#97 · Supply, stores &amp; people</div>
+      <h3>Fitting-Room-to-Warehouse Size Request Runner</h3>
+      <span class="status">Working prototype</span>
+      <p>Request queue — model + size/width + where (fitting room, bench, foot-scan station); model and size are required, a runner can't grab a blank.</p>
+      <p class="headline">SAMPLE headline: Wait-time tracking — average, p90, breaches of the labeled SAMPLE 8-minute target, and not-found count (a shelf-truth signal).</p>
+      <p class="needs"><b>To go live:</b> Where requests are entered (fitting-room tablet, scanner, POS) and how runners are alerted; Back-room location data so the task says which aisle/bin, not just which size; Grivet's real service target and staffing model for runners at peak; Inventory feed so not-found closes flag the SKU for a cycle count.</p>
+      <a class="open" href="fitting-room-size-runner/index.html">Open system</a>
+    </article>
+  </div>
+
+  <section class="flow" id="customer-growth"><h2>Customer &amp; growth (98–108)</h2><p>Referrals, run club, team and corporate desks, gift wrap, price-match, competitor watch, and the listing-content loops that turn reviews, questions, returns, and width stock into honest product pages.</p></section>
+  <div class="grid">
+    <article class="card">
+      <div class="rank">#98 · Customer &amp; growth</div>
+      <h3>Medical Referral Partner Tracker</h3>
+      <span class="status">Working prototype</span>
+      <p>Boundary in the UI and in the code — no medical advice, no diagnosis/condition/symptom/treatment fields; validateReferral refuses health-detail fields outright. Staff script: suggest their clinician or a partner practice, offer the partner list.</p>
+      <p class="headline">SAMPLE headline: Partner directory — SAMPLE podiatry/PT partners with referral counts by direction, card-stock flags, and stale-relationship flags (&gt;60 days untouched).</p>
+      <p class="needs"><b>To go live:</b> Real partner list with each practice's preferred referral method and card stock; Consent wording approved by Grivet (what is shared, with whom, revocable how); Staff training + script for the refer-out conversation; Privacy review: this holds customer names + partner links.</p>
+      <a class="open" href="medical-referral-tracker/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#99 · Customer &amp; growth</div>
+      <h3>Run-Club Loyalty Engine</h3>
+      <span class="status">Working prototype</span>
+      <p>Attendance → points under labeled SAMPLE rules (10/run, +5 guest bonus); check-in is idempotent per run date — no double points.</p>
+      <p class="headline">SAMPLE headline: Attendance → points under labeled SAMPLE rules (10/run, +5 guest bonus); check-in is idempotent per run date — no double points.</p>
+      <p class="needs"><b>To go live:</b> Grivet's real rules: points, milestones, what a reward actually is, expiry if any; Check-in method at the run (QR, roster tap, POS account link) and member identity/consent; Which stores/clubs participate and who owns the nudge list; Whether points connect to any existing loyalty/POS program.</p>
+      <a class="open" href="run-club-loyalty-engine/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#100 · Customer &amp; growth</div>
+      <h3>School / Team Bulk Order Desk</h3>
+      <span class="status">Working prototype</span>
+      <p>Size-run collection — roster vs sizes-collected per team, completeness %, missing count; the order gate refuses 'ready' while sizes are missing or the size run doesn't reconcile with the collected count.</p>
+      <p class="headline">SAMPLE headline: Bulk-tier workflow — labeled SAMPLE tiers by pair count (12/25/50), each a manager-approval step; no unit prices or discount percentages invented.</p>
+      <p class="needs"><b>To go live:</b> Real team terms: tier thresholds, what each tier actually gets, who approves; How coaches submit sizes (form/link) and roster changes after ordering; Deposit/payment terms and who invoices the school; Delivery vs coach-pickup rules and season deadline calendar.</p>
+      <a class="open" href="team-bulk-order-desk/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#101 · Customer &amp; growth</div>
+      <h3>Corporate Wellness Order Desk</h3>
+      <span class="status">Working prototype</span>
+      <p>Fitting-event capacity — fitters × SAMPLE event shape (4h, 15-min slots) vs headcount; over-capacity events flagged with the shortfall and the fix (more fitters or a second day).</p>
+      <p class="headline">SAMPLE headline: Fitting-event capacity — fitters × SAMPLE event shape (4h, 15-min slots) vs headcount; over-capacity events flagged with the shortfall and the fix (more fitters or a second day).</p>
+      <p class="needs"><b>To go live:</b> Real employer terms: per-employee allowance/voucher rules, who pays what share; Fitting-event format (on-site vs in-store), slot length, fitter staffing; Invoicing system + PO requirements per employer; Employee data handling: what Grivet receives about individuals, consent, retention.</p>
+      <a class="open" href="corporate-wellness-desk/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#102 · Customer &amp; growth</div>
+      <h3>Gift-Wrap &amp; Note Station Queue</h3>
+      <span class="status">Working prototype</span>
+      <p>Slack-sorted queue — promise minutes minus SAMPLE wrap estimate per wrap type; negative slack (already late) surfaces first for a human decision.</p>
+      <p class="headline">SAMPLE headline: Slack-sorted queue — promise minutes minus SAMPLE wrap estimate per wrap type; negative slack (already late) surfaces first for a human decision.</p>
+      <p class="needs"><b>To go live:</b> Real wrap types/times and promise rules (same-day cutoff, holiday surge staffing); Note printer + card stock; Where the station lives per store and who staffs it at peak; Reprint/mismatch procedure when a note is wrong.</p>
+      <a class="open" href="gift-wrap-note-station/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#103 · Customer &amp; growth</div>
+      <h3>Price-Match Request Handler</h3>
+      <span class="status">Working prototype</span>
+      <p>Customer price-match requests checked against a SAMPLE policy, queued oldest-first, each with named reasons and an editable response draft. Nothing is sent, promised or refunded — a human approves every reply and every refund.</p>
+      <p class="headline">SAMPLE headline: # Price-Match Request Handler (System 103) Customer price-match requests checked against a SAMPLE policy, queued oldest-first, each with named reasons and an editable response draft.</p>
+      <p class="needs"><b>To go live:</b> The real price-match policy: window, excluded sources, identical-variant rule, approval thresholds, and who ma; Each brand's position on matches below MAP (post-purchase vs advertised); Where requests arrive (email/marketplace messages/in-store) and the refund route (original payment method, sto; Response-time target so the queue can flag aging requests….</p>
+      <a class="open" href="price-match-request-handler/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#104 · Customer &amp; growth</div>
+      <h3>Competitor Price Watcher</h3>
+      <span class="status">Working prototype</span>
+      <p>Tracked sample SKUs against SAMPLE competitor observations entered by hand from public pages, with MAP-safe response flags. This tool does not scrape anything — no site is visited and no price is fetched.</p>
+      <p class="headline">SAMPLE headline: # Competitor Price Watcher (System 104) Tracked sample SKUs against SAMPLE competitor observations entered by hand from public pages, with MAP-safe response flags.</p>
+      <p class="needs"><b>To go live:</b> Which SKUs/brands are worth watching and each brand's real MAP floors; A lawful observation routine: who checks which public pages how often, or a price feed Grivet is entitled to u; Who may approve a price change or a brand-policy flag, and the response playbook (match, hold, bundle, width-a.</p>
+      <a class="open" href="competitor-price-watcher/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#105 · Customer &amp; growth</div>
+      <h3>Review-to-Listing Fix Loop</h3>
+      <span class="status">Working prototype</span>
+      <p>Review themes per product → concrete listing-fix proposals → verification against post-fix reviews. Nothing is published — a human approves, applies, and closes every fix.</p>
+      <p class="headline">SAMPLE headline: ## Limits - Theme assignment here is seeded/entered, not classified — pair with #21's classifier (and its keyword limits) for real feeds.</p>
+      <p class="needs"><b>To go live:</b> Review feeds per channel with product attribution (which model each review is about); Who may edit listings per channel, and how an applied fix is timestamped so pre/post review windows are honest; Their call on thresholds: how many reviews, what share, how long to wait before a fix may be called verified.</p>
+      <a class="open" href="review-to-listing-fix-loop/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#106 · Customer &amp; growth</div>
+      <h3>Q&amp;A Answer Miner for Product Pages</h3>
+      <span class="status">Working prototype</span>
+      <p>Sample customer questions and review snippets clustered by product×topic and turned into evidence-counted draft answers for product pages. Nothing is published — a human approves every answer, then pastes it where it belongs.</p>
+      <p class="headline">SAMPLE headline: # Q&amp;A Answer Miner for Product Pages (System 106) Sample customer questions and review snippets clustered by product×topic and turned into evidence-counted draft answers for product pages.</p>
+      <p class="needs"><b>To go live:</b> Where questions actually arrive (marketplace Q&amp;A, email, chat, in-store) and a routine to feed them in with pr; Approved answer voice and the facts templates must quote (dispatch window, returns promise, width stock source; Who approves answers per channel and where approved answers get pasted.</p>
+      <a class="open" href="qa-answer-miner/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#107 · Customer &amp; growth</div>
+      <h3>Size-Guide Auto-Updater from Returns Data</h3>
+      <span class="status">Working prototype</span>
+      <p>Returns evidence per model → versioned size-guide change proposals, behind a minimum-evidence guard and a conflict rule. Nothing is published — a human approves and applies each change, and every change can be reverted.</p>
+      <p class="headline">SAMPLE headline: ## What's real - Minimum-evidence guard: under 30 records, no proposal — the seeded Saucony Ride 17 (n=11, heavily "too small") and New Balance 880v14 (n=29) demonstrate the guard holding at and below the boundary.</p>
+      <p class="needs"><b>To go live:</b> Return-reason data per model (the same feed #9 needs), refreshed on a cadence; Where the size guide actually lives per channel and who may change it; Their thresholds: minimum evidence, direction shares, and how long a new guide note runs before it's re-judged.</p>
+      <a class="open" href="size-guide-auto-updater/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#108 · Customer &amp; growth</div>
+      <h3>Width-Availability Promise Checker</h3>
+      <span class="status">Working prototype</span>
+      <p>Advertised widths vs actual stock, per product×channel×width, with broken / fringe-only / thin / kept verdicts and a severity-ranked fix queue. No real listing is changed.</p>
+      <p class="headline">SAMPLE headline: ## What's real - Promise verdicts (sample thresholds, core run 8–12): BROKEN (advertised, 0 units), FRINGE-ONLY (units exist, ≤1 core size — a practical dead end), THIN (≤2 units or 2+ core sizes missing), KEPT.</p>
+      <p class="needs"><b>To go live:</b> Advertised widths per listing per channel (export or listing feed); Stock by size×width with channel allocation rules (shared pool vs reserved); Their core-size definition per category and the channel priority order; Who may pull a width from a listing vs who restocks/transfers, and how fast.</p>
+      <a class="open" href="width-availability-promise-checker/index.html">Open system</a>
+    </article>
+  </div>
+
+  <section class="flow" id="building-leadership"><h2>Building, money &amp; leadership (109–114)</h2><p>Space utilization, seasonal overflow, supplies reorder, utility cost, audit rehearsal, and the one-screen morning brief over the Scribe record.</p></section>
+  <div class="grid">
+    <article class="card">
+      <div class="rank">#109 · Building &amp; leadership</div>
+      <h3>Warehouse Space Utilization Mapper</h3>
+      <span class="status">Working prototype</span>
+      <p>Zone/bin utilization vs capacity, congestion flags where full meets busy, and capacity-checked re-slot suggestions for slow stock. Nothing is moved — a human walks the aisle and confirms first.</p>
+      <p class="headline">SAMPLE headline: ## What's real - Flags (sample thresholds): OVERFULL ≥95%; CONGESTED ≥85% and 40+ picks/day; TIGHT ≥85% quiet; UNDERUSED ≤40%; HEALTHY between.</p>
+      <p class="needs"><b>To go live:</b> Real location map with capacities (cube per bin/zone, not just unit counts); Current bin contents + pick history so slow units are computed, not typed; Congestion definition from the floor: where do pickers actually queue, and what utilization starts to hurt in; Move execution path: who re-slots, when (off-peak), how completion is confirmed back into the….</p>
+      <a class="open" href="warehouse-space-utilization-mapper/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#110 · Building &amp; leadership</div>
+      <h3>Seasonal Overflow Planner</h3>
+      <span class="status">Working prototype</span>
+      <p>Puts a sample 12-week peak season against pallet positions and staffed pick capacity, week by week. Extends System 16 (Seasonality &amp; Demand Planner): 16 forecasts demand, 110 plans what to do when demand exceeds the building — no duplicated forecast logic.</p>
+      <p class="headline">SAMPLE headline: Puts a sample 12-week peak season against pallet positions and staffed pick capacity, week by week.</p>
+      <p class="needs"><b>To go live:</b> Real pallet-position count and weekly on-hand history; Pick-rate and roster reality (shift pattern, training lead time); Real temp-space quotes, capacities, and lead times.</p>
+      <a class="open" href="seasonal-overflow-planner/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#111 · Building &amp; leadership</div>
+      <h3>Pallet &amp; Supplies Reorder Point System</h3>
+      <span class="status">Working prototype</span>
+      <p>Keeps the dock stocked: 10 sample supplies (pallets, stretch wrap, labels, ribbon, tape, gloves, blades, dunnage, scanner batteries, shrink film) with consumption tracking and statistically sized reorder points. Distinct from System 53 (Packaging &amp; Waste Tracker), which prices pack materials per order; 111 answers "when do we order, and how much."</p>
+      <p class="headline">SAMPLE headline: Keeps the dock stocked: 10 sample supplies (pallets, stretch wrap, labels, ribbon, tape, gloves, blades, dunnage, scanner batteries, shrink film) with consumption tracking and statistically sized reorder points.</p>
+      <p class="needs"><b>To go live:</b> Real supply list with counted on-hand and par levels per location; Usage history (or issue counts) to compute real σ, not just averages; Real suppliers and observed lead times.</p>
+      <a class="open" href="pallet-supplies-reorder/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#112 · Building &amp; leadership</div>
+      <h3>Utility Cost Tracker</h3>
+      <span class="status">Working prototype</span>
+      <p>Zone-level power/water tracking priced per order, with anomaly flags.. 8 sample zones (pick, pack, receiving, returns, charging, HVAC, office, wash) with kWh/day, water L/day, cost/day, share, $/order.</p>
+      <p class="headline">SAMPLE headline: 8 sample zones (pick, pack, receiving, returns, charging, HVAC, office, wash) with kWh/day, water L/day, cost/day, share, $/order.</p>
+      <p class="needs"><b>To go live:</b> Real utility bills/tariff and meter or submeter readings by zone; Orders/day by day (to separate volume from waste); Which zones can actually be submetered, and at what effort.</p>
+      <a class="open" href="utility-cost-tracker/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#113 · Building &amp; leadership</div>
+      <h3>Insurance &amp; Safety Audit Rehearsal</h3>
+      <span class="status">Working prototype</span>
+      <p>15-item mock walkthrough across fire/egress, forklifts, racking, electrical, housekeeping, OSHA records, training, chemicals, emergency, building. Each item: Pass/Gap/N/A + evidence-in-hand.</p>
+      <p class="headline">SAMPLE headline: Default sample rehearsal: 50/100, NOT READY — 2 critical gaps (egress, forklift cert records), 3 evidence gaps (extinguishers, OSHA log, roof/HVAC), 8 auto-built corrective actions with owner roles and severity-scaled due days (critical 7d, major 30d, minor 60d).</p>
+      <p class="needs"><b>To go live:</b> The actual insurer/auditor checklist and last audit findings; Evidence locations (where certs, logs, inspection tags really live); Named owners per domain to replace the sample owner roles.</p>
+      <a class="open" href="insurance-safety-audit-rehearsal/index.html">Open system</a>
+    </article>
+
+    <article class="card">
+      <div class="rank">#114 · Building &amp; leadership</div>
+      <h3>Owner Morning Brief</h3>
+      <span class="status">Working prototype</span>
+      <p>Yesterday's errors with who/when/where: 12 sample events 07:12–17:44, most by Marcus (sample) with 5, wrong-item share 42%, per-person and per-type breakdowns, every figure cited to event IDs [EVT-101…112].</p>
+      <p class="headline">SAMPLE headline: Yesterday's errors with who/when/where: 12 sample events 07:12–17:44, most by Marcus (sample) with 5, wrong-item share 42%, per-person and per-type breakdowns, every figure cited to event IDs [EVT-101…112].</p>
+      <p class="needs"><b>To go live:</b> The Scribe's real per-system event feeds (who/when/where records); Real cutoff schedule and location status source across 8 locations; Who receives the brief, at what time, and who may approve actions (identity/permissions are a go-live requirem.</p>
+      <a class="open" href="owner-morning-brief/index.html">Open system</a>
+    </article>
+  </div>
+
+  <section class="flow" id="ebay-buy"><h2>eBay buy side — one-button income loop (#115, provisional)</h2><p>Grivet already sells on eBay; this adds the buy side of the same market. Scan → margin after fees/shipping → one button prepares the relist → Scribe logs it. <b>No automated buying, ever</b> — a human reviews and taps buy on eBay themselves.</p></section>
+  <div class="grid">
+    <article class="card">
+      <div class="rank">#115 · provisional · eBay buy side</div>
+      <h3>eBay Arbitrage Scanner</h3>
+      <span class="status">Working prototype</span>
+      <p>The buy side of the market Grivet already sells in: scan for underpriced pairs Grivet knows, prove the true margin after fees and shipping line by line, refuse thin evidence instead of guessing, and prepare the relist draft in one tap. NO AUTOMATED BUYING — ever: the scanner alerts and prepares, a human reviews the margin and taps buy on eBay themselves, then marks it…</p>
+      <p class="headline">SAMPLE headline: Best flagged SAMPLE opportunity: Altra Torin 7 (Men 11 Wide, new with box) — buy $48 + $7 inbound vs $118 sample sold median (n=7) = $29.21 sample net (24.75% of resale) after sample fees/shipping/packaging/handling; break-even buy $77.21. Five sample opportunities, two REVIEW, one THIN EVIDENCE refused, two PASS.</p>
+      <p class="needs"><b>To go live:</b> eBay Browse API access under Grivet’s own account (official API only, no scraping); a sold-comp data source (their own sold history first); the real fee schedule from their account; brand-authorization/MAP list; a shared server home feeding Scribe (#23) — and even live, a human taps buy.</p>
+      <a class="open" href="ebay-arbitrage-scanner/index.html">Open system</a>
+    </article>
+  </div>
+
+  <section class="flow" id="wave5"><h2>Wave 5 — new systems from deeper study (116–131)</h2><p>Built from the comparable-warehouse gap analysis after 114 systems: the scan layer's physical preconditions (Wi-Fi coverage, checkout/battery ritual, label quality), store-side execution across 8 locations (size hunt, exchange lane, launch queue), dock-door vendor compliance, peak-day flow control, and the leadership/coaching rhythm over the Scribe record — no shaming, denominators always. Then, research and building running simultaneously, the scanner-landscape study's remaining five (#127–131): the GTIN variant master every gate stands on, pack photo evidence, override reason mining, the ring-vs-handheld trial kit, and the RFID count pilot simulator — assumed stack names labeled assumed, published price anchors labeled, SAMPLE throughout.</p></section>
+  <div class="grid">
+    <article class="card">
+      <div class="rank">#116 · Wave 5 — deeper-study gaps</div>
+      <h3>Wi-Fi Dead-Zone Mapper for Scan Coverage</h3>
+      <span class="status">Working prototype</span>
+      <p>Where scanners lose the network, scans stop being evidence. Walk-the-floor signal readings scored per zone, dead zones ranked by failed scans, fix suggested per zone.</p>
+      <p class="headline">SAMPLE headline: 3 dead zones on the SAMPLE walk (putaway aisles C–E worst at 47 failed scans); 111 of 3,197 SAMPLE scans failed.</p>
+      <p class="needs"><b>To go live:</b> A walk-the-floor survey ritual (scanner or phone app) per site, repeated after racking/layout changes; Access-point inventory and controller access (read-only) for AP load/channel data; Agreed thresholds (signal/latency) with whoever owns the network; Scribe feed: zone scores + failed-scan counts per shift.</p>
+      <a class="open" href="wifi-dead-zone-mapper/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#117 · Wave 5 — deeper-study gaps</div>
+      <h3>Scanner Checkout &amp; Battery-Swap Board</h3>
+      <span class="status">Working prototype</span>
+      <p>The shift ritual the fleet list can&#x27;t see: who holds which scanner, whose battery dies before cutoff, and the swap queue that keeps every station scanning.</p>
+      <p class="headline">SAMPLE headline: 2 scanners under 15% battery mid-shift; swap queue of 3 against 2 charged spares — one station will wait.</p>
+      <p class="needs"><b>To go live:</b> Scanner asset IDs + cradle locations per site; Checkout ritual: scan badge + scan scanner (login-bound, feeds Scribe); Real battery drain rate per device model to replace the SAMPLE model; Spare-battery stock and who owns the cradle board.</p>
+      <a class="open" href="scanner-checkout-battery-board/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#118 · Wave 5 — deeper-study gaps</div>
+      <h3>Label Print Quality Checker</h3>
+      <span class="status">Working prototype</span>
+      <p>A label that won&#x27;t scan is a future mispick. First-pass scan yield per printer, graded, with stop/adjust/pass verdicts and a reprint queue.</p>
+      <p class="headline">SAMPLE headline: Putaway-cart printer at 88.7% first-pass yield (grade F) — 26 SAMPLE bin labels that will not scan cleanly.</p>
+      <p class="needs"><b>To go live:</b> Printer inventory + label-stock types per station; A scan-back sampling ritual (scan every Nth label at print); Verifier/grade thresholds agreed per label type (carrier vs bin vs FNSKU); Ribbon/media stock levels tied to Pallet &amp; Supplies Reorder (#111).</p>
+      <a class="open" href="label-print-quality-checker/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#119 · Wave 5 — deeper-study gaps</div>
+      <h3>Shoebox Condition Grader</h3>
+      <span class="status">Working prototype</span>
+      <p>The shoe can be perfect and the box still kill the sale. Box integrity scored and routed: full-price, open-box, eBay, or replace-box — before it reaches a channel.</p>
+      <p class="headline">SAMPLE headline: Only 2 of 7 SAMPLE boxes are full-price clean; 1 moisture quarantine overrides an otherwise fine score.</p>
+      <p class="needs"><b>To go live:</b> Box-condition photo standards per route (what &#x27;crushed&#x27; means, with boundary photos); Replacement-box stock by brand/size and who may re-box; Channel rules: FBA box requirements, eBay disclosure wording; Scribe feed: route counts by source (returns vs receiving vs store).</p>
+      <a class="open" href="shoebox-condition-grader/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#120 · Wave 5 — deeper-study gaps</div>
+      <h3>Size-Exchange Fast Lane</h3>
+      <span class="status">Working prototype</span>
+      <p>Exchanges are returns with a second chance attached. Replacement reserved before the return lands, lane priority by stock risk and wait time, SLA breaches flagged.</p>
+      <p class="headline">SAMPLE headline: 1 SAMPLE exchange breached 48h with zero replacement stock — the lane says hunt-or-refund instead of promising.</p>
+      <p class="needs"><b>To go live:</b> Exchange policy as actually honored (hold duration, ship-first vs return-first); Real-time stock by size/width across warehouse + stores; Customer messaging templates for reserve / no-stock / shipped states; Scribe feed: exchange rate by model-size (fit evidence for buying).</p>
+      <a class="open" href="size-exchange-fast-lane/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#121 · Wave 5 — deeper-study gaps</div>
+      <h3>Store-to-Store Size Hunt</h3>
+      <span class="status">Working prototype</span>
+      <p>Customer in store A, size in store B. Hunt across all 8 locations with promise confidence — a pair counted yesterday is not a pair promised today.</p>
+      <p class="headline">SAMPLE headline: Warehouse pair at 97% confidence vs a nearer store&#x27;s single pair at 31h-old count — promise the sure one.</p>
+      <p class="needs"><b>To go live:</b> Per-store on-hand by size/width with last-count timestamps; Hold/transfer rules: who can hold, how long, courier vs customer pickup; Width-true data (D vs 2E never substituted silently); Scribe feed: hunts, holds, and phantom-stock discoveries.</p>
+      <a class="open" href="store-to-store-size-hunt/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#122 · Wave 5 — deeper-study gaps</div>
+      <h3>Vendor Carton Compliance Scanner</h3>
+      <span class="status">Working prototype</span>
+      <p>Catch the vendor&#x27;s mistake at the dock, not in the deduction letter. Each inbound carton scanned against ASN, label, UPC, and quantity rules — accept, quarantine, or reject with evidence.</p>
+      <p class="headline">SAMPLE headline: 3 of 7 SAMPLE cartons accepted clean; Brand C averages 62/100 — a vendor conversation with receipts.</p>
+      <p class="needs"><b>To go live:</b> ASN/PO feed per vendor and each brand&#x27;s carton/label rules; Dock scan ritual + photo evidence storage; Quarantine location and who may release it; Scribe feed: vendor compliance Pareto into deduction defense (#54).</p>
+      <a class="open" href="vendor-carton-compliance-scanner/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#123 · Wave 5 — deeper-study gaps</div>
+      <h3>Peak-Day War Room</h3>
+      <span class="status">Working prototype</span>
+      <p>One board for the day everything peaks: backlog vs rate per station, clear-time math against carrier cutoff, and staff-move suggestions before the miss, not after.</p>
+      <p class="headline">SAMPLE headline: Pack clears in 3.58h against a 3h SAMPLE cutoff (3 stations projected to miss) — war room calls the staff move before the miss.</p>
+      <p class="needs"><b>To go live:</b> Live backlog + scan-rate feeds per station (Scanner Station events); Real carrier cutoff times per channel; Who may move staff between stations, and overtime/temp triggers; Scribe feed: projected misses as same-day alerts, not next-day reports.</p>
+      <a class="open" href="peak-day-war-room/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#124 · Wave 5 — deeper-study gaps</div>
+      <h3>Launch-Day Queue Manager</h3>
+      <span class="status">Working prototype</span>
+      <p>Limited-release fairness you can show your work for: verified entrants admitted in batches by size, bot-risk flagged for human review — never auto-banned, never a free-for-all.</p>
+      <p class="headline">SAMPLE headline: 8 SAMPLE entrants: 5 eligible, 2 flagged for human review, 1 unverified — nobody auto-banned.</p>
+      <p class="needs"><b>To go live:</b> Release rules per brand (limits, employee purchase policy, ID checks); Verification method that doesn&#x27;t punish real runners; Batch sizes per size run tied to actual allocation; Scribe feed: queue fairness log leadership can audit after launch.</p>
+      <a class="open" href="launch-day-queue-manager/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#125 · Wave 5 — deeper-study gaps</div>
+      <h3>Scribe Question of the Day</h3>
+      <span class="status">Working prototype</span>
+      <p>Leadership rhythm for the Scribe: one sharp question a day, answered from records with provenance, follow-ups tracked until closed — the habit that makes the agent worth conversating with.</p>
+      <p class="headline">SAMPLE headline: Question bank of 8 leadership questions; 2 SAMPLE follow-ups overdue — visible, owned, dated.</p>
+      <p class="needs"><b>To go live:</b> Who asks, who answers, what time — the daily rhythm owner; Scribe (#23) live feeds so answers cite real records; Escalation rule for overdue follow-ups; Question bank tuned to Grivet&#x27;s actual Monday numbers.</p>
+      <a class="open" href="scribe-question-of-the-day/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#126 · Wave 5 — deeper-study gaps</div>
+      <h3>Staff Scan-Accuracy Coaching Board (No Shaming)</h3>
+      <span class="status">Working prototype</span>
+      <p>Coaching, not a leaderboard. Scan-gate catches per person shown only with denominators, small samples labeled &#x27;not enough data&#x27;, and every flag paired with a training next step.</p>
+      <p class="headline">SAMPLE headline: 1 SAMPLE coaching focus at 2.56% (31/1,210); shared-login data voided, 96-scan operator labeled not-enough-data.</p>
+      <p class="needs"><b>To go live:</b> Login-bound scan events only (Scanner Station feed) — no shared logins; Coaching conversation guide: private, specific, next-step focused; Thresholds agreed with leads; rates always shown with denominators; Scribe feed: coaching completion, never a public ranking.</p>
+      <a class="open" href="scan-accuracy-coaching-board/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#127 · Wave 5 — scanner landscape</div>
+      <h3>GTIN Variant Master</h3>
+      <span class="status">Working prototype</span>
+      <p>The foundation every scan gate stands on: one governed table from barcode to style / color / size / width — with width codes normalized (B/D/EE vs M/W/XW), conflicts caught, and FNSKU/UPC overlap flagged before the floor scans it.</p>
+      <p class="headline">SAMPLE headline: 9 open issues across 12 SAMPLE master rows — duplicate GTIN, FNSKU conflict, exposed UPC, missing width, bad check digit.</p>
+      <p class="needs"><b>To go live:</b> The real GTIN → style/color/size/width export from the owner-built system / Shopify (ASSUMED sources — swap names when on their floor), plus FNSKU mapping from Seller Central.; A named master-data governor: who may add/merge rows, and the rule that gate rejects (unknown/ambiguous code) route to that person, not to an override.; Width-code rules per brand as actually printed on end labels (label audit), including kids’ and unisex conventions.; Symbology/prefix rejection rules in the scanner profile (ASSUMED Zebra DataWedge on TC26 — swap names when on their floor) so wrong-family codes are refused at scan time.; Scribe feed: every master change + every unknown-code reject, so override mining (#129) can tell master-data gaps from label damage.</p>
+      <a class="open" href="gtin-variant-master/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#128 · Wave 5 — scanner landscape</div>
+      <h3>Pack Photo Evidence</h3>
+      <span class="status">Working prototype</span>
+      <p>Prevention gets the glory; evidence wins the dispute. Every order leaves with a shoebox-end photo and a shipping-label photo, or it does not leave — indexed by order for marketplace dispute packets.</p>
+      <p class="headline">SAMPLE headline: 3 of 8 SAMPLE orders photo-complete (37.5%); 5 blocked at the gate, 2 of them high-risk at 24h+.</p>
+      <p class="needs"><b>To go live:</b> Camera at each pack bench (companion-app photo step or fixed overhead camera) and photo storage indexed by order_id with retention matched to marketplace dispute windows.; Order feed (ASSUMED ShipStation / Shopify / seller centrals — swap names when on their floor) so the checklist opens on the real order being packed.; The hard rule agreed with leads: label does not print / carton does not close until both required photos exist — plus the recorded-override path for camera failure, mined by #129.; Dispute-packet template per channel (what Amazon/eBay/Walmart/chargeback reviewers actually ask for) and who assembles/sends it.; Scribe feed: photo-coverage % per station/shift and every blocked-order override.</p>
+      <a class="open" href="pack-photo-evidence/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#129 · Wave 5 — scanner landscape</div>
+      <h3>Override Reason Miner</h3>
+      <span class="status">Working prototype</span>
+      <p>Every gate override is a confession about the system, not the person. Reason-coded Pareto by station and brand that separates label problems from bin problems from training gaps — so the fix lands on the right thing.</p>
+      <p class="headline">SAMPLE headline: 298 SAMPLE overrides in 4 weeks: LABEL causes 46.6% and rising — a label/master-data problem, not a people problem.</p>
+      <p class="needs"><b>To go live:</b> Reason codes enforced at the gate: lead override requires a code from this list (plus free-text note), on the ASSUMED companion app / wedge-catch page — swap names when on their floor.; Login-bound identity (badge/PIN) so person rates are real; until then person view stays void for shared logins, exactly as shown.; Event-level feed to the Scribe (reason × station × brand × operator × week) replacing these SAMPLE aggregates.; Weekly review ritual: dominant category gets the fix budget; trend, not snapshot, decides whether it worked.; Agreed category mapping with leads — especially WIDTH_MISMATCH (training vs master-data) once #127 data exists.</p>
+      <a class="open" href="override-reason-miner/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#130 · Wave 5 — scanner landscape</div>
+      <h3>Ring-vs-Handheld Trial Kit</h3>
+      <span class="status">Working prototype</span>
+      <p>A shoebox wants two hands — but fleet choice should be evidence, not preference. Same tasks, both form factors, timed, error-counted, operator-scored, with a minimum-evidence guard before anyone declares a winner.</p>
+      <p class="headline">SAMPLE headline: SAMPLE trial: ring (ASSUMED RS5100) beats handheld (ASSUMED TC26) on composite score across 12 runs / 3 operators — shoeboxes are two-handed.</p>
+      <p class="needs"><b>To go live:</b> One trial ring + host (ASSUMED RS5100 + TC26 — swap names when on their floor) and the handheld it would replace, same scanner profile/gate on both.; Crew volunteers across shifts and hand sizes; personal-issue hand wraps; glove/PPE conditions as actually worked.; Task scripts with fixed unit counts (pick / pack / returns grade) and a neutral timer/error counter.; Decision rule agreed before the trial: score weights, minimum evidence, and what a tie means (extend vs decide on cost/hygiene).; Scribe feed: trial verdict + per-task splits, so the fleet decision stays auditable after the devices are bought.</p>
+      <a class="open" href="ring-vs-handheld-trial-kit/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#131 · Wave 5 — scanner landscape</div>
+      <h3>RFID Count Pilot Simulator</h3>
+      <span class="status">Working prototype</span>
+      <p>Phase 3, decided with evidence instead of enthusiasm: published tag/reader cost anchors against measured inventory loss — and the simulator refuses a GO until the loss number is measured, not sampled.</p>
+      <p class="headline">SAMPLE headline: SAMPLE inputs show fast payback — and the verdict still says PILOT MATH ONLY until inventory loss is measured from Phase 1–2 scan data.</p>
+      <p class="needs"><b>To go live:</b> Measured inventory loss from Phase 1–2 data: phantom-stock rate, oversell incidents, count variance dollars — the input this simulator refuses to fake.; Tagging point decision (box vs shoe vs hangtag) tested against returns/open-box flow, plus tag↔GTIN association discipline tied to #127.; Reader quotes for exact part numbers (published anchors here are budget anchors, not quotes) and a single pilot zone/store chosen with leads.; Count protocol: antenna/filtering discipline for dense shoebox stacks, stray-read handling, and barcode-vs-RFID count comparison on the same zone.; Scribe feed: pilot count accuracy vs barcode baseline, so Phase 3 expansion is decided on Grivet’s own numbers.</p>
+      <a class="open" href="rfid-count-pilot-simulator/index.html">Open system</a>
+    </article>
+  </div>
+
+  <section class="flow" id="wave5j"><h2>Wave 5J — more systems from the gap mine (132–143)</h2><p>Pope: "Build more systems as well." Every gap the studies surfaced became a coded system: implementation tooling itself (pilot go/no-go gate over the #66 baseline pack, station-by-station rollout tracker with a training gate), owner evaluation aids (vendor scorecard + three-year TCO on labeled published anchors — buy-instead honesty, quote-required flagged), floor change-management (supervisor huddle brief, team streaks, no shaming), data/security clocks (access review + credential rotation, data export &amp; exit inventory, assumed stack labeled assumed), channel specifics (Walmart WFS inbound planner, Amazon stranded/duplicate hunter, eBay promoted-listing ROI guardrail — human edits rates, nothing automated), marketplace fee leakage, and the foot-scan appointment book for the verified in-store fitting service.</p></section>
+  <div class="grid">
+    <article class="card">
+      <div class="rank">#132 · Wave 5J — implementation &amp; owner tools</div>
+      <h3>Pilot Scorecard &amp; Go/No-Go Gate</h3>
+      <span class="status">Working prototype</span>
+      <p>The decision page the baseline pack (#66) was built for: each pilot metric scored against its pre-registered baseline, target, and minimum sample — then one gate verdict (GO / EXTEND / HOLD / NO-GO) leadership signs, instead of a vibe.</p>
+      <p class="headline">SAMPLE gate verdict: EXTEND — 2 of 4 metrics met, 1 on track, 1 behind; no metric judged on too-small a sample.</p>
+      <p class="needs"><b>To go live:</b> Pre-registered metrics, baselines, targets, and minimum samples agreed before the pilot starts (from #66); Real pilot feeds per metric (Scribe records), not hand-typed results; Named decision owner and decision date; what GO funds (rollout path + cost); Kill criteria leadership will actually honor.</p>
+      <a class="open" href="pilot-scorecard-go-no-go/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#133 · Wave 5J — implementation &amp; owner tools</div>
+      <h3>Rollout Station-by-Station Tracker</h3>
+      <span class="status">Working prototype</span>
+      <p>Rollout as a checklist with teeth: every station/location scored on Wi-Fi, login-bound identity, training completion, super-user, and baseline — training under 90% blocks go-live no matter the score, and a peak freeze holds everything.</p>
+      <p class="headline">SAMPLE: 2 of 6 stations GO LIVE-ready; 1 held by peak freeze, 2 blocked by the training gate.</p>
+      <p class="needs"><b>To go live:</b> Station/location list across warehouse + 8 stores and which system lands where, in what order; Training completion feed from #6 sign-offs (login-bound, not attendance); Wi-Fi survey per station (#116) and super-user named per shift; Peak-freeze calendar leadership honors.</p>
+      <a class="open" href="rollout-station-tracker/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#134 · Wave 5J — implementation &amp; owner tools</div>
+      <h3>Vendor Comparison Scorecard (Published Pricing)</h3>
+      <span class="status">Working prototype</span>
+      <p>Owner-side vendor evaluation with published price anchors only (labeled, dated, never a quote), quote-required flagged as a cost in itself, and every vendor mapped to the slice of our systems it would replace if bought — buy-instead honesty on one page.</p>
+      <p class="headline">SAMPLE scoring: 3 shortlisted, 2 consider, 1 pass/wrong-size — quote-required vendors lose transparency points by design.</p>
+      <p class="needs"><b>To go live:</b> Grivet&#x27;s real order/shipment/return volumes to price the right tier (not the headline tier); Which slices leadership would actually buy vs build (sync, shipping, portal, helpdesk, WMS, MDM); Contract terms in writing: renewal escalator, notice window, export/exit rights; Reference calls with same-scale footwear/marketplace sellers.</p>
+      <a class="open" href="vendor-comparison-scorecard/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#135 · Wave 5J — implementation &amp; owner tools</div>
+      <h3>Three-Year TCO Calculator (Labeled Anchors)</h3>
+      <span class="status">Working prototype</span>
+      <p>Subscription is the minority of cost: three-year math per option — monthly band, one-time implementation, per-unit meter, renewal escalation, and internal hours — so a cheap headline tier cannot hide an expensive year two.</p>
+      <p class="headline">SAMPLE scenarios: the shipping-platform scenario is cheapest over three years, the internal-time-only digest scenario still costs real money in hours, and the WMS scenario carries a 31% hidden share (one-time + internal time) its headline anchor never mentions.</p>
+      <p class="needs"><b>To go live:</b> Real volumes (orders, shipments, returns, labels/month) to land in the right pricing band; Written quotes incl. implementation, onboarding, and renewal terms; Internal loaded rate and honest hours/month to run each option; Exit costs: data export, contract notice, re-implementation.</p>
+      <a class="open" href="tco-calculator/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#136 · Wave 5J — floor change-management</div>
+      <h3>Supervisor Huddle Brief (Team Streaks, No Shaming)</h3>
+      <span class="status">Working prototype</span>
+      <p>A five-minute huddle generated from yesterday&#x27;s record: team-level scan streaks celebrated, talk-first items named by station (never by person), one focus per team — supervisors as translators, not enforcers.</p>
+      <p class="headline">SAMPLE: 2 teams talk-first today, longest team scan streak 9 days, every line generated from the record.</p>
+      <p class="needs"><b>To go live:</b> Yesterday&#x27;s station record from Scanner Station/Scribe (team-level aggregation); Huddle time and owner per shift; five minutes, standing, same time daily; Shout-out habit: streaks and catches celebrated publicly, coaching stays private (#126).</p>
+      <a class="open" href="supervisor-huddle-brief/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#137 · Wave 5J — data &amp; security</div>
+      <h3>Access Review &amp; Credential Rotation Board</h3>
+      <span class="status">Working prototype</span>
+      <p>Who can touch what, reviewed on a clock: every channel/ops account scored on shared logins, MFA, review age, rotation age, and pending leavers — access risk as a board, not a surprise. No passwords are ever stored here.</p>
+      <p class="headline">SAMPLE: 2 accounts critical (shared login / no MFA / stale review), 1 due, 0 passwords stored — by design.</p>
+      <p class="needs"><b>To go live:</b> Account inventory: Shopify, Amazon, eBay, Walmart, shipping, email, scanner admin (assumed stack labeled assumed); Owner role per account and who may approve access changes; MFA enrollment and named (never shared) logins per person; Review cadence leadership signs (quarterly suggested).</p>
+      <a class="open" href="access-review-credential-rotation/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#138 · Wave 5J — data &amp; security</div>
+      <h3>Data Export &amp; Exit Inventory</h3>
+      <span class="status">Working prototype</span>
+      <p>Lock-in discovered at renewal is lock-in paid for: every system scored on export format, last tested export, API access, and contract notice — with the exit test actually run, not assumed. Assumed-stack entries labeled assumed.</p>
+      <p class="headline">SAMPLE: 3 systems portable, 2 trapped (untested export / long notice), every assumed-stack row labeled assumed.</p>
+      <p class="needs"><b>To go live:</b> Real system list replacing the assumed stack, with contract/notice terms per vendor; A tested export per system (file in hand, opened, row count sanity-checked); Where exports land (Grivet-owned storage) and who owns the ritual; Exit clause read before renewal, not after.</p>
+      <a class="open" href="data-export-exit-inventory/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#139 · Wave 5J — channel specifics</div>
+      <h3>Walmart WFS Inbound Planner</h3>
+      <span class="status">Working prototype</span>
+      <p>The third prep stream gets its own planner: WFS inbound cartons for the Dickies waist×inseam matrix — suggested ship quantity from cover, label/prep readiness gates, and a do-not-ship verdict when WFS cover is already fat.</p>
+      <p class="headline">SAMPLE: 2 inbound lines ready to pack, 2 blocked (label/prep), 1 hold, 1 do-not-ship on 16 weeks of WFS cover.</p>
+      <p class="needs"><b>To go live:</b> Walmart Seller Center inbound rules confirmed in-account (prep, labeling, appointment); WFS on-hand + sell-through export per variant (waist×inseam); Target weeks of cover leadership agrees per category; Carton/pack standards for workwear.</p>
+      <a class="open" href="walmart-wfs-inbound-planner/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#140 · Wave 5J — channel specifics</div>
+      <h3>Amazon Stranded &amp; Duplicate Inventory Hunter</h3>
+      <span class="status">Working prototype</span>
+      <p>Every ASIN with more than one Grivet SKU, every stranded/suppressed/aged FBA unit, hunted weekly from exports and routed: fix the listing, merge the mapping, or remove → re-grade → resell. The duplicate-offer evidence from the channels study, turned into a queue.</p>
+      <p class="headline">SAMPLE: 214 units hunted across 6 findings — 3 fix-the-listing, 2 merge-mapping, 1 removal candidate.</p>
+      <p class="needs"><b>To go live:</b> Seller Central exports: stranded, suppressed, aged, and SKU→ASIN mapping (read-only); Removal-order policy: when removal beats storage, who approves; Re-entry path: removal → returns grading (#1) → eBay/outlet/restock; Weekly sweep owner.</p>
+      <a class="open" href="amazon-stranded-inventory-hunter/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#141 · Wave 5J — money</div>
+      <h3>Marketplace Fee Leakage Finder</h3>
+      <span class="status">Working prototype</span>
+      <p>Charged vs expected, channel by channel: referral/closing/storage/ad fee lines reconciled against Grivet&#x27;s own fee schedule, leakage ranked, dispute window and evidence readiness gating what is worth fighting.</p>
+      <p class="headline">SAMPLE: $1,084 leakage found across 4 channels; $936 dispute-ready with evidence inside the window.</p>
+      <p class="needs"><b>To go live:</b> Settlement/fee reports per channel (Amazon, eBay, Walmart, Shopify) as exports; Grivet&#x27;s own expected fee schedule per channel/category to reconcile against; Dispute windows and evidence shape per marketplace, confirmed in-account; Who files, who approves write-offs under a threshold.</p>
+      <a class="open" href="marketplace-fee-leakage-finder/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#142 · Wave 5J — channel specifics</div>
+      <h3>eBay Promoted-Listing ROI Guardrail</h3>
+      <span class="status">Working prototype</span>
+      <p>Ad rate vs margin, listing by listing: break-even ad rate computed from Grivet&#x27;s own margin input, click-no-sale bleed flagged, and attributed sales never confused with incremental sales — no holdout, no incrementality claim. A human changes rates in eBay; nothing auto-adjusts.</p>
+      <p class="headline">SAMPLE: 2 listings paying an ad rate above their margin, 1 click-bleed pause candidate, 0 incrementality claims without a holdout.</p>
+      <p class="needs"><b>To go live:</b> Promoted-listings report export (impressions, clicks, attributed sales, ad spend); Per-listing margin input from Grivet&#x27;s own cost/fee numbers; Holdout habit: pause a control set before claiming incrementality; Who may change ad rates, and the ceiling leadership sets.</p>
+      <a class="open" href="ebay-promoted-listing-roi/index.html">Open system</a>
+    </article>
+    <article class="card">
+      <div class="rank">#143 · Wave 5J — store specifics</div>
+      <h3>Foot-Scan Appointment Book (8 Stores)</h3>
+      <span class="status">Working prototype</span>
+      <p>Free foot scanning is verified at every Memphis-area location and praised in reviews — this books it like the asset it is: slots per store, fitter coverage, scan-device health gate, waitlist, and follow-up due, so fitting knowledge connects to the online operation.</p>
+      <p class="headline">SAMPLE Saturday: 3 slots full with waitlists, 1 device-down risk flagged before customers arrive, 7 follow-ups due.</p>
+      <p class="needs"><b>To go live:</b> Real slot capacity, fitter roster, and scan-device inventory per store; Booking channel decision (phone/in-store first; online only if leadership wants it); Follow-up script: fit notes to customer + size/width record with consent; No-show policy that stays friendly.</p>
+      <a class="open" href="foot-scan-appointment-book/index.html">Open system</a>
+    </article>
+  </div>
+
   <section class="golive">
     <h2>What each system needs to go live</h2>
     <p class="sub">One line each, drawn from each system's README — the full list lives in that folder.</p>
@@ -784,7 +1768,96 @@
       <li><a href="gift-card-tracker/index.html">Gift Card & Store Credit Tracker</a> — POS export, accounting policy, accountant guidance.</li>
       <li><a href="sales-tax-nexus-tracker/index.html">Sales-Tax Nexus Tracker</a> — sales-by-state export, accountant review.</li>
       <li><a href="packaging-waste-tracker/index.html">Packaging & Waste Tracker</a> — materials records, damage costs, order mix.</li>
-    </ul>
+      <li><a href="vendor-compliance-deduction-tracker/index.html">Vendor Compliance &amp; Deduction Tracker</a> — Each brand/channel partner's actual routing guide, labeling/packing rules and MAP terms, replacing the sample; Each partner's real deduction dispute window and evidence requirements; A deduction-notice intake habit….</li>
+      <li><a href="rtv-brand-warranty-claim-packer/index.html">RTV / Brand Warranty Claim Packer</a> — Each brand's actual defect/RTV terms: window, packet requirements, authorization route, credit method; A grading habit that calls defect vs wear at intake, with photos taken then; Where recovered credit is booked and….</li>
+      <li><a href="master-data-governance-scorecard/index.html">Master-Data Governance Scorecard</a> — A catalog/master-data export (SKU, brand, weight, dims, GTIN, pack size, image/size-chart presence) from the e; An owner per field (who fixes weight vs images vs GTIN) and a change log on the golden record; Each….</li>
+      <li><a href="bopis-manager/index.html">BOPIS / Will-Call Pickup Manager</a> — Real per-store promise windows and the no-show hold/reminder/refund policy; Order feed from the existing storefront/POS and per-location stock accuracy good enough to promise against; Where ready orders stage in each….</li>
+      <li><a href="loss-prevention-digest/index.html">Loss-Prevention Exception Digest</a> — POS exception exports (voids, refunds, overrides, no-sales) with per-person logins; Cycle-count results by area (system 8) and inventory adjustment logs with reason codes; Written policy, reviewed by ownership/HR: who….</li>
+      <li><a href="peak-temp-labor-planner/index.html">Peak Temp Labor Planner</a> — Order and returns history by week (last season) to replace the sample curve, plus this season's forecast call; Measured units-per-hour per station and core-staff available hours by function; Agency terms: real lead….</li>
+      <li><a href="osha-safety-recordkeeper/index.html">OSHA Log &amp; Safety Recordkeeper</a> — Who keeps the 300 log today, and the current log itself; A safety professional / TOSHA guidance contact to own classifications; How incidents are reported from the 8 locations today (paper, text, form); Forklift….</li>
+      <li><a href="photo-studio-queue/index.html">Photo Studio Queue</a> — Real shot standards per channel (and per category: footwear vs apparel); Where photos live today and the file-naming convention; Who shoots/selects/retouches, and daily throughput; How listing tools (#4, #31–33) should….</li>
+      <li><a href="access-offboarding-register/index.html">Access &amp; Offboarding Register</a> — Current user lists exported from each system (seller centrals, Shopify, POS, payroll); Who approves access changes and who executes revocation same-day; MFA policy and whether shared logins exist anywhere today….</li>
+      <li><a href="donation-disposal-packet/index.html">Donation &amp; Disposal Packet</a> — Where Grade-D / unsellable stock physically sits today and who decides its exit; Charity partners and acknowledgment letters; Cost-basis source per lot (landed cost) and the CPA's documentation requirements, including….</li>
+      <li><a href="insurance-audit-packet/index.html">Insurance Audit Packet</a> — Month-end inventory value by location (cost basis confirmed with broker); Current policy structure: reporting form vs fixed limit, peak-season endorsement, declared values; Payroll by class code and loss-run reports for….</li>
+      <li><a href="ai-evaluation-harness/index.html">AI Evaluation &amp; Observability Harness</a> — A human reviewer pool and sampling cadence per system (who judges, how many cases a week); Baselines measured before each system switches on; Thresholds leadership will act on: what accuracy/drift/override rate pauses a….</li>
+      <li><a href="pilot-baseline-pack/index.html">Per-Pilot Baseline Pack</a> — Real daily counts per function from scanner/POS/returns logs; A named measurement owner per pilot and frozen metric definitions; Labor hours by station.</li>
+      <li><a href="sizing-network-buy-decision/index.html">Sizing-Network Buy-Decision Pack</a> — Written all-in vendor quotes; Real size-return rate and handling cost from returns data (#1, #66); POS/inventory integration requirements and privacy review.</li>
+      <li><a href="returns-fraud-vision-buy-decision/index.html">Returns-Fraud-Vision Buy-Decision Pack</a> — Written vendor quotes; Real flag rate and confirmed-fraud rate from #39/#1 (baseline #66); Appeal/override policy signed off before any flag reaches a customer.</li>
+      <li><a href="sample-seeding-registry/index.html">Sample / Prototype / Seeding Registry</a> — Brand sample agreements (disposition rules per brand); Tagging standard + cage locations; Feedback form fields the run-club/wear-test leads will actually fill.</li>
+      <li><a href="internal-comms-change-ack/index.html">Internal Comms &amp; Change Acknowledgment</a> — Site list + named lead per site; Source-of-truth list for addresses/hours/policy to audit against; Escalation owner and call tree for critical changes.</li>
+      <li><a href="store-ops-audit-pack/index.html">Store Ops Audit Pack</a> — POS exports (visitors/transactions/labor) and price file access; Photo-audit routine owner per store; Message queue export with timestamps per channel.</li>
+      <li><a href="return-status-visibility/index.html">Customer Return / Refund Status Visibility</a> — Event feed from returns triage (#1): label, carrier scan, intake, grade, refund timestamps; Confirmed refund policy wording (policy page vs FAQ conflict) and per-channel SLA deadlines; Customer contact channel + consent….</li>
+      <li><a href="scan-path-optimizer/index.html">Scan-Path Optimizer</a> — Bin map with real coordinates (aisle/bay/level per bin) and pack-station location(s); Wave feed: picks per wave (bin, SKU/size/width, order) from the owner's system, plus scan history export to se; Agreed walk/handling….</li>
+      <li><a href="voice-pick-assistant/index.html">Voice-Pick Assistant Demo</a> — Headsets + speech service choice, tested for warehouse noise and the team's accents; Check digits printed on bin labels (System 24 can batch them) and the wave feed from the owner's system; Lead-escalation route: who….</li>
+      <li><a href="put-to-light-wall/index.html">Put-to-Light Wall Simulator</a> — Light hardware choice (per-slot lamp/display) and wall size matched to real batch sizes; Order feed: open orders with exact size/width lines from the owner's system, and batch-tote assignment rules; Policy: who may….</li>
+      <li><a href="returns-photo-grader-queue/index.html">Returns Photo Grader Queue</a> — Photo capture standard at returns intake (angles/lighting; A vision model evaluated on Grivet's own graded returns; Agreed blind threshold and calibration cadence.</li>
+      <li><a href="size-run-heatmap/index.html">Size-Run Heatmap by Store</a> — Stock snapshot feed per store (model/size/width quantities) at an agreed cadence, plus which sizes Grivet coun; Reserve rules (how many pairs a donor must keep); Whether the warehouse counts as a ninth 'store' in the….</li>
+      <li><a href="dead-bin-finder/index.html">Dead-Bin Finder</a> — Scan-history export (bin, last scan timestamp) or the live scan feed; Real unit costs if value-at-risk will be quoted beyond ranking; Agreed thresholds and who owns each age band's action.</li>
+      <li><a href="misplaced-item-hunt/index.html">Misplaced-Item Hunt</a> — The real zone/slotting map (which models live in which aisles); Live scan feed with the event shape above; Who works the hunt list and how 'found' writes back to inventory.</li>
+      <li><a href="order-wave-planner/index.html">Order Wave Planner</a> — Real carrier/channel cutoffs per location; Measured pick rates by zone and order profile; The open-order feed from the owner's order system (read-only first).</li>
+      <li><a href="cutoff-countdown-board/index.html">Cutoff Countdown Board</a> — Real carrier cutoffs per channel/location (verify in carrier accounts); Measured pick+pack times by order profile; Open-order feed with promised ship dates.</li>
+      <li><a href="store-courier-planner/index.html">Same-Day Store Courier Planner</a> — The real 8 locations and measured drive times between them; Transfer list from the owner's system (Systems 15/48 output); Van capacity and courier shift windows.</li>
+      <li><a href="ship-from-store-router/index.html">Ship-from-Store Router</a> — Real-time store inventory by variant (routing is only as honest as this feed; Real handling capacity per store per day; Carrier transit times by zone.</li>
+      <li><a href="split-shipment-preventer/index.html">Split-Shipment Preventer</a> — Line-level stock by node (same feed as System 85); Real extra-parcel cost by carrier/zone and courier transfer cost; Promise policy: when waiting is acceptable vs when to split and tell the customer.</li>
+      <li><a href="box-size-learning/index.html">Box-Size Learning from Pack Scans</a> — Pack-station capture of suggested vs actual box (scanner + one tap); Real carton catalog with inner dims (shared with System 25); Fill estimate source.</li>
+      <li><a href="damage-pattern-tracker/index.html">Damage-in-Transit Pattern Tracker</a> — Damage intake habit: scan + photos + retain packaging (the evidence checklist becomes the SOP); Shipped volume by carrier/packaging/category from the owner's system; Each carrier's real claim evidence requirements….</li>
+      <li><a href="supplier-lead-time-scorecard/index.html">Supplier Lead-Time Scorecard</a> — PO promised dates (already tracked in system 36's world); Receiving-scan timestamps against PO/shipment IDs; Agreed grace window and grade use (split buys, safety stock, vendor conversations).</li>
+      <li><a href="brand-allocation-tracker/index.html">Brand Allocation Tracker</a> — Allocation pools as brands confirm them (model, size run, pairs); Demand signal per node (requests, waitlist, sell-through of prior drops); Agreed floor/cap policy and who may override it, with the override logged.</li>
+      <li><a href="launch-day-release-manager/index.html">Launch-Day Release Manager</a> — Drop pool and channel-share policy per release; Queue/platform signal feed (account age, device/address entry counts, checkout timing); A named human reviewer for flags, and the pickup-code format scanners will read.</li>
+      <li><a href="staff-skill-matrix/index.html">Staff Skill Matrix + Cross-Training Planner</a> — Roster with shift assignments (the sample shows a warehouse subset); Sign-off levels per station; Coverage targets per station/shift and who may approve a plan line.</li>
+      <li><a href="new-hire-buddy-matcher/index.html">New-Hire Buddy Matcher</a> — Incoming hire list (station, shift, language preference, start date); Buddy pool from sign-off levels (#6/#92) with agreed capacity; Who confirms matches, and the fallback when a buddy calls out.</li>
+      <li><a href="shift-handover-auto-brief/index.html">Shift Handover Auto-Brief</a> — Event feeds: scanner exceptions, equipment lockouts, count variances, system flags (most already exist inside; Handover times and who signs the brief on each shift; Escalation owners per severity.</li>
+      <li><a href="break-room-kpi-tv-board/index.html">Break-Room KPI TV Board</a> — Team metric feeds (scanner/system counts already exist in other systems); Targets agreed with leads and team; A screen/browser in the break room and who owns the metric list.</li>
+      <li><a href="pickup-locker-manager/index.html">Customer Pickup Locker Manager</a> — Real locker hardware/API (or shelf-bin locations) and which stores have them; Order feed from POS/Shopify pickup orders + customer notification channel for codes; Grivet's real hold policy (reminder timing….</li>
+      <li><a href="fitting-room-size-runner/index.html">Fitting-Room-to-Warehouse Size Request Runner</a> — Where requests are entered (fitting-room tablet, scanner, POS) and how runners are alerted; Back-room location data so the task says which aisle/bin, not just which size; Grivet's real service target and staffing model….</li>
+      <li><a href="medical-referral-tracker/index.html">Medical Referral Partner Tracker</a> — Real partner list with each practice's preferred referral method and card stock; Consent wording approved by Grivet (what is shared, with whom, revocable how); Staff training + script for the refer-out conversation….</li>
+      <li><a href="run-club-loyalty-engine/index.html">Run-Club Loyalty Engine</a> — Grivet's real rules: points, milestones, what a reward actually is, expiry if any; Check-in method at the run (QR, roster tap, POS account link) and member identity/consent; Which stores/clubs participate and who owns….</li>
+      <li><a href="team-bulk-order-desk/index.html">School / Team Bulk Order Desk</a> — Real team terms: tier thresholds, what each tier actually gets, who approves; How coaches submit sizes (form/link) and roster changes after ordering; Deposit/payment terms and who invoices the school; Delivery vs….</li>
+      <li><a href="corporate-wellness-desk/index.html">Corporate Wellness Order Desk</a> — Real employer terms: per-employee allowance/voucher rules, who pays what share; Fitting-event format (on-site vs in-store), slot length, fitter staffing; Invoicing system + PO requirements per employer; Employee data….</li>
+      <li><a href="gift-wrap-note-station/index.html">Gift-Wrap &amp; Note Station Queue</a> — Real wrap types/times and promise rules (same-day cutoff, holiday surge staffing); Note printer + card stock; Where the station lives per store and who staffs it at peak; Reprint/mismatch procedure when a note is wrong.</li>
+      <li><a href="price-match-request-handler/index.html">Price-Match Request Handler</a> — The real price-match policy: window, excluded sources, identical-variant rule, approval thresholds, and who ma; Each brand's position on matches below MAP (post-purchase vs advertised); Where requests arrive….</li>
+      <li><a href="competitor-price-watcher/index.html">Competitor Price Watcher</a> — Which SKUs/brands are worth watching and each brand's real MAP floors; A lawful observation routine: who checks which public pages how often, or a price feed Grivet is entitled to u; Who may approve a price change or a….</li>
+      <li><a href="review-to-listing-fix-loop/index.html">Review-to-Listing Fix Loop</a> — Review feeds per channel with product attribution (which model each review is about); Who may edit listings per channel, and how an applied fix is timestamped so pre/post review windows are honest; Their call on….</li>
+      <li><a href="qa-answer-miner/index.html">Q&amp;A Answer Miner for Product Pages</a> — Where questions actually arrive (marketplace Q&amp;A, email, chat, in-store) and a routine to feed them in with pr; Approved answer voice and the facts templates must quote (dispatch window, returns promise, width stock….</li>
+      <li><a href="size-guide-auto-updater/index.html">Size-Guide Auto-Updater from Returns Data</a> — Return-reason data per model (the same feed #9 needs), refreshed on a cadence; Where the size guide actually lives per channel and who may change it; Their thresholds: minimum evidence, direction shares, and how long a….</li>
+      <li><a href="width-availability-promise-checker/index.html">Width-Availability Promise Checker</a> — Advertised widths per listing per channel (export or listing feed); Stock by size×width with channel allocation rules (shared pool vs reserved); Their core-size definition per category and the channel priority order….</li>
+      <li><a href="warehouse-space-utilization-mapper/index.html">Warehouse Space Utilization Mapper</a> — Real location map with capacities (cube per bin/zone, not just unit counts); Current bin contents + pick history so slow units are computed, not typed; Congestion definition from the floor: where do pickers actually….</li>
+      <li><a href="seasonal-overflow-planner/index.html">Seasonal Overflow Planner</a> — Real pallet-position count and weekly on-hand history; Pick-rate and roster reality (shift pattern, training lead time); Real temp-space quotes, capacities, and lead times.</li>
+      <li><a href="pallet-supplies-reorder/index.html">Pallet &amp; Supplies Reorder Point System</a> — Real supply list with counted on-hand and par levels per location; Usage history (or issue counts) to compute real σ, not just averages; Real suppliers and observed lead times.</li>
+      <li><a href="utility-cost-tracker/index.html">Utility Cost Tracker</a> — Real utility bills/tariff and meter or submeter readings by zone; Orders/day by day (to separate volume from waste); Which zones can actually be submetered, and at what effort.</li>
+      <li><a href="insurance-safety-audit-rehearsal/index.html">Insurance &amp; Safety Audit Rehearsal</a> — The actual insurer/auditor checklist and last audit findings; Evidence locations (where certs, logs, inspection tags really live); Named owners per domain to replace the sample owner roles.</li>
+      <li><a href="owner-morning-brief/index.html">Owner Morning Brief</a> — The Scribe's real per-system event feeds (who/when/where records); Real cutoff schedule and location status source across 8 locations; Who receives the brief, at what time, and who may approve actions….</li>
+      <li><a href="ebay-arbitrage-scanner/index.html">eBay Arbitrage Scanner</a> — eBay Browse API access under Grivet’s own account (official API only, no scraping); a sold-comp data source (their own sold history first); the real fee schedule from their account; brand-authorization/MAP list; a….</li>
+      <li><a href="scanner-station/index.html">Scanner Station — every scan to the Scribe</a> — Real barcode/SKU scheme and SKU→variant map; task feeds so “expected” comes from Grivet systems; operator roster + login method and override policy; scanner hardware and bin labels; shared backend so one Scribe stream….</li>
+      <li><a href="wifi-dead-zone-mapper/index.html">Wi-Fi Dead-Zone Mapper for Scan Coverage</a> — A walk-the-floor survey ritual (scanner or phone app) per site, repeated after racking/layout changes; Access-point inventory and controller access (read-only) for AP load/channel data; Agreed thresholds (signal/latency) with whoever owns the network; Scribe feed: zone scores + failed-scan counts per shift.</li>
+      <li><a href="scanner-checkout-battery-board/index.html">Scanner Checkout &amp; Battery-Swap Board</a> — Scanner asset IDs + cradle locations per site; Checkout ritual: scan badge + scan scanner (login-bound, feeds Scribe); Real battery drain rate per device model to replace the SAMPLE model; Spare-battery stock and who owns the cradle board.</li>
+      <li><a href="label-print-quality-checker/index.html">Label Print Quality Checker</a> — Printer inventory + label-stock types per station; A scan-back sampling ritual (scan every Nth label at print); Verifier/grade thresholds agreed per label type (carrier vs bin vs FNSKU); Ribbon/media stock levels tied to Pallet &amp; Supplies Reorder (#111).</li>
+      <li><a href="shoebox-condition-grader/index.html">Shoebox Condition Grader</a> — Box-condition photo standards per route (what &#x27;crushed&#x27; means, with boundary photos); Replacement-box stock by brand/size and who may re-box; Channel rules: FBA box requirements, eBay disclosure wording; Scribe feed: route counts by source (returns vs receiving vs store).</li>
+      <li><a href="size-exchange-fast-lane/index.html">Size-Exchange Fast Lane</a> — Exchange policy as actually honored (hold duration, ship-first vs return-first); Real-time stock by size/width across warehouse + stores; Customer messaging templates for reserve / no-stock / shipped states; Scribe feed: exchange rate by model-size (fit evidence for buying).</li>
+      <li><a href="store-to-store-size-hunt/index.html">Store-to-Store Size Hunt</a> — Per-store on-hand by size/width with last-count timestamps; Hold/transfer rules: who can hold, how long, courier vs customer pickup; Width-true data (D vs 2E never substituted silently); Scribe feed: hunts, holds, and phantom-stock discoveries.</li>
+      <li><a href="vendor-carton-compliance-scanner/index.html">Vendor Carton Compliance Scanner</a> — ASN/PO feed per vendor and each brand&#x27;s carton/label rules; Dock scan ritual + photo evidence storage; Quarantine location and who may release it; Scribe feed: vendor compliance Pareto into deduction defense (#54).</li>
+      <li><a href="peak-day-war-room/index.html">Peak-Day War Room</a> — Live backlog + scan-rate feeds per station (Scanner Station events); Real carrier cutoff times per channel; Who may move staff between stations, and overtime/temp triggers; Scribe feed: projected misses as same-day alerts, not next-day reports.</li>
+      <li><a href="launch-day-queue-manager/index.html">Launch-Day Queue Manager</a> — Release rules per brand (limits, employee purchase policy, ID checks); Verification method that doesn&#x27;t punish real runners; Batch sizes per size run tied to actual allocation; Scribe feed: queue fairness log leadership can audit after launch.</li>
+      <li><a href="scribe-question-of-the-day/index.html">Scribe Question of the Day</a> — Who asks, who answers, what time — the daily rhythm owner; Scribe (#23) live feeds so answers cite real records; Escalation rule for overdue follow-ups; Question bank tuned to Grivet&#x27;s actual Monday numbers.</li>
+      <li><a href="scan-accuracy-coaching-board/index.html">Staff Scan-Accuracy Coaching Board (No Shaming)</a> — Login-bound scan events only (Scanner Station feed) — no shared logins; Coaching conversation guide: private, specific, next-step focused; Thresholds agreed with leads; rates always shown with denominators; Scribe feed: coaching completion, never a public ranking.</li>
+      <li><a href="gtin-variant-master/index.html">GTIN Variant Master</a> — The real GTIN → style/color/size/width export from the owner-built system / Shopify (ASSUMED sources — swap names when on their floor), plus FNSKU mapping from Seller Central.; A named master-data governor: who may add/merge rows, and the rule that gate rejects (unknown/ambiguous code) route to that person, not to an override.; Width-code rules per brand as actually printed on end labels (label audit), including kids’ and unisex conventions.; Symbology/prefix rejection rules in the scanner profile (ASSUMED Zebra DataWedge on TC26 — swap names when on their floor) so wrong-family codes are refused at scan time.; Scribe feed: every master change + every unknown-code reject, so override mining (#129) can tell master-data gaps from label damage.</li>
+      <li><a href="pack-photo-evidence/index.html">Pack Photo Evidence</a> — Camera at each pack bench (companion-app photo step or fixed overhead camera) and photo storage indexed by order_id with retention matched to marketplace dispute windows.; Order feed (ASSUMED ShipStation / Shopify / seller centrals — swap names when on their floor) so the checklist opens on the real order being packed.; The hard rule agreed with leads: label does not print / carton does not close until both required photos exist — plus the recorded-override path for camera failure, mined by #129.; Dispute-packet template per channel (what Amazon/eBay/Walmart/chargeback reviewers actually ask for) and who assembles/sends it.; Scribe feed: photo-coverage % per station/shift and every blocked-order override.</li>
+      <li><a href="override-reason-miner/index.html">Override Reason Miner</a> — Reason codes enforced at the gate: lead override requires a code from this list (plus free-text note), on the ASSUMED companion app / wedge-catch page — swap names when on their floor.; Login-bound identity (badge/PIN) so person rates are real; until then person view stays void for shared logins, exactly as shown.; Event-level feed to the Scribe (reason × station × brand × operator × week) replacing these SAMPLE aggregates.; Weekly review ritual: dominant category gets the fix budget; trend, not snapshot, decides whether it worked.; Agreed category mapping with leads — especially WIDTH_MISMATCH (training vs master-data) once #127 data exists.</li>
+      <li><a href="ring-vs-handheld-trial-kit/index.html">Ring-vs-Handheld Trial Kit</a> — One trial ring + host (ASSUMED RS5100 + TC26 — swap names when on their floor) and the handheld it would replace, same scanner profile/gate on both.; Crew volunteers across shifts and hand sizes; personal-issue hand wraps; glove/PPE conditions as actually worked.; Task scripts with fixed unit counts (pick / pack / returns grade) and a neutral timer/error counter.; Decision rule agreed before the trial: score weights, minimum evidence, and what a tie means (extend vs decide on cost/hygiene).; Scribe feed: trial verdict + per-task splits, so the fleet decision stays auditable after the devices are bought.</li>
+      <li><a href="rfid-count-pilot-simulator/index.html">RFID Count Pilot Simulator</a> — Measured inventory loss from Phase 1–2 data: phantom-stock rate, oversell incidents, count variance dollars — the input this simulator refuses to fake.; Tagging point decision (box vs shoe vs hangtag) tested against returns/open-box flow, plus tag↔GTIN association discipline tied to #127.; Reader quotes for exact part numbers (published anchors here are budget anchors, not quotes) and a single pilot zone/store chosen with leads.; Count protocol: antenna/filtering discipline for dense shoebox stacks, stray-read handling, and barcode-vs-RFID count comparison on the same zone.; Scribe feed: pilot count accuracy vs barcode baseline, so Phase 3 expansion is decided on Grivet’s own numbers.</li>
+          <li><a href="pilot-scorecard-go-no-go/index.html">Pilot Scorecard &amp; Go/No-Go Gate</a> — Pre-registered metrics, baselines, targets, and minimum samples agreed before the pilot starts (from #66); Real pilot feeds per metric (Scribe records), not hand-typed results; Named decision owner and decision date; what GO funds (rollout path + cost); Kill criteria leadership will actually honor.</li>
+      <li><a href="rollout-station-tracker/index.html">Rollout Station-by-Station Tracker</a> — Station/location list across warehouse + 8 stores and which system lands where, in what order; Training completion feed from #6 sign-offs (login-bound, not attendance); Wi-Fi survey per station (#116) and super-user named per shift; Peak-freeze calendar leadership honors.</li>
+      <li><a href="vendor-comparison-scorecard/index.html">Vendor Comparison Scorecard (Published Pricing)</a> — Grivet&#x27;s real order/shipment/return volumes to price the right tier (not the headline tier); Which slices leadership would actually buy vs build (sync, shipping, portal, helpdesk, WMS, MDM); Contract terms in writing: renewal escalator, notice window, export/exit rights; Reference calls with same-scale footwear/marketplace sellers.</li>
+      <li><a href="tco-calculator/index.html">Three-Year TCO Calculator (Labeled Anchors)</a> — Real volumes (orders, shipments, returns, labels/month) to land in the right pricing band; Written quotes incl. implementation, onboarding, and renewal terms; Internal loaded rate and honest hours/month to run each option; Exit costs: data export, contract notice, re-implementation.</li>
+      <li><a href="supervisor-huddle-brief/index.html">Supervisor Huddle Brief (Team Streaks, No Shaming)</a> — Yesterday&#x27;s station record from Scanner Station/Scribe (team-level aggregation); Huddle time and owner per shift; five minutes, standing, same time daily; Shout-out habit: streaks and catches celebrated publicly, coaching stays private (#126).</li>
+      <li><a href="access-review-credential-rotation/index.html">Access Review &amp; Credential Rotation Board</a> — Account inventory: Shopify, Amazon, eBay, Walmart, shipping, email, scanner admin (assumed stack labeled assumed); Owner role per account and who may approve access changes; MFA enrollment and named (never shared) logins per person; Review cadence leadership signs (quarterly suggested).</li>
+      <li><a href="data-export-exit-inventory/index.html">Data Export &amp; Exit Inventory</a> — Real system list replacing the assumed stack, with contract/notice terms per vendor; A tested export per system (file in hand, opened, row count sanity-checked); Where exports land (Grivet-owned storage) and who owns the ritual; Exit clause read before renewal, not after.</li>
+      <li><a href="walmart-wfs-inbound-planner/index.html">Walmart WFS Inbound Planner</a> — Walmart Seller Center inbound rules confirmed in-account (prep, labeling, appointment); WFS on-hand + sell-through export per variant (waist×inseam); Target weeks of cover leadership agrees per category; Carton/pack standards for workwear.</li>
+      <li><a href="amazon-stranded-inventory-hunter/index.html">Amazon Stranded &amp; Duplicate Inventory Hunter</a> — Seller Central exports: stranded, suppressed, aged, and SKU→ASIN mapping (read-only); Removal-order policy: when removal beats storage, who approves; Re-entry path: removal → returns grading (#1) → eBay/outlet/restock; Weekly sweep owner.</li>
+      <li><a href="marketplace-fee-leakage-finder/index.html">Marketplace Fee Leakage Finder</a> — Settlement/fee reports per channel (Amazon, eBay, Walmart, Shopify) as exports; Grivet&#x27;s own expected fee schedule per channel/category to reconcile against; Dispute windows and evidence shape per marketplace, confirmed in-account; Who files, who approves write-offs under a threshold.</li>
+      <li><a href="ebay-promoted-listing-roi/index.html">eBay Promoted-Listing ROI Guardrail</a> — Promoted-listings report export (impressions, clicks, attributed sales, ad spend); Per-listing margin input from Grivet&#x27;s own cost/fee numbers; Holdout habit: pause a control set before claiming incrementality; Who may change ad rates, and the ceiling leadership sets.</li>
+      <li><a href="foot-scan-appointment-book/index.html">Foot-Scan Appointment Book (8 Stores)</a> — Real slot capacity, fitter roster, and scan-device inventory per store; Booking channel decision (phone/in-store first; online only if leadership wants it); Follow-up script: fit notes to customer + size/width record with consent; No-show policy that stays friendly.</li>
+</ul>
   </section>
 </main>
 <footer>

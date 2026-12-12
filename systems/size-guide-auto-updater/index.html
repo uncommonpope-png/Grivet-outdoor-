@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Size-Guide Auto-Updater from Returns Data — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:76px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8;color:#14532D}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.bar{height:14px;background:#E9E2D2;border-radius:6px;min-width:70px}.bar i{display:block;height:14px;background:#E86A2C;border-radius:6px}
+.heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.heat div{border-radius:12px;padding:12px;border:1px solid #ddd6c9}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Size-Guide Auto-Updater from Returns Data <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Returns evidence per model turned into size-guide change proposals — with a minimum-evidence guard that refuses to rewrite a guide on a handful of returns, and a conflict rule that refuses when returners disagree. This is the guide-level companion to Customer Deflection (#9, per-model fit notes) and Fit & Sizing Intake (#20, per-customer recommendation): those help one shopper; this keeps the published guide itself honest, versioned, and reversible. Nothing is published from this page. All evidence is SAMPLE DATA.</p>
+
+<section class="card"><h2>Guide board (sample returns evidence)</h2><div id="stats"></div>
+<div class="tblwrap"><table id="board"><thead><tr><th>Model (sample)</th><th>Guide</th><th>Evidence n</th><th>Too small / large / narrow / wide / true</th><th>Verdict</th><th>Proposed guide change</th></tr></thead><tbody></tbody></table></div>
+<p class="small">Rules (sample thresholds, same family as #9/#20): <b>under 30 evidence records, no proposal</b> — however lopsided the split looks. Length change needs <b>30%+ in one direction and a 15-point lead</b> over the opposite. If both directions clear 25%, the evidence <b>conflicts</b> and the guide does not move — returners disagreeing is information, not a rounding error. Width guidance is judged separately at 30%+. Applying a proposal bumps the guide version, writes a changelog entry, and can be reverted; the same evidence never re-proposes itself.</p></section>
+<section class="card"><h2>Change proposals — approval queue</h2><div id="proposals"></div></section>
+<section class="card"><h2>Add returns evidence (sample)</h2>
+<div class="grid">
+<div><label>Model</label><select id="fModel"></select></div>
+<div><label>Return reason</label><select id="fReason"><option value="tooSmall">Too small</option><option value="tooLarge">Too large</option><option value="tooNarrow">Too narrow</option><option value="tooWide">Too wide</option><option value="trueToSize">True to size (kept/exchanged for other reason)</option></select></div>
+<div><label>Count</label><input id="fCount" type="number" value="5" min="1" max="500"></div>
+</div>
+<p><button class="orange" id="addBtn">Add evidence</button> <span id="addMsg" class="small"></span></p>
+<p class="small">Watch a thin-evidence model cross the 30-record guard — only then may it propose.</p></section>
+<section class="card"><h2>Guide changelog</h2><div id="changelog"></div></section>
+<section class="card"><h2>Export guide digest</h2><pre id="digest"></pre>
+<p><button class="orange" id="dlBtn">Download digest (.txt)</button></p></section>
+
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample returns evidence, nothing published. Thin or conflicting evidence never moves the guide.</footer>
+<script>
+"use strict";
+
+/* ---------- Pure logic (tested in Node) ---------- */
+var MIN_EVIDENCE=30,DIR_SHARE=0.30,DIR_LEAD=0.15,CONFLICT_SHARE=0.25,WIDTH_SHARE=0.30;
+function evidenceN(ev){return (ev.tooSmall||0)+(ev.tooLarge||0)+(ev.tooNarrow||0)+(ev.tooWide||0)+(ev.trueToSize||0);}
+function signature(ev){return [ev.tooSmall,ev.tooLarge,ev.tooNarrow,ev.tooWide,ev.trueToSize].join("/");}
+function pct(x){return Math.round(x*100);}
+function evaluateModel(m){
+ var ev=m.evidence,n=evidenceN(ev);
+ var base={model:m.model,n:n,guideVersion:m.guideVersion,currentNote:m.currentNote};
+ if(m.appliedSignature&&m.appliedSignature===signature(ev))
+  return Object.assign(base,{verdict:"NO_NEW_EVIDENCE",proposal:null,confidence:null,
+   detail:"Guide already updated from exactly this evidence — waiting for new returns before re-judging."});
+ if(n<MIN_EVIDENCE)
+  return Object.assign(base,{verdict:"INSUFFICIENT_EVIDENCE",proposal:null,confidence:null,
+   detail:"Only "+n+" evidence records (guard: "+MIN_EVIDENCE+"). The guide does not move on thin evidence, however lopsided it looks."});
+ var small=ev.tooSmall/n,large=ev.tooLarge/n,narrow=ev.tooNarrow/n,wide=ev.tooWide/n;
+ var confidence=n>=100?"HIGH":n>=50?"MEDIUM":"LOW";
+ if(small>=CONFLICT_SHARE&&large>=CONFLICT_SHARE)
+  return Object.assign(base,{verdict:"CONFLICTING_EVIDENCE",proposal:null,confidence:confidence,
+   detail:"Returners disagree: "+pct(small)+"% too small vs "+pct(large)+"% too large (n="+n+"). No guide change — investigate (width mix? two size runs?) instead of averaging."});
+ var parts=[],verdicts=[];
+ if(small>=DIR_SHARE&&small-large>=DIR_LEAD){verdicts.push("SIZE_UP");
+  parts.push("Runs small: most customers go up a half size from their usual running shoe ("+pct(small)+"% of "+n+" sample returns said too small).");}
+ else if(large>=DIR_SHARE&&large-small>=DIR_LEAD){verdicts.push("SIZE_DOWN");
+  parts.push("Runs roomy: most customers stay true to size or go down a half ("+pct(large)+"% of "+n+" sample returns said too large).");}
+ if(narrow>=WIDTH_SHARE){verdicts.push("WIDTH_GUIDANCE");
+  parts.push(m.widthsOffered&&m.widthsOffered.indexOf("2E")!==-1?
+   "Runs narrow: if you wear a wide in other brands, start with the 2E here ("+pct(narrow)+"% of "+n+" sample returns said too narrow).":
+   "Runs narrow ("+pct(narrow)+"% of "+n+" sample returns) and no wide width is offered — say so plainly and point wide-footed customers to a model that has one.");}
+ else if(wide>=WIDTH_SHARE){verdicts.push("WIDTH_GUIDANCE");
+  parts.push("Runs wide: narrow-footed customers may prefer a half size down or a snugger model ("+pct(wide)+"% of "+n+" sample returns said too wide).");}
+ if(!parts.length)
+  return Object.assign(base,{verdict:"KEEP_GUIDE",proposal:null,confidence:confidence,
+   detail:"Evidence (n="+n+") supports the current guide — no direction clears the thresholds."});
+ return Object.assign(base,{verdict:verdicts.join("+"),confidence:confidence,
+  proposal:parts.join(" "),detail:"Proposal from n="+n+" sample returns, confidence "+confidence+"."});
+}
+function guideBoard(models){
+ var rows=models.map(evaluateModel);
+ var s={models:rows.length,proposals:0,insufficient:0,conflicts:0,keep:0};
+ rows.forEach(function(r){if(r.proposal)s.proposals++;
+  else if(r.verdict==="INSUFFICIENT_EVIDENCE")s.insufficient++;
+  else if(r.verdict==="CONFLICTING_EVIDENCE")s.conflicts++;else s.keep++;});
+ return{rows:rows,summary:s};
+}
+function applyProposal(model,proposalText,dateStr){
+ return{model:model.model,fromVersion:model.guideVersion,toVersion:model.guideVersion+1,
+  fromNote:model.currentNote,toNote:proposalText,date:dateStr||"",evidenceN:evidenceN(model.evidence)};
+}
+function digestText(models,changelog,dateStr){
+ var b=guideBoard(models);
+ var lines=["GRIVET OUTDOORS — Warehouse Systems",
+ "SIZE-GUIDE UPDATER DIGEST (SAMPLE DATA — sample returns evidence, nothing published)",
+ "Generated: "+(dateStr||""),
+ b.summary.models+" sample models · "+b.summary.proposals+" proposals · "+b.summary.insufficient+" insufficient evidence · "+b.summary.conflicts+" conflicting · "+b.summary.keep+" keep guide",""];
+ b.rows.forEach(function(r){lines.push("["+r.verdict+"] "+r.model+" — guide v"+r.guideVersion+", evidence n="+r.n);
+  lines.push("  Current: "+r.currentNote);
+  if(r.proposal)lines.push("  Proposed: "+r.proposal);
+  lines.push("  "+r.detail);});
+ lines.push("","== CHANGELOG ==");
+ if(!changelog.length)lines.push("(no guide changes applied yet)");
+ changelog.forEach(function(c){lines.push(c.date+" "+c.model+" v"+c.fromVersion+" → v"+c.toVersion+" (evidence n="+c.evidenceN+"): "+c.toNote);});
+ return lines.join("\n");
+}
+function M(model,note,widths,tooSmall,tooLarge,tooNarrow,tooWide,trueToSize){
+ return{model:model,guideVersion:1,currentNote:note,widthsOffered:widths,appliedSignature:null,
+  evidence:{tooSmall:tooSmall,tooLarge:tooLarge,tooNarrow:tooNarrow,tooWide:tooWide,trueToSize:trueToSize}};}
+var SAMPLE_MODELS=[
+ M("Hoka Clifton 9","True to size for most runners.",["B","D","2E"],38,6,10,2,44),
+ M("ASICS Gel-Kayano 31","True to size; wide widths available.",["B","D","2E","4E"],8,5,34,1,52),
+ M("Brooks Ghost 16","True to size for most runners.",["B","D","2E","4E"],9,7,6,3,75),
+ M("Saucony Ride 17","True to size for most runners.",["B","D"],6,0,3,0,2),
+ M("Altra Torin 7","Roomy toe box; true to size.",["D"],16,15,2,9,8),
+ M("Brooks Adrenaline GTS 24","True to size; wide widths available.",["B","D","2E","4E"],26,4,24,1,25),
+ M("Hoka Bondi 8","True to size for most runners.",["D","2E","4E"],4,24,5,6,31),
+ M("New Balance 880v14","True to size; wide widths available.",["B","D","2E","4E"],12,1,6,0,10)
+];
+if(typeof module!=="undefined"&&module.exports){module.exports={MIN_EVIDENCE:MIN_EVIDENCE,evidenceN:evidenceN,
+ evaluateModel:evaluateModel,guideBoard:guideBoard,applyProposal:applyProposal,digestText:digestText,SAMPLE_MODELS:SAMPLE_MODELS};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("board")){
+
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function money(n){return "$"+Number(n||0).toFixed(2);}
+ function loadState(key,fresh){var s;try{s=JSON.parse(localStorage.getItem(key))||null;}catch(e){s=null;}return s&&s.__v? s:fresh();}
+ function download(name,text){var b=new Blob([text],{type:"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+
+ var KEY="grivet-size-guide-updater-state-v1";
+ function fresh(){return{__v:1,models:JSON.parse(JSON.stringify(SAMPLE_MODELS)),changelog:[]};}
+ var state=loadState(KEY,fresh);if(!state.models)state=fresh();if(!state.changelog)state.changelog=[];
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ function pillFor(v){return v==="INSUFFICIENT_EVIDENCE"||v==="CONFLICTING_EVIDENCE"?"warn":v==="KEEP_GUIDE"||v==="NO_NEW_EVIDENCE"?"":"warn";}
+ function render(){
+  var b=guideBoard(state.models),s=b.summary;
+  document.getElementById("stats").innerHTML="<p><b>"+s.models+"</b> sample models · <span class='warn'>"+s.proposals+" change proposals</span> · "+s.insufficient+" insufficient evidence (guard held) · "+s.conflicts+" conflicting · "+s.keep+" keep current guide</p>";
+  document.querySelector("#board tbody").innerHTML=b.rows.map(function(r,i){var m=state.models[i],ev=m.evidence;
+   return "<tr><td><b>"+esc(r.model)+"</b><br><span class='small'>widths: "+esc(m.widthsOffered.join(", "))+"</span></td>"+
+   "<td>v"+r.guideVersion+"<br><span class='small'>"+esc(r.currentNote)+"</span></td><td><b>"+r.n+"</b></td>"+
+   "<td>"+ev.tooSmall+" / "+ev.tooLarge+" / "+ev.tooNarrow+" / "+ev.tooWide+" / "+ev.trueToSize+"</td>"+
+   "<td><span class='pill "+pillFor(r.verdict)+"'>"+esc(r.verdict.replace(/_/g," "))+"</span></td>"+
+   "<td>"+(r.proposal?esc(r.proposal):"<span class='small'>"+esc(r.detail)+"</span>")+"</td></tr>";}).join("");
+  var props=b.rows.filter(function(r){return r.proposal;});
+  document.getElementById("proposals").innerHTML=props.length?props.map(function(r){
+   return "<div class='card' style='margin:10px 0'><div><b>"+esc(r.model)+"</b> guide v"+r.guideVersion+" → v"+(r.guideVersion+1)+" · evidence n="+r.n+" · confidence "+esc(r.confidence)+"</div>"+
+   "<p class='small'>Current: “"+esc(r.currentNote)+"”</p>"+
+   "<label>Proposed guide note (editable)</label><textarea data-prop='"+esc(r.model)+"'>"+esc(r.proposal)+"</textarea>"+
+   "<button data-apply='"+esc(r.model)+"'>Approve &amp; apply to guide (local)</button></div>";}).join("")
+   :"<p class='small'>No proposals waiting — every model either supports its guide or hasn't earned a change yet.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-apply]"),function(btn){btn.onclick=function(){
+   var m=state.models.filter(function(x){return x.model===btn.dataset.apply;})[0];if(!m)return;
+   var ta=document.querySelector("[data-prop='"+m.model+"']");
+   var entry=applyProposal(m,ta?ta.value:"",new Date().toISOString().slice(0,10));
+   state.changelog.unshift(entry);m.guideVersion=entry.toVersion;m.currentNote=entry.toNote;
+   m.appliedSignature=[m.evidence.tooSmall,m.evidence.tooLarge,m.evidence.tooNarrow,m.evidence.tooWide,m.evidence.trueToSize].join("/");
+   save();render();};});
+  document.getElementById("changelog").innerHTML=state.changelog.length?state.changelog.map(function(c,i){
+   return "<p><b>"+esc(c.model)+"</b> v"+c.fromVersion+" → v"+c.toVersion+" · "+esc(c.date)+" · evidence n="+c.evidenceN+"<br><span class='small'>“"+esc(c.toNote)+"”</span> "+
+   "<button class='ghost' data-revert='"+i+"'>Revert</button></p>";}).join("")
+   :"<p class='small'>No guide changes applied yet in this browser.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-revert]"),function(btn){btn.onclick=function(){
+   var c=state.changelog[Number(btn.dataset.revert)];
+   state.models.forEach(function(m){if(m.model===c.model){m.guideVersion=c.fromVersion;m.currentNote=c.fromNote;m.appliedSignature=null;}});
+   state.changelog.splice(Number(btn.dataset.revert),1);save();render();};});
+  document.getElementById("digest").textContent=digestText(state.models,state.changelog,new Date().toISOString().slice(0,10));
+ }
+ document.getElementById("fModel").innerHTML=SAMPLE_MODELS.map(function(m){return "<option>"+esc(m.model)+"</option>";}).join("");
+ document.getElementById("addBtn").onclick=function(){
+  var name=document.getElementById("fModel").value,reason=document.getElementById("fReason").value;
+  var count=Math.min(500,Math.max(1,Number(document.getElementById("fCount").value)||1));
+  state.models.forEach(function(m){if(m.model===name)m.evidence[reason]+=count;});
+  save();render();document.getElementById("addMsg").textContent="Added "+count+" sample "+reason+" records to "+name+".";};
+ document.getElementById("dlBtn").onclick=function(){download("grivet-size-guide-digest-sample.txt",digestText(state.models,state.changelog,new Date().toISOString().slice(0,10)));};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();save();render();};
+ render();
+}
+
+</script></body></html>

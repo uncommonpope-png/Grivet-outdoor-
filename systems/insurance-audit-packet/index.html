@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance Audit Packet — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:10px 15px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;min-height:38px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 64 · Insurance Audit Packet<span class="badge">SAMPLE DATA</span></h1>
+<p>Insurance audits true-up what you said against what was actually there — inventory value by month and location, peak-season exposure, incidents and claims with their documents. This assembles that packet before the auditor asks, and flags the month where sample stock value outruns the declared limit.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Inventory valuation snapshots (SAMPLE)</h2>
+<p class="sub">Sample month-end inventory at cost across the warehouse and 8 locations. Peak season is when under-declared stock becomes under-insured stock.</p>
+<div class="controls"><label>Declared limit — sample ($)<input type="number" id="limit" min="100000" step="50000"></label>
+<button id="exportBtn" class="secondary">Download audit packet (.txt)</button>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<div class="cards" id="cards"></div><div id="months"></div></section>
+<section><h2>Incident &amp; claim documentation</h2><div id="claims"></div></section>
+<section><h2>Audit-ready checklist</h2><div id="checklist"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count, date and dollar figure here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing is sent, deployed or posted, and this has not been sent to Grivet. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var MONTHS=["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"];
+/* SAMPLE month-end inventory value at cost, by location group. */
+var SEED_SNAPSHOTS=[
+ {month:"2026-01",warehouse:812000,stores:486000,units:24100},
+ {month:"2026-02",warehouse:764000,stores:452000,units:22650},
+ {month:"2026-03",warehouse:905000,stores:511000,units:26400},
+ {month:"2026-04",warehouse:948000,stores:538000,units:27750},
+ {month:"2026-05",warehouse:876000,stores:502000,units:25600},
+ {month:"2026-06",warehouse:823000,stores:474000,units:24150},
+ {month:"2026-07",warehouse:791000,stores:461000,units:23300},
+ {month:"2026-08",warehouse:1042000,stores:589000,units:30400},
+ {month:"2026-09",warehouse:1186000,stores:642000,units:34100},
+ {month:"2026-10",warehouse:1314000,stores:698000,units:37550},
+ {month:"2026-11",warehouse:1248000,stores:731000,units:36900},
+ {month:"2026-12",warehouse:963000,stores:664000,units:30350}
+];
+/* SAMPLE claims/incidents needing documentation assembly. */
+var SEED_CLAIMS=[
+ {id:"CLM-01",date:"2026-03-08",kind:"workers-comp",loc:"Memphis — East",desc:"Slip on wet entry mat",amount:4200,docs:["incident-report","medical-bills"],need:["incident-report","medical-bills","wage-statement"]},
+ {id:"CLM-02",date:"2026-05-14",kind:"property",loc:"Warehouse",desc:"Sprinkler leak, carton damage",amount:11850,docs:["photos","repair-invoice","inventory-loss-list"],need:["photos","repair-invoice","inventory-loss-list"]},
+ {id:"CLM-03",date:"2026-07-09",kind:"workers-comp",loc:"Warehouse",desc:"Fingertip crush at pack bench",amount:9640,docs:["incident-report","medical-bills","wage-statement"],need:["incident-report","medical-bills","wage-statement"]},
+ {id:"CLM-04",date:"2026-09-19",kind:"property",loc:"Nashville",desc:"Storefront glass breakage",amount:2875,docs:["photos"],need:["photos","repair-invoice","police-report"]},
+ {id:"CLM-05",date:"2026-10-27",kind:"liability",loc:"Germantown",desc:"Customer trip over display",amount:6300,docs:["incident-report","photos","witness-notes"],need:["incident-report","photos","witness-notes","medical-bills"]},
+ {id:"CLM-06",date:"2026-11-30",kind:"property",loc:"Warehouse",desc:"Forklift rack strike, stock loss",amount:7410,docs:["photos","inventory-loss-list"],need:["photos","inventory-loss-list","repair-invoice"]}
+];
+var SEED_EVIDENCE=[
+ {label:"Sprinkler inspection certificates (all locations)",done:true},
+ {label:"Fire extinguisher inspection tags current",done:true},
+ {label:"Rack-damage inspection log",done:false},
+ {label:"Payroll summary by class code",done:false},
+ {label:"Loss-run report requested from broker",done:true},
+ {label:"Peak-season endorsement / reporting form reviewed",done:false}
+];
+function snapTotal(s){return s.warehouse+s.stores;}
+function valuationSummary(snaps,declaredLimit){
+ var totals=snaps.map(snapTotal);
+ var peak=Math.max.apply(null,totals),peakIdx=totals.indexOf(peak);
+ var avg=Math.round(totals.reduce(function(a,b){return a+b;},0)/totals.length);
+ var over=snaps.filter(function(s){return snapTotal(s)>declaredLimit;});
+ return {months:snaps.length,peak:peak,peakMonth:snaps[peakIdx].month,average:avg,
+  latest:totals[totals.length-1],declaredLimit:declaredLimit,
+  peakGap:Math.max(0,peak-declaredLimit),monthsOver:over.length,
+  overMonths:over.map(function(s){return s.month;}),
+  peakToAvg:Math.round(100*peak/avg)/100};
+}
+function claimMissing(c){return c.need.filter(function(d){return c.docs.indexOf(d)<0;});}
+function claimReady(c){return claimMissing(c).length===0;}
+function auditChecklist(snaps,claims,evidence,declaredLimit){
+ var v=valuationSummary(snaps,declaredLimit);
+ var checks=[
+  {label:"12 monthly valuation snapshots assembled",done:snaps.length>=12,detail:snaps.length+" months on file (sample)"},
+  {label:"Peak month within declared limit",done:v.monthsOver===0,detail:v.monthsOver?v.monthsOver+" month(s) over: "+v.overMonths.join(", "):"peak "+v.peakMonth+" inside limit"},
+  {label:"Every claim packet document-complete",done:claims.every(claimReady),detail:claims.filter(claimReady).length+" of "+claims.length+" complete"}]
+  .concat(evidence.map(function(e){return {label:e.label,done:e.done,detail:e.done?"On file (sample)":"Missing — assemble before audit"};}));
+ return {checks:checks,ready:checks.filter(function(c){return c.done;}).length,of:checks.length,valuation:v};
+}
+function packetText(snaps,claims,evidence,declaredLimit){
+ var a=auditChecklist(snaps,claims,evidence,declaredLimit),v=a.valuation;
+ var lines=["INSURANCE AUDIT PACKET — SAMPLE DATA ONLY",
+  "Sample values at cost; confirm valuation basis and limits with your broker.","",
+  "Declared limit (sample): $"+declaredLimit.toLocaleString(),
+  "Peak month: "+v.peakMonth+" at $"+v.peak.toLocaleString(),
+  "Average month: $"+v.average.toLocaleString()+"  Peak/average: "+v.peakToAvg+"x",
+  "Months over declared limit: "+v.monthsOver+(v.overMonths.length?" ("+v.overMonths.join(", ")+")":""),
+  "Peak gap over limit: $"+v.peakGap.toLocaleString(),"","Claims:"];
+ claims.forEach(function(c){lines.push(c.id+" | "+c.date+" | "+c.kind+" | "+c.loc+" | $"+c.amount.toLocaleString()+
+  " | missing: "+(claimMissing(c).join(", ")||"none"));});
+ lines.push("","Checklist:");
+ a.checks.forEach(function(c){lines.push((c.done?"[x] ":"[ ] ")+c.label+" — "+c.detail);});
+ return lines.join("\n");
+}
+
+/*LOGIC_END*/
+
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function download(name,text,type){var b=new Blob([text],{type:type||"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th"+(h[0]==="#"?" class='n'":"")+">"+esc(h.replace(/^#/,""))+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+
+var KEY="grivet-insurance-audit-packet-v1";
+
+var state={snaps:JSON.parse(JSON.stringify(SEED_SNAPSHOTS)),claims:JSON.parse(JSON.stringify(SEED_CLAIMS)),
+ evidence:JSON.parse(JSON.stringify(SEED_EVIDENCE)),limit:1900000};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.snaps)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function render(){
+ if(document.activeElement!==$("limit"))$("limit").value=state.limit;
+ var v=valuationSummary(state.snaps,state.limit);
+ $("cards").innerHTML=
+  "<div class='card'><div class='v'>"+money(v.peak)+"</div><div class='l'>SAMPLE peak inventory ("+v.peakMonth+")</div></div>"+
+  "<div class='card'><div class='v'>"+money(v.average)+"</div><div class='l'>SAMPLE average month · peak is "+v.peakToAvg+"× average</div></div>"+
+  "<div class='card "+(v.monthsOver?"bad":"good")+"'><div class='v'>"+v.monthsOver+"</div><div class='l'>SAMPLE months over declared limit "+money(state.limit)+"</div></div>"+
+  "<div class='card "+(v.peakGap?"warn":"good")+"'><div class='v'>"+money(v.peakGap)+"</div><div class='l'>SAMPLE peak gap above declared limit</div></div>";
+ var maxT=v.peak;
+ $("months").innerHTML=tbl(["Month","#Warehouse","#8 stores","#Total sample value","#Units","vs limit"],
+  state.snaps.map(function(s){var t=snapTotal(s);
+   return "<tr><td>"+s.month+(s.month===v.peakMonth?" "+pill("peak","orange"):"")+"</td><td class='n'>"+money(s.warehouse)+"</td><td class='n'>"+money(s.stores)+"</td>"+
+    "<td class='n'><strong>"+money(t)+"</strong><div class='bar' style='width:"+Math.round(100*t/maxT)+"%'></div></td><td class='n'>"+s.units.toLocaleString()+"</td>"+
+    "<td>"+(t>state.limit?pill("over by "+money(t-state.limit),"red"):pill("inside","green"))+"</td></tr>";}));
+ $("claims").innerHTML=tbl(["Claim (SAMPLE)","Kind / location","#Sample amount","Missing documents",""],
+  state.claims.map(function(c){var miss=claimMissing(c);
+   return "<tr><td><strong>"+c.id+"</strong> "+c.date+"<br>"+esc(c.desc)+"</td><td>"+esc(c.kind)+"<br>"+esc(c.loc)+"</td>"+
+    "<td class='n'>"+money(c.amount)+"</td><td>"+(miss.length?esc(miss.join(", ")):pill("packet-complete","green"))+"</td>"+
+    "<td>"+(miss.length?"<button class='smallbtn' data-claim='"+c.id+"'>File next document</button>":"")+"</td></tr>";}));
+ var a=auditChecklist(state.snaps,state.claims,state.evidence,state.limit);
+ $("checklist").innerHTML="<p class='sub'>Audit-ready: <strong>"+a.ready+" of "+a.of+"</strong> checks green.</p>"+
+  tbl(["Check","Status","Detail"],a.checks.map(function(c){
+   return "<tr><td>"+esc(c.label)+"</td><td>"+pill(c.done?"done":"open",c.done?"green":"amber")+"</td><td>"+esc(c.detail)+"</td></tr>";}))+
+  "<div class='note'>The story in one line: sample stock peaks at "+v.peakToAvg+"× its average month, so a limit set from an average month leaves the peak exposed. Monthly reporting or a peak-season endorsement is the broker conversation this packet starts.</div>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-claim]"),function(b){
+  b.addEventListener("click",function(){
+   var c=state.claims.filter(function(x){return x.id===b.getAttribute("data-claim");})[0];
+   var m=claimMissing(c);if(c&&m.length){c.docs.push(m[0]);save();render();}});});
+}
+$("limit").addEventListener("change",function(){
+ var val=Number(this.value);if(!isFinite(val)||val<100000){this.value=state.limit;return;}
+ state.limit=val;save();render();});
+$("exportBtn").addEventListener("click",function(){download("insurance-audit-packet-sample.txt",packetText(state.snaps,state.claims,state.evidence,state.limit));});
+$("resetBtn").addEventListener("click",function(){state={snaps:JSON.parse(JSON.stringify(SEED_SNAPSHOTS)),claims:JSON.parse(JSON.stringify(SEED_CLAIMS)),evidence:JSON.parse(JSON.stringify(SEED_EVIDENCE)),limit:1900000};save();render();});
+render();
+
+</script></body></html>

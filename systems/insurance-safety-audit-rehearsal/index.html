@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance &amp; Safety Audit Rehearsal — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:220px}.controls input[type=checkbox]{width:24px;height:24px;min-height:24px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.blind{background:#F3E9E9;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 113 · Insurance &amp; Safety Audit Rehearsal<span class="badge">SAMPLE DATA</span></h1>
+<p>A mock audit walkthrough, rehearsed before the real auditor arrives. Honest lineage: System 10 (Compliance &amp; Safety Inspections) scores routine walks, and the wave-4 insurance audit packet / OSHA log assemble evidence and records. This system is the rehearsal layer over both — walk it like an auditor, find the evidence gaps, and leave with corrective actions instead of surprises. It does not replace any of them.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Mock audit walkthrough (SAMPLE findings pre-loaded)</h2>
+<p class="sub">Each item: mark Pass / Gap / N/A and whether evidence is in hand. A pass without evidence is what auditors call a gap — the score treats it that way. Critical gaps cap the readiness score no matter how good the rest looks.</p>
+<div class="controls">
+<button id="resetBtn" class="ghost">Reset sample rehearsal</button>
+<button id="allPassBtn" class="ghost">Mark all pass + evidence</button>
+<button id="exportBtn" class="secondary">Download corrective actions (.txt)</button>
+</div>
+<div class="cards" id="cards"></div>
+<div id="items"></div>
+</section>
+<section>
+<h2>Evidence gaps</h2>
+<div id="gaps"></div>
+</section>
+<section>
+<h2>Corrective actions (auto-built)</h2>
+<p class="sub">Owner is a role, not a person — assign names in the real rehearsal. Due days scale with severity. Nothing here is sent anywhere; export is a local file.</p>
+<div id="actions"></div>
+</section>
+<section>
+<h2>Questions a mock auditor will ask</h2>
+<div id="questions"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every finding, score and due date is invented and labeled SAMPLE; this is a rehearsal aid, not legal, insurance or OSHA advice, and no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+/* severity: critical|major|minor; weight by severity; sample default state. */
+var WEIGHT={critical:5,major:3,minor:1};
+var DUE_DAYS={critical:7,major:30,minor:60};
+var ITEMS=[
+ {id:"egress",domain:"Fire & egress",label:"Exit routes clear, marked, doors operable",severity:"critical",evidence:"Dated walk photos + egress map",def:"gap",defEvidence:false,ownerRole:"Warehouse lead"},
+ {id:"sprinkler",domain:"Fire & egress",label:"Sprinkler clearance (18 in. below heads) maintained",severity:"critical",evidence:"Inspection tag + clearance photos",def:"pass",defEvidence:true,ownerRole:"Facilities"},
+ {id:"extinguishers",domain:"Fire & egress",label:"Extinguishers inspected, tagged, accessible",severity:"major",evidence:"Monthly check log",def:"pass",defEvidence:false,ownerRole:"Safety lead"},
+ {id:"forklift-cert",domain:"Forklifts",label:"Operators certified, evaluations current",severity:"critical",evidence:"Certification records per operator",def:"gap",defEvidence:false,ownerRole:"Safety lead"},
+ {id:"forklift-inspect",domain:"Forklifts",label:"Pre-shift forklift inspections logged",severity:"major",evidence:"Inspection log (last 30 days)",def:"pass",defEvidence:true,ownerRole:"Shift leads"},
+ {id:"racking",domain:"Racking & storage",label:"Rack damage inspected, load plaques posted",severity:"major",evidence:"Rack inspection report",def:"gap",defEvidence:false,ownerRole:"Warehouse lead"},
+ {id:"electrical",domain:"Electrical",label:"Panels accessible (36 in.), no daisy-chained strips",severity:"major",evidence:"Panel photos",def:"pass",defEvidence:true,ownerRole:"Facilities"},
+ {id:"housekeeping",domain:"Housekeeping",label:"Aisles, dock edges, spill kit in order",severity:"minor",evidence:"Walk photos",def:"pass",defEvidence:true,ownerRole:"Shift leads"},
+ {id:"osha-log",domain:"Records (OSHA log)",label:"Injury log current, summary posted when required",severity:"major",evidence:"OSHA 300/300A copies",def:"pass",defEvidence:false,ownerRole:"HR / safety lead"},
+ {id:"incident-review",domain:"Records (OSHA log)",label:"Incidents reviewed, causes documented",severity:"major",evidence:"Review notes per incident",def:"gap",defEvidence:false,ownerRole:"Safety lead"},
+ {id:"training",domain:"Training records",label:"Safety training documented per employee",severity:"major",evidence:"Training matrix + sign-offs",def:"pass",defEvidence:true,ownerRole:"Training lead"},
+ {id:"sds",domain:"Chemicals",label:"SDS binder / access current for stored chemicals",severity:"minor",evidence:"SDS index",def:"gap",defEvidence:false,ownerRole:"Safety lead"},
+ {id:"first-aid",domain:"Emergency",label:"First-aid kits stocked, AED checked",severity:"minor",evidence:"Kit/AED check log",def:"pass",defEvidence:true,ownerRole:"Safety lead"},
+ {id:"roof-hvac",domain:"Building",label:"Roof/HVAC maintenance documented (insurer ask)",severity:"minor",evidence:"Service invoices / reports",def:"pass",defEvidence:false,ownerRole:"Facilities"},
+ {id:"security",domain:"Building",label:"Locks, lighting, camera coverage reviewed",severity:"minor",evidence:"Security walk notes",def:"pass",defEvidence:true,ownerRole:"Facilities"}
+];
+var QUESTIONS=[
+ "Show me the last forklift evaluation for this operator.",
+ "When was this exit last walked, and where is that recorded?",
+ "Walk me through what changed after your last recordable incident.",
+ "Where is the SDS for the cleaner at this station?",
+ "Who checks extinguishers monthly, and show me the log.",
+ "What is the load limit on this rack bay, and how do you know?"
+];
+function defaultState(){
+ var s={};
+ ITEMS.forEach(function(it){s[it.id]={status:it.def,evidence:it.defEvidence};});
+ return s;
+}
+/* An item only earns full credit: pass WITH evidence. Pass without
+   evidence earns half and is listed as an evidence gap. */
+function scoreRehearsal(state){
+ var earned=0,possible=0,criticalGaps=[],evidenceGaps=[],gaps=[];
+ ITEMS.forEach(function(it){
+  var st=state[it.id]||{status:"gap",evidence:false};
+  if(st.status==="na")return;
+  var w=WEIGHT[it.severity];possible+=w;
+  if(st.status==="pass"&&st.evidence){earned+=w;}
+  else if(st.status==="pass"&&!st.evidence){earned+=w/2;evidenceGaps.push(it.id);}
+  else{gaps.push(it.id);if(it.severity==="critical")criticalGaps.push(it.id);}
+ });
+ var raw=possible?Math.round(earned/possible*100):100;
+ /* Critical gap caps readiness at 59: an auditor stops there. */
+ var score=criticalGaps.length?Math.min(raw,59):raw;
+ var verdict=criticalGaps.length?"NOT READY — critical gaps":
+  score>=90?"READY TO REHEARSE LIVE":score>=75?"CLOSE — close the gaps":"NOT READY";
+ return {score:score,raw:raw,earned:earned,possible:possible,
+  criticalGaps:criticalGaps,evidenceGaps:evidenceGaps,gaps:gaps,verdict:verdict};
+}
+function correctiveActions(state){
+ var rank={critical:0,major:1,minor:2};
+ return ITEMS.filter(function(it){
+  var st=state[it.id];return st&&st.status!=="na"&&!(st.status==="pass"&&st.evidence);
+ }).map(function(it){
+  var st=state[it.id];
+  var kind=st.status==="gap"?"Fix the condition":"Produce the evidence";
+  return {id:it.id,domain:it.domain,label:it.label,severity:it.severity,kind:kind,
+   action:kind+": "+it.label+" — evidence needed: "+it.evidence+".",
+   ownerRole:it.ownerRole,dueDays:DUE_DAYS[it.severity]};
+ }).sort(function(a,b){return rank[a.severity]-rank[b.severity]||a.dueDays-b.dueDays;});
+}
+/*LOGIC_END*/
+var KEY="grivet-insurance-safety-audit-rehearsal-state-v1";
+var state=defaultState();
+try{var saved=JSON.parse(localStorage.getItem(KEY));if(saved)state=saved;}catch(e){}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function render(){
+ var r=scoreRehearsal(state), acts=correctiveActions(state);
+ $("cards").innerHTML=[
+  {v:r.score+" / 100",l:"sample readiness score"+(r.criticalGaps.length?" (capped from "+r.raw+" by critical gaps)":""),c:r.score>=90?"good":r.score>=75?"warn":"bad"},
+  {v:esc(r.verdict),l:"rehearsal verdict (SAMPLE)",c:r.criticalGaps.length?"bad":"warn"},
+  {v:r.criticalGaps.length,l:"critical gaps",c:r.criticalGaps.length?"bad":"good"},
+  {v:r.evidenceGaps.length,l:"passes without evidence in hand",c:r.evidenceGaps.length?"warn":"good"}
+ ].map(function(c){return '<div class="card '+c.c+'"><div class="v">'+c.v+'</div><div class="l">'+c.l+"</div></div>";}).join("");
+ $("items").innerHTML='<div class="tblwrap"><table><tr><th>Domain</th><th>Walk item</th><th>Severity</th><th>Finding</th><th>Evidence in hand?</th></tr>'+
+  ITEMS.map(function(it){
+   var st=state[it.id];
+   var cls=it.severity==="critical"?"red":it.severity==="major"?"amber":"grey";
+   return "<tr><td>"+esc(it.domain)+"</td><td><strong>"+esc(it.label)+"</strong><br><span class='small'>Evidence: "+esc(it.evidence)+'</span></td><td><span class="pill '+cls+'">'+it.severity.toUpperCase()+'</span></td>'+
+    '<td><select data-status="'+it.id+'" style="font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px">'+
+    ["pass","gap","na"].map(function(v){return '<option value="'+v+'"'+(st.status===v?" selected":"")+">"+(v==="na"?"N/A":v.toUpperCase())+"</option>";}).join("")+"</select></td>"+
+    '<td><input type="checkbox" data-evidence="'+it.id+'"'+(st.evidence?" checked":"")+' style="width:24px;height:24px"></td></tr>';
+  }).join("")+"</table></div>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-status]"),function(sel){
+  sel.addEventListener("change",function(){state[sel.getAttribute("data-status")].status=sel.value;render();});
+ });
+ Array.prototype.forEach.call(document.querySelectorAll("[data-evidence]"),function(cb){
+  cb.addEventListener("change",function(){state[cb.getAttribute("data-evidence")].evidence=cb.checked;render();});
+ });
+ var gapItems=ITEMS.filter(function(it){return r.gaps.indexOf(it.id)>=0||r.evidenceGaps.indexOf(it.id)>=0;});
+ $("gaps").innerHTML=gapItems.length?gapItems.map(function(it){
+  var ev=r.evidenceGaps.indexOf(it.id)>=0;
+  return '<div class="'+(it.severity==="critical"&&!ev?"blind":"note")+'"><strong>'+esc(it.label)+"</strong> — "+
+   (ev?"looks fine on the walk, but the evidence ("+esc(it.evidence)+") is not in hand. An auditor scores what can be shown.":
+    "gap found on the walk ("+it.severity+"). Evidence to close: "+esc(it.evidence)+".")+"</div>";
+ }).join(""):'<p class="sub">No gaps — every applicable item passes with evidence in hand.</p>';
+ $("actions").innerHTML=acts.length?'<div class="tblwrap"><table><tr><th>Action</th><th>Severity</th><th>Owner role</th><th class="n">Due</th></tr>'+
+  acts.map(function(a){
+   var cls=a.severity==="critical"?"red":a.severity==="major"?"amber":"grey";
+   return "<tr><td>"+esc(a.action)+'</td><td><span class="pill '+cls+'">'+a.severity.toUpperCase()+"</span></td><td>"+esc(a.ownerRole)+'</td><td class="n">'+a.dueDays+" days</td></tr>";
+  }).join("")+"</table></div>":'<p class="sub">No corrective actions — rehearsal clean.</p>';
+ $("questions").innerHTML="<ul>"+QUESTIONS.map(function(q){return "<li>"+esc(q)+"</li>";}).join("")+"</ul>"+
+  '<p class="small">Rehearse answering each from records, not memory. Feeds the Scribe (System 23): critical gaps and overdue actions belong in the owner morning brief (System 114).</p>';
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+ window._acts=acts;window._score=r;
+}
+$("resetBtn").addEventListener("click",function(){state=defaultState();render();});
+$("allPassBtn").addEventListener("click",function(){
+ ITEMS.forEach(function(it){state[it.id]={status:"pass",evidence:true};});render();
+});
+$("exportBtn").addEventListener("click",function(){
+ var r=window._score;
+ var txt="INSURANCE & SAFETY AUDIT REHEARSAL - CORRECTIVE ACTIONS (SAMPLE DATA)\n"+
+  "Readiness: "+r.score+"/100 - "+r.verdict+"\n\n"+
+  window._acts.map(function(a,i){return (i+1)+". ["+a.severity.toUpperCase()+", due "+a.dueDays+"d, "+a.ownerRole+"] "+a.action;}).join("\n")+
+  "\n\nSample rehearsal only - not legal/insurance/OSHA advice. Nothing sent.\n";
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
+ a.download="audit-rehearsal-actions-sample.txt";a.click();URL.revokeObjectURL(a.href);
+});
+render();
+</script></body></html>

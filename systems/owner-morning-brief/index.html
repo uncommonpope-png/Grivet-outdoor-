@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Morning Brief — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:220px}.controls input[type=checkbox]{width:24px;height:24px;min-height:24px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.blind{background:#F3E9E9;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 114 · Owner Morning Brief<span class="badge">SAMPLE DATA</span></h1>
+<p>The 6 AM one-screen view of the Scribe (System 23). The Scribe collects every system and answers in conversation; this brief is what it puts in front of the owner before the first cutoff — yesterday's errors with who and when, today's cutoffs, locations behind, and the top 3 actions. Every number is computed from the sample events below and cited to them. Turn a feed off and the brief says it is blind there — it never fills the silence with invented numbers.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2 id="briefTitle">Morning brief (SAMPLE)</h2>
+<p class="sub">Sample people are invented first names, labeled (sample) — not employee records. Approve/dismiss records a decision only; nothing executes or sends.</p>
+<div class="controls" id="feedControls"></div>
+<div class="cards" id="cards"></div>
+<div id="brief"></div>
+<div class="controls">
+<button id="resetBtn" class="ghost">Reset feeds &amp; decisions</button>
+<button id="exportBtn" class="secondary">Download brief (.txt)</button>
+</div>
+</section>
+<section>
+<h2>Sample events behind this brief</h2>
+<p class="sub">The records the brief computed from. Citations like [EVT-104] point here.</p>
+<div id="events"></div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every event, person, cutoff and location status is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere, and a feed that is off produces honest blindness, not estimates. Nothing is connected, deployed or sent. The Scribe collects / Seshat interprets by explicit rules; a Seshat trained on Grivet data is a post-hiring step only, and the kernel connection point remains designed, not wired. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var SAMPLE_DATE="Sample day — brief for 6:00 AM";
+var FEEDS=[
+ {id:"errors",label:"Pick/pack errors (System 7)"},
+ {id:"returns",label:"Returns grading (System 1)"},
+ {id:"locations",label:"Location status (8 locations)"},
+ {id:"carrier",label:"Carrier cutoffs"},
+ {id:"compliance",label:"Compliance / safety (Systems 10, 113)"},
+ {id:"supplies",label:"Supplies reorder (System 111)"}
+];
+/* Yesterday's sample error events: who (sample), when, where, what. */
+var ERRORS=[
+ {id:"EVT-101",time:"07:12",person:"Marcus (sample)",station:"Pick A3",location:"Warehouse",type:"wrong-item"},
+ {id:"EVT-102",time:"07:48",person:"Marcus (sample)",station:"Pick A3",location:"Warehouse",type:"wrong-size"},
+ {id:"EVT-103",time:"08:05",person:"Priya (sample)",station:"Pack 2",location:"Warehouse",type:"missing-item"},
+ {id:"EVT-104",time:"09:31",person:"Marcus (sample)",station:"Pick A3",location:"Warehouse",type:"wrong-item"},
+ {id:"EVT-105",time:"10:14",person:"Jordan (sample)",station:"Pick B1",location:"Warehouse",type:"wrong-item"},
+ {id:"EVT-106",time:"11:02",person:"Priya (sample)",station:"Pack 2",location:"Warehouse",type:"label-error"},
+ {id:"EVT-107",time:"13:20",person:"Sam (sample)",station:"Pick C2",location:"Warehouse",type:"wrong-size"},
+ {id:"EVT-108",time:"14:07",person:"Marcus (sample)",station:"Pick A3",location:"Warehouse",type:"wrong-item"},
+ {id:"EVT-109",time:"14:52",person:"Jordan (sample)",station:"Pick B1",location:"Warehouse",type:"missing-item"},
+ {id:"EVT-110",time:"15:38",person:"Marcus (sample)",station:"Pick A3",location:"Warehouse",type:"wrong-size"},
+ {id:"EVT-111",time:"16:21",person:"Priya (sample)",station:"Pack 2",location:"Warehouse",type:"wrong-item"},
+ {id:"EVT-112",time:"17:44",person:"Sam (sample)",station:"Pick C2",location:"Warehouse",type:"label-error"}
+];
+var RETURNS={id:"EVT-201",graded:86,overrides:9,queue:23,oldestDays:3};
+var LOCATIONS=[
+ {id:"LOC-1",name:"Warehouse (main)",behindMin:35,openTasks:14},
+ {id:"LOC-2",name:"Store 2 (sample)",behindMin:0,openTasks:3},
+ {id:"LOC-3",name:"Store 3 (sample)",behindMin:50,openTasks:9},
+ {id:"LOC-4",name:"Store 4 (sample)",behindMin:10,openTasks:5},
+ {id:"LOC-5",name:"Store 5 (sample)",behindMin:0,openTasks:2},
+ {id:"LOC-6",name:"Store 6 (sample)",behindMin:75,openTasks:12},
+ {id:"LOC-7",name:"Store 7 (sample)",behindMin:20,openTasks:6},
+ {id:"LOC-8",name:"Store 8 (sample)",behindMin:0,openTasks:4}
+];
+var CUTOFFS=[
+ {id:"CUT-1",label:"FBA shipment ready",time:"10:00",atRisk:true,why:"prep queue 41 units (sample)"},
+ {id:"CUT-2",label:"Carrier pickup — ground",time:"16:30",atRisk:false,why:"on plan"},
+ {id:"CUT-3",label:"Carrier pickup — express",time:"18:00",atRisk:true,why:"pack backlog from yesterday (sample)"},
+ {id:"CUT-4",label:"Store transfer truck",time:"15:00",atRisk:false,why:"on plan"}
+];
+var COMPLIANCE={id:"EVT-301",criticalGaps:2,note:"egress + forklift cert records (sample rehearsal, System 113)"};
+var SUPPLIES={id:"EVT-401",orderNow:4,note:"pallets, shrink film, ribbon, blades at/below reorder point (sample, System 111)"};
+function countBy(events,key){
+ var out={};
+ events.forEach(function(e){out[e[key]]=(out[e[key]]||0)+1;});
+ return Object.keys(out).map(function(k){return {key:k,count:out[k]};})
+  .sort(function(a,b){return b.count-a.count||(a.key<b.key?-1:1);});
+}
+function errorSummary(errors){
+ var byPerson=countBy(errors,"person"), byType=countBy(errors,"type");
+ var hours=errors.map(function(e){return Number(e.time.slice(0,2));});
+ return {total:errors.length,byPerson:byPerson,byType:byType,
+  topPerson:byPerson[0]||null,
+  wrongItem:errors.filter(function(e){return e.type==="wrong-item";}).length,
+  first:errors.length?errors[0].time:null,last:errors.length?errors[errors.length-1].time:null,
+  peakHour:hours.length?countBy(hours.map(function(h){return {h:h};}),"h")[0]:null,
+  ids:errors.map(function(e){return e.id;})};
+}
+function behindLocations(locs){
+ return locs.filter(function(l){return l.behindMin>0;})
+  .sort(function(a,b){return b.behindMin-a.behindMin;});
+}
+/* Top actions are ranked by severity weight, computed only from feeds
+   that are ON. A blind feed contributes no action and no number. */
+function buildBrief(feedsOn){
+ var on=function(id){return feedsOn[id]!==false;};
+ var sections={}, actions=[];
+ if(on("errors")){
+  var es=errorSummary(ERRORS);
+  sections.errors={blind:false,summary:es,
+   headline:es.total+" sample errors yesterday, "+es.first+"–"+es.last+
+    "; most by "+es.topPerson.key+" ("+es.topPerson.count+")",
+   citations:es.ids};
+  if(es.topPerson.count>=4)actions.push({weight:90,id:"ACT-errors",
+   text:"Coach + double-check at "+es.topPerson.key+"'s station: "+es.topPerson.count+" of "+es.total+" sample errors [EVT-101, EVT-102, EVT-104, EVT-108, EVT-110].",
+   citations:["EVT-101","EVT-102","EVT-104","EVT-108","EVT-110"]});
+ }else sections.errors={blind:true};
+ if(on("returns")){
+  sections.returns={blind:false,data:RETURNS,
+   headline:RETURNS.graded+" sample returns graded, "+RETURNS.overrides+" overrides, queue "+RETURNS.queue+" (oldest "+RETURNS.oldestDays+"d)",
+   citations:[RETURNS.id]};
+  if(RETURNS.oldestDays>=3)actions.push({weight:60,id:"ACT-returns",
+   text:"Clear the oldest returns first: queue "+RETURNS.queue+", oldest "+RETURNS.oldestDays+" days [EVT-201].",
+   citations:["EVT-201"]});
+ }else sections.returns={blind:true};
+ if(on("locations")){
+  var behind=behindLocations(LOCATIONS);
+  sections.locations={blind:false,behind:behind,
+   headline:behind.length+" of 8 sample locations behind; worst "+behind[0].name+" ("+behind[0].behindMin+" min)",
+   citations:behind.map(function(l){return l.id;})};
+  if(behind.length&&behind[0].behindMin>=60)actions.push({weight:80,id:"ACT-location",
+   text:"Call "+behind[0].name+": "+behind[0].behindMin+" min behind, "+behind[0].openTasks+" open tasks ["+behind[0].id+"].",
+   citations:[behind[0].id]});
+ }else sections.locations={blind:true};
+ if(on("carrier")){
+  var risk=CUTOFFS.filter(function(c){return c.atRisk;});
+  sections.carrier={blind:false,cutoffs:CUTOFFS,atRisk:risk,
+   headline:CUTOFFS.length+" sample cutoffs today; "+risk.length+" at risk ("+risk.map(function(c){return c.label+" "+c.time;}).join(", ")+")",
+   citations:CUTOFFS.map(function(c){return c.id;})};
+  risk.forEach(function(c){actions.push({weight:70,id:"ACT-"+c.id,
+   text:"Protect the "+c.time+" "+c.label+" cutoff — "+c.why+" ["+c.id+"].",citations:[c.id]});});
+ }else sections.carrier={blind:true};
+ if(on("compliance")){
+  sections.compliance={blind:false,data:COMPLIANCE,
+   headline:COMPLIANCE.criticalGaps+" sample critical safety gaps open: "+COMPLIANCE.note,
+   citations:[COMPLIANCE.id]};
+  if(COMPLIANCE.criticalGaps>0)actions.push({weight:100,id:"ACT-compliance",
+   text:"Close critical safety gaps before the floor fills: "+COMPLIANCE.note+" [EVT-301].",
+   citations:["EVT-301"]});
+ }else sections.compliance={blind:true};
+ if(on("supplies")){
+  sections.supplies={blind:false,data:SUPPLIES,
+   headline:SUPPLIES.orderNow+" sample supplies at/below reorder point: "+SUPPLIES.note,
+   citations:[SUPPLIES.id]};
+  if(SUPPLIES.orderNow>0)actions.push({weight:50,id:"ACT-supplies",
+   text:"Order supplies today: "+SUPPLIES.note+" [EVT-401].",citations:["EVT-401"]});
+ }else sections.supplies={blind:true};
+ actions.sort(function(a,b){return b.weight-a.weight;});
+ var blindFeeds=FEEDS.filter(function(f){return !on(f.id);}).map(function(f){return f.id;});
+ return {sections:sections,topActions:actions.slice(0,3),allActions:actions,
+  blindFeeds:blindFeeds};
+}
+/*LOGIC_END*/
+var KEY="grivet-owner-morning-brief-state-v1";
+var state={feeds:{},decisions:{}};
+FEEDS.forEach(function(f){state.feeds[f.id]=true;});
+try{var saved=JSON.parse(localStorage.getItem(KEY));if(saved)state=saved;}catch(e){}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function render(){
+ $("feedControls").innerHTML=FEEDS.map(function(f){
+  return '<label><input type="checkbox" data-feed="'+f.id+'"'+(state.feeds[f.id]?" checked":"")+"> "+esc(f.label)+" feed</label>";
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-feed]"),function(cb){
+  cb.addEventListener("change",function(){state.feeds[cb.getAttribute("data-feed")]=cb.checked;render();});
+ });
+ var b=buildBrief(state.feeds);
+ var s=b.sections;
+ $("cards").innerHTML=[
+  {v:s.errors.blind?"BLIND":s.errors.summary.total,l:"sample errors yesterday (who/when below)",c:s.errors.blind?"bad":"warn"},
+  {v:s.locations.blind?"BLIND":s.locations.behind.length+" / 8",l:"sample locations behind",c:s.locations.blind?"bad":"warn"},
+  {v:s.carrier.blind?"BLIND":s.carrier.atRisk.length,l:"sample cutoffs at risk today",c:s.carrier.blind?"bad":s.carrier.atRisk.length?"warn":"good"},
+  {v:b.blindFeeds.length,l:"feeds off — brief is blind there, honestly",c:b.blindFeeds.length?"bad":"good"}
+ ].map(function(c){return '<div class="card '+c.c+'"><div class="v">'+c.v+'</div><div class="l">'+c.l+"</div></div>";}).join("");
+ function section(title,sec,body){
+  if(sec.blind)return "<h3>"+title+'</h3><div class="blind"><strong>BLIND</strong> — this feed is off. The brief has no numbers here and will not invent any. Turn the feed on (or connect the real one) to see this section.</div>';
+  return "<h3>"+title+"</h3><p>"+esc(sec.headline)+'</p><p class="small">Citations: '+sec.citations.map(esc).join(", ")+"</p>"+(body||"");
+ }
+ var errBody="";
+ if(!s.errors.blind){
+  errBody='<div class="tblwrap"><table><tr><th>Who (sample)</th><th class="n">Errors</th></tr>'+
+   s.errors.summary.byPerson.map(function(p){return "<tr><td>"+esc(p.key)+'</td><td class="n">'+p.count+"</td></tr>";}).join("")+"</table></div>"+
+   '<p class="small">By type: '+s.errors.summary.byType.map(function(t){return esc(t.key)+" "+t.count;}).join(" · ")+
+   ". Wrong-item share: "+Math.round(s.errors.summary.wrongItem/s.errors.summary.total*100)+"%.</p>";
+ }
+ var locBody="";
+ if(!s.locations.blind){
+  locBody='<div class="tblwrap"><table><tr><th>Location (sample)</th><th class="n">Behind</th><th class="n">Open tasks</th><th>Citation</th></tr>'+
+   s.locations.behind.map(function(l){return "<tr><td>"+esc(l.name)+'</td><td class="n">'+l.behindMin+' min</td><td class="n">'+l.openTasks+"</td><td>"+l.id+"</td></tr>";}).join("")+"</table></div>";
+ }
+ var cutBody="";
+ if(!s.carrier.blind){
+  cutBody='<div class="tblwrap"><table><tr><th>Today cutoff (sample)</th><th>Time</th><th>Status</th></tr>'+
+   s.carrier.cutoffs.map(function(c){return "<tr><td>"+esc(c.label)+" ["+c.id+"]</td><td>"+c.time+'</td><td><span class="pill '+(c.atRisk?"red":"green")+'">'+(c.atRisk?"AT RISK":"ON PLAN")+"</span> <span class='small'>"+esc(c.why)+"</span></td></tr>";}).join("")+"</table></div>";
+ }
+ var actionsHtml="<h3>Top 3 actions (computed, cited)</h3>"+
+  (b.topActions.length?b.topActions.map(function(a,i){
+   var d=state.decisions[a.id];
+   return '<div class="note"><strong>'+(i+1)+".</strong> "+esc(a.text)+
+    (d?' <span class="pill '+(d==="approved"?"green":"grey")+'">'+d.toUpperCase()+" (recorded only)</span>":
+     ' <button data-decide="approved:'+a.id+'" style="min-height:44px;padding:8px 12px">Approve</button> <button data-decide="dismissed:'+a.id+'" class="ghost" style="min-height:44px;padding:8px 12px">Dismiss</button>')+"</div>";
+  }).join(""):'<p class="sub">No actions computed — either all clear, or the feeds that would raise them are off (see blindness above).</p>');
+ $("brief").innerHTML=
+  section("Yesterday — errors, who, when",s.errors,errBody)+
+  section("Today — cutoffs",s.carrier,cutBody)+
+  section("Locations behind",s.locations,locBody)+
+  section("Returns",s.returns)+
+  section("Safety / compliance",s.compliance)+
+  section("Supplies",s.supplies)+
+  actionsHtml;
+ Array.prototype.forEach.call(document.querySelectorAll("[data-decide]"),function(btn){
+  btn.addEventListener("click",function(){
+   var parts=btn.getAttribute("data-decide").split(":");
+   state.decisions[parts[1]]=parts[0];render();
+  });
+ });
+ $("events").innerHTML='<div class="tblwrap"><table><tr><th>ID</th><th>Time</th><th>Who (sample)</th><th>Station</th><th>Type</th></tr>'+
+  ERRORS.map(function(e){return "<tr><td>"+e.id+"</td><td>"+e.time+"</td><td>"+esc(e.person)+"</td><td>"+esc(e.station)+"</td><td>"+esc(e.type)+"</td></tr>";}).join("")+"</table></div>"+
+  '<p class="small">Plus EVT-201 returns, LOC-1…LOC-8 locations, CUT-1…CUT-4 cutoffs, EVT-301 compliance, EVT-401 supplies — all SAMPLE.</p>';
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+ window._brief=b;
+}
+$("resetBtn").addEventListener("click",function(){
+ state={feeds:{},decisions:{}};FEEDS.forEach(function(f){state.feeds[f.id]=true;});render();
+});
+$("exportBtn").addEventListener("click",function(){
+ var b=window._brief,s=b.sections;
+ function line(title,sec){return title+": "+(sec.blind?"BLIND (feed off - no numbers)":sec.headline+" ["+sec.citations.join(", ")+"]");}
+ var txt="OWNER MORNING BRIEF - 6:00 AM (SAMPLE DATA)\nScribe (System 23) morning view\n\n"+
+  [line("Yesterday errors",s.errors),line("Today cutoffs",s.carrier),
+   line("Locations behind",s.locations),line("Returns",s.returns),
+   line("Safety",s.compliance),line("Supplies",s.supplies)].join("\n")+
+  "\n\nTop 3 actions:\n"+b.topActions.map(function(a,i){return (i+1)+". "+a.text;}).join("\n")+
+  "\n\nSample data only. Nothing sent or executed.\n";
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
+ a.download="owner-morning-brief-sample.txt";a.click();URL.revokeObjectURL(a.href);
+});
+render();
+</script></body></html>

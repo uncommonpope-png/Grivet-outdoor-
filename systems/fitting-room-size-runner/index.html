@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitting-Room-to-Warehouse Size Request Runner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:2px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.boundary{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+pre{background:#14342B;color:#fff;padding:14px;border-radius:10px;overflow-x:auto;font-size:15px;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 97 · Fitting-Room-to-Warehouse Size Request Runner<span class="badge">SAMPLE DATA</span></h1>
+<p>A customer in a fitting room or on the bench needs the 10.5 wide — and the clock is running. Staff tap the size request in, a runner claims it from the back, and wait time is tracked honestly so 'I'll check in back' stops being a black hole.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Size-request queue (SAMPLE)</h2>
+<p class="sub">Sample service target: size in hand within 8 minutes. Priority = minutes waited + fitting-room bonus + repeat-request bonus, so the longest-waiting customer surfaces first. Runners claim the top task; delivered / not-found closes it with the wait recorded.</p>
+<div class="cards" id="cards"></div>
+<div class="controls"><label>Model (SAMPLE)<input id="model" placeholder="e.g. Road trainer"></label>
+<label>Size / width<input id="size" placeholder="e.g. 10.5 Wide"></label>
+<label>Where<select id="where"><option>Fitting room 1</option><option>Fitting room 2</option><option>Bench A</option><option>Bench B</option><option>Foot-scan station</option></select></label>
+<button data-act="add">Add size request</button>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<p class="small" id="msg">State saves in this browser.</p></section>
+<section><h2>Runner task list — in priority order</h2><div id="queue"></div></section>
+<section><h2>Wait-time record</h2><div id="stats"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, order and rule is invented and labeled SAMPLE; no Grivet revenue figure and no invented price appears anywhere. Nothing is connected, deployed or sent. An AI layer that extends the owner's own systems, not a replacement for them; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var SLA_MIN=8; /* SAMPLE service target, minutes */
+function seedState(){return {v:1,nextId:11,requests:[
+ {id:"SR-1",model:"Road trainer (SAMPLE)",size:"10.5 Wide",where:"Fitting room 1",waitedMin:11,repeat:1,status:"queued",runner:null,finalWait:null},
+ {id:"SR-2",model:"Trail shoe (SAMPLE)",size:"9",where:"Bench A",waitedMin:4,repeat:0,status:"queued",runner:null,finalWait:null},
+ {id:"SR-3",model:"Walking shoe (SAMPLE)",size:"8 Wide",where:"Foot-scan station",waitedMin:7,repeat:0,status:"running",runner:"Runner Sam (SAMPLE)",finalWait:null},
+ {id:"SR-4",model:"Racing shoe (SAMPLE)",size:"11",where:"Fitting room 2",waitedMin:2,repeat:0,status:"queued",runner:null,finalWait:null},
+ {id:"SR-5",model:"Kids shoe (SAMPLE)",size:"3",where:"Bench B",waitedMin:9,repeat:2,status:"queued",runner:null,finalWait:null},
+ {id:"SR-6",model:"Road trainer (SAMPLE)",size:"7.5",where:"Bench A",waitedMin:6,repeat:0,status:"delivered",runner:"Runner Sam (SAMPLE)",finalWait:6},
+ {id:"SR-7",model:"Court shoe (SAMPLE)",size:"12 Wide",where:"Fitting room 1",waitedMin:13,repeat:0,status:"delivered",runner:"Runner Jo (SAMPLE)",finalWait:13},
+ {id:"SR-8",model:"Trail shoe (SAMPLE)",size:"10",where:"Bench B",waitedMin:5,repeat:0,status:"not-found",runner:"Runner Jo (SAMPLE)",finalWait:5},
+ {id:"SR-9",model:"Walking shoe (SAMPLE)",size:"9.5 Narrow",where:"Foot-scan station",waitedMin:3,repeat:0,status:"delivered",runner:"Runner Sam (SAMPLE)",finalWait:3},
+ {id:"SR-10",model:"Road trainer (SAMPLE)",size:"8.5",where:"Fitting room 2",waitedMin:1,repeat:0,status:"queued",runner:null,finalWait:null}
+],runners:["Runner Sam (SAMPLE)","Runner Jo (SAMPLE)"]};}
+function priorityScore(r){
+ if(r.status!=="queued"&&r.status!=="running")return -1;
+ var bonus=(r.where.indexOf("Fitting room")===0?3:0)+(r.repeat||0)*2;
+ return r.waitedMin+bonus;
+}
+function queueOrder(requests){
+ return requests.filter(function(r){return r.status==="queued"||r.status==="running";})
+  .sort(function(a,b){return priorityScore(b)-priorityScore(a)||b.waitedMin-a.waitedMin||a.id.localeCompare(b.id);});
+}
+function addRequest(state,model,size,where){
+ if(!model||!model.trim())throw new Error("Model is required — the runner needs to know what to grab.");
+ if(!size||!size.trim())throw new Error("Size/width is required.");
+ var r={id:"SR-"+(state.nextId++),model:model.trim(),size:size.trim(),where:where,waitedMin:0,repeat:0,status:"queued",runner:null,finalWait:null};
+ state.requests.push(r);return r;
+}
+function claim(state,id,runner){
+ var r=find(state,id);
+ if(r.status!=="queued")throw new Error(id+" is "+r.status+", not queued.");
+ r.status="running";r.runner=runner||state.runners[0];return r;
+}
+function closeRequest(state,id,outcome){
+ var r=find(state,id);
+ if(outcome!=="delivered"&&outcome!=="not-found")throw new Error("Outcome must be delivered or not-found.");
+ if(r.status!=="running"&&r.status!=="queued")throw new Error(id+" already closed as "+r.status+".");
+ r.status=outcome;r.finalWait=r.waitedMin;return r;
+}
+function find(state,id){var r=state.requests.filter(function(x){return x.id===id;})[0];if(!r)throw new Error(id+" not found.");return r;}
+/* Least-loaded runner suggestion (fewest running tasks). */
+function suggestRunner(state){
+ var load={};state.runners.forEach(function(n){load[n]=0;});
+ state.requests.forEach(function(r){if(r.status==="running"&&load[r.runner]!=null)load[r.runner]++;});
+ return state.runners.slice().sort(function(a,b){return load[a]-load[b];})[0];
+}
+function waitStats(requests){
+ var done=requests.filter(function(r){return r.finalWait!=null;});
+ var waits=done.map(function(r){return r.finalWait;}).sort(function(a,b){return a-b;});
+ var avg=waits.length?waits.reduce(function(a,b){return a+b;},0)/waits.length:0;
+ var p90=waits.length?waits[Math.min(waits.length-1,Math.floor(waits.length*0.9))]:0;
+ var breaches=done.filter(function(r){return r.finalWait>SLA_MIN;}).length;
+ var open=requests.filter(function(r){return r.status==="queued"||r.status==="running";});
+ return {open:open.length,queued:open.filter(function(r){return r.status==="queued";}).length,
+  running:open.filter(function(r){return r.status==="running";}).length,
+  atRisk:open.filter(function(r){return r.waitedMin>SLA_MIN;}).length,
+  done:done.length,avg:Math.round(avg*10)/10,p90:p90,breaches:breaches,
+  notFound:done.filter(function(r){return r.status==="not-found";}).length};
+}
+
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-fitting-room-size-runner-v1";
+var state=null;
+try{state=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!state||!state.v)state=seedState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function cards(el,arr){$(el).innerHTML=arr.map(function(c){return "<div class='card "+(c[2]||"")+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+function msg(t){var m=$("msg");if(m)m.textContent=t;}
+
+function render(){
+ var st=waitStats(state.requests),q=queueOrder(state.requests);
+ cards("cards",[[st.open,"open requests ("+st.queued+" queued, "+st.running+" running)"],
+  [st.atRisk,"already past "+SLA_MIN+"-min SAMPLE target",st.atRisk?"bad":"good"],
+  [st.avg+" min","average wait, closed requests"],["p90 "+st.p90+" min",st.breaches+" of "+st.done+" closed past target",st.breaches?"warn":"good"]]);
+ $("queue").innerHTML=q.length?tbl(["#","Request","Where","Waited","Priority","Status / runner","Action"],
+  q.map(function(r,i){return "<tr><td>"+(i+1)+"</td><td><strong>"+esc(r.model)+"</strong> — "+esc(r.size)+"<br><span class='small'>"+r.id+(r.repeat?" · repeat x"+r.repeat:"")+"</span></td><td>"+esc(r.where)+"</td><td>"+pill(r.waitedMin+" min",r.waitedMin>SLA_MIN?"red":r.waitedMin>=5?"amber":"green")+"</td><td>"+priorityScore(r)+"</td><td>"+esc(r.status)+(r.runner?" · "+esc(r.runner):"")+"</td><td>"+
+   (r.status==="queued"?"<button data-act='claim' data-id='"+r.id+"'>Claim ("+esc(suggestRunner(state).replace(" (SAMPLE)",""))+")</button>":"")+
+   "<button data-act='delivered' data-id='"+r.id+"' class='secondary'>Delivered</button><button data-act='notfound' data-id='"+r.id+"' class='ghost'>Not found</button></td></tr>";}))
+  :"<p class='sub'>Queue clear.</p>";
+ var done=state.requests.filter(function(r){return r.finalWait!=null;});
+ $("stats").innerHTML=tbl(["Request","Outcome","Wait","vs "+SLA_MIN+"-min target","Runner"],
+  done.map(function(r){return "<tr><td>"+esc(r.model)+" — "+esc(r.size)+"</td><td>"+pill(r.status,r.status==="delivered"?"green":"red")+"</td><td>"+r.finalWait+" min</td><td>"+(r.finalWait>SLA_MIN?pill("past target","red"):pill("in target","green"))+"</td><td>"+esc(r.runner||"—")+"</td></tr>";}))+
+  "<p class='small'>Not-found closes ("+st.notFound+") feed inventory truth: the system said it was in back, the shelf said otherwise.</p>";
+}
+function handle(act,id){
+ try{
+  if(act==="add"){var r=addRequest(state,$("model").value,$("size").value,$("where").value);save();render();msg(r.id+" queued for "+r.where+".");}
+  else if(act==="claim"){claim(state,id,suggestRunner(state));save();render();msg(id+" claimed.");}
+  else if(act==="delivered"||act==="notfound"){var c=closeRequest(state,id,act==="delivered"?"delivered":"not-found");save();render();msg(id+" closed "+c.status+" after "+c.finalWait+" min.");}
+ }catch(e){msg(e.message);}
+}
+
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ handle(b.getAttribute("data-act"),b.getAttribute("data-id"));
+});
+var rb=$("resetBtn");if(rb)rb.addEventListener("click",function(){state=seedState();save();render();msg("Sample data reset.");});
+render();
+</script></body></html>

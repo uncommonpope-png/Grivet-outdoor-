@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak Temp Labor Planner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.guard{background:#EEF5F0;border-left:5px solid #1E7A46;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 59 · Peak Temp Labor Planner<span class="badge">SAMPLE DATA</span></h1>
+<p>An AI layer extending the systems Grivet already runs: the seasonal volume curve — baseline, holiday peak, January returns — turned into temp headcount by function, with core staff covering the baseline and temps covering only the gap. Training-gated functions stay gated for temps, and the agency order-by math runs backwards from peak. <strong>Volumes, productivities and the hourly figure are editable sample assumptions; the hourly figure is a placeholder, not a wage quote.</strong></p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Peak temp labor at a glance (SAMPLE)</h2>
+<p class="sub">Sample seasonal volume curve — baseline, holiday peak, January returns — turned into temp headcount by function. Core staff cover the baseline; temps cover only the gap. <strong>Every volume, productivity and the hourly figure are sample planning assumptions you can edit — the hourly figure is a placeholder, not a wage quote.</strong></p>
+<div class="controls"><label>Scenario<select id="scenario">
+<option value="0.8">Soft season (0.8× sample volume)</option>
+<option value="1" selected>Plan season (1.0× sample volume)</option>
+<option value="1.2">Hot season (1.2× sample volume)</option></select></label>
+<label>Temp hours / week (sample)<input type="number" id="tempHours" value="32" min="8" max="60"></label>
+<label>Hourly cost placeholder (SAMPLE $)<input type="number" id="hourlyCost" value="18" min="1" step="0.25"></label>
+<label>Agency lead (sample weeks)<input type="number" id="leadWeeks" value="7" min="1" max="16"></label>
+<button id="applyBtn" class="secondary">Apply assumptions</button>
+<button id="exportCsv" class="ghost">Export plan (.csv)</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Assumptions save in this browser.</p>
+<div class="cards" id="cards"></div><div id="agencyNote"></div></section>
+<section><h2>Season curve — temps needed by week</h2><div id="curve"></div></section>
+<section><h2>Peak week by function</h2><div id="peakDetail"></div></section>
+<section><h2>Training-gated assignments</h2>
+<p class="sub">Returns grading and FBA prep stay behind their sign-offs for temps exactly as for core staff — peak pressure is not a reason to assign around the gate.</p>
+<div class="controls"><label>Temp (sample roster)<select id="tempSel"></select></label>
+<label>Function<select id="fnSel"></select></label>
+<button id="assignBtn">Check assignment</button></div>
+<p class="small" id="assignMsg">Pick a temp and a function to test the gate.</p>
+<div id="roster"></div></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every record, name and amount on this page is invented and labeled SAMPLE; no Grivet revenue figure appears anywhere. Nothing is connected to any Grivet system, nothing is sent or filed, and nobody has been contacted. An AI trained on Grivet's own data is a post-hiring step only — not a current capability and not assumed here. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block.
+   ALL volumes, productivities, core hours and the hourly figure are
+   SAMPLE planning assumptions — the hourly figure is an editable
+   placeholder, not a wage quote or market rate. */
+var FUNCTIONS59=[
+ {name:"Picking",driver:"orders",share:1,unitsPerHour:28,coreHours:320,gated:false,signoff:null},
+ {name:"Packing",driver:"orders",share:1,unitsPerHour:22,coreHours:260,gated:false,signoff:null},
+ {name:"Receiving / putaway",driver:"orders",share:0.5,unitsPerHour:45,coreHours:200,gated:false,signoff:null},
+ {name:"Returns grading",driver:"returns",share:1,unitsPerHour:9,coreHours:180,gated:true,signoff:"Grading sign-off"},
+ {name:"FBA prep",driver:"orders",share:0.2,unitsPerHour:16,coreHours:120,gated:true,signoff:"FBA prep sign-off"},
+ {name:"Store support / BOPIS",driver:"orders",share:0.35,unitsPerHour:35,coreHours:240,gated:false,signoff:null}
+];
+/* Sample seasonal curve: baseline week, holiday peak, January returns.
+   orders/returns are SAMPLE weekly units. */
+var WEEKS59=[
+ {label:"Baseline week (SAMPLE)",phase:"baseline",orders:8200,returns:1150},
+ {label:"Early Nov (SAMPLE)",phase:"ramp",orders:9800,returns:1250},
+ {label:"Mid Nov (SAMPLE)",phase:"ramp",orders:12400,returns:1350},
+ {label:"Black Friday week (SAMPLE)",phase:"peak",orders:19800,returns:1500},
+ {label:"Early Dec (SAMPLE)",phase:"peak",orders:17600,returns:1600},
+ {label:"Mid Dec (SAMPLE)",phase:"peak",orders:18900,returns:1750},
+ {label:"Last ship week (SAMPLE)",phase:"peak",orders:16400,returns:1900},
+ {label:"Christmas week (SAMPLE)",phase:"dip",orders:9100,returns:2100},
+ {label:"New Year week (SAMPLE)",phase:"returns",orders:10400,returns:3400},
+ {label:"Early Jan returns (SAMPLE)",phase:"returns",orders:9600,returns:3900},
+ {label:"Mid Jan returns (SAMPLE)",phase:"returns",orders:8800,returns:3200},
+ {label:"Late Jan (SAMPLE)",phase:"baseline",orders:8400,returns:1900}
+];
+var ASSUMPTIONS59={tempHoursPerWeek:32,sampleHourlyCost:18.00,agencyLeadWeeks:7};
+/* Sample temp roster with training sign-offs. Gated functions refuse
+   assignment without the matching sign-off — same hard gate as the
+   shift scheduler, applied to temps. */
+var TEMPS59=[
+ {code:"T-01",signoffs:[],availableWeeks:"peak + returns"},
+ {code:"T-02",signoffs:["Grading sign-off"],availableWeeks:"peak + returns"},
+ {code:"T-03",signoffs:[],availableWeeks:"peak only"},
+ {code:"T-04",signoffs:["FBA prep sign-off"],availableWeeks:"peak only"},
+ {code:"T-05",signoffs:["Grading sign-off","FBA prep sign-off"],availableWeeks:"returns only"},
+ {code:"T-06",signoffs:[],availableWeeks:"peak + returns"}
+];
+function money(n){return "$"+Number(n).toFixed(2);}
+/* Hours needed per function = driver units / sample productivity.
+   Temp headcount covers only the gap above core-staff hours. */
+function planWeek59(week,scenario,assumptions){
+  var a=assumptions||ASSUMPTIONS59,mult=scenario||1;
+  var rows=FUNCTIONS59.map(function(f){
+    var units=Math.round(week[f.driver]*mult*(f.share||1));
+    var hoursNeeded=+(units/f.unitsPerHour).toFixed(1);
+    var gap=Math.max(0,+(hoursNeeded-f.coreHours).toFixed(1));
+    var temps=gap>0?Math.ceil(gap/a.tempHoursPerWeek):0;
+    return {name:f.name,driver:f.driver,units:units,hoursNeeded:hoursNeeded,
+      coreHours:f.coreHours,gapHours:gap,temps:temps,gated:f.gated,signoff:f.signoff,
+      sampleCost:+(temps*a.tempHoursPerWeek*a.sampleHourlyCost).toFixed(2)};
+  });
+  return {label:week.label,phase:week.phase,scenario:mult,rows:rows,
+    totalTemps:rows.reduce(function(s,r){return s+r.temps;},0),
+    totalGapHours:+rows.reduce(function(s,r){return s+r.gapHours;},0).toFixed(1),
+    sampleCost:+rows.reduce(function(s,r){return s+r.sampleCost;},0).toFixed(2)};
+}
+function planSeason59(scenario,assumptions){
+  var plans=WEEKS59.map(function(w){return planWeek59(w,scenario,assumptions);});
+  var peak=plans.slice().sort(function(a,b){return b.totalTemps-a.totalTemps;})[0];
+  var returnsPeak=plans.filter(function(p){return p.phase==="returns";})
+    .sort(function(a,b){return b.totalTemps-a.totalTemps;})[0];
+  return {plans:plans,peak:peak,returnsPeak:returnsPeak,
+    seasonSampleCost:+plans.reduce(function(s,p){return s+p.sampleCost;},0).toFixed(2),
+    baselineTemps:plans[0].totalTemps};
+}
+/* Agency booking math: order-by week = peak week index minus the
+   sample lead time. Negative means the order should already be in. */
+function agencyTimeline59(peakWeekIndex,weeksUntilSeasonStart,assumptions){
+  var a=assumptions||ASSUMPTIONS59;
+  var orderByInWeeks=weeksUntilSeasonStart+peakWeekIndex-a.agencyLeadWeeks;
+  return {leadWeeks:a.agencyLeadWeeks,orderByInWeeks:orderByInWeeks,
+    status:orderByInWeeks<0?"overdue":orderByInWeeks<=2?"order-now":"on-track",
+    note:orderByInWeeks<0?"Sample math says the agency order should already be placed — Memphis peak labor is contested, late orders get the leftovers.":
+      orderByInWeeks<=2?"Order window is now on sample lead times — confirm headcount by function before booking.":
+      "On track on sample lead times — lock the function mix before the order-by week."};
+}
+function canAssign59(temp,fn){
+  if(!fn.gated)return {ok:true,reason:fn.name+" is not training-gated — assign after standard safety orientation."};
+  if(temp.signoffs.indexOf(fn.signoff)>=0)
+    return {ok:true,reason:temp.code+" holds "+fn.signoff+" — cleared for "+fn.name+"."};
+  return {ok:false,reason:temp.code+" has no "+fn.signoff+" — "+fn.name+" is training-gated. Route to training first; do not assign around the gate."};
+}
+function gatedGap59(plan){
+  return plan.rows.filter(function(r){return r.gated&&r.temps>0;})
+    .map(function(r){return {name:r.name,temps:r.temps,signoff:r.signoff};});
+}
+function validateAssumptions59(input){
+  var hours=Number(input.tempHoursPerWeek),cost=Number(input.sampleHourlyCost),
+      lead=Number(input.agencyLeadWeeks);
+  if(!isFinite(hours)||hours<8||hours>60)return {ok:false,reason:"Temp hours/week (sample) must be 8–60."};
+  if(!isFinite(cost)||cost<=0||cost>200)return {ok:false,reason:"Sample hourly cost placeholder must be over $0 — it is an assumption you set, not a quoted rate."};
+  if(!isFinite(lead)||lead<1||lead>16||Math.floor(lead)!==lead)return {ok:false,reason:"Agency lead time (sample weeks) must be a whole number 1–16."};
+  return {ok:true,assumptions:{tempHoursPerWeek:hours,sampleHourlyCost:+cost.toFixed(2),agencyLeadWeeks:lead}};
+}
+function planCsv59(scenario,assumptions){
+  var season=planSeason59(scenario,assumptions);
+  var rows=[["week_sample","phase","function","driver_units_sample","hours_needed_sample","core_hours_sample","gap_hours","temps_needed","training_gated","sample_cost"]];
+  season.plans.forEach(function(p){p.rows.forEach(function(r){
+    rows.push([p.label,p.phase,r.name,r.units,r.hoursNeeded,r.coreHours,r.gapHours,
+      r.temps,r.gated?"yes — "+r.signoff:"no",r.sampleCost.toFixed(2)]);});});
+  return rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={FUNCTIONS59:FUNCTIONS59,WEEKS59:WEEKS59,
+ ASSUMPTIONS59:ASSUMPTIONS59,TEMPS59:TEMPS59,money:money,planWeek59:planWeek59,
+ planSeason59:planSeason59,agencyTimeline59:agencyTimeline59,canAssign59:canAssign59,
+ gatedGap59:gatedGap59,validateAssumptions59:validateAssumptions59,planCsv59:planCsv59};}
+
+/*LOGIC_END*/
+/* ---------- Browser UI ---------- */
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(cls,label,value,sub){return "<div class='card "+cls+"'><div class='l'>"+esc(label)+"</div><div class='v'>"+esc(value)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head+"</tr>"+rows+"</table></div>";}
+function bind(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),function(b){b.onclick=function(){fn(b);};});}
+
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+ var LS="grivet-peak-labor-";
+ var state={scenario:1,assumptions:{tempHoursPerWeek:32,sampleHourlyCost:18,agencyLeadWeeks:7}};
+ try{var saved=JSON.parse(localStorage.getItem(LS+"state")||"null");if(saved)state=saved;}catch(e){}
+ function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+ function render(){
+   save();
+   document.getElementById("scenario").value=String(state.scenario);
+   document.getElementById("tempHours").value=state.assumptions.tempHoursPerWeek;
+   document.getElementById("hourlyCost").value=state.assumptions.sampleHourlyCost;
+   document.getElementById("leadWeeks").value=state.assumptions.agencyLeadWeeks;
+   var season=planSeason59(state.scenario,state.assumptions);
+   var peakIdx=WEEKS59.map(function(w){return w.label;}).indexOf(season.peak.label);
+   var timeline=agencyTimeline59(peakIdx,6,state.assumptions);
+   var gated=gatedGap59(season.peak);
+   document.getElementById("cards").innerHTML=
+     card("","Peak-week temps",String(season.peak.totalTemps),season.peak.label+" · scenario "+state.scenario+"×")+
+     card("","Baseline-week temps",String(season.baselineTemps),"core staff cover most of a normal week (sample)")+
+     card("","Returns-peak temps",String(season.returnsPeak.totalTemps),season.returnsPeak.label)+
+     card(gated.length?"warn":"good","Gated temps at peak",
+       String(gated.reduce(function(s,g){return s+g.temps;},0)),
+       gated.map(function(g){return g.name+" ×"+g.temps;}).join(" · ")||"none")+
+     card("","Season sample cost",money(season.seasonSampleCost),
+       "SAMPLE $ at "+money(state.assumptions.sampleHourlyCost)+"/h placeholder — not a quote");
+   document.getElementById("agencyNote").innerHTML=
+     "<div class='note'><strong>Agency order timing (sample math):</strong> peak is week "+(peakIdx+1)+
+     " of the sample curve; with a "+timeline.leadWeeks+"-week sample lead and season start 6 weeks out, "+
+     (timeline.orderByInWeeks<0?"the order-by point passed "+(-timeline.orderByInWeeks)+" week(s) ago.":
+      "order within "+timeline.orderByInWeeks+" week(s).")+" "+esc(timeline.note)+"</div>";
+   renderCurve(season);renderPeak(season);renderRoster();
+ }
+ function renderCurve(season){
+   var maxT=Math.max.apply(null,season.plans.map(function(p){return p.totalTemps;}).concat([1]));
+   document.getElementById("curve").innerHTML=tbl(
+     "<th>Week (SAMPLE)</th><th>Phase</th><th class='n'>Orders</th><th class='n'>Returns</th><th class='n'>Gap hours</th><th class='n'>Temps</th><th class='n'>Sample cost</th><th></th>",
+     season.plans.map(function(p,i){var w=WEEKS59[i];
+       return "<tr><td>"+esc(p.label)+"</td><td>"+pill(p.phase.toUpperCase(),
+        p.phase==="peak"?"orange":p.phase==="returns"?"amber":"grey")+"</td>"+
+        "<td class='n'>"+Math.round(w.orders*state.scenario)+"</td><td class='n'>"+Math.round(w.returns*state.scenario)+
+        "</td><td class='n'>"+p.totalGapHours+"</td><td class='n'><strong>"+p.totalTemps+"</strong></td>"+
+        "<td class='n'>"+money(p.sampleCost)+"</td>"+
+        "<td><div class='bar' style='width:"+Math.max(2,p.totalTemps/maxT*100)+"%'></div></td></tr>";}).join(""));
+ }
+ function renderPeak(season){
+   var p=season.peak;
+   document.getElementById("peakDetail").innerHTML=
+     "<p class='sub'>"+esc(p.label)+" at scenario "+state.scenario+"× — hours needed from sample productivities, core hours first, temps cover the gap at "+
+     state.assumptions.tempHoursPerWeek+"h/week each.</p>"+
+     tbl("<th>Function</th><th class='n'>Units (sample)</th><th class='n'>Hours needed</th><th class='n'>Core hours</th><th class='n'>Gap</th><th class='n'>Temps</th><th>Gate</th><th class='n'>Sample cost</th>",
+     p.rows.map(function(r){return "<tr><td>"+esc(r.name)+"</td><td class='n'>"+r.units+"</td><td class='n'>"+
+       r.hoursNeeded+"</td><td class='n'>"+r.coreHours+"</td><td class='n'>"+r.gapHours+"</td>"+
+       "<td class='n'><strong>"+r.temps+"</strong></td><td>"+
+       (r.gated?pill("GATED — "+r.signoff,"amber"):pill("open","grey"))+"</td>"+
+       "<td class='n'>"+money(r.sampleCost)+"</td></tr>";}).join(""));
+ }
+ function renderRoster(){
+   document.getElementById("roster").innerHTML=tbl(
+     "<th>Temp (SAMPLE)</th><th>Sign-offs held</th><th>Availability (sample)</th>",
+     TEMPS59.map(function(t){return "<tr><td><strong>"+esc(t.code)+"</strong></td><td>"+
+       esc(t.signoffs.join(", ")||"none yet")+"</td><td>"+esc(t.availableWeeks)+"</td></tr>";}).join(""));
+ }
+ document.getElementById("tempSel").innerHTML=TEMPS59.map(function(t,i){
+   return "<option value='"+i+"'>"+esc(t.code)+"</option>";}).join("");
+ document.getElementById("fnSel").innerHTML=FUNCTIONS59.map(function(f,i){
+   return "<option value='"+i+"'>"+esc(f.name)+(f.gated?" (gated)":"")+"</option>";}).join("");
+ document.getElementById("scenario").onchange=function(){
+   state.scenario=Number(this.value);render();};
+ document.getElementById("applyBtn").onclick=function(){
+   var r=validateAssumptions59({tempHoursPerWeek:document.getElementById("tempHours").value,
+     sampleHourlyCost:document.getElementById("hourlyCost").value,
+     agencyLeadWeeks:document.getElementById("leadWeeks").value});
+   if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+   state.assumptions=r.assumptions;
+   document.getElementById("msg").textContent="Assumptions applied (saved locally). Hourly figure remains a sample placeholder, not a quote.";
+   render();};
+ document.getElementById("assignBtn").onclick=function(){
+   var t=TEMPS59[Number(document.getElementById("tempSel").value)];
+   var f=FUNCTIONS59[Number(document.getElementById("fnSel").value)];
+   var r=canAssign59(t,f);
+   document.getElementById("assignMsg").textContent=(r.ok?"✓ ":"✗ ")+r.reason;};
+ document.getElementById("exportCsv").onclick=function(){
+   download("peak-temp-labor-plan-SAMPLE.csv",planCsv59(state.scenario,state.assumptions),"text/csv");};
+ document.getElementById("resetBtn").onclick=function(){
+   state={scenario:1,assumptions:{tempHoursPerWeek:32,sampleHourlyCost:18,agencyLeadWeeks:7}};
+   document.getElementById("msg").textContent="Reset to sample assumptions.";render();};
+ render();
+}
+
+</script></body></html>

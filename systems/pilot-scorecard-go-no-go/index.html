@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot Scorecard & Go/No-Go Gate — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 132 · Pilot Scorecard & Go/No-Go Gate<span class="badge">SAMPLE DATA</span></h1>
+<p>The decision page the baseline pack (#66) was built for: each pilot metric scored against its pre-registered baseline, target, and minimum sample — then one gate verdict (GO / EXTEND / HOLD / NO-GO) leadership signs, instead of a vibe.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE gate verdict: EXTEND — 2 of 4 metrics met, 1 on track, 1 behind; no metric judged on too-small a sample.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Metric (sample)</th><th>Baseline → current → target</th><th>Sample n</th><th>Progress</th><th>State</th><th>Owner / decision</th></tr><th>Action</th></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Metric<input id="f_metric" type="text" value="Pick accuracy %"></label><label>Baseline<input id="f_baseline" type="number" value="97"></label><label>Current<input id="f_current" type="number" value="98.5"></label><label>Target<input id="f_target" type="number" value="99"></label><label>Sample n<input id="f_n" type="number" value="800"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Implementation-reality study §2.8: pilots die with no baseline, no pre-registered kill/continue criteria, and no decision date. #66 captures baselines; nothing yet renders the verdict. This closes that loop.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data unless a published anchor is labeled as such. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Pre-registered metrics, baselines, targets, and minimum samples agreed before the pilot starts (from #66); Real pilot feeds per metric (Scribe records), not hand-typed results; Named decision owner and decision date; what GO funds (rollout path + cost); Kill criteria leadership will actually honor.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+function money(n){return '$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});}
+/*LOGIC*/
+function progress(r){var span=r.lowerBetter?(r.baseline-r.target):(r.target-r.baseline); if(!span)return 0; var moved=r.lowerBetter?(r.baseline-r.current):(r.current-r.baseline); return Math.round(100*moved/span);}
+function metricState(r){if(r.n<r.minN)return 'not enough data'; var p=progress(r); if(p>=100)return 'met'; if(p>=50)return 'on track'; return 'behind';}
+function gateDecision(rows){if(rows.some(function(r){return metricState(r)==='not enough data'}))return 'HOLD — not enough data'; if(rows.every(function(r){return metricState(r)==='met'}))return 'GO — fund rollout'; if(rows.some(function(r){return progress(r)<25}))return 'NO-GO / redesign'; return 'EXTEND pilot';}
+/*ENDLOGIC*/
+var SEED=[
+{id:'M-01',metric:'Customer-found mispick rate %',baseline:1.8,current:0.9,target:1.0,lowerBetter:true,n:4200,minN:1000,owner:'Warehouse lead (sample)',decided:false},
+{id:'M-02',metric:'Returns grading agreement %',baseline:82,current:91,target:90,lowerBetter:false,n:640,minN:300,owner:'Returns lead (sample)',decided:false},
+{id:'M-03',metric:'Staff questions answered with citation %',baseline:55,current:68,target:75,lowerBetter:false,n:310,minN:200,owner:'Training lead (sample)',decided:false},
+{id:'M-04',metric:'Oversell cancellation rate %',baseline:2.4,current:2.1,target:1.5,lowerBetter:true,n:3900,minN:1000,owner:'Channels lead (sample)',decided:false}];
+var KEY='grivet-wave5j-pilot-scorecard-go-no-go-v1', FEED='grivet-pilot-scorecard-go-no-go-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:132,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ var cards=(function(){var met=rows.filter(function(r){return metricState(r)==='met'}).length;return [[gateDecision(rows),'one signed verdict, criteria pre-registered','warn'],[met+' of '+rows.length+' met','targets hit on enough sample','good'],[rows.filter(function(r){return metricState(r)==='not enough data'}).length+' not enough data','never judged on small n',''],[rows.filter(function(r){return r.decided}).length+' decisions recorded','owner + date in the record','good']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){var s=metricState(r);return ['<b>'+esc(r.metric)+'</b>',r.baseline+' → <b>'+r.current+'</b> → '+r.target,r.n.toLocaleString()+' / min '+r.minN.toLocaleString(),progress(r)+'%',pill(s==='met'?'green':s==='on track'?'amber':s==='behind'?'red':'grey',s),esc(r.owner)];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Record decision')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){r.decided=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.metric=document.getElementById('f_metric').value;f.baseline=document.getElementById('f_baseline').value;f.current=document.getElementById('f_current').value;f.target=document.getElementById('f_target').value;f.n=document.getElementById('f_n').value;
+ var rec=(function(f){return {id:'M-'+Date.now()%100000,metric:f.metric,baseline:+f.baseline,current:+f.current,target:+f.target,lowerBetter:false,n:+f.n,minN:200,owner:'Lead (sample)',decided:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='pilot-scorecard-go-no-go-sample.csv';a.click();};
+render();
+</script></body></html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice-Pick Assistant Demo — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}.bubble{padding:9px 13px;border-radius:12px;margin:7px 0;max-width:92%}.bubble.sys{background:#EAF1EC;border:1px solid #C9D8CE}.bubble.picker{background:#FFF1E4;border:1px solid #F2C49B;margin-left:auto;text-align:right}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 76 · Voice-Pick Assistant Demo<span class="badge">SAMPLE DATA</span></h1>
+<p>Simulated voice-directed picking: spoken-style prompts, check-digit location proof, quantity confirmation, and hands-free error gates — no headset required to evaluate the flow.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Voice-directed picking — text-simulated demo</h2>
+<p class="sub">No microphone, no headset: the prompts a voice system would speak are shown as text, and the picker's spoken replies are simulated with buttons or typed words (try typing the digits as words, e.g. “four seven”). The point being proven is the flow and its error gates, not speech recognition.</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>The conversation</h2>
+<div class="note" style="font-size:19px"><strong>System says:</strong> <span id="prompt"></span></div>
+<div id="binCard"></div>
+<div class="controls" id="sayBtns"></div>
+<form id="sayForm" class="controls"><label>Say it (type)<input id="sayInput" autocomplete="off" placeholder="e.g. four seven, short, damaged"></label><button type="submit" class="secondary">Say</button>
+<button type="button" id="resetBtn" class="ghost">Reset SAMPLE wave</button></form>
+<div id="log"></div>
+<p class="small">Session saves in this browser (localStorage).</p></section>
+<section><h2>The error gates</h2><p class="sub">Wrong check digits never advance the pick — the picker is physically at the wrong bin, so the system refuses. Three failures hard-stop the session for lead verification. A wrong quantity never confirms. Exceptions (short / damaged / blocked) always carry a spoken reason into the log. Hands stay on the boxes; eyes stay off a screen.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every bin, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+var MODELS=["Velocity Runner","Trail Beast GTX","Court Classic","Tempo Racer","Cloud Walker","Marathon Pro"];
+var SIZES=["8","8.5","9","9.5","10","10.5","11","12"];
+function checkDigitFor(bin){var s=0;for(var i=0;i<bin.length;i++)s+=bin.charCodeAt(i)*(i+1);return String(s%100).padStart(2,"0")}
+function makeTasks(n,seed){
+  var r=rng(seed||76076),aisles="ABCDEFGH",seen={},out=[];
+  while(out.length<(n||10)){
+    var bin=aisles[Math.floor(r()*8)]+"-"+String(1+Math.floor(r()*12)).padStart(2,"0")+"-"+(1+Math.floor(r()*3));
+    if(seen[bin])continue;seen[bin]=1;
+    out.push({bin:bin,check:checkDigitFor(bin),model:MODELS[Math.floor(r()*MODELS.length)],
+      size:SIZES[Math.floor(r()*SIZES.length)],width:r()<0.3?"2E":"D",qty:1+Math.floor(r()*3),
+      order_id:"SAMPLE-ORD-"+(4200+Math.floor(r()*40))});
+  }
+  return out;
+}
+var WORDS={zero:"0",oh:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",eleven:"11",twelve:"12"};
+function parseUtterance(text){
+  var t=String(text||"").toLowerCase().trim();
+  if(!t)return{kind:"empty"};
+  if(/\b(short|none|empty|missing)\b/.test(t))return{kind:"exception",reason:"short"};
+  if(/\b(damag|crush|wet|torn)\w*\b/.test(t))return{kind:"exception",reason:"damaged"};
+  if(/\b(skip|later|blocked)\b/.test(t))return{kind:"exception",reason:"blocked"};
+  if(/\b(help|lead|supervisor)\b/.test(t))return{kind:"help"};
+  var digits=t.replace(/[^0-9]/g,"");
+  if(!digits){var parts=t.split(/\s+/).map(function(w){return WORDS[w]}).filter(Boolean);
+    if(parts.length)digits=parts.join("")}
+  if(digits)return{kind:"number",value:digits};
+  if(/\b(ready|confirm|done|yes|ok|got it)\b/.test(t))return{kind:"confirm"};
+  return{kind:"unknown",text:t};
+}
+function createSession(tasks){return{tasks:tasks,idx:0,stage:"check",fails:0,errors:0,completed:0,exceptions:[],log:[],blocked:false,done:tasks.length===0}}
+function currentPrompt(s){
+  if(s.done)return"Wave complete. "+s.completed+" picks confirmed, "+s.exceptions.length+" exceptions logged.";
+  if(s.blocked)return"Stopped. Three check-digit failures at this bin \u2014 a lead must verify the location before picking continues.";
+  var t=s.tasks[s.idx],p=t.bin.split("-");
+  if(s.stage==="check")return"Go to aisle "+p[0]+", bay "+p[1]+", level "+p[2]+". Say the two check digits on the bin label.";
+  if(s.stage==="pick")return"Pick "+t.qty+" \u00d7 "+t.model+", size "+t.size+" "+t.width+". Say the quantity you picked.";
+  return"";
+}
+/* Hands-free error gates: wrong check digit never advances; wrong quantity
+   never confirms; exceptions need a spoken reason; 3 fails escalate. */
+function respond(s,text){
+  if(s.done)return{ok:false,msg:"Wave already complete."};
+  if(s.blocked)return{ok:false,msg:"Blocked \u2014 lead verification required."};
+  var u=parseUtterance(text),t=s.tasks[s.idx];
+  s.log.push({said:text,stage:s.stage,bin:t.bin});
+  if(u.kind==="help"){s.blocked=true;return{ok:false,msg:"Lead called. Session paused at "+t.bin+"."}}
+  if(u.kind==="exception"){
+    s.exceptions.push({bin:t.bin,reason:u.reason,order_id:t.order_id});
+    s.idx++;s.stage="check";s.fails=0;if(s.idx>=s.tasks.length)s.done=true;
+    return{ok:true,msg:"Exception logged ("+u.reason+") at "+t.bin+". "+currentPrompt(s)};
+  }
+  if(s.stage==="check"){
+    if(u.kind==="number"&&u.value.padStart(2,"0")===t.check){s.stage="pick";s.fails=0;
+      return{ok:true,msg:"Location confirmed. "+currentPrompt(s)}}
+    s.fails++;s.errors++;
+    if(s.fails>=3){s.blocked=true;return{ok:false,msg:"Third wrong check digit at "+t.bin+". Hard stop \u2014 lead must verify this bin."}}
+    return{ok:false,msg:"That does not match this bin. Check the label and say the two digits again. (Attempt "+s.fails+" of 3)"};
+  }
+  if(s.stage==="pick"){
+    if(u.kind==="number"&&parseInt(u.value,10)===t.qty){
+      s.completed++;s.idx++;s.stage="check";s.fails=0;if(s.idx>=s.tasks.length)s.done=true;
+      return{ok:true,msg:"Confirmed "+t.qty+" from "+t.bin+". "+currentPrompt(s)}}
+    s.errors++;
+    return{ok:false,msg:"Quantity does not match the pick ("+t.qty+" expected). Recount and say the quantity, or say short / damaged / blocked."};
+  }
+  return{ok:false,msg:"Say the check digits, a quantity, or short / damaged / blocked."};
+}
+function unblock(s){s.blocked=false;s.fails=0;return s}
+function sessionStats(s){var attempts=s.completed+s.errors;
+  return{completed:s.completed,exceptions:s.exceptions.length,errors:s.errors,
+    accuracy:attempts?Math.round(100*s.completed/attempts):100,remaining:s.tasks.length-s.idx}}
+
+/*LOGIC_END*/
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var KEY="grivet76-session-v1",session;
+try{session=JSON.parse(localStorage.getItem(KEY))}catch(e){session=null}
+if(!session||!session.tasks)session=createSession(makeTasks(10));
+var transcript=[];
+function save(){localStorage.setItem(KEY,JSON.stringify(session))}
+function render(){
+  var st=sessionStats(session);
+  document.getElementById("cards").innerHTML=
+    card(st.completed+" / "+session.tasks.length,"Picks confirmed (SAMPLE wave)","good")+
+    card(st.accuracy+"%","First-pass confirmations","")+
+    card(st.errors,"Gate stops (wrong digits / quantity)","warn")+
+    card(st.exceptions,"Exceptions logged with reason","warn");
+  document.getElementById("prompt").textContent=currentPrompt(session);
+  document.getElementById("sayBtns").innerHTML=sayButtons();
+  document.querySelectorAll("[data-say]").forEach(function(b){b.onclick=function(){say(b.dataset.say)}});
+  document.getElementById("log").innerHTML=transcript.slice(-12).map(function(l){
+    return "<div class='bubble "+l.who+"'>"+esc(l.text)+"</div>"}).join("")||"<p class='small'>Transcript appears here.</p>";
+  var t=session.tasks[session.idx];
+  document.getElementById("binCard").innerHTML=session.done?"<p class='sub'>Wave complete.</p>":
+    "<p class='sub'>Simulated bin label in front of the picker: <strong style='font-size:22px'>"+t.bin+"</strong> \u00b7 check digits <strong style='font-size:22px'>"+t.check+"</strong><br>Pick: "+t.qty+" \u00d7 "+esc(t.model)+" "+t.size+" "+t.width+" for "+t.order_id+"</p>";
+  save();
+}
+function sayButtons(){
+  if(session.done)return "<button id='again' class='secondary'>New SAMPLE wave</button>";
+  if(session.blocked)return "<button data-say='__unblock'>Lead verified bin \u2014 resume</button>";
+  var t=session.tasks[session.idx],wrong=String((parseInt(t.check,10)+7)%100).padStart(2,"0");
+  if(session.stage==="check")return "<button data-say='"+t.check+"'>Say \u201c"+t.check+"\u201d (correct)</button> <button class='ghost' data-say='"+wrong+"'>Say \u201c"+wrong+"\u201d (wrong bin)</button> <button class='ghost' data-say='blocked'>Say \u201cblocked\u201d</button>";
+  return "<button data-say='"+t.qty+"'>Say \u201c"+t.qty+"\u201d (picked)</button> <button class='ghost' data-say='"+(t.qty+1)+"'>Say \u201c"+(t.qty+1)+"\u201d (wrong qty)</button> <button class='ghost' data-say='short'>Say \u201cshort\u201d</button> <button class='ghost' data-say='damaged'>Say \u201cdamaged\u201d</button>";
+}
+function say(text){
+  if(text==="__unblock"){unblock(session);transcript.push({who:"sys",text:"Lead verified the bin. Resuming."});render();return}
+  transcript.push({who:"picker",text:"\u201c"+text+"\u201d"});
+  var r=respond(session,text);
+  transcript.push({who:"sys",text:r.msg});
+  render();
+}
+function card(v,l,cls){return "<div class='card "+cls+"'><div class='v'>"+v+"</div><div class='l'>"+l+"</div></div>"}
+document.getElementById("sayForm").onsubmit=function(e){e.preventDefault();var v=document.getElementById("sayInput").value;if(v.trim())say(v);document.getElementById("sayInput").value=""};
+document.getElementById("resetBtn").onclick=function(){session=createSession(makeTasks(10,76076+Math.floor(Math.random()*9999)));transcript=[];render()};
+document.addEventListener("click",function(e){if(e.target.id==="again")document.getElementById("resetBtn").click()});
+render();
+
+</script></body></html>

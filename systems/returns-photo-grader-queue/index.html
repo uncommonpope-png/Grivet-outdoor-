@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returns Photo Grader Queue — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}.ret{display:grid;grid-template-columns:130px 1fr;gap:12px;border:1px solid #E3DED2;border-radius:12px;padding:12px;margin:0 0 10px;background:#F7F5F0}.photo{background:#14342B;color:#F2C49B;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 6px;font-weight:700}@media(max-width:560px){.ret{grid-template-columns:1fr}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 78 · Returns Photo Grader Queue<span class="badge">SAMPLE DATA</span></h1>
+<p>Vision-assist grade suggestions with confidence, a human deciding every return, blind grading below 65% confidence, and agreement tracking that earns trust band by band.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Returns photo grader queue — vision suggests, human decides</h2>
+<p class="sub">Each return arrives with photos and a vision-assist grade suggestion with a confidence score. <strong>The suggestion never decides.</strong> A human grades every return; below 65% confidence the suggestion is hidden until after the human grades, so a weak guess can't anchor a tired grader. Agreement is tracked by confidence band — that is how the suggestion earns (or loses) trust.</p>
+<div class="cards" id="cards"></div><div id="bands"></div><div id="msg"></div>
+<div class="controls"><label>Grader name<input id="grader" value="Lead (SAMPLE)"></label>
+<button id="resetBtn" class="ghost">Reset SAMPLE queue</button></div></section>
+<section><h2>Queue — lowest confidence first</h2><div id="queue"></div>
+<p class="small">Decisions save in this browser (localStorage). Photo tiles are placeholders — no real return photos exist in this prototype.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every bin, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+var MODELS=["Velocity Runner","Trail Beast GTX","Court Classic","Tempo Racer","Cloud Walker","Marathon Pro"];
+var SIZES=["8","8.5","9","9.5","10","10.5","11","12"];
+var SIGNALS=["sole wear visible","box crushed","tags attached","laces swapped","mud on outsole","insole imprint","upper creasing","looks unworn","odor note from intake","scuff on toe"];
+var GRADES=["A","B","C","D"];
+var BLIND_BELOW=0.65; /* below this confidence the suggestion is hidden until the human grades */
+function makeQueue(n,seed){
+  var r=rng(seed||78078),out=[];
+  for(var i=0;i<(n||14);i++){
+    var conf=+(0.42+r()*0.55).toFixed(2);
+    var sig=[];var k=1+Math.floor(r()*3);
+    for(var j=0;j<k;j++){var s=SIGNALS[Math.floor(r()*SIGNALS.length)];if(sig.indexOf(s)<0)sig.push(s)}
+    out.push({id:"SAMPLE-RET-"+(5100+i),model:MODELS[Math.floor(r()*MODELS.length)],
+      size:SIZES[Math.floor(r()*SIZES.length)],width:r()<0.3?"2E":"D",
+      photos:3+Math.floor(r()*4),suggested:GRADES[Math.floor(r()*4)],confidence:conf,
+      signals:sig,humanGrade:null,grader:null});
+  }
+  return out;
+}
+/* Vision assist SUGGESTS. It never decides: there is deliberately no code
+   path that sets a final grade without a human. */
+function canAutoDecide(){return false}
+function visibleSuggestion(item){
+  if(item.humanGrade)return{suggested:item.suggested,confidence:item.confidence,blind:false};
+  if(item.confidence<BLIND_BELOW)return{suggested:null,confidence:item.confidence,blind:true};
+  return{suggested:item.suggested,confidence:item.confidence,blind:false};
+}
+function decide(queue,id,grade,grader){
+  var item=queue.filter(function(x){return x.id===id})[0];
+  if(!item)return{ok:false,msg:"Unknown return."};
+  if(GRADES.indexOf(grade)<0)return{ok:false,msg:"A human grade (A/B/C/D) is required \u2014 the suggestion alone never decides."};
+  if(!grader||!String(grader).trim())return{ok:false,msg:"Grader name required for the record."};
+  item.humanGrade=grade;item.grader=grader;
+  return{ok:true,agree:grade===item.suggested,
+    msg:"Graded "+grade+" by "+grader+(grade===item.suggested?" \u2014 agrees with suggestion.":" \u2014 differs from suggestion ("+item.suggested+"). Logged for calibration.")};
+}
+function bandOf(conf){return conf<BLIND_BELOW?"low (<65%)":(conf<0.85?"mid (65-84%)":"high (85%+)")}
+function agreementStats(queue){
+  var decided=queue.filter(function(x){return x.humanGrade});
+  var agree=decided.filter(function(x){return x.humanGrade===x.suggested}).length;
+  var bands={};
+  decided.forEach(function(x){var b=bandOf(x.confidence);
+    bands[b]=bands[b]||{n:0,agree:0};bands[b].n++;if(x.humanGrade===x.suggested)bands[b].agree++});
+  Object.keys(bands).forEach(function(b){bands[b].pct=Math.round(100*bands[b].agree/bands[b].n)});
+  return{total:queue.length,decided:decided.length,pending:queue.length-decided.length,
+    agree:agree,pct:decided.length?Math.round(100*agree/decided.length):null,bands:bands,
+    disagreements:decided.filter(function(x){return x.humanGrade!==x.suggested})};
+}
+function queueOrder(queue){
+  /* Low-confidence first: human eyes where the model is weakest. */
+  return queue.slice().sort(function(a,b){
+    if(!!a.humanGrade!==!!b.humanGrade)return a.humanGrade?1:-1;
+    return a.confidence-b.confidence});
+}
+
+/*LOGIC_END*/
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var KEY="grivet78-queue-v1",queue,msg="";
+try{queue=JSON.parse(localStorage.getItem(KEY))}catch(e){queue=null}
+if(!queue||!queue.length)queue=makeQueue(14);
+function save(){localStorage.setItem(KEY,JSON.stringify(queue))}
+function render(){
+  var st=agreementStats(queue);
+  document.getElementById("cards").innerHTML=
+    card(st.pending,"Awaiting human grade","warn")+card(st.decided+" / "+st.total,"Graded by a human","good")+
+    card(st.pct===null?"\u2014":st.pct+"%","Human/suggestion agreement","")+
+    card(st.disagreements.length,"Disagreements (calibration list)","warn");
+  var bandRows=Object.keys(st.bands).sort().map(function(b){
+    return "<tr><td>"+b+"</td><td class='n'>"+st.bands[b].n+"</td><td class='n'>"+st.bands[b].pct+"%</td></tr>"}).join("");
+  document.getElementById("bands").innerHTML=st.decided?
+    "<h3>Agreement by suggestion confidence</h3><div class='tblwrap'><table><tr><th>Confidence band</th><th class='n'>Decided</th><th class='n'>Agreement</th></tr>"+bandRows+"</table></div>":
+    "<p class='sub'>Grade a few returns and agreement-by-confidence appears here \u2014 that table is how trust in the suggestion gets earned, band by band.</p>";
+  document.getElementById("msg").innerHTML=msg?"<div class='note'><strong>"+esc(msg)+"</strong></div>":"";
+  document.getElementById("queue").innerHTML=queueOrder(queue).map(function(it){
+    var v=visibleSuggestion(it);
+    var sug=it.humanGrade?("Suggestion was <strong>"+it.suggested+"</strong> ("+Math.round(it.confidence*100)+"% conf.) \u00b7 human graded <strong>"+it.humanGrade+"</strong> by "+esc(it.grader)):
+      v.blind?("<span class='pill amber'>LOW CONFIDENCE "+Math.round(it.confidence*100)+"%</span> Suggestion hidden until you grade \u2014 no anchoring."):
+      ("Suggestion: <strong>"+v.suggested+"</strong> at "+Math.round(v.confidence*100)+"% confidence");
+    var btns=it.humanGrade?"":"<div class='controls'>"+["A","B","C","D"].map(function(g){
+      return "<button class='small-btn' data-grade='"+g+"' data-id='"+it.id+"'>Grade "+g+"</button>"}).join("")+"</div>";
+    return "<div class='ret'><div class='photo'>"+it.photos+" SAMPLE photos<br><span class='small'>sole \u00b7 upper \u00b7 box \u00b7 insole</span></div>"+
+      "<div><strong>"+it.id+"</strong> \u00b7 "+esc(it.model)+" "+it.size+" "+it.width+"<br>"+sug+
+      "<div class='bar-wrap' style='margin:6px 0'><div class='bar' style='width:"+Math.round(it.confidence*100)+"%'></div></div>"+
+      "<span class='small'>Signals: "+it.signals.map(esc).join(", ")+"</span>"+btns+"</div></div>"}).join("");
+  document.querySelectorAll("[data-grade]").forEach(function(b){b.onclick=function(){
+    var grader=document.getElementById("grader").value||"Lead (SAMPLE)";
+    msg=decide(queue,b.dataset.id,b.dataset.grade,grader).msg;render()}});
+  save();
+}
+function card(v,l,cls){return "<div class='card "+cls+"'><div class='v'>"+v+"</div><div class='l'>"+l+"</div></div>"}
+document.getElementById("resetBtn").onclick=function(){queue=makeQueue(14,78078+Math.floor(Math.random()*9999));msg="Fresh SAMPLE queue.";render()};
+render();
+
+</script></body></html>

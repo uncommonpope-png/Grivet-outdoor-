@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse Space Utilization Mapper — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:76px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8;color:#14532D}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.bar{height:14px;background:#E9E2D2;border-radius:6px;min-width:70px}.bar i{display:block;height:14px;background:#E86A2C;border-radius:6px}
+.heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.heat div{border-radius:12px;padding:12px;border:1px solid #ddd6c9}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Warehouse Space Utilization Mapper <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Zone and bin utilization mapped against capacity, with congestion flags where full meets busy, and capacity-checked re-slot suggestions that move slow stock out of the crush into the empty corners. Slotting (#12) decides what belongs near pack; Bin Audit (#46) checks locations are truthful; this maps whether the building itself has room to breathe. Nothing is moved from this page. All bins are SAMPLE DATA.</p>
+
+<section class="card"><h2>Zone heatmap (sample warehouse)</h2><div id="stats"></div><div class="heat" id="heat"></div>
+<p class="small">Flag rules (sample thresholds): <b>OVERFULL</b> ≥95% of capacity — putaway has nowhere honest to go. <b>CONGESTED</b> ≥85% full <i>and</i> 40+ picks/day — full and busy is where pickers queue and errors breed. <b>TIGHT</b> ≥85% but quiet. <b>UNDERUSED</b> ≤40% — candidate home for slow stock. Utilization is used÷capacity in sample units (shoebox-equivalents); a live version needs real cube per location.</p></section>
+<section class="card"><h2>Bin board — fullest first</h2>
+<div class="tblwrap"><table id="board"><thead><tr><th>Bin (sample)</th><th>Zone</th><th>Used / capacity</th><th>Utilization</th><th>Picks/day</th><th>Slow units</th><th>Flag</th></tr></thead><tbody></tbody></table></div></section>
+<section class="card"><h2>Re-slot suggestions — capacity-checked</h2><div id="suggestions"></div>
+<p class="small">Suggestions move only <b>slow units</b> out of overfull/congested bins into underused bins with verified free space; destination space is reserved as suggestions are made, so two suggestions never promise the same empty shelf. A human walks the aisle and confirms before anything moves.</p></section>
+<section class="card"><h2>Update a bin (sample)</h2>
+<div class="grid">
+<div><label>Bin</label><select id="fBin"></select></div>
+<div><label>Used units</label><input id="fUsed" type="number" value="50" min="0"></div>
+<div><label>Picks/day</label><input id="fPicks" type="number" value="20" min="0"></div>
+<div><label>Slow units in bin</label><input id="fSlow" type="number" value="0" min="0"></div>
+</div>
+<p><button class="orange" id="addBtn">Update bin &amp; re-map</button> <span id="addMsg" class="small"></span></p></section>
+<section class="card"><h2>Export utilization digest</h2><pre id="digest"></pre>
+<p><button class="orange" id="dlBtn">Download digest (.txt)</button></p></section>
+
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample bins and capacities, nothing moved.</footer>
+<script>
+"use strict";
+
+/* ---------- Pure logic (tested in Node) ---------- */
+var OVERFULL=0.95,CONGESTED_UTIL=0.85,CONGESTED_PICKS=40,UNDERUSED=0.40;
+function utilization(bin){return bin.capacity>0?bin.used/bin.capacity:0;}
+function binFlag(bin){
+ var u=utilization(bin);
+ if(u>=OVERFULL)return"OVERFULL";
+ if(u>=CONGESTED_UTIL&&bin.picksPerDay>=CONGESTED_PICKS)return"CONGESTED";
+ if(u>=CONGESTED_UTIL)return"TIGHT";
+ if(u<=UNDERUSED)return"UNDERUSED";
+ return"HEALTHY";
+}
+function zoneStats(bins){
+ var by={};
+ (bins||[]).forEach(function(b){
+  if(!by[b.zone])by[b.zone]={zone:b.zone,bins:0,capacity:0,used:0,picksPerDay:0,flags:{}};
+  var z=by[b.zone];z.bins++;z.capacity+=b.capacity;z.used+=b.used;z.picksPerDay+=b.picksPerDay;
+  var f=binFlag(b);z.flags[f]=(z.flags[f]||0)+1;});
+ return Object.keys(by).map(function(k){var z=by[k];
+  z.utilization=z.capacity?z.used/z.capacity:0;
+  z.free=z.capacity-z.used;return z;})
+  .sort(function(a,b){return b.utilization-a.utilization;});
+}
+function utilizationSummary(bins){
+ var cap=0,used=0,s={bins:bins.length,overfull:0,congested:0,tight:0,underused:0,healthy:0};
+ bins.forEach(function(b){cap+=b.capacity;used+=b.used;
+  var f=binFlag(b);
+  if(f==="OVERFULL")s.overfull++;else if(f==="CONGESTED")s.congested++;
+  else if(f==="TIGHT")s.tight++;else if(f==="UNDERUSED")s.underused++;else s.healthy++;});
+ s.capacity=cap;s.used=used;s.free=cap-used;
+ s.utilization=cap?Math.round(used/cap*1000)/10:0;
+ return s;
+}
+function reslotSuggestions(bins){
+ var sources=bins.filter(function(b){
+   var f=binFlag(b);return (f==="OVERFULL"||f==="CONGESTED")&&(b.slowUnits||0)>0;})
+  .sort(function(a,b){return utilization(b)-utilization(a);});
+ var dests=bins.filter(function(b){return binFlag(b)==="UNDERUSED";})
+  .map(function(b){return{bin:b,free:Math.max(0,Math.floor(b.capacity*CONGESTED_UTIL)-b.used),current:b.used};});
+ var out=[];
+ sources.forEach(function(src){
+  var move=Math.min(src.slowUnits,src.used);
+  /* best fit: smallest destination that can take the whole move */
+  var fit=dests.filter(function(d){return d.free>=move;})
+   .sort(function(a,b){return a.free-b.free;})[0];
+  if(!fit){
+   /* partial: largest free space, move what fits, say so */
+   var big=dests.slice().sort(function(a,b){return b.free-a.free;})[0];
+   if(!big||big.free<=0){out.push({from:src.id,to:null,units:0,
+     note:"No underused bin has free space for slow stock from "+src.id+" — the building needs space, not shuffling."});return;}
+   move=big.free;fit=big;
+  }
+  fit.free-=move;fit.current+=move;
+  out.push({from:src.id,fromZone:src.zone,to:fit.bin.id,toZone:fit.bin.zone,units:move,
+   fromUtilAfter:Math.round((src.used-move)/src.capacity*100),
+   toUtilAfter:Math.round(fit.current/fit.bin.capacity*100),
+   note:"Move "+move+" slow units from "+src.id+" ("+src.zone+") to "+fit.bin.id+" ("+fit.bin.zone+")."});
+ });
+ return out;
+}
+function digestText(bins,dateStr){
+ var s=utilizationSummary(bins);
+ var lines=["GRIVET OUTDOORS — Warehouse Systems",
+ "SPACE UTILIZATION DIGEST (SAMPLE DATA — sample bins, nothing moved)",
+ "Generated: "+(dateStr||""),
+ s.bins+" sample bins · "+s.utilization+"% utilized overall ("+s.used+"/"+s.capacity+" sample units, "+s.free+" free) · "+
+ s.overfull+" overfull · "+s.congested+" congested · "+s.tight+" tight · "+s.underused+" underused · "+s.healthy+" healthy","","== ZONES (fullest first) =="];
+ zoneStats(bins).forEach(function(z){
+  lines.push(z.zone+": "+Math.round(z.utilization*100)+"% ("+z.used+"/"+z.capacity+", "+z.free+" free) · "+z.bins+" bins · "+z.picksPerDay+" picks/day");});
+ lines.push("","== RE-SLOT SUGGESTIONS ==");
+ var sug=reslotSuggestions(bins);
+ if(!sug.length)lines.push("(no overfull/congested bin holds slow stock to move)");
+ sug.forEach(function(x){lines.push(x.note+(x.to?" Source drops to ~"+x.fromUtilAfter+"%, destination rises to ~"+x.toUtilAfter+"% (sample math).":""));});
+ return lines.join("\n");
+}
+function B(id,zone,capacity,used,picksPerDay,slowUnits){
+ return{id:id,zone:zone,capacity:capacity,used:used,picksPerDay:picksPerDay,slowUnits:slowUnits};}
+var SAMPLE_BINS=[
+ B("A-01","Aisle A — fast movers",100,97,85,22),
+ B("A-02","Aisle A — fast movers",100,91,72,14),
+ B("A-03","Aisle A — fast movers",100,78,64,4),
+ B("A-04","Aisle A — fast movers",100,66,55,0),
+ B("B-01","Aisle B — widths",100,96,48,18),
+ B("B-02","Aisle B — widths",100,88,44,10),
+ B("B-03","Aisle B — widths",100,71,38,2),
+ B("B-04","Aisle B — widths",100,58,30,0),
+ B("C-01","Aisle C — seasonal",100,89,9,30),
+ B("C-02","Aisle C — seasonal",100,83,7,26),
+ B("C-03","Aisle C — seasonal",100,45,6,12),
+ B("D-01","Aisle D — outlet/open-box",100,34,12,6),
+ B("D-02","Aisle D — outlet/open-box",100,28,9,4),
+ B("D-03","Aisle D — outlet/open-box",100,52,15,8),
+ B("RCV-1","Receiving",120,108,35,16),
+ B("RCV-2","Receiving",120,74,28,5),
+ B("RET-1","Returns grading",80,76,22,20),
+ B("RET-2","Returns grading",80,39,14,7),
+ B("BLK-1","Bulk reserve",200,62,5,10),
+ B("BLK-2","Bulk reserve",200,48,4,8)
+];
+if(typeof module!=="undefined"&&module.exports){module.exports={utilization:utilization,binFlag:binFlag,
+ zoneStats:zoneStats,utilizationSummary:utilizationSummary,reslotSuggestions:reslotSuggestions,
+ digestText:digestText,SAMPLE_BINS:SAMPLE_BINS};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("board")){
+
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function money(n){return "$"+Number(n||0).toFixed(2);}
+ function loadState(key,fresh){var s;try{s=JSON.parse(localStorage.getItem(key))||null;}catch(e){s=null;}return s&&s.__v? s:fresh();}
+ function download(name,text){var b=new Blob([text],{type:"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+
+ var KEY="grivet-space-utilization-state-v1";
+ function fresh(){return{__v:1,bins:JSON.parse(JSON.stringify(SAMPLE_BINS))};}
+ var state=loadState(KEY,fresh);if(!state.bins)state=fresh();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ var FL={OVERFULL:["OVERFULL","fail"],CONGESTED:["CONGESTED","fail"],TIGHT:["TIGHT","warn"],UNDERUSED:["UNDERUSED","warn"],HEALTHY:["HEALTHY",""]};
+ function heatColor(u){return u>=0.95?"#F9E1DF":u>=0.85?"#FBF0D3":u<=0.40?"#E3F2E8":"#fff";}
+ function render(){
+  var s=utilizationSummary(state.bins);
+  document.getElementById("stats").innerHTML="<p><b>"+s.bins+"</b> sample bins · <b>"+s.utilization+"%</b> utilized overall ("+s.used+"/"+s.capacity+" sample units, "+s.free+" free) · <span class='fail'>"+s.overfull+" overfull · "+s.congested+" congested</span> · "+s.tight+" tight · "+s.underused+" underused · "+s.healthy+" healthy</p>";
+  document.getElementById("heat").innerHTML=zoneStats(state.bins).map(function(z){
+   var u=Math.round(z.utilization*100);
+   return "<div style='background:"+heatColor(z.utilization)+"'><b>"+esc(z.zone)+"</b><br><span style='font-size:26px;font-weight:800'>"+u+"%</span><br><span class='small'>"+z.used+"/"+z.capacity+" · "+z.free+" free · "+z.picksPerDay+" picks/day</span><div class='bar'><i style='width:"+u+"%'></i></div></div>";}).join("");
+  var sorted=state.bins.slice().sort(function(a,b){return utilization(b)-utilization(a);});
+  document.querySelector("#board tbody").innerHTML=sorted.map(function(b){var u=Math.round(utilization(b)*100),f=FL[binFlag(b)];
+   return "<tr><td><b>"+esc(b.id)+"</b></td><td>"+esc(b.zone)+"</td><td>"+b.used+" / "+b.capacity+"</td>"+
+   "<td><b>"+u+"%</b><div class='bar'><i style='width:"+u+"%'></i></div></td><td>"+b.picksPerDay+"</td><td>"+(b.slowUnits||0)+"</td>"+
+   "<td><span class='pill "+f[1]+"'>"+f[0]+"</span></td></tr>";}).join("");
+  var sug=reslotSuggestions(state.bins);
+  document.getElementById("suggestions").innerHTML=sug.length?sug.map(function(x,i){
+   return "<p><b>"+(i+1)+".</b> "+esc(x.note)+
+   (x.to?" <span class='small'>Source drops to ~"+x.fromUtilAfter+"%, destination rises to ~"+x.toUtilAfter+"% (sample math, capacity-checked).</span>":"")+"</p>";}).join("")
+   :"<p class='small'>No overfull/congested bin holds slow stock to move.</p>";
+  document.getElementById("digest").textContent=digestText(state.bins,new Date().toISOString().slice(0,10));
+ }
+ document.getElementById("fBin").innerHTML=SAMPLE_BINS.map(function(b){return "<option>"+esc(b.id)+"</option>";}).join("");
+ document.getElementById("addBtn").onclick=function(){
+  var id=document.getElementById("fBin").value;
+  state.bins.forEach(function(b){if(b.id===id){
+   b.used=Math.min(b.capacity,Math.max(0,Number(document.getElementById("fUsed").value)||0));
+   b.picksPerDay=Math.max(0,Number(document.getElementById("fPicks").value)||0);
+   b.slowUnits=Math.min(b.used,Math.max(0,Number(document.getElementById("fSlow").value)||0));}});
+  save();render();document.getElementById("addMsg").textContent="Bin updated — map, flags and suggestions recomputed.";};
+ document.getElementById("dlBtn").onclick=function(){download("grivet-space-utilization-digest-sample.txt",digestText(state.bins,new Date().toISOString().slice(0,10)));};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();save();render();};
+ render();
+}
+
+</script></body></html>

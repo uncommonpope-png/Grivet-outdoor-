@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Wave Planner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 82 · Order Wave Planner<span class="badge">SAMPLE DATA</span></h1>
+<p>Group open orders into pick waves by carrier cutoff and channel, sequence the releases by latest safe start, and flag the wave that cannot make its cutoff before it is released — not after.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Today's pick waves (sample)</h2>
+<p class="sub">Open orders grouped by carrier cutoff and channel, sequenced by latest safe release time — the wave that must start first is released first, not the wave that was created first. Zone order inside a wave keeps pickers in one pass. It recommends; the shift lead releases.</p>
+<div class="controls">
+<label>Sample "now"<input id="nowTime" type="time" value="14:15"></label>
+<label>Max orders / wave<input id="maxOrders" type="number" value="8" min="1" max="100"></label>
+<label>Max units / wave<input id="maxUnits" type="number" value="30" min="1" max="500"></label>
+<label>Pick rate (units/min, sample)<input id="pickRate" type="number" value="1.2" step="0.1" min="0.1" max="10"></label>
+<label>Pack buffer (min)<input id="packBuffer" type="number" value="45" min="0" max="240"></label>
+<button id="replan" class="secondary">Re-plan waves</button></div>
+<p class="small" id="msg">Cutoffs, pick rate and buffer are SAMPLE planning values — replace with Grivet's real carrier cutoffs and measured pick rates to go live.</p>
+<div class="cards" id="cards"></div><div id="verdict"></div></section>
+<section><h2>Release sequence</h2>
+<p class="sub">Estimated pick time = 8 min setup (sample) + units ÷ pick rate. Latest release = earliest cutoff in the wave − estimate − pack buffer. Negative slack means the wave cannot make its cutoff at the sample rate — split it, staff it, or move orders to the next cutoff, in that order of preference.</p>
+<div class="tblwrap"><table><thead><tr><th>Release</th><th>Wave</th><th>Carrier / channel</th><th>Zones</th><th class="n">Orders</th><th class="n">Units</th><th>Cutoff</th><th class="n">Est. pick</th><th>Latest release</th><th class="n">Slack</th><th>Risk</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="released"></div></section>
+<section><h2>Scanner station</h2>
+<p class="sub">Scanner-first: scan (or type) a code and press Enter. Each scan is recorded as an event on feed <strong>wave.scan</strong>, which feeds <strong>Scribe (System 23)</strong> — Scribe collects, a human decides. Scanning an order tote verifies it against the planned wave before picking starts.</p>
+<div class="controls"><label>Scan code<input id="scanCode" placeholder="ORD-8201" autocomplete="off"></label>
+<button id="scanBtn">Record scan</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="scanMsg"></p><div id="scanLog"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every order, time, rate and cost figure is invented and labeled SAMPLE — not real Grivet data, carrier terms, or prices. Nothing is connected, sent, or deployed. An AI layer extending the owner's own systems; a human approves every action. A Seshat trained on Grivet data is a post-hiring step only. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+function fmtTime(min){min=((Math.round(min)%1440)+1440)%1440;var h=Math.floor(min/60),m=min%60;
+ var ap=h>=12?"PM":"AM";var h12=h%12===0?12:h%12;return h12+":"+(m<10?"0":"")+m+" "+ap;}
+var SEED_ORDERS=(function(){var carriers=[["UPS",1020],["FedEx",990],["USPS",960],["DHL",1080]];
+ var channels=["Shopify","Amazon","eBay","Walmart"];var zones=["A","B","C","D"];var out=[];
+ for(var i=0;i<42;i++){var c=carriers[i%4];
+  out.push({id:"ORD-"+(8201+i),carrier:c[0],cutoffMin:c[1]+((i%3)-1)*30,
+   channel:channels[(i*7)%4],zone:zones[(i*5)%4],units:1+(i*3)%6,lines:1+(i%3),
+   promiseMin:c[1]-60,status:"open"});}
+ return out;})();
+function planWaves(orders,opts){
+ var maxOrders=opts.maxOrders,maxUnits=opts.maxUnits,rate=opts.pickRate,setup=opts.setupMin,
+     buffer=opts.packBufferMin,now=opts.nowMin;
+ var open=orders.filter(function(o){return o.status==="open";});
+ var groups={};
+ open.forEach(function(o){var k=o.carrier+"|"+o.channel;(groups[k]=groups[k]||[]).push(o);});
+ var waves=[];
+ Object.keys(groups).forEach(function(k){
+  var list=groups[k].slice().sort(function(a,b){
+   return a.cutoffMin-b.cutoffMin||a.zone.localeCompare(b.zone)||a.id.localeCompare(b.id);});
+  var cur=[],curUnits=0;
+  function flush(){if(!cur.length)return;
+   var units=cur.reduce(function(s,o){return s+o.units;},0);
+   var cutoff=Math.min.apply(null,cur.map(function(o){return o.cutoffMin;}));
+   var est=setup+units/rate;
+   var latest=cutoff-est-buffer;
+   var slack=latest-now;
+   waves.push({carrier:cur[0].carrier,channel:cur[0].channel,orders:cur.slice(),
+    orderCount:cur.length,units:units,
+    zones:cur.map(function(o){return o.zone;}).filter(function(z,i,a){return a.indexOf(z)===i;}).sort(),
+    cutoffMin:cutoff,estMin:est,latestReleaseMin:latest,slackMin:slack,
+    risk:slack<0?"late":(slack<30?"tight":"ok")});
+   cur=[];curUnits=0;}
+  list.forEach(function(o){
+   if(cur.length&&(cur.length>=maxOrders||curUnits+o.units>maxUnits))flush();
+   cur.push(o);curUnits+=o.units;});
+  flush();});
+ waves.sort(function(a,b){return a.latestReleaseMin-b.latestReleaseMin||a.cutoffMin-b.cutoffMin;});
+ waves.forEach(function(w,i){w.seq=i+1;w.id="WAVE-"+(i+1);});
+ return waves;}
+function scanIntoWave(waves,orderId){
+ for(var i=0;i<waves.length;i++){for(var j=0;j<waves[i].orders.length;j++){
+  if(waves[i].orders[j].id===orderId)
+   return{ok:true,waveId:waves[i].id,seq:waves[i].seq,
+    verdict:orderId+" belongs in "+waves[i].id+" (release #"+waves[i].seq+", "+waves[i].carrier+" / "+waves[i].channel+", zone "+waves[i].orders[j].zone+")."};}}
+ return{ok:false,waveId:null,verdict:orderId+" is not in any open wave — hold it and ask a lead; do not pick it loose."};}
+function summarizeWaves(waves){
+ return{waves:waves.length,
+  orders:waves.reduce(function(s,w){return s+w.orderCount;},0),
+  units:waves.reduce(function(s,w){return s+w.units;},0),
+  late:waves.filter(function(w){return w.risk==="late";}).length,
+  tight:waves.filter(function(w){return w.risk==="tight";}).length,
+  firstRelease:waves.length?waves[0].latestReleaseMin:null};}
+function validateWaveOpts(o){
+ if(!(o.maxOrders>=1&&o.maxOrders<=100))return "Max orders per wave must be 1–100.";
+ if(!(o.maxUnits>=1&&o.maxUnits<=500))return "Max units per wave must be 1–500.";
+ if(!(o.pickRate>0&&o.pickRate<=10))return "Pick rate must be over 0 and at most 10 units/min (sample).";
+ if(!(o.setupMin>=0&&o.setupMin<=60))return "Setup minutes must be 0–60.";
+ if(!(o.packBufferMin>=0&&o.packBufferMin<=240))return "Pack buffer must be 0–240 minutes.";
+ return null;}
+
+/*LOGIC_END*/
+var KEY="grivet-order-wave-planner-v1";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n,d){return Number(n).toFixed(d===undefined?1:d);}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function loadState(seedFn){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return seedFn();}
+function renderScans(){var el=$("scanLog");if(!el)return;
+ el.innerHTML=state.scans.length?state.scans.slice(-8).reverse().map(function(s){
+  return '<p class="small" style="margin:4px 0">'+esc(s.at)+' · <strong>'+esc(s.code)+'</strong> — '+esc(s.verdict)+'</p>';}).join("")
+  :'<p class="small">No scans yet this session. Every scan is an event on the feed named below.</p>';}
+function logScan(code,verdict){state.scans.push({code:code,verdict:verdict,at:new Date().toLocaleTimeString()});save();renderScans();}
+
+
+function seed(){return{v:1,orders:JSON.parse(JSON.stringify(SEED_ORDERS)),released:[],scans:[]};}
+var state=loadState(seed);
+function opts(){var t=($("nowTime").value||"14:15").split(":");
+ return{nowMin:Number(t[0])*60+Number(t[1]),maxOrders:Number($("maxOrders").value),
+  maxUnits:Number($("maxUnits").value),pickRate:Number($("pickRate").value),
+  setupMin:8,packBufferMin:Number($("packBuffer").value)};}
+var waves=[];
+function render(){var o=opts();var err=validateWaveOpts(o);
+ if(err){$("msg").innerHTML='<span class="err">Refused: '+esc(err)+"</span>";return;}
+ waves=planWaves(state.orders,o);var s=summarizeWaves(waves);
+ $("cards").innerHTML=
+  '<div class="card"><div class="v">'+s.waves+'</div><div class="l">waves planned (sample)</div></div>'+
+  '<div class="card"><div class="v">'+s.orders+'</div><div class="l">open orders · '+s.units+' units</div></div>'+
+  '<div class="card '+(s.late?"bad":"good")+'"><div class="v">'+s.late+'</div><div class="l">waves that cannot make cutoff at sample rate</div></div>'+
+  '<div class="card '+(s.tight?"warn":"")+'"><div class="v">'+s.tight+'</div><div class="l">tight waves (under 30 min slack)</div></div>'+
+  '<div class="card"><div class="v">'+(s.firstRelease===null?"—":fmtTime(s.firstRelease))+'</div><div class="l">first wave latest release</div></div>';
+ $("verdict").innerHTML=s.late?'<div class="note"><strong>'+s.late+' wave(s) miss their cutoff at the sample pick rate.</strong> Options in order: split the wave across pickers, pull the release earlier, or move the lowest-priority orders to the next cutoff and tell the channel before the promise breaks.</div>'
+  :'<div class="note"><strong>Every wave can make its cutoff</strong> at the sample pick rate. Release in sequence order; re-plan if the rate or a cutoff changes.</div>';
+ $("rows").innerHTML=waves.map(function(w){
+  var rp=w.risk==="late"?pill("LATE","red"):w.risk==="tight"?pill("tight","amber"):pill("ok","green");
+  return "<tr><td><strong>#"+w.seq+"</strong></td><td>"+w.id+"</td><td>"+esc(w.carrier)+" / "+esc(w.channel)+"</td><td>"+w.zones.join(", ")+
+   '</td><td class="n">'+w.orderCount+'</td><td class="n">'+w.units+"</td><td>"+fmtTime(w.cutoffMin)+
+   '</td><td class="n">'+fmt(w.estMin,0)+' min</td><td>'+fmtTime(w.latestReleaseMin)+'</td><td class="n">'+fmt(w.slackMin,0)+" min</td><td>"+rp+
+   '</td><td><button class="smallbtn" data-rel="'+w.id+'">Release</button></td></tr>';}).join("")
+   ||'<tr><td colspan="12">No open orders — every wave released.</td></tr>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-rel]"),function(b){
+  b.onclick=function(){var w=waves.filter(function(x){return x.id===b.getAttribute("data-rel");})[0];if(!w)return;
+   w.orders.forEach(function(o){var t=state.orders.filter(function(x){return x.id===o.id;})[0];if(t)t.status="released";});
+   state.released.push(w.id+" ("+w.carrier+"/"+w.channel+", "+w.orderCount+" orders) released by lead");
+   save();render();
+   logScan(w.id,"wave released by lead — "+w.orderCount+" orders, "+w.units+" units");};});
+ $("released").innerHTML=state.released.length?'<h3>Released this session</h3>'+state.released.map(function(r){
+   return '<p class="small" style="margin:4px 0">'+esc(r)+"</p>";}).join(""):"";
+ renderScans();}
+$("replan").onclick=render;
+["nowTime","maxOrders","maxUnits","pickRate","packBuffer"].forEach(function(id){$(id).onchange=render;});
+function doScan(){var code=$("scanCode").value.trim().toUpperCase();if(!code)return;
+ var r=scanIntoWave(waves,code);
+ $("scanMsg").innerHTML=r.ok?'<span class="ok">'+esc(r.verdict)+"</span>":'<span class="err">'+esc(r.verdict)+"</span>";
+ logScan(code,r.verdict);$("scanCode").value="";$("scanCode").focus();}
+$("scanBtn").onclick=doScan;
+$("scanCode").addEventListener("keydown",function(e){if(e.key==="Enter")doScan();});
+$("resetBtn").onclick=function(){state=seed();save();render();};
+render();
+
+</script>
+</body></html>

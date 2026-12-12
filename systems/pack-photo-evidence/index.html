@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pack Photo Evidence — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:25px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{background:#9AA39D;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#EDE8DC;border-radius:7px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:#E86A2C}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 128 · Pack Photo Evidence<span class="badge">SAMPLE DATA</span></h1>
+<p>Prevention gets the glory; evidence wins the dispute. Every order leaves with a shoebox-end photo and a shipping-label photo, or it does not leave — indexed by order for marketplace dispute packets.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE orders, real gate: the Assemble button stays disabled until both required photos exist. Contents photo is scored, not required.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Order</th><th>Item (variant)</th><th>Forced photo checklist</th><th class="n">Packet score</th><th>Gate / risk</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="small">Checklist order mirrors the bench: shoebox end first (proves size/width/color shipped), shipping label second (proves address/carrier/tracking), contents optional (proves pair + condition). Tap a chip to record the photo.</p>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Order ID<input id="f_order" type="text" value="ORD-1009"></label><label>Channel<select id="f_channel"><option>Shopify</option><option>Amazon MFN</option><option>eBay</option><option>Walmart</option></select></label><label>Item / variant<input id="f_item" type="text" value="RUN-100 Men 9.5 D"></label><label>Station<input id="f_station" type="text" value="Pack 1"></label><button id="addBtn">Add order to gate</button><button id="csvBtn" class="secondary">Export packet index CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Scanner-landscape study §3.4/§7: pack imaging (shoebox end + shipping label per order) is evidence for marketplace disputes, not just prevention — arguably higher value at this scale than tunnel vision. It pairs with Pack Station Verifier (#14, gate decision), Chargeback Evidence Packer (#29, deadline queue), and the GTIN Variant Master (#127, what the shoebox-end photo must prove). Bench shape ASSUMED — swap names when on their floor: DS2278 wedge scanner + ZD421 label printer + ShipStation at pack.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. Assumed stack names (Zebra TC26/RS5100/DS2278/ZD421, ShipStation, no bought WMS) are ASSUMED — swap names when on their floor. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Camera at each pack bench (companion-app photo step or fixed overhead camera) and photo storage indexed by order_id with retention matched to marketplace dispute windows.; Order feed (ASSUMED ShipStation / Shopify / seller centrals — swap names when on their floor) so the checklist opens on the real order being packed.; The hard rule agreed with leads: label does not print / carton does not close until both required photos exist — plus the recorded-override path for camera failure, mined by #129.; Dispute-packet template per channel (what Amazon/eBay/Walmart/chargeback reviewers actually ask for) and who assembles/sends it.; Scribe feed: photo-coverage % per station/shift and every blocked-order override.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+/*LOGIC*/
+function missingPhotos(o){var m=[];if(!o.shoebox)m.push('shoebox-end');if(!o.label)m.push('shipping-label');return m;}
+function canShip(o){return missingPhotos(o).length===0;}
+function packetScore(o){var s=0;if(o.shoebox)s+=45;if(o.label)s+=45;if(o.contents)s+=10;return s;}
+function packetState(o){if(o.packet&&canShip(o))return 'PACKET READY — dispute-ready';
+ if(!canShip(o))return 'BLOCKED — missing '+missingPhotos(o).join(' + ');
+ return 'READY TO ASSEMBLE';}
+function risk(o){if(canShip(o))return 'low';if(o.packedHrsAgo>=24)return 'HIGH — shipped-window closing, photo may be unrecoverable';
+ if(o.packedHrsAgo>=4)return 'medium — chase before carrier pickup';return 'low — still at bench';}
+function coverage(rows){if(!rows.length)return 0;return +(100*rows.filter(canShip).length/rows.length).toFixed(1);}
+/*ENDLOGIC*/
+var SEED=[{"id": "ORD-1001", "channel": "Shopify", "item": "RUN-100 Men 9 D", "station": "Pack 1", "shoebox": true, "label": true, "contents": true, "packedHrsAgo": 2, "packet": false}, {"id": "ORD-1002", "channel": "Amazon MFN", "item": "TRL-220 Women 7.5 M", "station": "Pack 1", "shoebox": true, "label": false, "contents": false, "packedHrsAgo": 1, "packet": false}, {"id": "ORD-1003", "channel": "eBay", "item": "CRT-310 Men 12 XW", "station": "Pack 2", "shoebox": false, "label": true, "contents": false, "packedHrsAgo": 5, "packet": false}, {"id": "ORD-1004", "channel": "Walmart", "item": "RUN-100 Women 8 B", "station": "Pack 2", "shoebox": true, "label": true, "contents": false, "packedHrsAgo": 3, "packet": false}, {"id": "ORD-1005", "channel": "Amazon MFN", "item": "RUN-100 Men 10 D", "station": "Pack 1", "shoebox": false, "label": false, "contents": false, "packedHrsAgo": 0, "packet": false}, {"id": "ORD-1006", "channel": "Shopify", "item": "KID-050 Kids 3Y M", "station": "Pack 3", "shoebox": true, "label": true, "contents": true, "packedHrsAgo": 26, "packet": true}, {"id": "ORD-1007", "channel": "eBay", "item": "TRL-220 Men 11 W", "station": "Pack 3", "shoebox": false, "label": true, "contents": true, "packedHrsAgo": 30, "packet": false}, {"id": "ORD-1008", "channel": "Walmart", "item": "RUN-100 Men 9 EE", "station": "Pack 2", "shoebox": true, "label": false, "contents": true, "packedHrsAgo": 49, "packet": false}];
+var KEY='grivet-wave5-pack-photo-evidence-v1', FEED='grivet-pack-photo-evidence-scribe-feed-v1';
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:128,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function msg(t){document.getElementById('msg').textContent=t}
+
+function render(){var blocked=rows.filter(function(r){return !canShip(r)}).length;
+ var cards=[[coverage(rows)+'% photo-complete',(rows.length-blocked)+' of '+rows.length+' SAMPLE orders pass the gate',blocked?'warn':'good'],
+ [blocked+' orders BLOCKED','missing shoebox-end and/or shipping-label photo',blocked?'bad':'good'],
+ [rows.filter(function(r){return packetState(r).indexOf('PACKET READY')===0}).length+' packets ready','assembled dispute evidence','good'],
+ [rows.filter(function(r){return risk(r).indexOf('HIGH')===0}).length+' high-risk gaps','missing photo, 24h+ since pack','bad']];
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){var st=packetState(r);
+  function chk(field,label){return '<button class="small-btn '+(r[field]?'secondary':'ghost')+'" data-i="'+i+'" data-f="'+field+'">'+(r[field]?'✓ ':'○ ')+label+'</button>'}
+  return '<tr><td><b>'+esc(r.id)+'</b><br><span class="small">'+esc(r.channel)+' · '+esc(r.station)+' · packed '+r.packedHrsAgo+'h ago (SAMPLE)</span></td><td>'+esc(r.item)+'</td><td>'+chk('shoebox','shoebox-end')+' '+chk('label','ship label')+' '+chk('contents','contents (opt)')+'</td><td class="n">'+packetScore(r)+'/100</td><td>'+pill(st.indexOf('BLOCKED')===0?'red':st.indexOf('PACKET')===0?'green':'amber',st)+'<br><span class="small">risk: '+esc(risk(r))+'</span></td><td><button class="small-btn" data-packet="'+i+'" '+(canShip(r)?'':'disabled')+'>Assemble packet</button></td></tr>'}).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button[data-f]'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];r[b.dataset.f]=!r[b.dataset.f];if(!canShip(r))r.packet=false;save();feed('photo:'+r.id+':'+b.dataset.f+'='+r[b.dataset.f]);render();msg('Photo checklist updated locally (SAMPLE — no real photo stored in this prototype).');}});
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button[data-packet]'),function(b){b.onclick=function(){var r=rows[+b.dataset.packet];r.packet=true;save();feed('packet:'+r.id);render();msg('Dispute packet assembled for '+r.id+' (SAMPLE manifest — export CSV for the packet index).');}});
+}
+
+
+document.getElementById('addBtn').onclick=function(){var rec={id:document.getElementById('f_order').value||('ORD-'+Date.now()%100000),channel:document.getElementById('f_channel').value,item:document.getElementById('f_item').value,station:document.getElementById('f_station').value,shoebox:false,label:false,contents:false,packedHrsAgo:0,packet:false};
+ rows.unshift(rec);save();feed('add:'+rec.id);render();msg('Order added at the gate — it cannot ship until both required photos exist (SAMPLE).');};
+
+var _reset=document.getElementById('resetBtn');
+if(_reset&&!_reset.onclick)_reset.onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':(Array.isArray(r[k])?r[k].join('/'):r[k])).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='pack-photo-evidence-sample.csv';a.click();};
+render();
+</script></body></html>

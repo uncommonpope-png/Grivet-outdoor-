@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Pickup Locker Manager — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:2px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.boundary{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+pre{background:#14342B;color:#fff;padding:14px;border-radius:10px;overflow-x:auto;font-size:15px;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 96 · Customer Pickup Locker Manager<span class="badge">SAMPLE DATA</span></h1>
+<p>Buy-online-pickup-in-store only feels effortless if the right box is in the right locker with a code that works. This assigns lockers by scan (smallest locker that fits), issues a pickup code, and ages every parcel toward a clear overdue / return-to-stock decision — so no order quietly lives in a locker for two weeks.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Locker wall right now (SAMPLE)</h2>
+<p class="sub">Sample policy, labeled: fresh under 24h, aging 24–72h, overdue 72h–7 days, return-to-stock at 7 days. Replace with Grivet's real hold policy. Scan an order ID to assign it, or enter a pickup code to release it.</p>
+<div class="cards" id="cards"></div>
+<div class="controls"><label>Scan / type order ID<input id="scan" placeholder="e.g. PK-1013"></label>
+<button data-act="assign">Assign locker by scan</button>
+<label>Pickup code<input id="code" inputmode="numeric" placeholder="6-digit code"></label>
+<button data-act="release" class="secondary">Verify code &amp; release</button>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<p class="small" id="msg">State saves in this browser. Codes below are SAMPLE codes shown for the demo; live codes go to the customer only.</p></section>
+<section><h2>Orders in lockers &amp; waiting</h2><div id="orders"></div></section>
+<section><h2>Overdue &amp; return-to-stock queue</h2><p class="sub">Oldest first. Overdue = reminder + staff check. Return-to-stock = pull it, restock it, free the locker — a human confirms, nothing auto-refunds here.</p><div id="overdue"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, order and rule is invented and labeled SAMPLE; no Grivet revenue figure and no invented price appears anywhere. Nothing is connected, deployed or sent. An AI layer that extends the owner's own systems, not a replacement for them; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var LOCKER_SIZES=["S","M","L"];
+/* Sample locker wall: 18 lockers across sizes. */
+function seedState(){return {v:1,
+ lockers:[].concat(
+  ["S","S","S","S","S","S"].map(function(s,i){return{id:"L"+(i+1),size:s,orderId:null};}),
+  ["M","M","M","M","M","M","M","M"].map(function(s,i){return{id:"L"+(i+7),size:s,orderId:null};}),
+  ["L","L","L","L"].map(function(s,i){return{id:"L"+(i+15),size:s,orderId:null};})),
+ orders:[
+  {id:"PK-1001",customer:"Sample Customer A",items:"1 pair road shoes",need:"M",hoursAgo:3,status:"waiting",lockerId:null},
+  {id:"PK-1002",customer:"Sample Customer B",items:"2 pairs + socks",need:"L",hoursAgo:30,status:"waiting",lockerId:null},
+  {id:"PK-1003",customer:"Sample Customer C",items:"1 pair trail shoes",need:"M",hoursAgo:80,status:"waiting",lockerId:null},
+  {id:"PK-1004",customer:"Sample Customer D",items:"Spikes + bag",need:"S",hoursAgo:190,status:"waiting",lockerId:null},
+  {id:"PK-1005",customer:"Sample Customer E",items:"1 pair walking shoes",need:"M",hoursAgo:50,status:"waiting",lockerId:null},
+  {id:"PK-1006",customer:"Sample Customer F",items:"Kids shoes x2",need:"M",hoursAgo:100,status:"waiting",lockerId:null},
+  {id:"PK-1007",customer:"Sample Customer G",items:"1 pair racing shoes",need:"S",hoursAgo:8,status:"waiting",lockerId:null},
+  {id:"PK-1008",customer:"Sample Customer H",items:"Apparel bundle",need:"L",hoursAgo:150,status:"waiting",lockerId:null},
+  {id:"PK-1009",customer:"Sample Customer I",items:"1 pair court shoes",need:"M",hoursAgo:20,status:"waiting",lockerId:null},
+  {id:"PK-1010",customer:"Sample Customer J",items:"Socks + nutrition",need:"S",hoursAgo:65,status:"waiting",lockerId:null},
+  {id:"PK-1011",customer:"Sample Customer K",items:"2 pairs road shoes",need:"L",hoursAgo:12,status:"waiting",lockerId:null},
+  {id:"PK-1012",customer:"Sample Customer L",items:"1 pair trail shoes",need:"M",hoursAgo:175,status:"waiting",lockerId:null},
+  {id:"PK-1013",customer:"Sample Customer M",items:"1 pair road shoes (just scanned in)",need:"M",hoursAgo:0,status:"waiting",lockerId:null}
+ ]};}
+function sizeRank(s){var i=LOCKER_SIZES.indexOf(s);if(i<0)throw new Error("unknown size "+s);return i;}
+/* Smallest free locker that fits; never put a small box in a large locker while a small one is free. */
+function findLocker(order,lockers){
+ var free=lockers.filter(function(l){return !l.orderId&&sizeRank(l.size)>=sizeRank(order.need);});
+ free.sort(function(a,b){return sizeRank(a.size)-sizeRank(b.size)||a.id.localeCompare(b.id,undefined,{numeric:true});});
+ return free[0]||null;
+}
+function assignOrder(state,orderId){
+ var o=state.orders.filter(function(x){return x.id===orderId;})[0];
+ if(!o)throw new Error("Order "+orderId+" not found — check the scan.");
+ if(o.status==="in-locker")throw new Error(orderId+" is already in locker "+o.lockerId+".");
+ if(o.status!=="waiting")throw new Error(orderId+" is "+o.status+" and cannot be assigned.");
+ var l=findLocker(o,state.lockers);
+ if(!l)throw new Error("No free locker fits size "+o.need+" — clear overdue lockers first.");
+ l.orderId=o.id;o.lockerId=l.id;o.status="in-locker";
+ return {order:o,locker:l,code:pickupCode(o.id)};
+}
+/* Deterministic demo code from order id. Live: random, single-use, sent to customer only. */
+function pickupCode(orderId){
+ var h=0;for(var i=0;i<orderId.length;i++)h=(h*31+orderId.charCodeAt(i))%900000;
+ return String(100000+h);
+}
+function agingBucket(hoursAgo){
+ if(!(hoursAgo>=0))throw new Error("hours cannot be negative");
+ if(hoursAgo<24)return "fresh";if(hoursAgo<72)return "aging";
+ if(hoursAgo<168)return "overdue";return "return-to-stock";
+}
+function releaseByCode(state,code){
+ var o=state.orders.filter(function(x){return x.status==="in-locker"&&pickupCode(x.id)===String(code).trim();})[0];
+ if(!o)throw new Error("Code does not match any locker — do not open a locker on a guess.");
+ var l=state.lockers.filter(function(x){return x.id===o.lockerId;})[0];
+ if(l)l.orderId=null;o.status="picked-up";var was=o.lockerId;o.lockerId=null;
+ return {order:o,lockerId:was};
+}
+function returnToStock(state,orderId){
+ var o=state.orders.filter(function(x){return x.id===orderId;})[0];
+ if(!o)throw new Error("Order not found.");
+ if(agingBucket(o.hoursAgo)!=="return-to-stock")throw new Error(orderId+" is not at return-to-stock age yet ("+o.hoursAgo+"h).");
+ var l=state.lockers.filter(function(x){return x.id===o.lockerId;})[0];
+ if(l)l.orderId=null;o.lockerId=null;o.status="returned-to-stock";
+ return o;
+}
+function lockerStats(state){
+ var occupied=state.lockers.filter(function(l){return l.orderId;}).length;
+ var active=state.orders.filter(function(o){return o.status==="waiting"||o.status==="in-locker";});
+ var buckets={fresh:0,aging:0,overdue:0,"return-to-stock":0};
+ active.forEach(function(o){buckets[agingBucket(o.hoursAgo)]++;});
+ return {lockers:state.lockers.length,occupied:occupied,free:state.lockers.length-occupied,
+  waiting:state.orders.filter(function(o){return o.status==="waiting";}).length,
+  pickedUp:state.orders.filter(function(o){return o.status==="picked-up";}).length,buckets:buckets,
+  overdueList:active.filter(function(o){return o.hoursAgo>=72;}).sort(function(a,b){return b.hoursAgo-a.hoursAgo;})};
+}
+/* Seed: pre-assign the first 12 so the wall starts realistic; PK-1013 waits for a scan. */
+function seedAssigned(){var s=seedState();s.orders.slice(0,12).forEach(function(o){try{assignOrder(s,o.id);}catch(e){}});return s;}
+
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-pickup-locker-manager-v1";
+var state=null;
+try{state=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!state||!state.v)state=seedState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function cards(el,arr){$(el).innerHTML=arr.map(function(c){return "<div class='card "+(c[2]||"")+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+function msg(t){var m=$("msg");if(m)m.textContent=t;}
+
+if(!state.seeded){state=seedAssigned();state.seeded=true;save();}
+function bucketPill(h){var b=agingBucket(h);return pill(b+" · "+h+"h",b==="fresh"?"green":b==="aging"?"amber":b==="overdue"?"orange":"red");}
+function render(){
+ var st=lockerStats(state);
+ cards("cards",[[st.occupied+" / "+st.lockers,"lockers occupied (SAMPLE wall)"],[st.waiting,"orders waiting for a locker",st.waiting?"warn":"good"],
+  [st.buckets.overdue,"overdue (72h–7d, SAMPLE policy)","warn"],[st.buckets["return-to-stock"],"return-to-stock (7d+)","bad"]]);
+ $("orders").innerHTML=tbl(["Order","Customer (SAMPLE)","Items","Needs","Locker","Code (demo)","Age","Status","Action"],
+  state.orders.map(function(o){return "<tr><td><strong>"+esc(o.id)+"</strong></td><td>"+esc(o.customer)+"</td><td>"+esc(o.items)+"</td><td>"+o.need+"</td><td>"+esc(o.lockerId||"—")+"</td><td>"+(o.status==="in-locker"?pickupCode(o.id):"—")+"</td><td>"+bucketPill(o.hoursAgo)+"</td><td>"+esc(o.status)+"</td><td>"+
+   (o.status==="waiting"?"<button data-act='assignId' data-id='"+o.id+"'>Assign</button>":"")+
+   (agingBucket(o.hoursAgo)==="return-to-stock"&&(o.status==="in-locker"||o.status==="waiting")?"<button data-act='rts' data-id='"+o.id+"' class='secondary'>Return to stock</button>":"")+"</td></tr>";}));
+ $("overdue").innerHTML=st.overdueList.length?tbl(["Order","Age","Locker","Next step"],
+  st.overdueList.map(function(o){var b=agingBucket(o.hoursAgo);return "<tr><td><strong>"+esc(o.id)+"</strong> "+esc(o.customer)+"</td><td>"+bucketPill(o.hoursAgo)+"</td><td>"+esc(o.lockerId||"waiting")+"</td><td>"+(b==="return-to-stock"?"Pull, restock, free locker (human confirms)":"Reminder + check locker contents")+"</td></tr>";}))
+  :"<p class='sub'>Nothing overdue. </p>";
+}
+function handle(act,id){
+ try{
+  if(act==="assign"||act==="assignId"){var oid=act==="assign"?$("scan").value.trim().toUpperCase():id;
+   if(!oid)throw new Error("Scan or type an order ID first.");
+   var r=assignOrder(state,oid);save();render();msg(oid+" → locker "+r.locker.id+" ("+r.locker.size+"). Pickup code "+r.code+" (SAMPLE — live code goes to the customer).");}
+  else if(act==="release"){var r2=releaseByCode(state,$("code").value);save();render();msg("Locker "+r2.lockerId+" released for "+r2.order.id+". Marked picked up.");}
+  else if(act==="rts"){returnToStock(state,id);save();render();msg(id+" returned to stock; locker freed.");}
+ }catch(e){msg(e.message);}
+}
+
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ handle(b.getAttribute("data-act"),b.getAttribute("data-id"));
+});
+var rb=$("resetBtn");if(rb)rb.addEventListener("click",function(){state=seedState();save();render();msg("Sample data reset.");});
+render();
+</script></body></html>

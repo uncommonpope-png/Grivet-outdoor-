@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Evaluation &amp; Observability Harness — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:10px 15px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;min-height:38px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 65 · AI Evaluation &amp; Observability Harness<span class="badge">SAMPLE DATA</span></h1>
+<p>Before trusting any AI system — including every system in this set — measure it: capture the baseline, sample its decisions against human judgment, watch for drift, and publish an honest scorecard that refuses to grade thin evidence. This harness evaluates the other systems' sample outputs the same way a live deployment would be judged.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Scorecard at a glance (SAMPLE)</h2>
+<p class="sub">Sample evaluations of systems from this set, judged against human-reviewed outcomes. Small samples get no grade — that refusal is the feature.</p>
+<div class="controls"><label>Minimum sample to grade<input type="number" id="minN" min="10" step="10"></label>
+<button id="exportBtn" class="secondary">Download scorecard (.txt)</button>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<div class="cards" id="cards"></div><div id="scorecard"></div></section>
+<section><h2>Confusion check — sampled outputs vs human judgment</h2>
+<p class="sub">Sampled decisions from three systems, scored against what a human reviewer said. Precision asks "when it flags, is it right?"; recall asks "of the real cases, how many did it catch?"</p>
+<div id="confusion"></div></section>
+<section><h2>Record a new evaluation batch</h2>
+<div class="controls"><label>System<select id="fSys"></select></label>
+<label>Reviewed<input type="number" id="fN" min="1" value="50"></label>
+<label>Correct<input type="number" id="fCorrect" min="0" value="46"></label>
+<button id="addBtn">Record batch</button></div>
+<p class="small">Batches accumulate into the scorecard and save in this browser. Sampling plan: to measure accuracy within ±5 points at 95% confidence near 90% accuracy takes about <strong id="planN"></strong> reviewed cases.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count, date and dollar figure here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing is sent, deployed or posted, and this has not been sent to Grivet. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* SAMPLE evaluations of systems in this set. metric: the number that matters;
+   direction: higher/lower is better. baseline = before the system (sample). */
+var SEED_EVALS=[
+ {system:"#1 Returns Grading Triage",metric:"grade agreement with lead grader",direction:"higher",baseline:0.81,current:0.92,n:240,correct:221,driftPrev:0.93,driftNow:0.92,overrideRate:0.06,lastEvalDays:9},
+ {system:"#2 Staff Assistant",metric:"answers accepted without correction",direction:"higher",baseline:0.74,current:0.88,n:180,correct:158,driftPrev:0.89,driftNow:0.88,overrideRate:0.11,lastEvalDays:6},
+ {system:"#3 Inventory Truth Digest",metric:"flagged SKUs confirmed real issues",direction:"higher",baseline:0.62,current:0.79,n:120,correct:95,driftPrev:0.84,driftNow:0.79,overrideRate:0.18,lastEvalDays:21},
+ {system:"#4 Listing Pipeline QA",metric:"QA flags confirmed correct",direction:"higher",baseline:0.70,current:0.94,n:310,correct:291,driftPrev:0.94,driftNow:0.94,overrideRate:0.04,lastEvalDays:4},
+ {system:"#7 Pick-Error Digest",metric:"errors attributed to right station",direction:"higher",baseline:0.83,current:0.90,n:95,correct:86,driftPrev:0.91,driftNow:0.90,overrideRate:0.08,lastEvalDays:14},
+ {system:"#22 Price / MAP Monitor",metric:"MAP flags confirmed violations",direction:"higher",baseline:0.88,current:0.97,n:420,correct:407,driftPrev:0.97,driftNow:0.96,overrideRate:0.02,lastEvalDays:3},
+ {system:"#39 Returns Abuse Detector",metric:"flags confirmed by human review",direction:"higher",baseline:0.55,current:0.71,n:60,correct:43,driftPrev:0.78,driftNow:0.71,overrideRate:0.29,lastEvalDays:34},
+ {system:"#56 Master Data Scorecard",metric:"duplicate-SKU flags confirmed",direction:"higher",baseline:0.66,current:0.85,n:45,correct:38,driftPrev:0.85,driftNow:0.85,overrideRate:0.13,lastEvalDays:12}
+];
+/* SAMPLE confusion counts: system flagged vs human confirmed. */
+var SEED_CONFUSION=[
+ {system:"#1 Returns grading (grade D calls)",tp:38,fp:5,fn:7,tn:90},
+ {system:"#22 MAP monitor (violation flags)",tp:112,fp:4,fn:9,tn:295},
+ {system:"#39 Abuse detector (review flags)",tp:17,fp:11,fn:6,tn:26}
+];
+function accuracy(e){return e.n?e.correct/e.n:0;}
+/* Wilson score interval — honest uncertainty for a proportion. */
+function wilson(correct,n,z){
+ z=z||1.96;if(!n)return {lo:0,hi:1};
+ var p=correct/n,den=1+z*z/n,center=(p+z*z/(2*n))/den;
+ var half=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/den;
+ return {lo:Math.max(0,center-half),hi:Math.min(1,center+half)};
+}
+/* Refuses to grade thin evidence. */
+function grade(e,minN){
+ minN=minN||100;
+ if(e.n<minN)return {grade:"insufficient sample",why:"n="+e.n+" < "+minN+" — collect more reviewed cases before grading"};
+ var a=accuracy(e);
+ if(a>=0.95)return {grade:"A",why:"accuracy "+pct(a)+" on n="+e.n};
+ if(a>=0.90)return {grade:"B",why:"accuracy "+pct(a)+" on n="+e.n};
+ if(a>=0.80)return {grade:"C",why:"accuracy "+pct(a)+" on n="+e.n};
+ if(a>=0.70)return {grade:"D",why:"accuracy "+pct(a)+" on n="+e.n};
+ return {grade:"F",why:"accuracy "+pct(a)+" on n="+e.n};
+}
+function pct(x){return Math.round(x*1000)/10+"%";}
+function baselineDelta(e){
+ var d=e.current-e.baseline;
+ return e.direction==="lower"?-d:d; /* positive = improvement */
+}
+function driftFlag(e,threshold){
+ threshold=threshold||0.04;
+ var drop=e.driftPrev-e.driftNow;
+ return {drop:Math.round(drop*1000)/1000,flagged:drop>threshold,
+  why:drop>threshold?"Metric fell "+pct(drop)+" since last window — investigate inputs before trusting outputs":"Within drift tolerance"};
+}
+function evalSummary(evals,minN){
+ var graded=evals.filter(function(e){return e.n>=(minN||100);});
+ return {systems:evals.length,graded:graded.length,ungraded:evals.length-graded.length,
+  drifting:evals.filter(function(e){return driftFlag(e).flagged;}).length,
+  overdue:evals.filter(function(e){return e.lastEvalDays>30;}).length,
+  improved:evals.filter(function(e){return baselineDelta(e)>0;}).length,
+  totalReviewed:evals.reduce(function(a,e){return a+e.n;},0)};
+}
+function confusionMetrics(c){
+ var precision=c.tp+c.fp?c.tp/(c.tp+c.fp):0;
+ var recall=c.tp+c.fn?c.tp/(c.tp+c.fn):0;
+ var f1=precision+recall?2*precision*recall/(precision+recall):0;
+ return {precision:precision,recall:recall,f1:f1,n:c.tp+c.fp+c.fn+c.tn,
+  accuracy:(c.tp+c.tn)/(c.tp+c.fp+c.fn+c.tn)};
+}
+/* Reviewed cases needed for +/- margin at 95% near expected accuracy p. */
+function sampleSizeNeeded(p,margin){
+ if(!(p>0&&p<1)||!(margin>0))throw new Error("p and margin must be in (0,1)");
+ return Math.ceil(1.96*1.96*p*(1-p)/(margin*margin));
+}
+function scorecardText(evals,minN){
+ var s=evalSummary(evals,minN);
+ var lines=["AI EVALUATION SCORECARD — SAMPLE DATA ONLY",
+  "Grades refused below n="+minN+" reviewed cases. Baselines are sample.","",
+  "Systems tracked: "+s.systems+"  Graded: "+s.graded+"  Insufficient sample: "+s.ungraded,
+  "Drift flags: "+s.drifting+"  Overdue evaluations (>30d): "+s.overdue,
+  "Total human-reviewed cases: "+s.totalReviewed,""];
+ evals.forEach(function(e){var w=wilson(e.correct,e.n),g=grade(e,minN),d=driftFlag(e);
+  lines.push(e.system+" | "+e.metric+" | baseline "+pct(e.baseline)+" -> current "+pct(e.current)+
+   " | accuracy "+pct(accuracy(e))+" (95% CI "+pct(w.lo)+"-"+pct(w.hi)+", n="+e.n+") | grade "+g.grade+
+   " | drift "+(d.flagged?"FLAGGED":"ok")+" | human override "+pct(e.overrideRate));});
+ lines.push("","A system with no baseline and no sampling plan is a demo, not a deployment.");
+ return lines.join("\n");
+}
+
+/*LOGIC_END*/
+
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function download(name,text,type){var b=new Blob([text],{type:type||"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th"+(h[0]==="#"?" class='n'":"")+">"+esc(h.replace(/^#/,""))+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+
+var KEY="grivet-ai-evaluation-harness-v1";
+
+var state={evals:JSON.parse(JSON.stringify(SEED_EVALS)),minN:100};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.evals)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function render(){
+ if(document.activeElement!==$("minN"))$("minN").value=state.minN;
+ $("planN").textContent=sampleSizeNeeded(0.90,0.05);
+ var s=evalSummary(state.evals,state.minN);
+ $("cards").innerHTML=
+  "<div class='card'><div class='v'>"+s.systems+"</div><div class='l'>SAMPLE systems under evaluation</div></div>"+
+  "<div class='card good'><div class='v'>"+s.graded+"</div><div class='l'>SAMPLE graded (n ≥ "+state.minN+")</div></div>"+
+  "<div class='card warn'><div class='v'>"+s.ungraded+"</div><div class='l'>SAMPLE refused a grade — thin evidence</div></div>"+
+  "<div class='card "+(s.drifting?"bad":"good")+"'><div class='v'>"+s.drifting+"</div><div class='l'>SAMPLE drift flags</div></div>"+
+  "<div class='card'><div class='v'>"+s.totalReviewed.toLocaleString()+"</div><div class='l'>SAMPLE human-reviewed cases total</div></div>";
+ var rows=state.evals.map(function(e){
+  var w=wilson(e.correct,e.n),g=grade(e,state.minN),d=driftFlag(e),delta=baselineDelta(e);
+  var gcls=g.grade==="A"||g.grade==="B"?"green":g.grade==="C"?"amber":g.grade==="insufficient sample"?"grey":"red";
+  return "<tr><td><strong>"+esc(e.system)+"</strong><br><span class='small'>"+esc(e.metric)+"</span></td>"+
+   "<td class='n'>"+pct(e.baseline)+" → "+pct(e.current)+"<br>"+pill((delta>=0?"+":"")+pct(delta)+" vs baseline",delta>=0?"green":"red")+"</td>"+
+   "<td class='n'>"+pct(accuracy(e))+"<br><span class='small'>95% CI "+pct(w.lo)+"–"+pct(w.hi)+"<br>n="+e.n+"</span></td>"+
+   "<td>"+pill(g.grade,gcls)+"<br><span class='small'>"+esc(g.why)+"</span></td>"+
+   "<td>"+(d.flagged?pill("drift −"+pct(d.drop),"red"):pill("stable","green"))+"<br><span class='small'>override "+pct(e.overrideRate)+" · eval "+e.lastEvalDays+"d ago</span></td></tr>";});
+ $("scorecard").innerHTML=tbl(["System (SAMPLE)","#Baseline → current","#Accuracy","Grade","Drift / overrides"],rows)+
+  "<div class='note'>Honest reading: the abuse detector (#39) shows the weakest sample accuracy, a drift flag and a 29% human-override rate — exactly the system that must stay a flag-for-review tool and never auto-deny anyone. The harness exists to say that out loud.</div>";
+ $("confusion").innerHTML=tbl(["Sampled output","#Precision","#Recall","#F1","#Accuracy","#n"],
+  SEED_CONFUSION.map(function(c){var m=confusionMetrics(c);
+   return "<tr><td><strong>"+esc(c.system)+"</strong><br><span class='small'>TP "+c.tp+" · FP "+c.fp+" · FN "+c.fn+" · TN "+c.tn+"</span></td>"+
+    "<td class='n'>"+pct(m.precision)+"</td><td class='n'>"+pct(m.recall)+"</td><td class='n'>"+pct(m.f1)+"</td>"+
+    "<td class='n'>"+pct(m.accuracy)+"</td><td class='n'>"+m.n+"</td></tr>";}));
+ var sel=$("fSys"),cur=sel.value;
+ sel.innerHTML=state.evals.map(function(e){return "<option>"+esc(e.system)+"</option>";}).join("");
+ if(cur)sel.value=cur;
+}
+$("minN").addEventListener("change",function(){
+ var v=Number(this.value);if(!isFinite(v)||v<10){this.value=state.minN;return;}
+ state.minN=v;save();render();});
+$("addBtn").addEventListener("click",function(){
+ var e=state.evals.filter(function(x){return x.system===$("fSys").value;})[0];
+ var n=Math.max(0,Number($("fN").value)||0),c=Math.max(0,Number($("fCorrect").value)||0);
+ if(!e||!n||c>n)return;
+ e.n+=n;e.correct+=c;e.current=accuracy(e);e.driftNow=e.current;e.lastEvalDays=0;
+ save();render();});
+$("exportBtn").addEventListener("click",function(){download("ai-evaluation-scorecard-sample.txt",scorecardText(state.evals,state.minN));});
+$("resetBtn").addEventListener("click",function(){state={evals:JSON.parse(JSON.stringify(SEED_EVALS)),minN:100};save();render();});
+render();
+
+</script></body></html>

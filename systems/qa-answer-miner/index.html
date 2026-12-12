@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q&A Answer Miner for Product Pages — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:76px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8;color:#14532D}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.bar{height:14px;background:#E9E2D2;border-radius:6px;min-width:70px}.bar i{display:block;height:14px;background:#E86A2C;border-radius:6px}
+.heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.heat div{border-radius:12px;padding:12px;border:1px solid #ddd6c9}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Q&A Answer Miner for Product Pages <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Sample customer questions and review snippets clustered by product and topic, turned into draft product-page answers with their evidence count attached. Thin evidence gets no draft, conflicting evidence gets flagged instead of averaged away, and health questions get a boundary, not advice. Nothing is published — a human approves every answer. All questions are SAMPLE DATA.</p>
+
+<section class="card"><h2>Answer-draft queue (sample questions)</h2><div id="stats"></div><div id="clusters"></div>
+<p class="small">Rules (sample thresholds): a product×topic cluster needs <b>3+ pieces of evidence</b> before a draft is offered. If the evidence disagrees with itself (e.g. "runs small" vs "runs large" both repeated), the cluster is flagged <b>CONFLICT — human decides</b> and no confident draft is generated. Insert/orthotic and pain questions always draft to a boundary answer: retail sizing help, not medical advice. Every draft names its evidence count so the approver can judge it.</p></section>
+<section class="card"><h2>Add a sample question</h2>
+<div class="grid">
+<div><label>Product</label><select id="fProduct"></select></div>
+<div><label>Source</label><select id="fSource"><option value="question">Customer question</option><option value="review">Review snippet</option></select></div>
+</div><label>Text (sample)</label><textarea id="fText" placeholder="e.g. Do these run small? I'm between sizes."></textarea>
+<div id="preview"></div>
+<p><button class="orange" id="addBtn">Add to miner</button> <span id="addMsg" class="small"></span></p></section>
+<section class="card"><h2>Approved answers — ready to paste (local only)</h2><div id="approved"></div></section>
+<section class="card"><h2>Export miner digest</h2><pre id="digest"></pre>
+<p><button class="orange" id="dlBtn">Download digest (.txt)</button></p></section>
+
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample questions, nothing published. Health questions draft to a boundary, never advice.</footer>
+<script>
+"use strict";
+
+/* ---------- Pure logic (tested in Node) ---------- */
+var TOPICS=[
+ {topic:"orthotic-health",label:"Inserts / foot health",patterns:[/orthotic/,/insert/,/plantar/,/pain/,/diabet/,/arch support.*(hurt|pain)/]},
+ {topic:"width",label:"Width availability",patterns:[/wide/,/width/,/2e|4e/,/narrow feet/,/extra wide/]},
+ {topic:"fit-sizing",label:"Fit / sizing",patterns:[/run(s)? (small|large|big|true)/,/size (up|down)/,/between sizes/,/true to size/,/sizing/,/half size/,/too (small|large|big)/,/roomy/,/snug/]},
+ {topic:"waterproof",label:"Waterproof / weather",patterns:[/waterproof/,/rain/,/wet/,/gore/,/snow/]},
+ {topic:"cushion-support",label:"Cushion / support",patterns:[/cushion/,/support/,/stability/,/soft/,/firm/,/marathon/,/long run/]},
+ {topic:"durability",label:"Durability / mileage",patterns:[/last/,/mile/,/durab/,/wear out/,/how long/]},
+ {topic:"shipping-returns",label:"Shipping / returns",patterns:[/ship/,/deliver/,/return/,/exchange/,/refund/]},
+ {topic:"color-stock",label:"Color / stock",patterns:[/color|colour/,/in stock/,/restock/,/when.*back/]}
+];
+var TOPIC_LABEL={};TOPICS.forEach(function(t){TOPIC_LABEL[t.topic]=t.label;});TOPIC_LABEL.other="Other";
+function classifyQuestion(text){
+ var t=String(text||"").toLowerCase();
+ for(var i=0;i<TOPICS.length;i++)if(TOPICS[i].patterns.some(function(p){return p.test(t);})){
+  return{topic:TOPICS[i].topic,label:TOPICS[i].label};}
+ return{topic:"other",label:"Other"};
+}
+function fitDirection(texts){
+ var small=0,large=0;
+ (texts||[]).forEach(function(t){var s=String(t).toLowerCase();
+  if(/runs? small|size up|sized up|too small|snug/.test(s))small++;
+  if(/runs? (large|big)|size down|sized down|too (large|big|roomy)/.test(s))large++;});
+ return{small:small,large:large,conflict:small>=2&&large>=2};
+}
+var MIN_EVIDENCE=3;
+function clusterQuestions(items){
+ var by={};
+ (items||[]).forEach(function(q){var c=classifyQuestion(q.text),k=q.product+"|"+c.topic;
+  if(!by[k])by[k]={key:k,product:q.product,topic:c.topic,label:c.label,items:[]};
+  by[k].items.push(q);});
+ return Object.keys(by).map(function(k){var cl=by[k];
+  cl.evidence=cl.items.length;
+  cl.questions=cl.items.filter(function(i){return i.source==="question";}).length;
+  cl.direction=fitDirection(cl.items.map(function(i){return i.text;}));
+  cl.status=cl.direction.conflict?"CONFLICT":(cl.evidence>=MIN_EVIDENCE?"DRAFT_READY":"THIN_EVIDENCE");
+  return cl;}).sort(function(a,b){
+   var rank={CONFLICT:0,DRAFT_READY:1,THIN_EVIDENCE:2};
+   return (rank[a.status]-rank[b.status])||(b.evidence-a.evidence);});
+}
+function draftAnswer(cluster){
+ if(cluster.status==="CONFLICT")
+  return null;
+ if(cluster.evidence<MIN_EVIDENCE)return null;
+ var n=cluster.evidence,p=cluster.product;
+ if(cluster.topic==="orthotic-health")
+  return "Q: Can I use my own inserts with the "+p+"? A: The factory insole is removable on most models we carry, so many customers swap in their own inserts — bring yours in or message us and we'll check the fit with you. We're a shoe store, not clinicians: for pain, plantar fasciitis or diabetes-related foot concerns, please talk to your clinician about what's right for you. (Drafted from "+n+" sample questions — human approves.)";
+ if(cluster.topic==="fit-sizing"){
+  var dir=cluster.direction.small>cluster.direction.large?"runs a little small — most customers go up a half size from their usual running shoe":
+   cluster.direction.large>cluster.direction.small?"runs a little roomy — most customers stay true to size or go down a half":
+   "runs true to size for most customers";
+  return "Q: How does the "+p+" fit? A: Based on what customers tell us, it "+dir+". Between sizes or wearing thick socks? Message us your current shoe and size and we'll sanity-check before you order. (Drafted from "+n+" sample questions/reviews — human approves.)";
+ }
+ if(cluster.topic==="width")
+  return "Q: Does the "+p+" come in wide widths? A: Wide widths are a specialty here — check the width selector on this page for current 2E/4E stock in your size, and if your width is out, join the back-in-stock list or message us; we restock widths other stores skip. (Drafted from "+n+" sample questions — human approves; verify live width stock before publishing.)";
+ if(cluster.topic==="waterproof")
+  return "Q: Is the "+p+" waterproof? A: Unless the listing says waterproof/GORE-TEX in the title, treat it as water-resistant at best — fine for light rain, not puddle-proof. Message us about the waterproof version if you run in all weather. (Drafted from "+n+" sample questions — human approves; verify the exact variant.)";
+ if(cluster.topic==="cushion-support")
+  return "Q: How cushioned/supportive is the "+p+"? A: Customers reach for it for everyday miles and long runs; if you need stability features or a firmer ride, message us and we'll compare it against the support models side by side. (Drafted from "+n+" sample questions/reviews — human approves.)";
+ if(cluster.topic==="durability")
+  return "Q: How long will the "+p+" last? A: Most runners get a few hundred miles before the cushion feels flat — rotating two pairs and letting them dry between runs helps. Your mileage, surface and gait all change the number, so treat any figure as a range, not a promise. (Drafted from "+n+" sample questions — human approves.)";
+ if(cluster.topic==="shipping-returns")
+  return "Q: How fast does it ship, and what if the size is wrong? A: Orders ship in 1–2 business days (sample wording — confirm). Wrong size? Our returns policy is on the policy page; message us first and we'll help you pick the next size so the second pair is right. (Drafted from "+n+" sample questions — human approves; quote the confirmed policy.)";
+ return "Q: About the "+p+" ("+cluster.label.toLowerCase()+")? A: [Human writes the answer — the miner clustered "+n+" sample questions on this topic but has no safe template for it.]";
+}
+function minerSummary(items,decisions){
+ var clusters=clusterQuestions(items),s={items:items.length,clusters:clusters.length,draftReady:0,conflicts:0,thin:0,approved:0};
+ clusters.forEach(function(c){if(c.status==="DRAFT_READY")s.draftReady++;
+  else if(c.status==="CONFLICT")s.conflicts++;else s.thin++;
+  if(decisions&&decisions[c.key]&&decisions[c.key].status==="approved")s.approved++;});
+ return s;
+}
+function digestText(items,decisions,dateStr){
+ var s=minerSummary(items,decisions);
+ var lines=["GRIVET OUTDOORS — Warehouse Systems",
+ "Q&A ANSWER MINER DIGEST (SAMPLE DATA — sample questions, nothing published)",
+ "Generated: "+(dateStr||""),
+ s.items+" sample items · "+s.clusters+" clusters · "+s.draftReady+" draft-ready · "+s.conflicts+" conflicts · "+s.thin+" thin evidence · "+s.approved+" approved",""];
+ clusterQuestions(items).forEach(function(c){
+  var d=decisions&&decisions[c.key];
+  lines.push("["+c.status+(d?" · "+d.status.toUpperCase():"")+"] "+c.product+" — "+c.label+" ("+c.evidence+" evidence, "+c.questions+" questions)");
+  c.items.forEach(function(i){lines.push("  · ("+i.source+") "+i.text);});
+  var draft=d&&d.draft?d.draft:draftAnswer(c);
+  lines.push(draft?"  Draft: "+draft:"  Draft: none — "+(c.status==="CONFLICT"?"evidence conflicts, human decides.":"thin evidence, keep collecting."));});
+ return lines.join("\n");
+}
+function Q(product,source,text){return{product:product,source:source,text:text};}
+var SAMPLE_ITEMS=[
+ Q("Hoka Clifton 9","question","Do these run small? I'm between sizes."),
+ Q("Hoka Clifton 9","question","Should I size up in the Clifton?"),
+ Q("Hoka Clifton 9","review","Runs small, sized up a half and perfect. (sample)"),
+ Q("Hoka Clifton 9","review","Too small in my usual size, exchanged up. (sample)"),
+ Q("Brooks Adrenaline GTS 24","question","Does this come in 4E extra wide?"),
+ Q("Brooks Adrenaline GTS 24","question","I have wide feet — is the 2E wide enough?"),
+ Q("Brooks Adrenaline GTS 24","question","When will the wide width be back?"),
+ Q("ASICS Gel-Kayano 31","question","Can I put my orthotic inserts in these?"),
+ Q("ASICS Gel-Kayano 31","question","Good for plantar pain?"),
+ Q("ASICS Gel-Kayano 31","question","I have diabetes, is this shoe okay?"),
+ Q("Brooks Ghost 16","question","Are these waterproof for rainy runs?"),
+ Q("Brooks Ghost 16","question","How do they handle wet roads?"),
+ Q("Brooks Ghost 16","review","Not waterproof, feet got wet in heavy rain. (sample)"),
+ Q("Altra Torin 7","question","How many miles do these last?"),
+ Q("Altra Torin 7","question","Durability compared to my last pair?"),
+ Q("Altra Torin 7","review","Wore out faster than expected. (sample)"),
+ Q("Saucony Ride 17","question","True to size or size down?"),
+ Q("Saucony Ride 17","review","Runs large, sized down. (sample)"),
+ Q("Saucony Ride 17","review","Runs small for me, sized up. (sample)"),
+ Q("Saucony Ride 17","review","Too small in my normal size. (sample)"),
+ Q("Saucony Ride 17","review","Roomy, too large — went down a half. (sample)"),
+ Q("New Balance 880v14","question","Enough cushion for a marathon?"),
+ Q("New Balance 880v14","question","Soft or firm ride?"),
+ Q("New Balance 880v14","review","Cushion is great for long runs. (sample)"),
+ Q("Hoka Bondi 8","question","How fast is shipping to Memphis?"),
+ Q("Hoka Bondi 8","question","Can I return if the size is wrong?"),
+ Q("Hoka Bondi 8","question","Exchange for a different width?"),
+ Q("Brooks Ghost 16","question","Is the blue color in stock in 10?"),
+ Q("Altra Torin 7","question","Does it come in wide?")
+];
+var PRODUCTS=["Hoka Clifton 9","Brooks Adrenaline GTS 24","ASICS Gel-Kayano 31","Brooks Ghost 16","Altra Torin 7","Saucony Ride 17","New Balance 880v14","Hoka Bondi 8"];
+if(typeof module!=="undefined"&&module.exports){module.exports={classifyQuestion:classifyQuestion,fitDirection:fitDirection,
+ clusterQuestions:clusterQuestions,draftAnswer:draftAnswer,minerSummary:minerSummary,digestText:digestText,
+ SAMPLE_ITEMS:SAMPLE_ITEMS,PRODUCTS:PRODUCTS,MIN_EVIDENCE:MIN_EVIDENCE};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("clusters")){
+
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function money(n){return "$"+Number(n||0).toFixed(2);}
+ function loadState(key,fresh){var s;try{s=JSON.parse(localStorage.getItem(key))||null;}catch(e){s=null;}return s&&s.__v? s:fresh();}
+ function download(name,text){var b=new Blob([text],{type:"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+
+ var KEY="grivet-qa-answer-miner-state-v1";
+ function fresh(){return{__v:1,items:JSON.parse(JSON.stringify(SAMPLE_ITEMS)),decisions:{}};}
+ var state=loadState(KEY,fresh);if(!state.items)state=fresh();if(!state.decisions)state.decisions={};
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ var SL={DRAFT_READY:["DRAFT READY",""],CONFLICT:["CONFLICT — HUMAN DECIDES","fail"],THIN_EVIDENCE:["THIN EVIDENCE","warn"]};
+ function render(){
+  var s=minerSummary(state.items,state.decisions);
+  document.getElementById("stats").innerHTML="<p><b>"+s.items+"</b> sample items · <b>"+s.clusters+"</b> product×topic clusters · <span class='pass'>"+s.draftReady+" draft-ready</span> · <span class='fail'>"+s.conflicts+" conflicts</span> · "+s.thin+" thin evidence · "+s.approved+" approved</p>";
+  document.getElementById("clusters").innerHTML=clusterQuestions(state.items).map(function(c){
+   var d=state.decisions[c.key]||{},pill=SL[c.status],draft=d.draft||draftAnswer(c);
+   return "<div class='card' style='margin:10px 0'><div><b>"+esc(c.product)+"</b> — "+esc(c.label)+" · "+c.evidence+" evidence ("+c.questions+" questions) · <span class='pill "+pill[1]+"'>"+pill[0]+"</span>"+
+   (d.status?" <span class='pass'>✓ "+esc(d.status)+"</span>":"")+"</div>"+
+   "<p class='small'>"+c.items.map(function(i){return "· ("+esc(i.source)+") "+esc(i.text);}).join("<br>")+"</p>"+
+   (c.status==="CONFLICT"?"<p class='small fail'>Evidence disagrees: "+c.direction.small+" say runs small, "+c.direction.large+" say runs large. No confident draft — a human who knows this shoe decides, or the answer says both and explains who should size which way.</p>":"")+
+   (draft?"<label>Draft answer (editable — nothing auto-publishes)</label><textarea data-draft='"+esc(c.key)+"'>"+esc(draft)+"</textarea>"+
+    "<button data-approve='"+esc(c.key)+"'>Approve answer</button><button class='ghost' data-reject='"+esc(c.key)+"'>Reject</button>"
+    :"<p class='small'>No draft — "+(c.status==="CONFLICT"?"conflicting evidence.":"under "+MIN_EVIDENCE+" evidence; keep collecting questions.")+"</p>")+"</div>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-draft]"),function(ta){ta.addEventListener("input",function(){
+   var k=ta.dataset.draft;state.decisions[k]=state.decisions[k]||{};state.decisions[k].draft=ta.value;save();});});
+  function wire(attr,status){Array.prototype.forEach.call(document.querySelectorAll("["+attr+"]"),function(b){b.onclick=function(){
+   var k=b.getAttribute(attr),ta=document.querySelector("[data-draft='"+k+"']");
+   state.decisions[k]={status:status,draft:ta?ta.value:""};save();render();};});}
+  wire("data-approve","approved");wire("data-reject","rejected");
+  var approved=clusterQuestions(state.items).filter(function(c){
+   return state.decisions[c.key]&&state.decisions[c.key].status==="approved";});
+  document.getElementById("approved").innerHTML=approved.length?approved.map(function(c){
+   return "<p><b>"+esc(c.product)+" — "+esc(c.label)+"</b><br>"+esc(state.decisions[c.key].draft||draftAnswer(c)||"")+"</p>";}).join("")
+   :"<p class='small'>None approved yet. Approved answers collect here for a human to paste onto the product page.</p>";
+  document.getElementById("digest").textContent=digestText(state.items,state.decisions,new Date().toISOString().slice(0,10));
+ }
+ document.getElementById("fProduct").innerHTML=PRODUCTS.map(function(p){return "<option>"+esc(p)+"</option>";}).join("");
+ function preview(){var t=document.getElementById("fText").value;
+  if(!t.trim()){document.getElementById("preview").innerHTML="";return;}
+  var c=classifyQuestion(t);
+  document.getElementById("preview").innerHTML="<p class='small'>Classified topic: <b>"+esc(c.label)+"</b> — it will join the "+esc(document.getElementById("fProduct").value)+" × "+esc(c.label)+" cluster.</p>";}
+ document.getElementById("fText").addEventListener("input",preview);
+ document.getElementById("addBtn").onclick=function(){
+  var t=document.getElementById("fText").value.trim();if(!t){document.getElementById("addMsg").textContent="Type the question first.";return;}
+  state.items.unshift({product:document.getElementById("fProduct").value,source:document.getElementById("fSource").value,text:t});
+  save();render();preview();document.getElementById("addMsg").textContent="Added and clustered.";};
+ document.getElementById("dlBtn").onclick=function(){download("grivet-qa-miner-digest-sample.txt",digestText(state.items,state.decisions,new Date().toISOString().slice(0,10)));};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();save();render();};
+ render();
+}
+
+</script></body></html>

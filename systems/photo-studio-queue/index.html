@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Studio Queue — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:10px 15px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;min-height:38px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 61 · Photo Studio Queue<span class="badge">SAMPLE DATA</span></h1>
+<p>eBay open-box, Shopify, Amazon and Walmart each want a different shot set from the same shoe. This queue tracks every product photo task by channel need, shows shot-list completeness per channel, keeps the retake queue honest, and says plainly which listings are actually photo-ready.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Studio queue at a glance (SAMPLE)</h2>
+<p class="sub">Sample photo tasks for new arrivals and open-box pairs. A listing is photo-ready only when every shot its channel requires is done and passed.</p>
+<div class="controls"><label>Channel filter<select id="chFilter"><option value="">All channels</option></select></label>
+<button id="exportBtn" class="secondary">Download shot list (.csv)</button>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<div class="cards" id="cards"></div><div id="queue"></div></section>
+<section><h2>Retake queue</h2><p class="sub">Shots that failed QA — blur, wrong color, missing flaw close-up. Retakes block listing-readiness until reshot.</p><div id="retakes"></div></section>
+<section><h2>Add a photo task</h2>
+<div class="controls"><label>SKU<input type="text" id="fSku" placeholder="GRV-0000"></label>
+<label>Product<input type="text" id="fName" placeholder="Brand Model Color"></label>
+<label>Channels<select id="fCh"><option value="ebay,shopify">eBay + Shopify</option><option value="shopify,amazon,walmart">Shopify + Amazon + Walmart</option><option value="ebay">eBay only</option></select></label>
+<button id="addBtn">Add task</button></div>
+<p class="small">Use “Shoot next missing” on a row to simulate capturing shots; state saves in this browser.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count, date and dollar figure here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing is sent, deployed or posted, and this has not been sent to Grivet. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Required shots per channel (sample studio standard). */
+var CHANNEL_SHOTS={
+ ebay:["hero","side","sole","heel","size-label","flaw-closeup","box","scale"],
+ shopify:["hero","side","sole","on-foot","detail"],
+ amazon:["hero-white","side","sole","heel","detail","size-chart"],
+ walmart:["hero-white","side","sole","detail"]
+};
+var CHANNEL_LABEL={ebay:"eBay",shopify:"Shopify",amazon:"Amazon",walmart:"Walmart"};
+/* SAMPLE tasks. done = shots captured+passed; retakes = shots failed QA. */
+var SEED_TASKS=[
+ {sku:"GRV-1042",name:"Trail runner — open box, size 10",channels:["ebay"],done:["hero","side","sole","heel","size-label","box"],retakes:[{shot:"flaw-closeup",why:"scuff not visible in frame"}],priority:1,dueDays:1},
+ {sku:"GRV-1043",name:"Road racer — new colorway",channels:["shopify","amazon","walmart"],done:["hero","hero-white","side","sole","detail"],retakes:[],priority:1,dueDays:2},
+ {sku:"GRV-1044",name:"Hiking boot — new arrival",channels:["shopify","amazon"],done:["hero","side"],retakes:[{shot:"sole",why:"mud on sample sole"}],priority:2,dueDays:4},
+ {sku:"GRV-1045",name:"Court shoe — open box, size 8",channels:["ebay","shopify"],done:["hero","side","sole","heel","size-label","flaw-closeup","box","scale","on-foot","detail"],retakes:[],priority:2,dueDays:3},
+ {sku:"GRV-1046",name:"Recovery sandal",channels:["shopify","walmart"],done:["hero","hero-white","side","sole","on-foot","detail"],retakes:[],priority:3,dueDays:6},
+ {sku:"GRV-1047",name:"Trail runner — open box, size 12",channels:["ebay"],done:["hero","side"],retakes:[{shot:"sole",why:"blurred tread"},{shot:"size-label",why:"label unreadable"}],priority:1,dueDays:1},
+ {sku:"GRV-1048",name:"Winter boot — seasonal",channels:["shopify","amazon","walmart"],done:[],retakes:[],priority:2,dueDays:5},
+ {sku:"GRV-1049",name:"Kids runner",channels:["shopify","walmart"],done:["hero","side","sole"],retakes:[],priority:3,dueDays:7},
+ {sku:"GRV-1050",name:"Racing flat — limited",channels:["shopify","amazon"],done:["hero","hero-white","side","sole","heel","detail","on-foot","size-chart"],retakes:[],priority:1,dueDays:2},
+ {sku:"GRV-1051",name:"Approach shoe — open box",channels:["ebay"],done:["hero","side","sole","heel","size-label","flaw-closeup"],retakes:[{shot:"box",why:"wrong box in frame"}],priority:2,dueDays:2},
+ {sku:"GRV-1052",name:"Everyday trainer restock",channels:["shopify"],done:["hero","side","sole","detail"],retakes:[],priority:3,dueDays:8},
+ {sku:"GRV-1053",name:"Trail sandal",channels:["amazon","walmart"],done:["hero-white","side"],retakes:[],priority:2,dueDays:4},
+ {sku:"GRV-1054",name:"Marathon shoe — open box, size 9",channels:["ebay","shopify"],done:["hero","side","sole"],retakes:[],priority:1,dueDays:1},
+ {sku:"GRV-1055",name:"Work boot",channels:["shopify","walmart"],done:["hero","hero-white","side","sole","detail"],retakes:[{shot:"on-foot",why:"pant leg covers collar"}],priority:3,dueDays:9}
+];
+function requiredShots(task){
+ var set={};task.channels.forEach(function(c){CHANNEL_SHOTS[c].forEach(function(s){set[s]=true;});});
+ return Object.keys(set).sort();
+}
+function missingShots(task){return requiredShots(task).filter(function(s){return task.done.indexOf(s)<0;});}
+function completeness(task){
+ var req=requiredShots(task),done=req.filter(function(s){return task.done.indexOf(s)>=0;}).length;
+ return {required:req.length,done:done,pct:req.length?Math.round(100*done/req.length):100,missing:missingShots(task)};
+}
+function channelReady(task,ch){
+ return CHANNEL_SHOTS[ch].every(function(s){return task.done.indexOf(s)>=0;})&&
+  !task.retakes.some(function(r){return CHANNEL_SHOTS[ch].indexOf(r.shot)>=0;});
+}
+function listingReady(task){return task.channels.every(function(c){return channelReady(task,c);});}
+function queueOrder(tasks){
+ return tasks.slice().sort(function(a,b){
+  if(listingReady(a)!==listingReady(b))return listingReady(a)?1:-1;
+  if(a.priority!==b.priority)return a.priority-b.priority;
+  return a.dueDays-b.dueDays;});
+}
+function studioSummary(tasks){
+ var readyChannels=0,totalChannels=0,retakeCount=0,shotsMissing=0;
+ tasks.forEach(function(t){t.channels.forEach(function(c){totalChannels++;if(channelReady(t,c))readyChannels++;});
+  retakeCount+=t.retakes.length;shotsMissing+=missingShots(t).length;});
+ return {tasks:tasks.length,listingReady:tasks.filter(listingReady).length,
+  readyChannels:readyChannels,totalChannels:totalChannels,retakes:retakeCount,shotsMissing:shotsMissing,
+  overdue:tasks.filter(function(t){return t.dueDays<=1&&!listingReady(t);}).length};
+}
+function shootNext(task){
+ var m=missingShots(task);if(!m.length)return null;
+ var shot=m[0];task.done.push(shot);
+ task.retakes=task.retakes.filter(function(r){return r.shot!==shot;});
+ return shot;
+}
+function shotListCsv(tasks){
+ var lines=["sku,product_sample,channels,shots_done,shots_required,missing,retakes,listing_ready"];
+ queueOrder(tasks).forEach(function(t){var c=completeness(t);
+  lines.push([t.sku,JSON.stringify(t.name),t.channels.join("+"),c.done,c.required,
+   JSON.stringify(c.missing.join(" ")),t.retakes.length,listingReady(t)?"yes":"no"].join(","));});
+ return lines.join("\n");
+}
+
+/*LOGIC_END*/
+
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function download(name,text,type){var b=new Blob([text],{type:type||"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th"+(h[0]==="#"?" class='n'":"")+">"+esc(h.replace(/^#/,""))+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+
+var KEY="grivet-photo-studio-queue-v1";
+
+var state={tasks:JSON.parse(JSON.stringify(SEED_TASKS)),ch:""};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.tasks)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+Object.keys(CHANNEL_LABEL).forEach(function(c){$("chFilter").innerHTML+="<option value='"+c+"'>"+CHANNEL_LABEL[c]+"</option>";});
+function render(){
+ var tasks=state.ch?state.tasks.filter(function(t){return t.channels.indexOf(state.ch)>=0;}):state.tasks;
+ var s=studioSummary(tasks);$("chFilter").value=state.ch;
+ $("cards").innerHTML=
+  "<div class='card'><div class='v'>"+s.tasks+"</div><div class='l'>SAMPLE photo tasks in queue</div></div>"+
+  "<div class='card good'><div class='v'>"+s.listingReady+"</div><div class='l'>SAMPLE fully listing-ready (all channels)</div></div>"+
+  "<div class='card'><div class='v'>"+s.readyChannels+"/"+s.totalChannels+"</div><div class='l'>SAMPLE channel listings photo-ready</div></div>"+
+  "<div class='card warn'><div class='v'>"+s.shotsMissing+"</div><div class='l'>SAMPLE shots still missing</div></div>"+
+  "<div class='card "+(s.overdue?"bad":"good")+"'><div class='v'>"+s.overdue+"</div><div class='l'>SAMPLE due in ≤1 day, not ready</div></div>";
+ var rows=queueOrder(tasks).map(function(t){
+  var c=completeness(t),ready=listingReady(t);
+  var chPills=t.channels.map(function(ch){return pill(CHANNEL_LABEL[ch]+(channelReady(t,ch)?" ✓":" …"),channelReady(t,ch)?"green":"grey");}).join(" ");
+  return "<tr><td><strong>"+esc(t.sku)+"</strong><br>"+esc(t.name)+"<br><span class='small'>P"+t.priority+" · due "+t.dueDays+"d</span></td><td>"+chPills+"</td>"+
+   "<td class='n'>"+c.done+"/"+c.required+" ("+c.pct+"%)<div class='bar' style='width:"+c.pct+"%'></div></td>"+
+   "<td>"+(c.missing.length?esc(c.missing.join(", ")):"—")+(t.retakes.length?"<br>"+pill(t.retakes.length+" retake","amber"):"")+"</td>"+
+   "<td>"+(ready?pill("listing-ready","green"):pill("not ready","red"))+"</td>"+
+   "<td>"+(ready?"":"<button class='smallbtn' data-shoot='"+esc(t.sku)+"'>Shoot next missing</button>")+"</td></tr>";});
+ $("queue").innerHTML=tbl(["Task (SAMPLE)","Channels","#Shot-list completeness","Missing shots","Readiness",""],rows);
+ var rrows=[];
+ state.tasks.forEach(function(t){t.retakes.forEach(function(r){
+  rrows.push("<tr><td><strong>"+esc(t.sku)+"</strong> "+esc(t.name)+"</td><td>"+esc(r.shot)+"</td><td>"+esc(r.why)+"</td><td>"+pill("blocks "+t.channels.filter(function(c){return CHANNEL_SHOTS[c].indexOf(r.shot)>=0;}).map(function(c){return CHANNEL_LABEL[c];}).join(", "),"amber")+"</td></tr>");});});
+ $("retakes").innerHTML=rrows.length?tbl(["Task","Shot","Why it failed QA","Blocks"],rrows):"<p class='sub'>Retake queue clear.</p>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-shoot]"),function(b){
+  b.addEventListener("click",function(){
+   var t=state.tasks.filter(function(x){return x.sku===b.getAttribute("data-shoot");})[0];
+   if(t){shootNext(t);save();render();}});});
+}
+$("chFilter").addEventListener("change",function(){state.ch=this.value;save();render();});
+$("addBtn").addEventListener("click",function(){
+ var sku=$("fSku").value.trim(),name=$("fName").value.trim();if(!sku||!name)return;
+ state.tasks.push({sku:sku,name:name,channels:$("fCh").value.split(","),done:[],retakes:[],priority:2,dueDays:3});
+ $("fSku").value="";$("fName").value="";save();render();});
+$("exportBtn").addEventListener("click",function(){download("photo-shot-list-sample.csv",shotListCsv(state.tasks),"text/csv");});
+$("resetBtn").addEventListener("click",function(){state={tasks:JSON.parse(JSON.stringify(SEED_TASKS)),ch:""};save();render();});
+render();
+
+</script></body></html>

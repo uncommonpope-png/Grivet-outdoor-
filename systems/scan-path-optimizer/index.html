@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan-Path Optimizer — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}h3{margin:16px 0 6px;font-size:18px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar-wrap{background:#E9E4D8;border-radius:4px;height:12px;min-width:70px}.bar{height:12px;background:#E86A2C;border-radius:4px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 75 · Scan-Path Optimizer<span class="badge">SAMPLE DATA</span></h1>
+<p>Pick-route ordering from bin locations and scan history — order-entry order vs serpentine vs optimized, with the travel difference priced in metres and minutes.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>Pick-wave route comparison — SAMPLE wave</h2>
+<p class="sub">The same picks, three walking orders. Order-entry order is how waves often print today; serpentine sweeps aisle by aisle; optimized runs nearest-neighbour plus 2-opt over SAMPLE bin geometry (aisles A–H, bays 1–12, pack station at the front). Distances are planning estimates until real bin coordinates are loaded.</p>
+<div class="controls"><label>Wave size<select id="waveSize"><option>12</option><option selected>18</option><option>30</option><option>48</option></select></label>
+<button id="newWave" class="secondary">New SAMPLE wave</button></div>
+<div class="cards" id="cards"></div><div id="hot"></div></section>
+<section><h2>Optimized route — walk it in this order</h2>
+<p class="sub">Each confirmation at the bin is a scan event. Marking a stop picked here simulates that scan; progress saves in this browser.</p>
+<div class="tblwrap" id="route"></div></section>
+<section><h2>Why this layer</h2><p class="sub">Pickers already scan every bin — the scan history says which bins are hot and the bin map says where they sit. Ordering the wave by geography instead of order-entry sequence is free travel saved on every wave, and the hot-bin list feeds slotting decisions with evidence instead of habit.</p></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every bin, count, date and name here is invented and labeled SAMPLE; no Grivet revenue figure or build price appears anywhere. Nothing is connected, deployed publicly, or sent to Grivet. This is an AI-layer concept that extends the systems Grivet's owner already built — it does not replace them, and nothing here is trained on Grivet data (that would only ever be a post-hiring step, with permission). Built Dec 2026 for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+var MODELS=["Velocity Runner","Trail Beast GTX","Court Classic","Tempo Racer","Cloud Walker","Marathon Pro"];
+var SIZES=["8","8.5","9","9.5","10","10.5","11","12"];
+/* SAMPLE warehouse geometry: aisles A-H spaced 10 m, bays 1-12 spaced 3 m,
+   pack station at the front cross-aisle. Distances are planning estimates. */
+var PACK={x:35,y:-6,label:"Pack station"};
+function binCoord(code){var p=code.split("-");return{x:(p[0].charCodeAt(0)-65)*10,y:(parseInt(p[1],10)-1)*3,aisle:p[0],bay:parseInt(p[1],10),level:parseInt(p[2],10)}}
+function dist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
+function makeWave(n,seed){
+  var r=rng(seed||75075),aisles="ABCDEFGH",seen={},out=[];
+  while(out.length<n){
+    var code=aisles[Math.floor(r()*8)]+"-"+String(1+Math.floor(r()*12)).padStart(2,"0")+"-"+(1+Math.floor(r()*3));
+    if(seen[code])continue;seen[code]=1;
+    out.push({bin:code,model:MODELS[Math.floor(r()*MODELS.length)],size:SIZES[Math.floor(r()*SIZES.length)],
+      width:r()<0.3?"2E":"D",qty:1,order_id:"SAMPLE-ORD-"+(4100+Math.floor(r()*60)),
+      scans30d:Math.floor(r()*90)}); /* scan-history heat for this bin */
+  }
+  return out;
+}
+function routeDistance(route){var d=0,cur=PACK;route.forEach(function(p){var c=binCoord(p.bin);d+=dist(cur,c);cur=c});return d+dist(cur,PACK)}
+function routeNaive(picks){return picks.slice()}
+function routeSerpentine(picks){
+  return picks.slice().sort(function(a,b){var ca=binCoord(a.bin),cb=binCoord(b.bin);
+    if(ca.aisle!==cb.aisle)return ca.aisle<cb.aisle?-1:1;
+    var dir=(ca.aisle.charCodeAt(0)%2===0)?1:-1; /* alternate travel direction per aisle */
+    return dir*(ca.bay-cb.bay)||ca.level-cb.level});
+}
+function routeNearest(picks){
+  var left=picks.slice(),out=[],cur=PACK;
+  while(left.length){var bi=0,bd=1e9;
+    left.forEach(function(p,i){var d=dist(cur,binCoord(p.bin));if(d<bd){bd=d;bi=i}});
+    out.push(left.splice(bi,1)[0]);cur=binCoord(out[out.length-1].bin)}
+  return out;
+}
+function twoOpt(route){
+  var best=route.slice(),improved=true,guard=0;
+  while(improved&&guard++<200){improved=false;
+    for(var i=0;i<best.length-1;i++)for(var j=i+2;j<best.length;j++){
+      var cand=best.slice(0,i+1).concat(best.slice(i+1,j+1).reverse(),best.slice(j+1));
+      if(routeDistance(cand)<routeDistance(best)-0.001){best=cand;improved=true}
+    }}
+  return best;
+}
+function routeOptimized(picks){return twoOpt(routeNearest(picks))}
+function compareRoutes(picks){
+  var n=routeNaive(picks),s=routeSerpentine(picks),o=routeOptimized(picks);
+  function m(r){var d=routeDistance(r);return{route:r,meters:d,minutes:+(d/66+r.length*20/60).toFixed(1)}}
+  var nm=m(n),sm=m(s),om=m(o);
+  return{naive:nm,serpentine:sm,optimized:om,
+    savedMeters:nm.meters-om.meters,
+    savedPct:nm.meters?Math.round(100*(nm.meters-om.meters)/nm.meters):0,
+    savedMinutes:+(nm.minutes-om.minutes).toFixed(1)};
+}
+function hotBins(picks,k){return picks.slice().sort(function(a,b){return b.scans30d-a.scans30d}).slice(0,k||5)}
+
+/*LOGIC_END*/
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var KEY="grivet75-done-v1",done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){done={}}
+var wave=makeWave(18);
+function render(){
+  var c=compareRoutes(wave);
+  document.getElementById("cards").innerHTML=
+    card(c.naive.meters+" m","Order-entry order (as listed) \u00b7 "+c.naive.minutes+" min est.","bad")+
+    card(c.serpentine.meters+" m","Serpentine (aisle sweep) \u00b7 "+c.serpentine.minutes+" min est.","warn")+
+    card(c.optimized.meters+" m","Optimized (nearest + 2-opt) \u00b7 "+c.optimized.minutes+" min est.","good")+
+    card("-"+c.savedPct+"%","Travel saved vs order-entry \u00b7 "+c.savedMeters+" m, ~"+c.savedMinutes+" min per wave (SAMPLE geometry)","good");
+  var rows=c.optimized.route.map(function(p,i){
+    var prev=i===0?PACK:binCoord(c.optimized.route[i-1].bin);
+    var leg=dist(prev,binCoord(p.bin));
+    return "<tr><td class='n'>"+(i+1)+"</td><td><strong>"+p.bin+"</strong></td><td>"+esc(p.model)+" "+p.size+" "+p.width+"</td><td>"+p.order_id+"</td><td class='n'>"+leg+" m</td><td class='n'>"+p.scans30d+"</td><td><button class='small-btn "+(done[p.bin]?"secondary":"ghost")+"' data-bin='"+p.bin+"'>"+(done[p.bin]?"Picked \u2713":"Mark picked")+"</button></td></tr>"}).join("");
+  document.getElementById("route").innerHTML="<table><tr><th class='n'>Stop</th><th>Bin</th><th>Item (SAMPLE)</th><th>Order</th><th class='n'>Leg</th><th class='n'>Bin scans/30d</th><th></th></tr>"+rows+"</table>";
+  document.querySelectorAll("[data-bin]").forEach(function(b){b.onclick=function(){done[b.dataset.bin]=!done[b.dataset.bin];localStorage.setItem(KEY,JSON.stringify(done));render()}});
+  document.getElementById("hot").innerHTML="<p class='sub'>Hottest bins in this wave by SAMPLE 30-day scan history \u2014 the bins slotting (System 12) would pull toward the pack station: "+
+    hotBins(wave,5).map(function(p){return "<strong>"+p.bin+"</strong> ("+p.scans30d+" scans)"}).join(" \u00b7 ")+".</p>";
+}
+function card(v,l,cls){return "<div class='card "+cls+"'><div class='v'>"+v+"</div><div class='l'>"+l+"</div></div>"}
+document.getElementById("waveSize").onchange=function(e){wave=makeWave(parseInt(e.target.value,10),75075+parseInt(e.target.value,10));done={};localStorage.removeItem(KEY);render()};
+document.getElementById("newWave").onclick=function(){wave=makeWave(wave.length,Math.floor(Math.random()*1e6));done={};localStorage.removeItem(KEY);render()};
+render();
+
+</script></body></html>

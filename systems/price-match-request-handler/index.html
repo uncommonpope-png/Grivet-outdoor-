@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price-Match Request Handler — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:76px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8;color:#14532D}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.bar{height:14px;background:#E9E2D2;border-radius:6px;min-width:70px}.bar i{display:block;height:14px;background:#E86A2C;border-radius:6px}
+.heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.heat div{border-radius:12px;padding:12px;border:1px solid #ddd6c9}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Price-Match Request Handler <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Customer price-match requests checked against a SAMPLE policy before anyone promises anything: same model/size/width, competitor in stock, inside the window, never below the sample MAP floor. Every verdict carries its reasons and an editable response draft. Nothing is sent or refunded from this page — a human approves. All requests and sample prices are SAMPLE DATA.</p>
+
+<section class="card"><h2>Approval queue — oldest open first</h2><div id="stats"></div><div id="queue"></div>
+<p class="small">SAMPLE policy (prototype defaults, Grivet must confirm its real policy): match within <b>14 days</b> of purchase; identical model, size, width and colorway; competitor must have it in stock and be an authorized retailer (marketplace third-party, clearance and open-box excluded); match price never goes below the sample MAP floor — below-floor requests are offered the floor instead; differences over <b>$40</b> go to a manager even when everything else passes; differences of <b>$20 or less</b> that pass every check are flagged fast-approve. MAP governs advertised price; whether a post-purchase match may go below it is a brand-policy question this tool flags rather than assumes.</p></section>
+<section class="card"><h2>Log a new request (live verdict preview)</h2>
+<div class="grid">
+<div><label>Customer (sample name)</label><input id="fCust" value="Sample Customer"></div>
+<div><label>Model</label><input id="fModel" value="Brooks Adrenaline GTS 24"></div>
+<div><label>Size / width</label><input id="fSize" value="10 2E"></div>
+<div><label>Our price paid ($, sample)</label><input id="fOurs" type="number" step="0.01" value="139.95"></div>
+<div><label>Competitor price ($, sample)</label><input id="fComp" type="number" step="0.01" value="119.95"></div>
+<div><label>Sample MAP floor ($)</label><input id="fMap" type="number" step="0.01" value="111.96"></div>
+<div><label>Days since purchase</label><input id="fDays" type="number" value="5" min="0"></div>
+<div><label>Competitor type</label><select id="fType"><option value="authorized">Authorized retailer</option><option value="marketplace">Marketplace third-party</option><option value="clearance">Clearance / closeout</option><option value="open-box">Open-box / used</option></select></div>
+<div><label>Competitor in stock (same size/width)?</label><select id="fStock"><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Not verified yet</option></select></div>
+<div><label>Identical size/width/color?</label><select id="fSame"><option value="yes">Yes</option><option value="no">No — different variant</option><option value="unknown">Not verified yet</option></select></div>
+</div><div id="preview"></div>
+<p><button class="orange" id="addBtn">Add to queue</button> <span id="addMsg" class="small"></span></p></section>
+<section class="card"><h2>Export queue digest</h2><pre id="digest"></pre>
+<p><button class="orange" id="dlBtn">Download digest (.txt)</button></p></section>
+
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample requests, sample prices, sample policy. Nothing is sent, promised or refunded from this page.</footer>
+<script>
+"use strict";
+
+/* ---------- Pure logic (tested in Node) ---------- */
+var POLICY={windowDays:14,managerOver:40,fastApproveMax:20};
+function cents(n){return Math.round(Number(n||0)*100);}
+function evaluateRequest(r,policy){
+ policy=policy||POLICY;
+ var ours=cents(r.ourPrice),comp=cents(r.compPrice),map=cents(r.mapFloor);
+ var reasons=[],checks=[];
+ function check(name,ok,detail){checks.push({name:name,ok:ok,detail:detail});if(!ok)reasons.push(detail);}
+ if(!(ours>0)||!(comp>0))return{verdict:"NEEDS_PROOF",matchPrice:null,difference:0,checks:checks,reasons:["Prices missing or invalid — get the receipt and the competitor listing first."]};
+ var diff=ours-comp;
+ check("Lower price",diff>0,"Competitor price is not lower than what was paid — nothing to match.");
+ check("Window",Number(r.daysSince)<=policy.windowDays,"Outside the sample "+policy.windowDays+"-day window ("+r.daysSince+" days since purchase).");
+ check("Identical variant",r.sameVariant==="yes",r.sameVariant==="no"?"Different size/width/colorway — policy matches identical variants only.":"Variant not verified yet — confirm size, width and colorway match.");
+ check("Competitor in stock",r.compInStock==="yes",r.compInStock==="no"?"Competitor is out of stock in this size/width — policy requires an available pair.":"Competitor stock not verified yet — check the listing for this size/width.");
+ check("Authorized retailer",r.compType==="authorized","Excluded source ("+r.compType+") — sample policy matches authorized retailers only, not marketplace/clearance/open-box.");
+ var hardFail=checks.some(function(c){return !c.ok;});
+ var unverified=(r.sameVariant==="unknown"||r.compInStock==="unknown");
+ if(hardFail)return{verdict:unverified&&checks.every(function(c){return c.ok||/not verified/.test(c.detail);})?"NEEDS_PROOF":"DECLINE",matchPrice:null,difference:diff/100,checks:checks,reasons:reasons};
+ if(map>0&&comp<map){
+  if(ours<=map)return{verdict:"DECLINE",matchPrice:null,difference:diff/100,checks:checks,reasons:["Already at/below the sample MAP floor — no further match under sample policy."]};
+  return{verdict:"APPROVE_TO_MAP_FLOOR",matchPrice:map/100,difference:(ours-map)/100,checks:checks,
+   reasons:["Competitor price is below the sample MAP floor. Offer a match down to the floor ("+"$"+(map/100).toFixed(2)+"), not below it — brand-policy question flagged for a human."]};
+ }
+ if(diff/100>policy.managerOver)return{verdict:"MANAGER_REVIEW",matchPrice:comp/100,difference:diff/100,checks:checks,
+  reasons:["Passes every check, but the difference ($"+(diff/100).toFixed(2)+") is over the sample $"+policy.managerOver+" manager threshold."]};
+ return{verdict:diff/100<=policy.fastApproveMax?"FAST_APPROVE":"APPROVE_MATCH",matchPrice:comp/100,difference:diff/100,checks:checks,
+  reasons:["Passes every sample-policy check."]};
+}
+function draftResponse(r,ev){
+ var first=String(r.customer||"there").split(" ")[0];
+ if(ev.verdict==="FAST_APPROVE"||ev.verdict==="APPROVE_MATCH")
+  return "Hi "+first+" — good news, we can match that price. We'll refund the $"+ev.difference.toFixed(2)+" difference to your original payment method; please allow a few business days for it to post. Thanks for giving us the chance to make it right. — Grivet Outdoors";
+ if(ev.verdict==="APPROVE_TO_MAP_FLOOR")
+  return "Hi "+first+" — we checked the listing you sent. We can't match that exact price, but we can bring your pair down to $"+ev.matchPrice.toFixed(2)+" and refund the $"+ev.difference.toFixed(2)+" difference. Reply to confirm and we'll process it right away. — Grivet Outdoors";
+ if(ev.verdict==="MANAGER_REVIEW")
+  return "Hi "+first+" — thanks for sending this over. Your request is with a manager for a final check and we'll reply within one business day. — Grivet Outdoors";
+ if(ev.verdict==="NEEDS_PROOF")
+  return "Hi "+first+" — thanks for reaching out. So we can check this properly, could you send a link or screenshot of the competitor listing showing the model, size and width, and that it's in stock? Once we can verify it, we'll reply right away. — Grivet Outdoors";
+ return "Hi "+first+" — thanks for asking. We checked our price-match policy on this one: "+ev.reasons.join(" ")+" If you find the same shoe in your size/width at an authorized retailer within the window, send it over and we'll gladly take another look. — Grivet Outdoors";
+}
+function queueSummary(reqs){
+ var s={total:reqs.length,open:0,byVerdict:{},approvedDifference:0};
+ reqs.forEach(function(r){var ev=evaluateRequest(r);s.byVerdict[ev.verdict]=(s.byVerdict[ev.verdict]||0)+1;
+  if(r.status==="open"){s.open++;if(/APPROVE|FAST/.test(ev.verdict))s.approvedDifference+=ev.difference;}});
+ s.approvedDifference=Math.round(s.approvedDifference*100)/100;return s;
+}
+function sortQueue(reqs){
+ return reqs.slice().sort(function(a,b){
+  if((a.status==="open")!==(b.status==="open"))return a.status==="open"?-1:1;
+  return Number(b.ageHours||0)-Number(a.ageHours||0);});
+}
+function digestText(reqs,dateStr){
+ var s=queueSummary(reqs),lines=["GRIVET OUTDOORS — Warehouse Systems",
+ "PRICE-MATCH QUEUE DIGEST (SAMPLE DATA — sample requests/prices, nothing sent or refunded)",
+ "Generated: "+(dateStr||""),s.total+" sample requests · "+s.open+" open · sample-policy-approved difference on open queue: $"+s.approvedDifference.toFixed(2),""];
+ sortQueue(reqs).forEach(function(r){var ev=evaluateRequest(r);
+  lines.push("["+r.status.toUpperCase()+" · "+ev.verdict+"] "+r.customer+" — "+r.model+" "+r.size+" · paid $"+Number(r.ourPrice).toFixed(2)+" vs competitor $"+Number(r.compPrice).toFixed(2)+" ("+r.compType+", "+r.daysSince+"d since purchase)");
+  lines.push("  "+ev.reasons.join(" "));lines.push("  Draft: "+(r.draft||draftResponse(r,ev)));});
+ return lines.join("\n");
+}
+function R(id,customer,model,size,ourPrice,compPrice,mapFloor,daysSince,compType,compInStock,sameVariant,ageHours){
+ return{id:id,customer:customer,model:model,size:size,ourPrice:ourPrice,compPrice:compPrice,mapFloor:mapFloor,
+ daysSince:daysSince,compType:compType,compInStock:compInStock,sameVariant:sameVariant,ageHours:ageHours,status:"open",draft:""};}
+var SAMPLE_REQUESTS=[
+ R("p1","Sample A","Brooks Adrenaline GTS 24","10 2E",139.95,119.95,111.96,5,"authorized","yes","yes",30),
+ R("p2","Sample B","Hoka Clifton 9","9 D",144.95,99.95,115.96,3,"authorized","yes","yes",52),
+ R("p3","Sample C","ASICS Gel-Kayano 31","11 4E",164.95,149.95,131.96,20,"authorized","yes","yes",8),
+ R("p4","Sample D","Saucony Ride 17","8.5 B",139.95,89.95,111.96,2,"marketplace","yes","yes",70),
+ R("p5","Sample E","New Balance 880v14","12 2E",139.95,124.95,111.96,6,"authorized","no","yes",14),
+ R("p6","Sample F","Brooks Ghost 16","10 D",139.95,129.95,111.96,4,"authorized","unknown","unknown",5),
+ R("p7","Sample G","Hoka Bondi 8","13 2E",164.95,109.95,131.96,7,"authorized","yes","yes",26),
+ R("p8","Sample H","Altra Torin 7","9.5 D",149.95,149.95,119.96,1,"authorized","yes","yes",3),
+ R("p9","Sample I","ASICS GT-2000 12","10.5 2E",139.95,79.95,111.96,9,"clearance","yes","yes",44),
+ R("p10","Sample J","Brooks Adrenaline GTS 24","9 2E",139.95,119.95,111.96,5,"authorized","yes","no",18),
+ R("p11","Sample K","Saucony Triumph 21","11 D",159.95,119.96,119.96,12,"authorized","yes","yes",96),
+ R("p12","Sample L","Hoka Clifton 9","8 B",144.95,134.95,115.96,14,"authorized","yes","yes",2),
+ R("p13","Sample M","New Balance 1080v13","10 4E",164.95,164.95,131.96,30,"authorized","yes","yes",120)
+];
+if(typeof module!=="undefined"&&module.exports){module.exports={POLICY:POLICY,evaluateRequest:evaluateRequest,
+ draftResponse:draftResponse,queueSummary:queueSummary,sortQueue:sortQueue,digestText:digestText,SAMPLE_REQUESTS:SAMPLE_REQUESTS};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("queue")){
+
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function money(n){return "$"+Number(n||0).toFixed(2);}
+ function loadState(key,fresh){var s;try{s=JSON.parse(localStorage.getItem(key))||null;}catch(e){s=null;}return s&&s.__v? s:fresh();}
+ function download(name,text){var b=new Blob([text],{type:"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+
+ var KEY="grivet-price-match-handler-state-v1";
+ function fresh(){return{__v:1,requests:JSON.parse(JSON.stringify(SAMPLE_REQUESTS))};}
+ var state=loadState(KEY,fresh);if(!state.requests)state=fresh();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ var VL={FAST_APPROVE:["FAST-APPROVE",""],APPROVE_MATCH:["APPROVE MATCH",""],APPROVE_TO_MAP_FLOOR:["MATCH TO MAP FLOOR","warn"],
+  MANAGER_REVIEW:["MANAGER REVIEW","warn"],NEEDS_PROOF:["NEEDS PROOF","warn"],DECLINE:["DECLINE (sample policy)","fail"]};
+ function render(){
+  var s=queueSummary(state.requests);
+  document.getElementById("stats").innerHTML="<p><b>"+s.total+"</b> sample requests · <b>"+s.open+"</b> open · sample-policy-approved difference waiting on the open queue: <b>"+money(s.approvedDifference)+"</b> (sample arithmetic, not a promise)</p>";
+  document.getElementById("queue").innerHTML=sortQueue(state.requests).map(function(r){
+   var ev=evaluateRequest(r),v=VL[ev.verdict];
+   return "<div class='card' style='margin:10px 0'><div><b>"+esc(r.customer)+"</b> — "+esc(r.model)+" "+esc(r.size)+" (sample) · waiting "+r.ageHours+"h · <span class='pill "+v[1]+"'>"+v[0]+"</span>"+
+   (r.status!=="open"?" <span class='pass'>✓ "+esc(r.status)+"</span>":"")+"</div>"+
+   "<p class='small'>Paid "+money(r.ourPrice)+" · competitor "+money(r.compPrice)+" ("+esc(r.compType)+", in stock: "+esc(r.compInStock)+", identical: "+esc(r.sameVariant)+") · sample MAP floor "+money(r.mapFloor)+" · "+r.daysSince+"d since purchase"+
+   (ev.matchPrice?" · match to <b>"+money(ev.matchPrice)+"</b>, refund difference <b>"+money(ev.difference)+"</b>":"")+"</p>"+
+   "<p class='small'>"+ev.checks.map(function(c){return (c.ok?"✓ ":"✗ ")+esc(c.name);}).join(" · ")+"<br>"+esc(ev.reasons.join(" "))+"</p>"+
+   "<label>Response draft (editable — nothing auto-sends)</label><textarea data-draft='"+esc(r.id)+"'>"+esc(r.draft||draftResponse(r,ev))+"</textarea>"+
+   (r.status==="open"?"<button data-done='"+esc(r.id)+"'>Mark handled</button>":"")+"</div>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-draft]"),function(ta){ta.addEventListener("input",function(){
+   state.requests.forEach(function(r){if(r.id===ta.dataset.draft)r.draft=ta.value;});save();});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-done]"),function(b){b.onclick=function(){
+   state.requests.forEach(function(r){if(r.id===b.dataset.done)r.status="handled";});save();render();};});
+  document.getElementById("digest").textContent=digestText(state.requests,new Date().toISOString().slice(0,10));
+  preview();
+ }
+ function formReq(){return{customer:document.getElementById("fCust").value,model:document.getElementById("fModel").value,
+  size:document.getElementById("fSize").value,ourPrice:Number(document.getElementById("fOurs").value),
+  compPrice:Number(document.getElementById("fComp").value),mapFloor:Number(document.getElementById("fMap").value),
+  daysSince:Number(document.getElementById("fDays").value),compType:document.getElementById("fType").value,
+  compInStock:document.getElementById("fStock").value,sameVariant:document.getElementById("fSame").value,ageHours:0,status:"open",draft:""};}
+ function preview(){var r=formReq(),ev=evaluateRequest(r),v=VL[ev.verdict];
+  document.getElementById("preview").innerHTML="<p>Verdict preview: <span class='pill "+v[1]+"'>"+v[0]+"</span> "+esc(ev.reasons.join(" "))+"</p><p class='small'>Draft: “"+esc(draftResponse(r,ev))+"”</p>";}
+ ["fCust","fModel","fSize","fOurs","fComp","fMap","fDays","fType","fStock","fSame"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",preview);});
+ document.getElementById("addBtn").onclick=function(){var r=formReq();r.id="u"+Date.now();
+  state.requests.unshift(r);save();render();document.getElementById("addMsg").textContent="Added to the queue with its verdict and draft.";};
+ document.getElementById("dlBtn").onclick=function(){download("grivet-price-match-digest-sample.txt",digestText(state.requests,new Date().toISOString().slice(0,10)));};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();save();render();};
+ render();
+}
+
+</script></body></html>

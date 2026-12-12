@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damage-in-Transit Pattern Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 88 · Damage-in-Transit Pattern Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>Damage rates by carrier, packaging and category with shipped-volume denominators and lift, recurring combinations, and claim-ready evidence checked at intake.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Damage patterns, not damage anecdotes (sample)</h2>
+<p class="sub">Damage counts mean nothing without shipped volume under them, so every rate here carries its sample denominator and a lift versus the overall rate. Thin slices (small volume or under 5 reports) are labeled thin — a pattern needs evidence before it changes packaging. Claim-readiness is evidence completeness, checked while the box still exists.</p>
+<div class="cards" id="cards"></div><div id="verdict"></div></section>
+<section><h2>Rates by carrier / packaging / category</h2>
+<h3>By carrier</h3><div class="tblwrap"><table><thead><tr><th>Carrier</th><th class="n">Reports</th><th class="n">Shipped (sample)</th><th class="n">Damage rate</th><th class="n">Lift vs overall</th><th>Evidence</th></tr></thead><tbody id="byCarrier"></tbody></table></div>
+<h3>By packaging</h3><div class="tblwrap"><table><thead><tr><th>Packaging</th><th class="n">Reports</th><th class="n">Shipped (sample)</th><th class="n">Damage rate</th><th class="n">Lift vs overall</th><th>Evidence</th></tr></thead><tbody id="byPackaging"></tbody></table></div>
+<h3>By category</h3><div class="tblwrap"><table><thead><tr><th>Category</th><th class="n">Reports</th><th class="n">Shipped (sample)</th><th class="n">Damage rate</th><th class="n">Lift vs overall</th><th>Evidence</th></tr></thead><tbody id="byCategory"></tbody></table></div>
+<h3>Recurring combinations (4+ reports)</h3><div id="combos"></div></section>
+<section><h2>Claim-ready evidence queue</h2>
+<p class="sub">A claim needs damage photos, retained packaging, the label scan and the contents scan (verify each carrier's real requirements in its account before filing — System 38 tracks the deadlines). Reports missing evidence are listed first, while the packaging can still be saved.</p>
+<div class="tblwrap"><table><thead><tr><th>Report</th><th>Carrier / packaging / category</th><th>Type</th><th>Evidence</th><th>Missing</th><th>State</th></tr></thead><tbody id="queue"></tbody></table></div></section>
+<section><h2>Scanner station</h2>
+<p class="sub">Scanner-first: scan (or type) a code and press Enter. Each scan is recorded as an event on feed <strong>damage.scan</strong>, which feeds <strong>Scribe (System 23)</strong> — Scribe collects, a human decides. Scanning a damaged parcel at intake checks its claim evidence before the packaging is discarded.</p>
+<div class="controls"><label>Scan code<input id="scanCode" placeholder="DMG-8801" autocomplete="off"></label>
+<button id="scanBtn">Record scan</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="scanMsg"></p><div id="scanLog"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every order, time, rate and cost figure is invented and labeled SAMPLE — not real Grivet data, carrier terms, or prices. Nothing is connected, sent, or deployed. An AI layer extending the owner's own systems; a human approves every action. A Seshat trained on Grivet data is a post-hiring step only. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var SHIPPED_SAMPLE={ /* sample denominators — rates are meaningless without them */
+ carrier:{"UPS":4200,"FedEx":3100,"USPS":2600,"DHL":700},
+ packaging:{"Box A":3800,"Box B":2900,"Mailer S":2400,"Box C":1500},
+ category:{"shoes":5200,"apparel":3100,"spikes":900,"accessories":1400}};
+var SEED_REPORTS=(function(){var out=[];var seed=88;
+ function rnd(n){seed=(seed*1103515245+12345)%2147483648;return seed%n;}
+ var carriers=["UPS","UPS","FedEx","FedEx","USPS","USPS","DHL"];
+ var packs=["Box A","Box A","Box B","Box B","Mailer S","Box C"];
+ var cats=["shoes","shoes","shoes","apparel","apparel","accessories","spikes"];
+ var types=["crushed corner","puncture","water","torn seam","label unreadable"];
+ for(var i=0;i<64;i++){
+  /* Sample patterns baked in on top of a spread base: Mailer S + spikes
+     crushes; a USPS water cluster. */
+  var carrier=carriers[rnd(7)],pack=packs[rnd(6)],cat=cats[rnd(7)];
+  if(i%6===0){pack="Mailer S";cat="spikes";}
+  if(i%9===0){carrier="USPS";}
+  out.push({id:"DMG-"+(8801+i),carrier:carrier,packaging:pack,category:cat,
+   type:(carrier==="USPS"&&i%3===0)?"water":types[rnd(5)],
+   evidence:{photos:i%5!==0,packagingKept:i%4!==0,labelScan:i%6!==0,contentsScan:i%7!==0},
+   status:"open"});}
+ return out;})();
+var EVIDENCE_KEYS=["photos","packagingKept","labelScan","contentsScan"];
+var EVIDENCE_LABELS={photos:"damage photos",packagingKept:"packaging retained",
+ labelScan:"shipping label scan",contentsScan:"contents scan"};
+function claimPacket(report){
+ var missing=EVIDENCE_KEYS.filter(function(k){return !report.evidence[k];})
+  .map(function(k){return EVIDENCE_LABELS[k];});
+ return{ready:missing.length===0,missing:missing,
+  completeness:(EVIDENCE_KEYS.length-missing.length)+"/"+EVIDENCE_KEYS.length};}
+function rateRows(reports,dim,shipped){
+ var counts={};
+ reports.forEach(function(r){counts[r[dim]]=(counts[r[dim]]||0)+1;});
+ var totalReports=reports.length;
+ var totalShipped=Object.keys(shipped).reduce(function(s,k){return s+shipped[k];},0);
+ var baseRate=totalShipped?totalReports/totalShipped:0;
+ return Object.keys(shipped).map(function(k){
+  var n=counts[k]||0;var rate=shipped[k]?n/shipped[k]:0;
+  return{key:k,reports:n,shippedSample:shipped[k],ratePct:rate*100,
+   lift:baseRate?rate/baseRate:0,
+   thin:shipped[k]<1000||n<5};}).sort(function(a,b){return b.ratePct-a.ratePct;});}
+function comboPatterns(reports,shippedCarrier){
+ var counts={};
+ reports.forEach(function(r){var k=r.packaging+" + "+r.category;
+  counts[k]=(counts[k]||0)+1;});
+ return Object.keys(counts).map(function(k){return{combo:k,reports:counts[k],
+  sharePct:reports.length?counts[k]/reports.length*100:0};})
+  .filter(function(c){return c.reports>=4;})
+  .sort(function(a,b){return b.reports-a.reports;});}
+function analyzeDamage(reports,shipped){
+ var byCarrier=rateRows(reports,"carrier",shipped.carrier);
+ var byPackaging=rateRows(reports,"packaging",shipped.packaging);
+ var byCategory=rateRows(reports,"category",shipped.category);
+ var packets=reports.map(function(r){return{report:r,packet:claimPacket(r)};});
+ var gaps={};EVIDENCE_KEYS.forEach(function(k){gaps[k]=0;});
+ reports.forEach(function(r){EVIDENCE_KEYS.forEach(function(k){
+  if(!r.evidence[k])gaps[k]++;});});
+ var worst=[].concat(byCarrier,byPackaging,byCategory)
+  .filter(function(r){return !r.thin;})
+  .sort(function(a,b){return b.lift-a.lift;})[0]||null;
+ return{total:reports.length,byCarrier:byCarrier,byPackaging:byPackaging,
+  byCategory:byCategory,combos:comboPatterns(reports),
+  claimReady:packets.filter(function(p){return p.packet.ready;}).length,
+  packets:packets,gaps:gaps,worst:worst};}
+function scanDamageIntake(reports,reportId){
+ var r=reports.filter(function(x){return x.id===reportId;})[0];
+ if(!r)return{ok:false,verdict:reportId+" not in the damage log — open an intake record before shelving it."};
+ var p=claimPacket(r);
+ return{ok:p.ready,verdict:reportId+" ("+r.carrier+", "+r.packaging+", "+r.category+", "+r.type+"): evidence "+
+  p.completeness+(p.ready?" — claim-ready.":" — missing "+p.missing.join(", ")+". Get it before the packaging is thrown away.")};}
+
+/*LOGIC_END*/
+var KEY="grivet-damage-pattern-tracker-v1";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n,d){return Number(n).toFixed(d===undefined?1:d);}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function loadState(seedFn){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return seedFn();}
+function renderScans(){var el=$("scanLog");if(!el)return;
+ el.innerHTML=state.scans.length?state.scans.slice(-8).reverse().map(function(s){
+  return '<p class="small" style="margin:4px 0">'+esc(s.at)+' · <strong>'+esc(s.code)+'</strong> — '+esc(s.verdict)+'</p>';}).join("")
+  :'<p class="small">No scans yet this session. Every scan is an event on the feed named below.</p>';}
+function logScan(code,verdict){state.scans.push({code:code,verdict:verdict,at:new Date().toLocaleTimeString()});save();renderScans();}
+
+
+function seed(){return{v:1,reports:JSON.parse(JSON.stringify(SEED_REPORTS)),scans:[]};}
+var state=loadState(seed);var analysis=null;
+function rateTable(rows){return rows.map(function(r){
+ return "<tr><td><strong>"+esc(r.key)+'</strong></td><td class="n">'+r.reports+'</td><td class="n">'+
+  r.shippedSample.toLocaleString()+'</td><td class="n">'+fmt(r.ratePct,2)+'%</td><td class="n">'+
+  fmt(r.lift,2)+"×</td><td>"+(r.thin?pill("thin — do not act yet","grey"):
+   r.lift>=1.5?pill("pattern","red"):r.lift>=1.15?pill("watch","amber"):pill("in line","green"))+"</td></tr>";}).join("");}
+function render(){analysis=analyzeDamage(state.reports,SHIPPED_SAMPLE);var a=analysis;
+ $("cards").innerHTML=
+  '<div class="card"><div class="v">'+a.total+'</div><div class="l">damage reports (sample)</div></div>'+
+  '<div class="card '+(a.worst&&a.worst.lift>=1.5?"bad":"warn")+'"><div class="v">'+(a.worst?fmt(a.worst.lift,2)+"×":"—")+'</div><div class="l">worst evidenced lift'+(a.worst?" — "+esc(a.worst.key):"")+'</div></div>'+
+  '<div class="card good"><div class="v">'+a.claimReady+' / '+a.total+'</div><div class="l">claim-ready evidence packets</div></div>'+
+  '<div class="card warn"><div class="v">'+(a.total-a.claimReady)+'</div><div class="l">reports missing claim evidence</div></div>';
+ $("verdict").innerHTML='<div class="note"><strong>Biggest evidence gap:</strong> '+
+  EVIDENCE_KEYS.map(function(k){return EVIDENCE_LABELS[k]+" missing on "+a.gaps[k];}).join(" · ")+
+  '. Fix the intake habit and the claims fix themselves; chase the packaging pattern above and the damage itself drops.</div>';
+ $("byCarrier").innerHTML=rateTable(a.byCarrier);
+ $("byPackaging").innerHTML=rateTable(a.byPackaging);
+ $("byCategory").innerHTML=rateTable(a.byCategory);
+ $("combos").innerHTML=a.combos.length?a.combos.map(function(c){
+   return '<p class="small" style="margin:4px 0"><strong>'+esc(c.combo)+"</strong> — "+c.reports+
+    " reports ("+fmt(c.sharePct,0)+"% of all damage)</p>";}).join("")
+  :'<p class="small">No combination reaches 4 reports yet.</p>';
+ var sorted=a.packets.slice().sort(function(x,y){
+  return (x.packet.ready?1:0)-(y.packet.ready?1:0);});
+ $("queue").innerHTML=sorted.slice(0,20).map(function(p){
+  return "<tr><td><strong>"+p.report.id+"</strong></td><td>"+esc(p.report.carrier)+" / "+
+   esc(p.report.packaging)+" / "+esc(p.report.category)+"</td><td>"+esc(p.report.type)+
+   "</td><td>"+p.packet.completeness+"</td><td>"+(p.packet.missing.join(", ")||"—")+"</td><td>"+
+   (p.packet.ready?pill("claim-ready","green"):pill("evidence gap","amber"))+"</td></tr>";}).join("");
+ renderScans();}
+function doScan(){var code=$("scanCode").value.trim().toUpperCase();if(!code)return;
+ var r=scanDamageIntake(state.reports,code);
+ $("scanMsg").innerHTML=r.ok?'<span class="ok">'+esc(r.verdict)+"</span>":'<span class="err">'+esc(r.verdict)+"</span>";
+ logScan(code,r.verdict);$("scanCode").value="";$("scanCode").focus();}
+$("scanBtn").onclick=doScan;
+$("scanCode").addEventListener("keydown",function(e){if(e.key==="Enter")doScan();});
+$("resetBtn").onclick=function(){state=seed();save();render();};
+render();
+
+</script>
+</body></html>

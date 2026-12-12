@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand Allocation Tracker — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff;min-height:44px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #C9C2B2;border-radius:8px;background:#FDFBF6}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 90 · Brand Allocation Tracker<span class="badge">SAMPLE DATA</span></h1>
+<p>Scarce-model allocation across 8 locations and four online channels under stated fairness rules — store floor first, demand-proportional remainder, per-node cap — with a size-specific waitlist and a fairness score.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Scarce-model allocation (SAMPLE)</h2>
+<p class="sub">One scarce model, 8 locations plus four online channels, never enough pairs. The fairness rules are stated up top and applied the same to everyone: <strong>store floor first → remainder proportional to demand → per-node cap → size-specific waitlist</strong>. Change the pool or rules and watch who gains, who loses, and what the fairness score does.</p>
+<div class="cards" id="cards"></div>
+<div class="controls">
+<label>Pool (pairs)<input type="number" id="pool" value="240" min="0" max="100000"></label>
+<label>Store floor (pairs)<input type="number" id="floor" value="8" min="0" max="500"></label>
+<label>Cap (% of pool)<input type="number" id="cap" value="35" min="5" max="100"></label>
+<button id="runBtn" class="secondary">Re-allocate</button>
+<button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="msg">Rules save in this browser. Allocation is a recommendation — a human releases it.</p></section>
+<section><h2>Allocation by location / channel</h2><div id="alloc"></div></section>
+<section><h2>Waitlist — exact size + width, oldest first</h2>
+<p class="sub">Freed pairs (a cancellation, a transfer back) match waiters by exact size and width. A freed 10 D never goes to a 10 2E waiter.</p>
+<div id="waitlist"></div>
+<div class="controls">
+<label>Freed size<select id="freeSize"><option>9.5</option><option selected>10</option><option>10.5</option><option>11</option><option>11.5</option><option>13</option></select></label>
+<label>Freed width<select id="freeWidth"><option>D</option><option selected>2E</option><option>4E</option></select></label>
+<label>Pairs freed<input type="number" id="freeUnits" value="2" min="1" max="50"></label>
+<button id="freeBtn">Match freed pairs</button></div>
+<p class="small" id="freeMsg"></p></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count and date here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing sends, nobody has been contacted. An AI layer extending the systems Grivet already runs; a Seshat trained on Grivet's data is a post-hiring step only, not a current capability. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Scarce-model allocation across 8 locations + online channels.
+   Fairness rules (agreed, visible, same for everyone):
+   1. Every store gets a floor first (so no location is zeroed out).
+   2. The rest splits in proportion to requested demand.
+   3. No node takes more than the cap share of the pool.
+   4. Unmet demand joins a size-specific waitlist, first-come first-served.
+   All SAMPLE. No prices anywhere in allocation logic. */
+var NODES=[
+ {id:"LOC-1",name:"Memphis flagship (SAMPLE)",kind:"store",demand:64},
+ {id:"LOC-2",name:"East Memphis (SAMPLE)",kind:"store",demand:48},
+ {id:"LOC-3",name:"Germantown (SAMPLE)",kind:"store",demand:40},
+ {id:"LOC-4",name:"Collierville (SAMPLE)",kind:"store",demand:32},
+ {id:"LOC-5",name:"Southaven (SAMPLE)",kind:"store",demand:36},
+ {id:"LOC-6",name:"Olive Branch (SAMPLE)",kind:"store",demand:28},
+ {id:"LOC-7",name:"Little Rock (SAMPLE)",kind:"store",demand:44},
+ {id:"LOC-8",name:"Jackson (SAMPLE)",kind:"store",demand:24},
+ {id:"CH-SHOPIFY",name:"Shopify (SAMPLE)",kind:"channel",demand:80},
+ {id:"CH-AMAZON",name:"Amazon (SAMPLE)",kind:"channel",demand:56},
+ {id:"CH-EBAY",name:"eBay (SAMPLE)",kind:"channel",demand:20},
+ {id:"CH-WALMART",name:"Walmart (SAMPLE)",kind:"channel",demand:16}
+];
+var WAITLIST=[
+ {id:"WL-9001",size:"10",width:"2E",node:"LOC-1",waitingDays:6},
+ {id:"WL-9002",size:"10.5",width:"D",node:"CH-SHOPIFY",waitingDays:5},
+ {id:"WL-9003",size:"11",width:"2E",node:"LOC-7",waitingDays:5},
+ {id:"WL-9004",size:"9.5",width:"D",node:"LOC-2",waitingDays:4},
+ {id:"WL-9005",size:"10",width:"2E",node:"CH-SHOPIFY",waitingDays:3},
+ {id:"WL-9006",size:"13",width:"4E",node:"LOC-5",waitingDays:3},
+ {id:"WL-9007",size:"10",width:"D",node:"LOC-3",waitingDays:2},
+ {id:"WL-9008",size:"11.5",width:"D",node:"CH-AMAZON",waitingDays:1}
+];
+function r1(x){return Math.round(x*10)/10;}
+/* Largest-remainder proportional split of `pool` across weights, respecting
+   per-node caps (cap = max additional units). Deterministic tie-break: node order. */
+function proportional(pool,weights,caps){
+  var out=weights.map(function(){return 0;});
+  var remaining=pool,guard=0;
+  while(remaining>0&&guard++<50){
+    var idx=weights.map(function(w,i){return i;}).filter(function(i){return weights[i]>0&&out[i]<caps[i];});
+    if(!idx.length)break;
+    var totalW=idx.reduce(function(s,i){return s+weights[i];},0);
+    var shares=idx.map(function(i){var exact=remaining*weights[i]/totalW;
+      return {i:i,base:Math.min(Math.floor(exact),caps[i]-out[i]),frac:exact-Math.floor(exact)};});
+    var given=shares.reduce(function(s,x){return s+x.base;},0);
+    shares.forEach(function(x){out[x.i]+=x.base;});
+    remaining-=given;
+    if(remaining>0){
+      shares.sort(function(a,b){return b.frac-a.frac||a.i-b.i;});
+      var progressed=false;
+      for(var k=0;k<shares.length&&remaining>0;k++){
+        var i=shares[k].i;
+        if(out[i]<caps[i]){out[i]++;remaining--;progressed=true;}
+      }
+      if(!progressed)break;
+    }
+  }
+  return {alloc:out,leftover:remaining};
+}
+function allocate(pool,nodes,rules){
+  pool=Math.max(0,Math.floor(Number(pool)||0));
+  var floor=Math.max(0,Math.floor((rules&&rules.floor)||0));
+  var capShare=rules&&rules.capShare!=null?rules.capShare:0.35;
+  var cap=Math.max(0,Math.floor(pool*capShare));
+  var list=(nodes||[]).map(function(n){return {id:n.id,name:n.name,kind:n.kind,demand:Math.max(0,n.demand||0)};});
+  /* Rule 1: floors for stores only, never above demand, scaled down if pool is tiny. */
+  var floors=list.map(function(n){return n.kind==="store"?Math.min(floor,n.demand):0;});
+  var floorTotal=floors.reduce(function(a,b){return a+b;},0);
+  if(floorTotal>pool){
+    var scaled=proportional(pool,floors,floors);
+    floors=scaled.alloc;floorTotal=pool;
+  }
+  /* Rules 2+3: remainder proportional to unmet demand, capped per node. */
+  var unmet=list.map(function(n,i){return n.demand-floors[i];});
+  var caps=list.map(function(n,i){return Math.max(0,Math.min(unmet[i],cap-floors[i]));});
+  var rest=proportional(pool-floorTotal,unmet,caps);
+  var rows=list.map(function(n,i){
+    var alloc=floors[i]+rest.alloc[i];
+    return {id:n.id,name:n.name,kind:n.kind,demand:n.demand,floor:floors[i],allocated:alloc,
+      unmet:n.demand-alloc,fillPct:n.demand?r1(alloc/n.demand*100):100,
+      sharePct:pool?r1(alloc/pool*100):0,capHit:alloc>=cap&&cap>0};
+  });
+  var allocated=rows.reduce(function(s,r){return s+r.allocated;},0);
+  return {pool:pool,floor:floor,cap:cap,capShare:capShare,rows:rows,
+    allocated:allocated,leftover:pool-allocated,
+    totalDemand:rows.reduce(function(s,r){return s+r.demand;},0),
+    fairness:fairness(rows)};
+}
+/* Fairness: Jain index over fill rates + worst-served node. 1.0 = perfectly even. */
+function fairness(rows){
+  var fills=(rows||[]).filter(function(r){return r.demand>0;}).map(function(r){return r.allocated/r.demand;});
+  if(!fills.length)return {jain:null,minFillPct:null,maxFillPct:null,spreadPct:null};
+  var sum=fills.reduce(function(a,b){return a+b;},0);
+  var sq=fills.reduce(function(a,b){return a+b*b;},0);
+  return {jain:sq?Math.round(sum*sum/(fills.length*sq)*1000)/1000:null,
+    minFillPct:r1(Math.min.apply(null,fills)*100),maxFillPct:r1(Math.max.apply(null,fills)*100),
+    spreadPct:r1((Math.max.apply(null,fills)-Math.min.apply(null,fills))*100)};
+}
+/* Waitlist: freed units match by exact size+width, oldest waiter first.
+   A freed 10 D never goes to a 10 2E waiter — wrong width is a return. */
+function matchWaitlist(waitlist,freed){
+  var queue=(waitlist||[]).slice().sort(function(a,b){return b.waitingDays-a.waitingDays||(a.id<b.id?-1:1);});
+  var pool=(freed||[]).map(function(f){return {size:f.size,width:f.width,units:f.units};});
+  var matched=[],still=[];
+  queue.forEach(function(w){
+    var hit=null;
+    pool.forEach(function(f){if(!hit&&f.units>0&&f.size===w.size&&f.width===w.width)hit=f;});
+    if(hit){hit.units--;matched.push({waiter:w,size:w.size,width:w.width});}
+    else still.push(w);
+  });
+  return {matched:matched,stillWaiting:still,
+    leftoverUnits:pool.reduce(function(s,f){return s+f.units;},0)};
+}
+function validateRules(pool,floor,capSharePct){
+  pool=Number(pool);floor=Number(floor);capSharePct=Number(capSharePct);
+  if(!isFinite(pool)||pool<0||pool>100000||Math.floor(pool)!==pool)return {ok:false,reason:"Pool must be a whole number of pairs, 0–100,000."};
+  if(!isFinite(floor)||floor<0||floor>500||Math.floor(floor)!==floor)return {ok:false,reason:"Store floor must be a whole number, 0–500."};
+  if(!isFinite(capSharePct)||capSharePct<5||capSharePct>100)return {ok:false,reason:"Cap must be 5–100% of the pool."};
+  return {ok:true,pool:pool,floor:floor,capShare:capSharePct/100};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={NODES:NODES,WAITLIST:WAITLIST,
+ proportional:proportional,allocate:allocate,fairness:fairness,matchWaitlist:matchWaitlist,validateRules:validateRules};}
+
+/*LOGIC_END*/
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("cards")){
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(t,c){return "<span class='pill "+c+"'>"+esc(t)+"</span>";}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function card(l,v,sub,cls){return "<div class='card "+(cls||"")+"'><div class='l'>"+esc(l)+"</div><div class='v'>"+esc(v)+"</div><div class='l'>"+esc(sub)+"</div></div>";}
+
+
+var LS="grivet-90-";var state={pool:240,floor:8,cap:35,matchedIds:[]};
+try{var sv=JSON.parse(localStorage.getItem(LS+"state")||"null");if(sv)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(LS+"state",JSON.stringify(state));}catch(e){}}
+function render(){save();
+ document.getElementById("pool").value=state.pool;
+ document.getElementById("floor").value=state.floor;
+ document.getElementById("cap").value=state.cap;
+ var a=allocate(state.pool,NODES,{floor:state.floor,capShare:state.cap/100});
+ var zeroed=a.rows.filter(function(r){return r.allocated===0&&r.demand>0;});
+ document.getElementById("cards").innerHTML=
+  card("Pool (SAMPLE pairs)",a.pool,"demand "+a.totalDemand+" · short "+Math.max(0,a.totalDemand-a.pool))+
+  card("Allocated",a.allocated,a.leftover?a.leftover+" left over (caps/demand)":"every pair placed")+
+  card("Fairness (Jain index)",a.fairness.jain,"1.000 = perfectly even fill",a.fairness.jain>=0.95?"good":a.fairness.jain>=0.85?"warn":"bad")+
+  card("Fill spread",a.fairness.minFillPct+"–"+a.fairness.maxFillPct+"%","worst-served to best-served node")+
+  card("Nodes zeroed out",zeroed.length,zeroed.length?zeroed.map(function(r){return r.id;}).join(", "):"floor protected every store",zeroed.length?"bad":"good");
+ document.getElementById("alloc").innerHTML=
+  "<div class='tblwrap'><table><tr><th>Location / channel</th><th class='n'>Demand</th><th class='n'>Floor</th><th class='n'>Allocated</th><th class='n'>Fill</th><th class='n'>Share</th><th></th></tr>"+
+  a.rows.map(function(r){return "<tr><td><strong>"+esc(r.name)+"</strong><br><span class='small'>"+esc(r.id)+" · "+esc(r.kind)+
+   "</span></td><td class='n'>"+r.demand+"</td><td class='n'>"+r.floor+"</td><td class='n'><strong>"+r.allocated+
+   "</strong></td><td class='n'>"+r.fillPct+"%</td><td class='n'>"+r.sharePct+"%</td><td>"+
+   (r.capHit?pill("AT CAP","amber"):"")+(r.allocated===0&&r.demand>0?pill("ZEROED","red"):"")+"</td></tr>";}).join("")+"</table></div>"+
+  "<p class='small'>Cap = "+a.cap+" pairs ("+state.cap+"% of pool). Floors go to stores only; channels compete on demand.</p>";
+ var waiting=WAITLIST.filter(function(w){return state.matchedIds.indexOf(w.id)<0;});
+ document.getElementById("waitlist").innerHTML=waiting.length?
+  "<div class='tblwrap'><table><tr><th>Waiter</th><th>Size</th><th>Node</th><th class='n'>Waiting</th></tr>"+
+  waiting.slice().sort(function(x,y){return y.waitingDays-x.waitingDays;}).map(function(w){
+   return "<tr><td><strong>"+esc(w.id)+"</strong></td><td>"+esc(w.size)+" "+esc(w.width)+"</td><td>"+esc(w.node)+
+    "</td><td class='n'>"+w.waitingDays+"d</td></tr>";}).join("")+"</table></div>"
+  :"<p class='sub'>Waitlist cleared — every waiter matched.</p>";
+}
+document.getElementById("runBtn").onclick=function(){
+ var r=validateRules(document.getElementById("pool").value,document.getElementById("floor").value,
+   document.getElementById("cap").value);
+ if(!r.ok){document.getElementById("msg").textContent=r.reason;return;}
+ state.pool=r.pool;state.floor=r.floor;state.cap=Math.round(r.capShare*100);
+ document.getElementById("msg").textContent="Re-allocated under the stated rules (saved locally).";render();};
+document.getElementById("freeBtn").onclick=function(){
+ var waiting=WAITLIST.filter(function(w){return state.matchedIds.indexOf(w.id)<0;});
+ var units=Math.max(1,Math.min(50,Number(document.getElementById("freeUnits").value)||1));
+ var m=matchWaitlist(waiting,[{size:document.getElementById("freeSize").value,
+   width:document.getElementById("freeWidth").value,units:units}]);
+ m.matched.forEach(function(x){state.matchedIds.push(x.waiter.id);});
+ document.getElementById("freeMsg").textContent=m.matched.length?
+   "Matched "+m.matched.map(function(x){return x.waiter.id+" ("+x.size+" "+x.width+" at "+x.waiter.node+")";}).join(", ")+
+   ". A human confirms before anyone is contacted."
+   :"No waiter needs that exact size/width — pairs return to the pool.";
+ render();};
+document.getElementById("resetBtn").onclick=function(){state={pool:240,floor:8,cap:35,matchedIds:[]};
+ document.getElementById("msg").textContent="Reset to sample data.";render();};
+render();
+
+}
+</script></body></html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTIN Variant Master — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:25px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{background:#9AA39D;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#EDE8DC;border-radius:7px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:#E86A2C}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 127 · GTIN Variant Master<span class="badge">SAMPLE DATA</span></h1>
+<p>The foundation every scan gate stands on: one governed table from barcode to style / color / size / width — with width codes normalized (B/D/EE vs M/W/XW), conflicts caught, and FNSKU/UPC overlap flagged before the floor scans it.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE master, real conflict logic. Note the width trap in rows GT-04/GT-05: "D" means WIDE on a women's shoe and MEDIUM on a men's — normalization is gender-aware or it is wrong.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="controls"><label>Scan / type a code to test the gate lookup<input id="f_code" type="text" placeholder="UPC, EAN, or FNSKU"></label><button id="lookupBtn" class="secondary">Look up</button></div><p id="lookupOut" class="small">Lookup classifies the barcode family first (UPC vs FNSKU vs carton), then demands exactly one variant. Zero or two hits = reject to a lead, never guess.</p>
+<div class="tblwrap"><table><thead><tr><th>Record / GTIN</th><th>Style · color · size</th><th>Width raw → normalized</th><th>FNSKU</th><th>Status</th><th>Issue detail</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>GTIN<input id="f_gtin" type="text" value=""></label><label>Style<input id="f_style" type="text" value="RUN-100"></label><label>Color<input id="f_color" type="text" value="Black"></label><label>Gender<select id="f_gender"><option>Men</option><option>Women</option><option>Kids</option></select></label><label>Size<input id="f_size" type="text" value="9.5"></label><label>Width raw<input id="f_width" type="text" value="EE"></label><label>FNSKU<input id="f_fnsku" type="text" value=""></label><label>UPC also exposed?<input id="f_both" type="checkbox"></label><button id="addBtn">Add master row</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Scanner-landscape study §3.2/§7: every size × width × color is its own GTIN, width is the fragile field (B/D/EE vs M/W/XW, absent on some labels), and competing barcodes on one box (FNSKU beside UPC) are a top cause of wrong-code scans. The gate must compare variant identity from this table — never parse size out of a style code by regex and hope. Master-Data Governance Scorecard (#56) grades completeness; this is the governed table itself, with conflict detection.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. Assumed stack names (Zebra TC26/RS5100/DS2278/ZD421, ShipStation, no bought WMS) are ASSUMED — swap names when on their floor. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">The real GTIN → style/color/size/width export from the owner-built system / Shopify (ASSUMED sources — swap names when on their floor), plus FNSKU mapping from Seller Central.; A named master-data governor: who may add/merge rows, and the rule that gate rejects (unknown/ambiguous code) route to that person, not to an override.; Width-code rules per brand as actually printed on end labels (label audit), including kids’ and unisex conventions.; Symbology/prefix rejection rules in the scanner profile (ASSUMED Zebra DataWedge on TC26 — swap names when on their floor) so wrong-family codes are refused at scan time.; Scribe feed: every master change + every unknown-code reject, so override mining (#129) can tell master-data gaps from label damage.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+/*LOGIC*/
+function normalizeWidth(raw,gender){var w=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(!w)return 'MISSING';
+ var g=String(gender||'').toLowerCase();
+ if(w==='M'||w==='MEDIUM'||w==='REG'||w==='REGULAR')return 'MEDIUM';
+ if(w==='N'||w==='NARROW')return 'NARROW';
+ if(w==='W'||w==='WIDE')return 'WIDE';
+ if(w==='XW'||w==='X-WIDE'||w==='EXTRA WIDE')return 'XWIDE';
+ if(w==='B')return g.indexOf('women')===0?'MEDIUM':'NARROW';
+ if(w==='D')return g.indexOf('women')===0?'WIDE':'MEDIUM';
+ if(w==='EE'||w==='2E'||w==='2W')return g.indexOf('women')===0?'XWIDE':'WIDE';
+ if(w==='EEEE'||w==='4E'||w==='4W')return 'XWIDE';
+ if(w==='AA'||w==='2A')return 'NARROW';
+ if(w==='A')return 'NARROW';
+ if(w==='E')return 'WIDE';
+ return 'UNKNOWN:'+w;}
+function validGtin(code){var c=String(code||'').replace(/\D/g,'');if(c.length!==12&&c.length!==13)return false;
+ var body=c.slice(0,-1),sum=0;for(var i=0;i<body.length;i++){var d=+body[body.length-1-i];sum+=d*(i%2===0?3:1);}
+ return (10-sum%10)%10===+c[c.length-1];}
+function classifyCode(code){var c=String(code||'').trim().toUpperCase();
+ if(/^X[0-9A-Z]{9}$/.test(c))return 'FNSKU';
+ if(/^\d{12}$/.test(c))return validGtin(c)?'UPC-A (GTIN-12)':'UPC-A shape, BAD check digit';
+ if(/^\d{13}$/.test(c))return validGtin(c)?'EAN-13 (GTIN-13)':'EAN-13 shape, BAD check digit';
+ if(/^\d{14}$/.test(c))return 'ITF-14 carton (GTIN-14)';
+ return 'UNKNOWN family';}
+function variantKey(r){return [r.style,r.color,r.gender,r.size,normalizeWidth(r.widthRaw,r.gender)].join('|').toUpperCase();}
+function issuesFor(rows){var out=[];var byGtin={},byVariant={},byFnsku={};
+ rows.forEach(function(r){(byGtin[r.gtin]=byGtin[r.gtin]||[]).push(r);(byVariant[variantKey(r)]=byVariant[variantKey(r)]||[]).push(r);
+  if(r.fnsku)(byFnsku[r.fnsku]=byFnsku[r.fnsku]||[]).push(r);});
+ rows.forEach(function(r){if(r.resolved)return;
+  if(!validGtin(r.gtin))out.push({id:r.id,type:'INVALID_GTIN',detail:'GTIN fails check digit — hand-keyed or mis-copied; gate must reject, not guess'});
+  if(normalizeWidth(r.widthRaw,r.gender)==='MISSING')out.push({id:r.id,type:'MISSING_WIDTH',detail:'No width on record — the fragile field; same style/size in two widths will collide at the gate'});
+  if(normalizeWidth(r.widthRaw,r.gender).indexOf('UNKNOWN')===0)out.push({id:r.id,type:'UNKNOWN_WIDTH_CODE',detail:'Width code "'+r.widthRaw+'" has no normalization rule — add a governed rule, never parse by hope'});
+  if(r.bothVisible&&r.fnsku)out.push({id:r.id,type:'FNSKU_UPC_OVERLAP',detail:'FNSKU and UPC both exposed on box — wrong-family scans guaranteed; cover the UPC where FNSKU governs'});
+  var dupG=byGtin[r.gtin].filter(function(x){return variantKey(x)!==variantKey(r)});
+  if(dupG.length)out.push({id:r.id,type:'DUPLICATE_GTIN',detail:'Same GTIN also maps to '+dupG.map(function(x){return x.id+' ('+x.gender+' '+x.size+' '+x.widthRaw+')'}).join(', ')});
+  var dupV=byVariant[variantKey(r)].filter(function(x){return x.gtin!==r.gtin});
+  if(dupV.length)out.push({id:r.id,type:'DUPLICATE_VARIANT',detail:'Same normalized variant under another GTIN ('+dupV.map(function(x){return x.id}).join(', ')+') — merge or document why both live'});
+  if(r.fnsku){var dupF=byFnsku[r.fnsku].filter(function(x){return x.gtin!==r.gtin});
+   if(dupF.length)out.push({id:r.id,type:'FNSKU_CONFLICT',detail:'FNSKU '+r.fnsku+' also points at '+dupF.map(function(x){return x.id}).join(', ')+' — FBA prep will label the wrong pair'});}
+ });return out;}
+function lookup(rows,code){var c=String(code||'').trim().toUpperCase();var fam=classifyCode(c);
+ var hit=rows.filter(function(r){return r.gtin===c||(r.fnsku&&r.fnsku===c)});
+ return {family:fam,hits:hit.map(function(r){return r.id}),verdict:hit.length===1?'ONE variant — gate may compare':hit.length===0?'NOT IN MASTER — reject to lead, never guess size from style code':'AMBIGUOUS — '+hit.length+' records; master must be fixed before the gate trusts this code'};}
+/*ENDLOGIC*/
+var SEED=[{"id": "GT-01", "gtin": "100200300402", "style": "RUN-100", "color": "Black", "gender": "Men", "size": "9", "widthRaw": "D", "fnsku": "X001RUN901", "bothVisible": false, "resolved": false}, {"id": "GT-02", "gtin": "100200300419", "style": "RUN-100", "color": "Black", "gender": "Men", "size": "9", "widthRaw": "EE", "fnsku": "X001RUN902", "bothVisible": false, "resolved": false}, {"id": "GT-03", "gtin": "100200300426", "style": "RUN-100", "color": "Black", "gender": "Men", "size": "10", "widthRaw": "D", "fnsku": "X001RUNA01", "bothVisible": false, "resolved": false}, {"id": "GT-04", "gtin": "100200300433", "style": "RUN-100", "color": "White", "gender": "Women", "size": "8", "widthRaw": "B", "fnsku": "X001RUNW81", "bothVisible": false, "resolved": false}, {"id": "GT-05", "gtin": "100200300440", "style": "RUN-100", "color": "White", "gender": "Women", "size": "8", "widthRaw": "D", "fnsku": "X001RUNW82", "bothVisible": false, "resolved": false}, {"id": "GT-06", "gtin": "100200300426", "style": "RUN-100", "color": "Black", "gender": "Men", "size": "10.5", "widthRaw": "D", "fnsku": "X001RUNA02", "bothVisible": false, "resolved": false}, {"id": "GT-07", "gtin": "100200300457", "style": "RUN-100", "color": "Black", "gender": "Men", "size": "9", "widthRaw": "M", "fnsku": "X001RUN903", "bothVisible": false, "resolved": false}, {"id": "GT-08", "gtin": "100200300464", "style": "TRL-220", "color": "Grey", "gender": "Men", "size": "11", "widthRaw": "W", "fnsku": "X001RUN901", "bothVisible": false, "resolved": false}, {"id": "GT-09", "gtin": "100200300471", "style": "TRL-220", "color": "Grey", "gender": "Women", "size": "7.5", "widthRaw": "M", "fnsku": "X001TRLW75", "bothVisible": true, "resolved": false}, {"id": "GT-10", "gtin": "100200300488", "style": "CRT-310", "color": "Navy", "gender": "Men", "size": "12", "widthRaw": "", "fnsku": "", "bothVisible": false, "resolved": false}, {"id": "GT-11", "gtin": "200300400505", "style": "CRT-310", "color": "Navy", "gender": "Men", "size": "12", "widthRaw": "XW", "fnsku": "", "bothVisible": false, "resolved": false}, {"id": "GT-12", "gtin": "100200300495", "style": "KID-050", "color": "Red", "gender": "Kids", "size": "3Y", "widthRaw": "M", "fnsku": "", "bothVisible": false, "resolved": false}];
+var KEY='grivet-wave5-gtin-variant-master-v1', FEED='grivet-gtin-variant-master-scribe-feed-v1';
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:127,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function msg(t){document.getElementById('msg').textContent=t}
+
+function render(){var iss=issuesFor(rows);var byId={};iss.forEach(function(i){(byId[i.id]=byId[i.id]||[]).push(i)});
+ var flagged=Object.keys(byId).length;
+ var cards=[[iss.length+' open issues','across '+rows.length+' SAMPLE master rows',iss.length?'bad':'good'],
+  [flagged+' rows flagged','clean rows: '+(rows.length-flagged),flagged?'warn':'good'],
+  [iss.filter(function(i){return i.type==='FNSKU_UPC_OVERLAP'||i.type==='FNSKU_CONFLICT'}).length+' FNSKU flags','overlap / conflict — cover UPC where FNSKU governs','warn'],
+  [rows.filter(function(r){return normalizeWidth(r.widthRaw,r.gender)==='MISSING'}).length+' missing width','width is the fragile field','bad']];
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){var mine=byId[r.id]||[];
+  return '<tr><td><b>'+esc(r.id)+'</b><br><span class="small">'+esc(r.gtin)+'</span></td><td>'+esc(r.style)+' '+esc(r.color)+'<br><span class="small">'+esc(r.gender)+' '+esc(r.size)+'</span></td><td>'+esc(r.widthRaw||'—')+' → <b>'+esc(normalizeWidth(r.widthRaw,r.gender))+'</b></td><td>'+esc(r.fnsku||'—')+(r.bothVisible?'<br>'+pill('red','UPC also exposed'):'')+'</td><td>'+(r.resolved?pill('green','resolved'):mine.length?mine.map(function(m){return pill('amber',m.type)}).join(' '):pill('green','clean'))+'</td><td class="small">'+mine.map(function(m){return esc(m.detail)}).join('<br>')+'</td><td>'+(mine.length?'<button class="small-btn" data-i="'+i+'">Mark resolved</button>':'')+'</td></tr>'}).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){rows[+b.dataset.i].resolved=true;save();feed('resolve:'+rows[+b.dataset.i].id);render();msg('Resolved locally + Scribe-feed event logged (SAMPLE). In live use a named governor approves every master change.');}});
+}
+document.getElementById('lookupBtn').onclick=function(){var r=lookup(rows,document.getElementById('f_code').value);
+ document.getElementById('lookupOut').innerHTML='<b>'+esc(r.family)+'</b> · hits: '+esc(r.hits.join(', ')||'none')+' · '+esc(r.verdict);};
+
+
+document.getElementById('addBtn').onclick=function(){var rec={id:'GT-'+Date.now()%100000,gtin:document.getElementById('f_gtin').value.trim(),style:document.getElementById('f_style').value,color:document.getElementById('f_color').value,gender:document.getElementById('f_gender').value,size:document.getElementById('f_size').value,widthRaw:document.getElementById('f_width').value,fnsku:document.getElementById('f_fnsku').value.trim().toUpperCase(),bothVisible:document.getElementById('f_both').checked,resolved:false};
+ rows.push(rec);save();feed('add:'+rec.id);render();msg('Added — conflict checks re-ran over the whole master (SAMPLE).');};
+
+var _reset=document.getElementById('resetBtn');
+if(_reset&&!_reset.onclick)_reset.onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':(Array.isArray(r[k])?r[k].join('/'):r[k])).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='gtin-variant-master-sample.csv';a.click();};
+render();
+</script></body></html>

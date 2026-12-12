@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift-Wrap & Note Station Queue — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin:2px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.boundary{background:#FDECEA;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E9E4D8}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+pre{background:#14342B;color:#fff;padding:14px;border-radius:10px;overflow-x:auto;font-size:15px;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 102 · Gift-Wrap & Note Station Queue<span class="badge">SAMPLE DATA</span></h1>
+<p>December at the wrap station: every box has a promise time, every note has to match the right box, and one swapped card ruins two gifts. This queue sorts by real slack (promise minus wrap time), prints the note, and won't call a job done until QC passes.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Wrap queue by slack (SAMPLE)</h2>
+<p class="sub">Slack = minutes until promise − estimated wrap minutes. Negative slack is already late even if you start now — those jump the queue and get a human decision (rush, call the customer, re-promise). QC gate: note matches box, price tags removed, wrap intact — all three, or it doesn't complete.</p>
+<div class="cards" id="cards"></div>
+<div class="controls"><button id="resetBtn" class="ghost">Reset sample</button></div>
+<p class="small" id="msg">State saves in this browser.</p></section>
+<section><h2>Queue</h2><div id="queue"></div></section>
+<section><h2>Note print preview</h2><div id="note"><p class="sub">Pick “Print note” on a job to preview its card exactly as it would print.</p></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, order and rule is invented and labeled SAMPLE; no Grivet revenue figure and no invented price appears anywhere. Nothing is connected, deployed or sent. An AI layer that extends the owner's own systems, not a replacement for them; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+var WRAP_MIN={standard:6,premium:12,oversize:15,"note-only":2}; /* SAMPLE estimates */
+var QC_ITEMS=["noteMatches","tagsRemoved","wrapIntact"];
+function seedState(){return {v:1,jobs:[
+ {id:"GW-1",item:"Road shoes (SAMPLE)",wrap:"premium",promiseInMin:25,note:"Happy birthday — see you at the start line! (SAMPLE)",from:"Sample Sender A",status:"queued",qc:{}},
+ {id:"GW-2",item:"Trail shoes (SAMPLE)",wrap:"standard",promiseInMin:10,note:"For the trail ahead. (SAMPLE)",from:"Sample Sender B",status:"queued",qc:{}},
+ {id:"GW-3",item:"Apparel bundle (SAMPLE)",wrap:"oversize",promiseInMin:12,note:"Merry Christmas! (SAMPLE)",from:"Sample Sender C",status:"queued",qc:{}},
+ {id:"GW-4",item:"Kids shoes (SAMPLE)",wrap:"standard",promiseInMin:45,note:"Run fast, have fun! (SAMPLE)",from:"Sample Sender D",status:"wrapping",qc:{}},
+ {id:"GW-5",item:"Racing shoes (SAMPLE)",wrap:"premium",promiseInMin:90,note:"PR season starts now. (SAMPLE)",from:"Sample Sender E",status:"queued",qc:{}},
+ {id:"GW-6",item:"Gift card + socks (SAMPLE)",wrap:"note-only",promiseInMin:5,note:"Pick your perfect pair. (SAMPLE)",from:"Sample Sender F",status:"queued",qc:{}},
+ {id:"GW-7",item:"Walking shoes (SAMPLE)",wrap:"standard",promiseInMin:18,note:"With love. (SAMPLE)",from:"Sample Sender G",status:"qc",qc:{noteMatches:true,tagsRemoved:true}},
+ {id:"GW-8",item:"Court shoes (SAMPLE)",wrap:"standard",promiseInMin:120,note:"Good luck this season! (SAMPLE)",from:"Sample Sender H",status:"done",qc:{noteMatches:true,tagsRemoved:true,wrapIntact:true}}
+]};}
+function slack(job){
+ if(WRAP_MIN[job.wrap]==null)throw new Error("Unknown wrap type "+job.wrap);
+ return job.promiseInMin-WRAP_MIN[job.wrap];
+}
+function risk(job){
+ if(job.status==="done")return "done";
+ var s=slack(job);
+ if(s<0)return "late";if(s<=10)return "tight";return "ok";
+}
+function queueOrder(jobs){
+ return jobs.filter(function(j){return j.status!=="done";})
+  .sort(function(a,b){return slack(a)-slack(b)||a.id.localeCompare(b.id);});
+}
+function qcComplete(job){return QC_ITEMS.every(function(k){return job.qc[k]===true;});}
+function setQc(state,id,item,val){
+ var j=find(state,id);
+ if(QC_ITEMS.indexOf(item)<0)throw new Error("Unknown QC item "+item);
+ j.qc[item]=!!val;return j;
+}
+function completeJob(state,id){
+ var j=find(state,id);
+ if(j.status==="done")throw new Error(id+" already done.");
+ if(!qcComplete(j)){
+  var missing=QC_ITEMS.filter(function(k){return j.qc[k]!==true;});
+  throw new Error("QC incomplete for "+id+": "+missing.join(", ")+" — a swapped note ruins two gifts.");
+ }
+ j.status="done";return j;
+}
+function noteText(job){
+ return "--------------------------------\n"+job.note+"\n\n— "+job.from+"\n--------------------------------\n["+job.id+" · "+job.item+"]";
+}
+function find(state,id){var j=state.jobs.filter(function(x){return x.id===id;})[0];if(!j)throw new Error(id+" not found.");return j;}
+function stationStats(state){
+ var open=state.jobs.filter(function(j){return j.status!=="done";});
+ return {open:open.length,done:state.jobs.length-open.length,
+  late:open.filter(function(j){return risk(j)==="late";}).length,
+  tight:open.filter(function(j){return risk(j)==="tight";}).length,
+  wrapMinutesLeft:open.reduce(function(a,j){return a+WRAP_MIN[j.wrap];},0),
+  nextPromise:open.length?Math.min.apply(null,open.map(function(j){return j.promiseInMin;})):null};
+}
+
+/*LOGIC_END*/
+var $=function(id){return document.getElementById(id);};
+var KEY="grivet-gift-wrap-note-station-v1";
+var state=null;
+try{state=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+if(!state||!state.v)state=seedState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function cards(el,arr){$(el).innerHTML=arr.map(function(c){return "<div class='card "+(c[2]||"")+"'><div class='v'>"+esc(c[0])+"</div><div class='l'>"+esc(c[1])+"</div></div>";}).join("");}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+function msg(t){var m=$("msg");if(m)m.textContent=t;}
+
+var QC_LABEL={noteMatches:"Note matches box",tagsRemoved:"Price tags removed",wrapIntact:"Wrap intact"};
+function render(){
+ var st=stationStats(state),q=queueOrder(state.jobs);
+ cards("cards",[[st.open,"jobs open (SAMPLE)"],[st.late,"already late on slack",st.late?"bad":"good"],
+  [st.tight,"tight (≤10 min slack)",st.tight?"warn":"good"],
+  [st.wrapMinutesLeft+" min","wrap work remaining (SAMPLE estimates)"]]);
+ $("queue").innerHTML=q.length?tbl(["Job","Wrap","Promise in","Slack","Risk","QC checklist","Action"],
+  q.map(function(j){var r=risk(j);return "<tr><td><strong>"+j.id+"</strong> "+esc(j.item)+"</td><td>"+esc(j.wrap)+" ("+WRAP_MIN[j.wrap]+"m)</td><td>"+j.promiseInMin+" min</td><td>"+slack(j)+" min</td><td>"+pill(r,r==="late"?"red":r==="tight"?"amber":"green")+"</td><td>"+
+   QC_ITEMS.map(function(k){return "<label class='check'><input type='checkbox' data-qc='"+j.id+":"+k+"'"+(j.qc[k]?" checked":"")+"><span>"+QC_LABEL[k]+"</span></label>";}).join("")+"</td><td>"+
+   "<button data-act='note' data-id='"+j.id+"' class='ghost'>Print note</button><button data-act='complete' data-id='"+j.id+"'>Complete</button></td></tr>";}))
+  :"<p class='sub'>Queue clear — station caught up.</p>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-qc]"),function(cb){
+  cb.addEventListener("change",function(){var p=cb.getAttribute("data-qc").split(":");setQc(state,p[0],p[1],cb.checked);save();});
+ });
+}
+function handle(act,id){
+ try{
+  if(act==="note"){var j=find(state,id);$("note").innerHTML="<pre>"+esc(noteText(j))+"</pre><p class='small'>Check the job ID on the card against the box before it goes in — that's the noteMatches QC item.</p>";msg("Note preview for "+id+".");}
+  else if(act==="complete"){completeJob(state,id);save();render();msg(id+" done — QC passed.");}
+ }catch(e){msg(e.message);}
+}
+
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b)return;
+ handle(b.getAttribute("data-act"),b.getAttribute("data-id"));
+});
+var rb=$("resetBtn");if(rb)rb.addEventListener("click",function(){state=seedState();save();render();msg("Sample data reset.");});
+render();
+</script></body></html>

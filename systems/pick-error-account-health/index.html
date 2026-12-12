@@ -630,4 +630,114 @@ try{const saved=JSON.parse(localStorage.getItem(LS+'costInputs')||'null');
 loadSample();
 
 </script>
+
+<style>
+.w5card{background:#fff;border:2px solid #14342B;border-radius:14px;padding:18px;margin:16px auto;max-width:1080px;box-sizing:border-box}
+.w5card h2{color:#14342B;margin:.2em 0}.w5badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;font-size:13px}
+.w5tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}.w5tbl table{width:100%;border-collapse:collapse;min-width:520px}
+.w5tbl td,.w5tbl th{padding:8px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.w5grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.w5stat{border:1px solid #ddd6c9;border-radius:12px;padding:12px}.w5stat b{display:block;font-size:1.35rem;color:#14342B}
+.w5card label{display:block;font-weight:650;margin:10px 0 4px}.w5card input{width:100%;min-height:48px;font:inherit;padding:8px;border:2px solid #9aa79f;border-radius:10px;box-sizing:border-box}
+.w5card button{min-height:50px;font:inherit;font-weight:750;padding:10px 18px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:8px 6px 8px 0}
+.w5note{border-left:8px solid #E86A2C;background:#FFF3EA;padding:10px 14px;border-radius:8px;overflow-wrap:anywhere}
+.w5card small{color:#4c5a52}
+</style>
+
+<section class="w5card" id="w5-pick" aria-label="Wave 5 deepening SAMPLE">
+<span class="w5badge">SAMPLE — WAVE 5 DEEPENING</span>
+<h2>Scan-gate catch economics by station</h2>
+<p>Grounded in the studies: wrong size/item shipped is the top complaint theme, and the
+warehouse is scanner-focused — every scan to the Scribe. This panel prices what a
+scan gate at each station would have caught in the loaded error log, using the same
+editable cost inputs as the cost-of-errors section above.
+<b>Counts, not rates: the log has no orders-shipped denominator, so no per-order rate
+is claimed. Catch rate and handling minutes are labeled SAMPLE assumptions.</b></p>
+<div class="w5grid">
+<div><label for="w5pCatch">SAMPLE assumption: scan-gate catch rate % (catchable types)</label>
+<input id="w5pCatch" type="number" min="0" max="100" step="1" value="85"></div>
+<div><label for="w5pMinutes">SAMPLE assumption: handling minutes per catch (re-pick)</label>
+<input id="w5pMinutes" type="number" min="0" step="1" value="6"></div>
+</div>
+<button type="button" id="w5pRun">Recompute from loaded error log (SAMPLE)</button>
+<div id="w5pOut" aria-live="polite"></div>
+</section>
+<script>
+/*W5PURE-START pick*/
+function w5ScanGateEconomics(records,unitCostByType,opts){
+  opts=opts||{};
+  var catchRate=Math.max(0,Math.min(100,Number(opts.catchRatePct)||0))/100;
+  var handlingMin=Math.max(0,Number(opts.handlingMinutes)||0);
+  var laborRate=Math.max(0,Number(opts.laborRatePerHour)||0);
+  /* Scan gate compares scanned SKU/size/width to the order: it can catch
+     wrong item/size/width. Missing-item is only partly catchable (weight/
+     count check), modeled at half weight and labeled. */
+  var catchableWeight={"wrong item":1,"wrong size":1,"wrong width":1,"missing item":0.5};
+  var byStation={};
+  (records||[]).forEach(function(r){
+    var st=r.station||"(unknown station)";
+    var s=byStation[st]||(byStation[st]={station:st,errors:0,catchable:0,errorCost:0,avoidedCost:0,expectedCatches:0});
+    var unit=Number((unitCostByType||{})[r.errorType])||0;
+    var w=(catchableWeight[r.errorType]!=null)?catchableWeight[r.errorType]:0;
+    s.errors++;s.catchable+=w;s.errorCost+=unit;
+    s.expectedCatches+=w*catchRate;s.avoidedCost+=unit*w*catchRate;
+  });
+  var rows=Object.keys(byStation).map(function(k){var s=byStation[k];
+    var handlingCost=s.expectedCatches*handlingMin/60*laborRate;
+    return {station:s.station,errors:s.errors,
+      catchableSharePct:s.errors?Math.round(1000*s.catchable/s.errors)/10:null,
+      errorCostSample:Math.round(s.errorCost*100)/100,
+      expectedCatches:Math.round(s.expectedCatches*10)/10,
+      avoidedCostSample:Math.round(s.avoidedCost*100)/100,
+      handlingCostSample:Math.round(handlingCost*100)/100,
+      netSample:Math.round((s.avoidedCost-handlingCost)*100)/100,
+      residualCostSample:Math.round((s.errorCost-s.avoidedCost)*100)/100};
+  }).sort(function(a,b){return b.avoidedCostSample-a.avoidedCostSample;});
+  var tot=rows.reduce(function(a,r){a.errors+=r.errors;a.avoided+=r.avoidedCostSample;a.net+=r.netSample;a.cost+=r.errorCostSample;return a;},
+    {errors:0,avoided:0,net:0,cost:0});
+  /* Break-even catch rate: avoided(c) = handling(c) + fixed? Handling scales
+     with catches, so net is linear in c: break-even is 0 unless handling per
+     catch exceeds avoided per catch — report that honestly. */
+  var avoidedPerCatch=tot.errors&&rows.reduce(function(s,r){return s+r.expectedCatches;},0)>0
+    ?tot.avoided/rows.reduce(function(s,r){return s+r.expectedCatches;},0):null;
+  var handlingPerCatch=handlingMin/60*laborRate;
+  return {rows:rows,totalErrors:tot.errors,
+    totalErrorCostSample:Math.round(tot.cost*100)/100,
+    totalAvoidedSample:Math.round(tot.avoided*100)/100,
+    totalNetSample:Math.round(tot.net*100)/100,
+    avoidedPerCatchSample:avoidedPerCatch==null?null:Math.round(avoidedPerCatch*100)/100,
+    handlingPerCatchSample:Math.round(handlingPerCatch*100)/100,
+    paysAtAnyCatchRate:avoidedPerCatch!=null&&avoidedPerCatch>handlingPerCatch,
+    note:"SAMPLE: avoided = unit error cost (editable inputs above) x catchable weight x SAMPLE catch rate. Missing-item weighted 0.5 (count/weight check only). No orders-shipped denominator in the log — counts and dollars, never a per-order rate."};
+}
+/*W5PURE-END pick*/
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function money(n){return "$"+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function render(){
+    var recs=(typeof lastRecords!=="undefined"&&Array.isArray(lastRecords))?lastRecords:[];
+    var inputs={outboundFreight:Number(document.getElementById("costOut").value),
+      returnFreight:Number(document.getElementById("costRet").value),
+      laborMinutes:Number(document.getElementById("costMin").value),
+      laborRate:Number(document.getElementById("costRate").value)};
+    var clean=sanitizeCostInputs(inputs).inputs;
+    var unit={};["wrong item","wrong size","wrong width","missing item"].forEach(function(t){
+      unit[t]=costPerErrorType(t,clean).unitCost;});
+    (lastErr&&lastErr.pareto||[]).forEach(function(p){if(unit[p.type]==null)unit[p.type]=costPerErrorType(p.type,clean).unitCost;});
+    var r=w5ScanGateEconomics(recs,unit,{catchRatePct:Number(document.getElementById("w5pCatch").value),
+      handlingMinutes:Number(document.getElementById("w5pMinutes").value),laborRatePerHour:clean.laborRate});
+    var h='<div class="w5grid">'
+      +'<div class="w5stat"><small>Errors in loaded log</small><b>'+r.totalErrors+'</b><small>sample error cost '+money(r.totalErrorCostSample)+'</small></div>'
+      +'<div class="w5stat"><small>Avoided by scan gate (SAMPLE)</small><b>'+money(r.totalAvoidedSample)+'</b><small>net of re-pick handling '+money(r.totalNetSample)+'</small></div>'
+      +'<div class="w5stat"><small>Avoided vs handling, per catch (SAMPLE)</small><b>'+money(r.avoidedPerCatchSample||0)+' vs '+money(r.handlingPerCatchSample)+'</b><small>'+(r.paysAtAnyCatchRate?"gate pays at any catch rate above zero, on these inputs":"handling exceeds avoided per catch on these inputs — check inputs")+'</small></div></div>';
+    h+='<div class="w5tbl"><table><tr><th>Station</th><th>Errors (count)</th><th>Catchable share</th><th>Expected catches</th><th>Avoided (SAMPLE $)</th><th>Net (SAMPLE $)</th><th>Residual (SAMPLE $)</th></tr>'
+      +r.rows.map(function(s){return '<tr><td>'+esc(s.station)+'</td><td>'+s.errors+'</td><td>'+(s.catchableSharePct==null?"—":s.catchableSharePct+"%")+'</td><td>'+s.expectedCatches+'</td><td>'+money(s.avoidedCostSample)+'</td><td>'+money(s.netSample)+'</td><td>'+money(s.residualCostSample)+'</td></tr>';}).join("")+'</table></div>';
+    h+='<p class="w5note">'+esc(r.note)+' Station ranking points the gate investment at a place/process, not a person.</p>';
+    document.getElementById("w5pOut").innerHTML=h;
+  }
+  document.getElementById("w5pRun").addEventListener("click",render);
+  render();
+})();
+</script>
+
 </body></html>

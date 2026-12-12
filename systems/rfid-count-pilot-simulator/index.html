@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFID Count Pilot Simulator — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:25px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}button:disabled{background:#9AA39D;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#EDE8DC;border-radius:7px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:#E86A2C}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 131 · RFID Count Pilot Simulator<span class="badge">SAMPLE DATA</span></h1>
+<p>Phase 3, decided with evidence instead of enthusiasm: published tag/reader cost anchors against measured inventory loss — and the simulator refuses a GO until the loss number is measured, not sampled.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE scenario, real decision math. Published anchors labeled: passive UHF tags $0.05–$0.30 in volume; store-tagging labor 30–60s/unit; handheld readers ~$2,000 (vendor playbook model, Dec 2026 study §3.3) — anchors, not quotes.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="note"><b>Why shoes are hard (study §3.3):</b> the box is the unit but the pair is the product — boxes swap, crush, and re-box at returns; multi-brand inbound is mostly untagged, so store/DC tagging labor is forever; dense shoebox stacking creates stray/phantom reads without antenna discipline; a mis-associated tag is a confident wrong answer at machine speed; returns/open-box duplicates identities. RFID here is a cycle-counting pilot candidate, never a replacement for barcode gates. Auburn RFID Lab benchmarks (vendor/lab-reported): inventory accuracy ~63–65% baseline to 95–99% with item-level RFID — category-dependent, not a promise.</div>
+<div class="tblwrap"><table><thead><tr><th>Line</th><th>Math, anchors labeled</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<h2 style="margin-top:16px">Sensitivity — tag cost across the published $0.05–$0.30 anchor range</h2>
+<div class="tblwrap"><table><thead><tr><th class="n">Tag cost</th><th class="n">Recurring/yr</th><th class="n">Net annual</th><th class="n">Payback</th></tr></thead><tbody id="sens"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Pairs tagged / yr<input id="f_pairs" type="number"></label><label>Tag cost $ (anchor 0.05–0.30)<input id="f_tagCost" type="number" step="0.01"></label><label>Tagging sec/pair (anchor 30–60)<input id="f_tagSec" type="number"></label><label>Labor $/hr (SAMPLE input)<input id="f_labor" type="number"></label><label>Readers<input id="f_readers" type="number"></label><label>Reader $ (anchor ~2000)<input id="f_readerCost" type="number"></label><label>Counts / yr<input id="f_counts" type="number"></label><label>Barcode count hrs (SAMPLE)<input id="f_barcodeHrs" type="number"></label><label>RFID count hrs (SAMPLE)<input id="f_rfidHrs" type="number"></label><label>Inventory loss $/yr<input id="f_loss" type="number"></label><label>Loss reduction % (assumption)<input id="f_reduction" type="number"></label><label>Loss is MEASURED (not sample)<input id="f_measured" type="checkbox"></label><button id="applyBtn">Re-run model</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Scanner-landscape study §3.3/§5 Phase 3/§7: RFID is earned by evidence — if Phase 1–2 barcode data shows inventory-record inaccuracy (phantom stock, oversells) is the dominant loss, RFID counting attacks it; if wrong-size picks dominate, barcode gates attack that cheaper. This simulator holds that line in code: no measured loss, no GO. Overhead readers ($6,000–$14,000/store, same published playbook model) are deliberately not the default — a handheld-sled single-zone pilot is the honest first step.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. Assumed stack names (Zebra TC26/RS5100/DS2278/ZD421, ShipStation, no bought WMS) are ASSUMED — swap names when on their floor. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Measured inventory loss from Phase 1–2 data: phantom-stock rate, oversell incidents, count variance dollars — the input this simulator refuses to fake.; Tagging point decision (box vs shoe vs hangtag) tested against returns/open-box flow, plus tag↔GTIN association discipline tied to #127.; Reader quotes for exact part numbers (published anchors here are budget anchors, not quotes) and a single pilot zone/store chosen with leads.; Count protocol: antenna/filtering discipline for dense shoebox stacks, stray-read handling, and barcode-vs-RFID count comparison on the same zone.; Scribe feed: pilot count accuracy vs barcode baseline, so Phase 3 expansion is decided on Grivet’s own numbers.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+/*LOGIC*/
+function model(s){var tagSpend=s.pairs*s.tagCost;
+ var tagLaborHrs=s.pairs*s.tagSec/3600, tagLabor=tagLaborHrs*s.laborRate;
+ var recurring=tagSpend+tagLabor;
+ var oneTime=s.readers*s.readerCost;
+ var countSavedHrs=Math.max(0,(s.barcodeHrs-s.rfidHrs))*s.countsPerYear;
+ var countSaved=countSavedHrs*s.laborRate;
+ var lossSaved=s.measuredLoss*(s.lossReduction/100);
+ var benefit=lossSaved+countSaved;
+ var netAnnual=benefit-recurring;
+ var paybackMonths=netAnnual>0?+(12*oneTime/netAnnual).toFixed(1):null;
+ var threeYearNet=Math.round(3*netAnnual-oneTime);
+ var breakEvenLoss=s.lossReduction>0?Math.round(Math.max(0,(oneTime/3+recurring-countSaved)/(s.lossReduction/100))):null;
+ return {tagSpend:Math.round(tagSpend),tagLaborHrs:+tagLaborHrs.toFixed(1),tagLabor:Math.round(tagLabor),
+  recurring:Math.round(recurring),oneTime:oneTime,countSavedHrs:countSavedHrs,countSaved:Math.round(countSaved),
+  lossSaved:Math.round(lossSaved),benefit:Math.round(benefit),netAnnual:Math.round(netAnnual),
+  paybackMonths:paybackMonths,threeYearNet:threeYearNet,breakEvenLoss:breakEvenLoss};}
+function verdict(s){var m=model(s);
+ if(!s.lossIsMeasured)return {state:'PILOT MATH ONLY — measure the loss first',detail:'Loss input is SAMPLE/unmeasured. Phase 3 is earned by Phase 1–2 evidence: if barcode data shows phantom stock/oversells dominate, RFID counting attacks it; if wrong-size picks dominate, barcode gates already attack that cheaper.'};
+ if(m.paybackMonths!==null&&m.paybackMonths<=12)return {state:'GO — single-zone RFID count pilot',detail:'Payback '+m.paybackMonths+' months on measured loss; pilot one store/zone with handheld sleds, tag discipline audited, barcode gates stay.'};
+ if(m.paybackMonths!==null&&m.paybackMonths<=36)return {state:'MARGINAL — shrink the pilot or wait',detail:'Payback '+m.paybackMonths+' months; try one zone, fewer readers, or re-run after a year of measured loss data.'};
+ return {state:'NOT YET — barcode first',detail:'Math does not carry it on measured inputs; spend on gates, labels, and cycle counts, then re-run this simulator with new evidence.'};}
+function sensitivity(s){return [0.05,0.10,0.20,0.30].map(function(tc){var c=JSON.parse(JSON.stringify(s));c.tagCost=tc;var m=model(c);
+ return {tagCost:tc,recurring:m.recurring,netAnnual:m.netAnnual,paybackMonths:m.paybackMonths};});}
+/*ENDLOGIC*/
+var SEED=[{"id": "SC-1", "name": "Single-store pilot (SAMPLE inputs)", "pairs": 8000, "tagCost": 0.15, "tagSec": 45, "laborRate": 18, "readers": 2, "readerCost": 2000, "countsPerYear": 12, "barcodeHrs": 16, "rfidHrs": 4, "measuredLoss": 25000, "lossReduction": 60, "lossIsMeasured": false, "packet": false}];
+var KEY='grivet-wave5-rfid-count-pilot-simulator-v1', FEED='grivet-rfid-count-pilot-simulator-scribe-feed-v1';
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:131,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function msg(t){document.getElementById('msg').textContent=t}
+
+function money(n){return '$'+Number(n).toLocaleString('en-US')}
+function render(){var s=rows[0],m=model(s),v=verdict(s);
+ var cards=[[v.state,v.detail,v.state.indexOf('GO')===0?'good':'warn'],
+  [money(m.recurring)+'/yr recurring','tags '+money(m.tagSpend)+' + tagging labor '+money(m.tagLabor)+' ('+m.tagLaborHrs+'h) — SAMPLE inputs','warn'],
+  [money(m.benefit)+'/yr benefit','loss saved '+money(m.lossSaved)+' + count labor saved '+money(m.countSaved)+' ('+m.countSavedHrs+'h)','good'],
+  ['Break-even loss '+(m.breakEvenLoss===null?'—':money(m.breakEvenLoss)+'/yr'),'measured inventory loss needed for 3-yr break-even at these inputs','warn']];
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ var lines=[['One-time readers',money(m.oneTime)+' ('+s.readers+' × '+money(s.readerCost)+' — published playbook anchor ~$2,000/handheld reader, not a quote)'],
+  ['Annual tag spend',money(m.tagSpend)+' ('+s.pairs.toLocaleString()+' pairs × $'+s.tagCost.toFixed(2)+' — published anchor range $0.05–$0.30 in volume)'],
+  ['Annual tagging labor',money(m.tagLabor)+' ('+s.tagSec+'s/pair — published playbook 30–60s/unit store-tagging)'],
+  ['Count labor saved',money(m.countSaved)+'/yr ('+s.countsPerYear+' counts × ('+s.barcodeHrs+'h barcode − '+s.rfidHrs+'h RFID), SAMPLE hours)'],
+  ['Inventory loss saved',money(m.lossSaved)+'/yr ('+s.lossReduction+'% of '+money(s.measuredLoss)+' '+(s.lossIsMeasured?'MEASURED':'SAMPLE — replace with measured')+' loss)'],
+  ['Net annual',money(m.netAnnual)+' · payback '+(m.paybackMonths===null?'never at these inputs':m.paybackMonths+' months')+' · 3-yr net '+money(m.threeYearNet)]];
+ document.getElementById('tbody').innerHTML=lines.map(function(l){return '<tr><td><b>'+esc(l[0])+'</b></td><td>'+esc(l[1])+'</td></tr>'}).join('');
+ document.getElementById('sens').innerHTML=sensitivity(s).map(function(x){
+  return '<tr><td class="n">$'+x.tagCost.toFixed(2)+'</td><td class="n">'+money(x.recurring)+'</td><td class="n">'+money(x.netAnnual)+'</td><td class="n">'+(x.paybackMonths===null?'never':x.paybackMonths+' mo')+'</td></tr>'}).join('');
+}
+function syncInputs(){var s=rows[0];
+ [['pairs','f_pairs'],['tagCost','f_tagCost'],['tagSec','f_tagSec'],['laborRate','f_labor'],['readers','f_readers'],['readerCost','f_readerCost'],['countsPerYear','f_counts'],['barcodeHrs','f_barcodeHrs'],['rfidHrs','f_rfidHrs'],['measuredLoss','f_loss'],['lossReduction','f_reduction']].forEach(function(p){document.getElementById(p[1]).value=s[p[0]]});
+ document.getElementById('f_measured').checked=!!s.lossIsMeasured;}
+
+
+document.getElementById('applyBtn').onclick=function(){var s=rows[0];
+ s.pairs=+document.getElementById('f_pairs').value;s.tagCost=+document.getElementById('f_tagCost').value;
+ s.tagSec=+document.getElementById('f_tagSec').value;s.laborRate=+document.getElementById('f_labor').value;
+ s.readers=+document.getElementById('f_readers').value;s.readerCost=+document.getElementById('f_readerCost').value;
+ s.countsPerYear=+document.getElementById('f_counts').value;s.barcodeHrs=+document.getElementById('f_barcodeHrs').value;
+ s.rfidHrs=+document.getElementById('f_rfidHrs').value;s.measuredLoss=+document.getElementById('f_loss').value;
+ s.lossReduction=+document.getElementById('f_reduction').value;s.lossIsMeasured=document.getElementById('f_measured').checked;
+ save();feed('rfid-model:'+verdict(s).state);render();msg('Model re-run (SAMPLE inputs unless loss marked measured) — verdict and sensitivity updated.');};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();syncInputs();render();};
+syncInputs();
+
+var _reset=document.getElementById('resetBtn');
+if(_reset&&!_reset.onclick)_reset.onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':(Array.isArray(r[k])?r[k].join('/'):r[k])).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='rfid-count-pilot-simulator-sample.csv';a.click();};
+render();
+</script></body></html>

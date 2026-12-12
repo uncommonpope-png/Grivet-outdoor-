@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store Ops Audit Pack — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:210px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.good-note{background:#EAF5EE;border-left-color:#1E7A46}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+.barwrap{background:#E9E4D8;border-radius:4px;min-width:90px}
+ul{padding-left:22px}li{margin:4px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 71 · Store Ops Audit Pack<span class="badge">SAMPLE DATA</span></h1>
+<p>Price/sign photo audits, open/close checklists, conversion and labor digest, and message SLA — one execution score per store across 8 stores and 3 banners.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Store execution, measured</h2>
+<p class="sub">8 stores, 3 banners, two metros — execution is unmeasured in the first 53 systems. This pack audits price/sign accuracy by photo sample, opening/closing checklist completion, conversion and transactions per labor hour from POS exports, and the marketplace message SLA queue.</p>
+<div class="cards" id="cards"></div>
+<div class="note">Transactions per labor hour is shown instead of any revenue figure. Photo audit: lead photographs 60 price tags + 24 signs weekly against the price file — mismatches are fix-tonight items, not blame items.</div>
+</section>
+<section><h2>Store scoreboard (SAMPLE week)</h2>
+<div class="controls"><button id="csvBtn" class="secondary">Download scoreboard (.csv)</button></div>
+<div id="board"></div></section>
+<section><h2>Fix queue</h2><div id="fixes"></div></section>
+<section><h2>How the audit runs</h2>
+<ul><li><strong>Price/sign photo audit</strong> — random 60 tags + 24 signs per store weekly, checked against POS price file and current MAP breaks (#70 acknowledgment first, photo proof second).</li>
+<li><strong>Open/close checklists</strong> — 14 items each, timestamped by the lead; repeated misses become a coaching pattern, not a surprise.</li>
+<li><strong>Conversion / labor digest</strong> — visitors, transactions, labor hours from POS export; compare like banners, watch trend not single weeks.</li>
+<li><strong>Message SLA</strong> — marketplace/customer messages answered within 12h target, 24h breach; oldest-message age is the number that matters.</li></ul>
+</section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every figure is invented and labeled SAMPLE unless it is a field for a real quote or measurement to be entered and verified; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems at ~200-employee, 8-location scale; a Seshat trained on Grivet data is a post-hiring possibility only, not a current capability.</p></footer>
+<script>
+/*LOGIC-START*/
+
+// SAMPLE store audits. conversion/labor from POS exports (sample), message SLA from marketplace queue (sample)
+const STORES=[
+ {name:'Store 1 — Memphis',banner:'Grivet',priceChecked:60,priceWrong:2,signChecked:24,signWrong:1,openDone:14,openTotal:14,closeDone:13,closeTotal:14,visitors:4200,transactions:1180,laborHours:640,msgOpen:3,msgOldestHrs:5},
+ {name:'Store 2 — Memphis',banner:'Grivet',priceChecked:60,priceWrong:7,signChecked:24,signWrong:4,openDone:11,openTotal:14,closeDone:10,closeTotal:14,visitors:3600,transactions:860,laborHours:610,msgOpen:9,msgOldestHrs:31},
+ {name:'Store 3 — Memphis',banner:'Grivet',priceChecked:60,priceWrong:3,signChecked:24,signWrong:2,openDone:13,openTotal:14,closeDone:14,closeTotal:14,visitors:3100,transactions:905,laborHours:520,msgOpen:2,msgOldestHrs:8},
+ {name:'Store 4 — Germantown',banner:'Grivet',priceChecked:60,priceWrong:1,signChecked:24,signWrong:0,openDone:14,openTotal:14,closeDone:14,closeTotal:14,visitors:2900,transactions:1015,laborHours:480,msgOpen:1,msgOldestHrs:3},
+ {name:'Store 5 — Nashville',banner:'Banner B',priceChecked:60,priceWrong:9,signChecked:24,signWrong:6,openDone:10,openTotal:14,closeDone:9,closeTotal:14,visitors:4800,transactions:1090,laborHours:700,msgOpen:14,msgOldestHrs:52},
+ {name:'Store 6 — Nashville',banner:'Banner B',priceChecked:60,priceWrong:4,signChecked:24,signWrong:2,openDone:12,openTotal:14,closeDone:12,closeTotal:14,visitors:3300,transactions:940,laborHours:540,msgOpen:4,msgOldestHrs:12},
+ {name:'Store 7 — Jackson',banner:'Banner C',priceChecked:60,priceWrong:5,signChecked:24,signWrong:3,openDone:12,openTotal:14,closeDone:11,closeTotal:14,visitors:2100,transactions:560,laborHours:430,msgOpen:6,msgOldestHrs:26},
+ {name:'Store 8 — Online/Will-call',banner:'Grivet',priceChecked:60,priceWrong:0,signChecked:24,signWrong:1,openDone:14,openTotal:14,closeDone:12,closeTotal:14,visitors:1500,transactions:720,laborHours:390,msgOpen:11,msgOldestHrs:40}];
+function accuracy(checked,wrong){return checked>0?1-wrong/checked:1}
+function conversion(s){return s.visitors>0?s.transactions/s.visitors:0}
+function salesPerLaborHour(s){return s.laborHours>0?s.transactions/s.laborHours:0} // transactions, not revenue
+function msgSla(s){return s.msgOldestHrs>24?'BREACH':s.msgOldestHrs>12?'AT RISK':'OK'}
+function storeScore(s){ // 0-100 weighted execution score
+ const price=accuracy(s.priceChecked,s.priceWrong),sign=accuracy(s.signChecked,s.signWrong);
+ const checks=(s.openDone+s.closeDone)/(s.openTotal+s.closeTotal);
+ const sla=s.msgOldestHrs<=12?1:s.msgOldestHrs<=24?0.6:0.2;
+ return Math.round(100*(0.35*price+0.2*sign+0.3*checks+0.15*sla))}
+function rankStores(stores){return stores.map(s=>({name:s.name,score:storeScore(s),s})).sort((a,b)=>b.score-a.score)}
+function chainStats(stores){const pc=stores.reduce((a,s)=>a+s.priceChecked,0),pw=stores.reduce((a,s)=>a+s.priceWrong,0);
+ return {priceAccuracy:accuracy(pc,pw),priceWrong:pw,msgBreach:stores.filter(s=>msgSla(s)==='BREACH').length,
+  meanScore:stores.reduce((a,s)=>a+storeScore(s),0)/stores.length}}
+const LOGIC={STORES,accuracy,conversion,salesPerLaborHour,msgSla,storeScore,rankStores,chainStats};
+
+/*LOGIC-END*/
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>'$'+fmt(n,2);
+const pct=(n,d=1)=>fmt(n*100,d)+'%';
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function table(head,rows){return '<div class="tblwrap"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function loadState(key,seed){try{const s=localStorage.getItem(key);return s?JSON.parse(s):JSON.parse(JSON.stringify(seed))}catch(e){return JSON.parse(JSON.stringify(seed))}}
+function saveState(key,s){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+
+
+function render(){const R=rankStores(STORES),C=chainStats(STORES);
+ $('cards').innerHTML='<div class="card"><div class="v">'+fmt(C.meanScore,0)+' / 100</div><div class="l">mean SAMPLE execution score, 8 stores</div></div>'
+ +'<div class="card '+(C.priceAccuracy>=0.95?'good':'warn')+'"><div class="v">'+fmt(C.priceAccuracy*100,1)+'%</div><div class="l">price-tag accuracy ('+C.priceWrong+' wrong of 480 checked, SAMPLE)</div></div>'
+ +'<div class="card '+(C.msgBreach?'bad':'good')+'"><div class="v">'+C.msgBreach+'</div><div class="l">stores breaching 24h message SLA (SAMPLE)</div></div>';
+ $('board').innerHTML=table(['Store','Score','Price acc.','Sign acc.','Open/close','Conversion','Trans / labor hr','Messages'],
+  R.map(x=>{const s=x.s;return '<tr><td><strong>'+esc(s.name)+'</strong><br><span class="small">'+esc(s.banner)+'</span></td>'
+   +'<td class="n"><strong>'+x.score+'</strong></td><td class="n">'+fmt(accuracy(s.priceChecked,s.priceWrong)*100,1)+'%</td>'
+   +'<td class="n">'+fmt(accuracy(s.signChecked,s.signWrong)*100,1)+'%</td>'
+   +'<td class="n">'+s.openDone+'/'+s.openTotal+' · '+s.closeDone+'/'+s.closeTotal+'</td>'
+   +'<td class="n">'+fmt(conversion(s)*100,1)+'%</td><td class="n">'+fmt(salesPerLaborHour(s),2)+'</td>'
+   +'<td>'+s.msgOpen+' open, oldest '+s.msgOldestHrs+'h '+pill(msgSla(s),msgSla(s)==='OK'?'green':msgSla(s)==='AT RISK'?'amber':'red')+'</td></tr>'}));
+ const fixes=[];
+ STORES.forEach(s=>{if(s.priceWrong>=5)fixes.push([s.name,s.priceWrong+' wrong price tags — re-tag tonight, check price-file sync']);
+  if(s.signWrong>=4)fixes.push([s.name,s.signWrong+' wrong signs — MAP-break signage swap incomplete (see #70)']);
+  if(msgSla(s)==='BREACH')fixes.push([s.name,'oldest message '+s.msgOldestHrs+'h — clear queue today, assign owner']);
+  if((s.openDone+s.closeDone)/(s.openTotal+s.closeTotal)<0.8)fixes.push([s.name,'checklist completion under 80% — lead coaching + spot check'])});
+ $('fixes').innerHTML=fixes.length?table(['Store','Fix'],fixes.map(f=>'<tr><td>'+esc(f[0])+'</td><td>'+esc(f[1])+'</td></tr>'))
+  :'<p class="small">No fixes triggered.</p>';}
+$('csvBtn').onclick=()=>download('store-ops-audit-sample.csv','store,banner,score,price_accuracy,sign_accuracy,conversion,trans_per_labor_hr,msg_open,msg_oldest_hrs\n'
+ +rankStores(STORES).map(x=>[x.name,x.s.banner,x.score,fmt(accuracy(x.s.priceChecked,x.s.priceWrong),3),fmt(accuracy(x.s.signChecked,x.s.signWrong),3),fmt(conversion(x.s),3),fmt(salesPerLaborHour(x.s),2),x.s.msgOpen,x.s.msgOldestHrs].join(',')).join('\n'),'text/csv');
+render();
+
+</script></body></html>

@@ -427,4 +427,99 @@ function refreshCategories(){const sel=$('kbcat'),cur=sel.value;
 $('samples').innerHTML=SAMPLE_QUESTIONS.map(q=>'<button onclick="askText(this.textContent)">'+q+'</button>').join('');
 refreshCategories();
 addMsg('Hi — ask me about any warehouse function — inbound, inventory, outbound, returns, marketplace ops, customer service, people/training, planning, systems, or facilities/safety. I answer only from the knowledge base and cite the source rule.','bot','Embedded KB: '+kbAll().length+' entries ('+KB.length+' built-in + '+leadEntries().length+' lead-added) · below the confidence threshold I say "I don\'t know — ask a lead"');
-</script></body></html>
+</script>
+<style>
+.w5card{background:#fff;border:2px solid #14342B;border-radius:14px;padding:18px;margin:16px auto;max-width:1080px;box-sizing:border-box}
+.w5card h2{color:#14342B;margin:.2em 0}.w5badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;font-size:13px}
+.w5tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}.w5tbl table{width:100%;border-collapse:collapse;min-width:520px}
+.w5tbl td,.w5tbl th{padding:8px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.w5grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.w5stat{border:1px solid #ddd6c9;border-radius:12px;padding:12px}.w5stat b{display:block;font-size:1.35rem;color:#14342B}
+.w5card label{display:block;font-weight:650;margin:10px 0 4px}.w5card input{width:100%;min-height:48px;font:inherit;padding:8px;border:2px solid #9aa79f;border-radius:10px;box-sizing:border-box}
+.w5card button{min-height:50px;font:inherit;font-weight:750;padding:10px 18px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:8px 6px 8px 0}
+.w5note{border-left:8px solid #E86A2C;background:#FFF3EA;padding:10px 14px;border-radius:8px;overflow-wrap:anywhere}
+.w5card small{color:#4c5a52}
+</style>
+
+<section class="w5card" id="w5-staff" aria-label="Wave 5 deepening SAMPLE">
+<span class="w5badge">SAMPLE — WAVE 5 DEEPENING</span>
+<h2>KB gap report — unanswered questions, clustered</h2>
+<p>Every "I don't know — ask a lead" is an SOP gap with a count on it. This panel clusters
+the unanswered questions in the log by shared wording, scores each cluster as a
+draft-first priority for a lead, and flags near-misses — questions that almost matched
+an existing entry, where better keywords may fix it without a new entry.
+<b>SAMPLE log + lead log in this browser; nothing is sent anywhere.</b></p>
+<button type="button" id="w5sRun">Recompute KB gaps from log (SAMPLE)</button>
+<div id="w5sOut" aria-live="polite"></div>
+</section>
+<script>
+/*W5PURE-START staff*/
+/* Cluster unanswered questions by token overlap (Jaccard >= 0.34 against the
+   cluster's first question). scorer(question) -> {score,nearestTitle} is
+   injected so this stays pure/testable; near-miss = top score within 1.0
+   of the confidence threshold (keyword fix) vs far miss (new entry needed). */
+function w5KbGapClusters(log,scorer,opts){
+  opts=opts||{};
+  var threshold=(typeof opts.threshold==="number")?opts.threshold:3;
+  var tok=(typeof tokens==="function")?tokens:function(t){return String(t||"").toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return w.length>2;});};
+  var unanswered=(log||[]).filter(function(e){return e&&!e.answered&&e.question;});
+  var counts={};
+  unanswered.forEach(function(e){counts[e.question]=(counts[e.question]||0)+1;});
+  var uniq=Object.keys(counts).map(function(q){return{question:q,count:counts[q],toks:new Set(tok(q))};})
+    .sort(function(a,b){return b.count-a.count||a.question.localeCompare(b.question);});
+  var clusters=[];
+  uniq.forEach(function(u){
+    var placed=null;
+    for(var i=0;i<clusters.length;i++){
+      var seed=clusters[i].seedToks,inter=0;
+      u.toks.forEach(function(t){if(seed.has(t))inter++;});
+      var union=new Set([].concat(Array.from(seed),Array.from(u.toks))).size;
+      if(union&&inter/union>=0.34){placed=clusters[i];break;}
+    }
+    if(!placed){placed={seedToks:u.toks,questions:[],asks:0};clusters.push(placed);}
+    placed.questions.push({question:u.question,count:u.count});placed.asks+=u.count;
+  });
+  var rows=clusters.map(function(c){
+    var top=c.questions.slice().sort(function(a,b){return b.count-a.count;})[0];
+    var scored=scorer?scorer(top.question):{score:null,nearestTitle:null};
+    var nearMiss=(scored.score!=null&&scored.score<threshold&&scored.score>=threshold-1);
+    return {representative:top.question,variants:c.questions.length,asks:c.asks,
+      questions:c.questions,topScore:scored.score,nearestTitle:scored.nearestTitle||null,
+      nearMiss:nearMiss,
+      priorityScore:c.asks*3+(nearMiss?2:0)+(c.questions.length-1),
+      alreadyAnswered:(scored.score!=null&&scored.score>=threshold),
+      fix:(scored.score!=null&&scored.score>=threshold)
+        ?"The KB answers this wording now (score above threshold) — the log entry predates the entry or the wording changed; verify in chat."
+        :nearMiss?"Keyword/wording fix on the nearest entry may close this — cheaper than a new entry."
+        :"Draft a new KB entry: a lead answers once, in writing."};
+  }).sort(function(a,b){return b.priorityScore-a.priorityScore||b.asks-a.asks;});
+  var answered=(log||[]).filter(function(e){return e&&e.answered;}).length;
+  return {clusters:rows,unansweredAsks:unanswered.length,answeredAsks:answered,
+    answerRatePct:(answered+unanswered.length)?Math.round(1000*answered/(answered+unanswered.length))/10:null,
+    nearMissClusters:rows.filter(function(r){return r.nearMiss;}).length,
+    note:"SAMPLE: priority = asks x3 + near-miss bonus 2 + wording variants. Clustering is wording overlap, not meaning — a lead confirms before drafting."};
+}
+/*W5PURE-END staff*/
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function render(){
+    var kb=(typeof kbAll==="function")?kbAll():[];
+    var log=(typeof fullLog==="function")?fullLog():[];
+    var scorer=function(q){var r=retrieve(kb,q);
+      return {score:r.score,nearestTitle:(r.ranked&&r.ranked[0]&&r.ranked[0].entry)?r.ranked[0].entry.title:(r.title||null)};};
+    var r=w5KbGapClusters(log,scorer,{threshold:(typeof CONFIDENCE_THRESHOLD!=="undefined")?CONFIDENCE_THRESHOLD:3});
+    var h='<div class="w5grid">'
+      +'<div class="w5stat"><small>Answer rate in log (SAMPLE)</small><b>'+(r.answerRatePct==null?"—":r.answerRatePct+"%")+'</b><small>'+r.answeredAsks+' answered · '+r.unansweredAsks+' unanswered asks</small></div>'
+      +'<div class="w5stat"><small>Gap clusters</small><b>'+r.clusters.length+'</b><small>'+r.nearMissClusters+' near-miss (keyword fix)</small></div></div>';
+    h+=r.clusters.length?'<div class="w5tbl"><table><tr><th>Priority</th><th>Representative unanswered question</th><th>Asks</th><th>Variants</th><th>Nearest KB entry (score)</th><th>Fix</th></tr>'
+      +r.clusters.map(function(c,i){return '<tr><td>'+(i+1)+' <small>(score '+c.priorityScore+')</small></td><td>'+esc(c.representative)+'</td><td>'+c.asks+'</td><td>'+c.variants+'</td><td>'+esc(c.nearestTitle||"—")+' <small>('+(c.topScore==null?"—":c.topScore)+')</small>'+(c.nearMiss?' <b>near-miss</b>':"")+'</td><td><small>'+esc(c.fix)+'</small></td></tr>';}).join("")+'</table></div>'
+      :'<p>No unanswered questions in the current SAMPLE log — ask something the KB cannot answer above, then recompute.</p>';
+    h+='<p class="w5note">'+esc(r.note)+' Draft the top cluster first in the leadership log above; once a lead entry exists, the same wording answers instantly.</p>';
+    document.getElementById("w5sOut").innerHTML=h;
+  }
+  document.getElementById("w5sRun").addEventListener("click",render);
+  render();
+})();
+</script>
+
+</body></html>

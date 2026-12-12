@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Stranded & Duplicate Inventory Hunter — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 140 · Amazon Stranded & Duplicate Inventory Hunter<span class="badge">SAMPLE DATA</span></h1>
+<p>Every ASIN with more than one Grivet SKU, every stranded/suppressed/aged FBA unit, hunted weekly from exports and routed: fix the listing, merge the mapping, or remove → re-grade → resell. The duplicate-offer evidence from the channels study, turned into a queue.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">SAMPLE: 214 units hunted across 6 findings — 3 fix-the-listing, 2 merge-mapping, 1 removal candidate.</p><div class="cards" id="cards"></div></section>
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>SKU → ASIN (sample)</th><th>Issue</th><th>Units</th><th>Days stuck</th><th>Route</th><th>Priority</th></tr><th>Action</th></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>SKU<input id="f_sku" type="text" value="SKU-SAMPLE-999"></label><label>Issue<input id="f_issue" type="text" value="stranded"></label><label>Units<input id="f_units" type="number" value="10"></label><label>Days stuck<input id="f_days" type="number" value="45"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Channels study verified duplicate identical FBA offers on single ASINs — stranded/duplicate inventory and no clean answer to 'how many do we have at Amazon?' Function map B11/D13 only partial.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data unless a published anchor is labeled as such. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Seller Central exports: stranded, suppressed, aged, and SKU→ASIN mapping (read-only); Removal-order policy: when removal beats storage, who approves; Re-entry path: removal → returns grading (#1) → eBay/outlet/restock; Weekly sweep owner.</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+function money(n){return '$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});}
+/*LOGIC*/
+function route(r){if(r.issue==='duplicate SKU')return 'merge SKU mapping';if(r.issue==='suppressed')return 'fix listing';if(r.issue==='stranded')return 'fix listing or remove';if(r.days>180)return 'removal candidate';return 'watch';}
+function priority(r){return r.units*2+Math.round(r.days/10)+(r.issue==='duplicate SKU'?40:0);}
+function recoverable(r){return route(r).indexOf('removal')===0?0:r.units;}
+/*ENDLOGIC*/
+var SEED=[
+{id:'S-01',sku:'SKU-SAMPLE-101',asin:'ASIN-SAMPLE-A',issue:'duplicate SKU',units:64,days:95,done:false},
+{id:'S-02',sku:'SKU-SAMPLE-102',asin:'ASIN-SAMPLE-A',issue:'duplicate SKU',units:41,days:95,done:false},
+{id:'S-03',sku:'SKU-SAMPLE-210',asin:'ASIN-SAMPLE-B',issue:'stranded',units:38,days:60,done:false},
+{id:'S-04',sku:'SKU-SAMPLE-315',asin:'ASIN-SAMPLE-C',issue:'suppressed',units:22,days:35,done:false},
+{id:'S-05',sku:'SKU-SAMPLE-420',asin:'ASIN-SAMPLE-D',issue:'aged',units:47,days:240,done:false},
+{id:'S-06',sku:'SKU-SAMPLE-518',asin:'ASIN-SAMPLE-E',issue:'stranded',units:2,days:12,done:false}];
+var KEY='grivet-wave5j-amazon-stranded-inventory-hunter-v1', FEED='grivet-amazon-stranded-inventory-hunter-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:140,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ var cards=(function(){return [[rows.reduce(function(a,r){return a+r.units},0)+' units hunted','SAMPLE findings queue','warn'],[rows.reduce(function(a,r){return a+recoverable(r)},0)+' recoverable in place','fix/merge beats removal','good'],[rows.filter(function(r){return route(r)==='removal candidate'}).length+' removal candidate','aged past 180 days',''],[rows.filter(function(r){return r.done}).length+' tickets opened','human files in Seller Central','good']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){return ['<b>'+esc(r.sku)+'</b> → '+esc(r.asin),esc(r.issue),r.units,r.days,esc(route(r)),priority(r)];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Mark ticket opened')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){r.done=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.sku=document.getElementById('f_sku').value;f.issue=document.getElementById('f_issue').value;f.units=document.getElementById('f_units').value;f.days=document.getElementById('f_days').value;
+ var rec=(function(f){return {id:'S-'+Date.now()%100000,sku:f.sku,asin:'ASIN-SAMPLE-X',issue:f.issue,units:+f.units,days:+f.days,done:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='amazon-stranded-inventory-hunter-sample.csv';a.click();};
+render();
+</script></body></html>

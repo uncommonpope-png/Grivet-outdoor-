@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scanner Station — Grivet Outdoors Warehouse Systems (SAMPLE)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:.2em 0;font-size:1.7rem}h2{font-size:1.3rem;color:#14342B}h3{font-size:1.1rem}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.05em;font-size:14px}
+main{max-width:1080px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea{width:100%;min-height:52px;font:inherit;padding:10px;border:2px solid #9aa79f;border-radius:10px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+button{min-height:54px;font:inherit;font-weight:750;padding:12px 20px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#14342B}button.orange{background:#E86A2C;border-color:#E86A2C}button.chip{min-height:44px;padding:8px 12px;font-size:14px;background:#fff;color:#14342B}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.warn{border-left:8px solid #B7791F;background:#FFF6E0;padding:12px 16px;border-radius:8px}
+.bad{border-left:8px solid #B3261E;background:#FDECEA;padding:12px 16px;border-radius:8px}
+.good{border-left:8px solid #1E7A46;background:#EAF6EF;padding:12px 16px;border-radius:8px}
+.stop{background:#B3261E;color:#fff;border-radius:14px;padding:18px;margin:14px 0}.stop button{background:#fff;color:#B3261E;border-color:#fff}
+.flash-ok{outline:6px solid #1E7A46}.flash-bad{outline:6px solid #B3261E}
+.big{font-size:2rem;font-weight:850;color:#14342B}.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.feed{max-height:420px;overflow:auto}.ev{border:2px solid #ddd6c9;border-radius:12px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere;font-size:15px}
+.ev.ok{border-color:#1E7A46}.ev.err{border-color:#B3261E;background:#FDECEA}.ev.flag{border-color:#B7791F;background:#FFF6E0}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}small{color:#4c5a52}footer{padding:24px;text-align:center;color:#4c5a52}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px;min-width:520px}td,th{padding:8px 6px}}
+</style></head><body>
+<header>
+<div><a href="../index.html">← All systems</a></div>
+<div>GRIVET OUTDOORS — Warehouse Systems</div>
+<h1>Scanner Station</h1>
+<span class="badge">SAMPLE DATA</span>
+<p>Every scan, sent to the Scribe. The warehouse already runs on scanners — this station binds each scan to a named operator login, checks it against what the task expects (item, size, width, bin, sequence), hard-stops on a mismatch, and writes every event — pass, stop, override — to a live Scribe feed. That feed is what lets the Scribe answer “how many errors today, who made them, and when” truthfully.</p>
+</header>
+<main>
+<div class="card warn"><strong>Prototype only.</strong> Operators, stations, tasks, SKUs, and orders are SAMPLE. Nothing is connected to any Grivet system and nothing leaves this browser. Events persist in this browser under the documented key <span class="mono">grivet-scanner-station-scribe-feed-v1</span> so System 23 (Scribe Agent) can ingest the same shape when wired live.</div>
+
+<section class="card"><h2>1 · Who is scanning? (login-bound events)</h2>
+<div class="grid">
+<div><label for="operatorSel">Operator login</label><select id="operatorSel" onchange="setOperator()"></select></div>
+<div><label for="stationSel">Station</label><select id="stationSel" onchange="setStation()"></select></div>
+<div><label for="locationSel">Location</label><select id="locationSel" onchange="renderAll()"></select></div>
+<div><label for="modeSel">Station mode</label><select id="modeSel" onchange="setMode()"></select></div>
+</div>
+<div id="loginState" aria-live="polite"></div>
+<p><small>Switch operator mid-shift and every following event carries the new login — that is the whole point. A shared login voids person attribution: the feed flags it instead of pretending.</small></p>
+</section>
+
+<section class="card"><h2>2 · Task &amp; expected item</h2>
+<label for="taskSel">Open task (SAMPLE)</label><select id="taskSel" onchange="renderTask()"></select>
+<div id="taskInfo"></div>
+</section>
+
+<section class="card" id="scanCard"><h2>3 · Scan</h2>
+<p><small>A real wedge scanner types fast and sends Enter. Same here: type/paste a barcode, press Enter, the field clears and refocuses for the next scan — with a beep and a green/red flash. Or tap a mock-catalog chip, including the trap chips.</small></p>
+<div class="grid">
+<div><label for="scanIn">Barcode / SKU</label><input id="scanIn" class="mono" autocomplete="off" placeholder="e.g. HOK-CLF9-M105D-BLK" onkeydown="if(event.key==='Enter'){event.preventDefault();doScan();}"></div>
+<div><label for="binIn">Bin / location scanned (where the task needs one)</label><input id="binIn" class="mono" autocomplete="off" placeholder="e.g. A-04-12" onkeydown="if(event.key==='Enter'){event.preventDefault();doScan();}"></div>
+</div>
+<button class="orange" onclick="doScan()">Scan (Enter)</button>
+<div id="chips"></div>
+<div id="scanResult" aria-live="polite"></div>
+<div id="overrideBox"></div>
+</section>
+
+<section class="card"><h2>4 · Live economics — dollars protected this session</h2>
+<div class="grid">
+<div><div class="big" id="econProtected">$0.00</div><small>protected this session (SAMPLE assumptions)</small></div>
+<div><div class="big" id="econCaught">0</div><small>errors caught at scan</small></div>
+<div><div class="big" id="econShipped">0</div><small>overrides that let a mismatch through (logged)</small></div>
+</div>
+<p id="econMath"></p>
+<div class="grid">
+<div><label for="costShelf">Cost caught at scan ($) — SAMPLE assumption</label><input id="costShelf" type="number" step="0.01" min="0" value="0.53" onchange="renderAll()"></div>
+<div><label for="costCustomer">Cost customer-found ($) — SAMPLE assumption</label><input id="costCustomer" type="number" step="0.01" min="0" value="30" onchange="renderAll()"></div>
+</div>
+<p><small>Research figures (comparable study, Part 3): a mispick caught at the shelf costs ≈$0.53 in one transparent bottom-up model vs ≈$30 customer-found (published range $22–$100) — roughly a 50× gap. These are <strong>sample assumptions from other operations</strong>, not Grivet's costs; Grivet must price errors from its own freight and loaded labor. Edit the two numbers and the counter re-prices honestly.</small></p>
+</section>
+
+<section class="card"><h2>5 · Scribe feed — every scan, as an event</h2>
+<p><small>Event shape: <span class="mono">{event_id, timestamp, operator_id, station_id, location, scan_type, sku, size, width, bin, expected, result, order_id}</span> (+ login_shared, override_reason when they apply). Persisted under <span class="mono">grivet-scanner-station-scribe-feed-v1</span> for System 23 ingestion.</small></p>
+<div class="grid">
+<div><label for="fResult">Filter: result</label><select id="fResult" onchange="renderFeed()"><option value="">All results</option></select></div>
+<div><label for="fType">Filter: scan type</label><select id="fType" onchange="renderFeed()"><option value="">All types</option></select></div>
+<div><label for="fText">Filter: operator / SKU / order contains</label><input id="fText" oninput="renderFeed()" placeholder="e.g. OP-101"></div>
+</div>
+<div class="feed" id="feed"></div>
+<button onclick="exportLog('csv')">Export scan log CSV</button>
+<button onclick="exportLog('json')">Export scan log JSON</button>
+<button class="alt" onclick="seedSession(true)">Reload seeded SAMPLE session</button>
+<button class="alt" onclick="clearFeed()">Clear feed</button>
+</section>
+
+<section class="card"><h2>6 · Session stats (rates always carry their denominator)</h2>
+<div id="stats"></div>
+</section>
+</main>
+<footer>Scanner Station — SAMPLE prototype · events stay in this browser · nothing sent anywhere</footer>
+
+<script>
+/*PURE-START*/
+// ---- Pure logic: catalog, parsing, scan gate, duplicates, sequence, economics, stats ----
+var CATALOG=[
+ {sku:'HOK-CLF9-M105D-BLK',brand:'Hoka',model:'Clifton 9'},
+ {sku:'HOK-CLF9-M1052E-BLK',brand:'Hoka',model:'Clifton 9'},
+ {sku:'HOK-CLF9-M100D-BLK',brand:'Hoka',model:'Clifton 9'},
+ {sku:'HOK-BND8-W080B-GRY',brand:'Hoka',model:'Bondi 8'},
+ {sku:'BRO-GHO16-M090D-BLU',brand:'Brooks',model:'Ghost 16'},
+ {sku:'BRO-GHO16-M0902E-BLU',brand:'Brooks',model:'Ghost 16'},
+ {sku:'BRO-ADG24-W075B-PNK',brand:'Brooks',model:'Adrenaline GTS 24'},
+ {sku:'ALT-LON8-M110D-RED',brand:'Altra',model:'Lone Peak 8'},
+ {sku:'ALT-TOR8-W085B-TEAL',brand:'Altra',model:'Torin 8'},
+ {sku:'SAU-RID17-M095D-WHT',brand:'Saucony',model:'Ride 17'},
+ {sku:'SAU-KIN15-W070B-LIL',brand:'Saucony',model:'Kinvara 15'},
+ {sku:'ONC-CLD5-M100D-BLK',brand:'On',model:'Cloudsurfer'},
+ {sku:'ONC-CLD5-W080B-WHT',brand:'On',model:'Cloudsurfer'},
+ {sku:'NBL-1080-M1052E-GRY',brand:'New Balance',model:'Fresh Foam 1080'},
+ {sku:'NBL-880V-W090D-BLU',brand:'New Balance',model:'Fresh Foam 880'},
+ {sku:'MER-AGR3-M100D-OLV',brand:'Merrell',model:'Agility Peak 5'},
+ {sku:'OBO-SAW3-M115D-BRN',brand:'Oboz',model:'Sawtooth III'},
+ {sku:'OBO-BRG2-W095B-GRY',brand:'Oboz',model:'Bridger'}
+];
+var MODES=['receiving','putaway','pick','pack','returns_bench','cycle_count','store_transfer','fba_prep'];
+var MODE_LABEL={receiving:'Receiving',putaway:'Putaway',pick:'Pick',pack:'Pack',returns_bench:'Returns bench',cycle_count:'Cycle count',store_transfer:'Store transfer',fba_prep:'FBA prep'};
+// Sequence prerequisites by order: pack needs a pick first, pick needs putaway (or receiving), etc.
+// Same-reference prerequisites only (a pick's order differs from the inbound PO, so pick has none here).
+var PREREQ={putaway:'receiving',pack:'pick',fba_prep:'pick',store_transfer:'pick'};
+var BIN_REQUIRED={putaway:true,pick:true,cycle_count:true};
+function parseSku(raw){
+  if(!raw) return null;
+  var s=String(raw).trim().toUpperCase();
+  var m=s.match(/^([A-Z]{3})-([A-Z0-9]+)-([MW])(\d{3})(D|B|2E|4E)-([A-Z]{3,4})$/);
+  if(!m) return null;
+  return {sku:s,brandCode:m[1],modelCode:m[2],gender:m[3],size:(parseInt(m[4],10)/10),width:m[5],color:m[6]};
+}
+function catalogLookup(raw){
+  var p=parseSku(raw); if(!p) return null;
+  for(var i=0;i<CATALOG.length;i++){ if(CATALOG[i].sku===p.sku){ var c=CATALOG[i]; return {sku:c.sku,brand:c.brand,model:c.model,size:p.size,width:p.width,gender:p.gender,color:p.color,brandCode:p.brandCode,modelCode:p.modelCode}; } }
+  return null;
+}
+// ctx: {task:{sku,bin,qty,order_id}, mode, binScanned, priorEvents, nowMs, scannedCountForTask}
+function evaluateScan(raw,ctx){
+  var p=parseSku(raw);
+  if(!p) return {result:'unknown_barcode',hardStop:true,msg:'Unknown barcode — “'+String(raw||'').trim()+'” is not a readable SKU. Set it aside for a lead; do not guess.',parsed:null};
+  var item=catalogLookup(raw);
+  if(!item) return {result:'unknown_barcode',hardStop:true,msg:'Unknown barcode — '+p.sku+' parses but is not in the catalog. Possible mislabel or new style; route to a lead, do not shelve it.',parsed:p};
+  var exp=catalogLookup(ctx.task.sku);
+  if(item.brandCode!==exp.brandCode||item.modelCode!==exp.modelCode||item.gender!==exp.gender||item.color!==exp.color)
+    return {result:'wrong_item',hardStop:true,msg:'STOP — wrong item. Scanned '+item.brand+' '+item.model+' ('+item.sku+'); task expects '+exp.brand+' '+exp.model+' ('+exp.sku+').',parsed:item};
+  if(item.size!==exp.size)
+    return {result:'wrong_size',hardStop:true,msg:'STOP — wrong size. Scanned size '+item.size+'; task expects size '+exp.size+' ('+exp.sku+'). Check the neighboring slot — look-alike sizes sit side by side.',parsed:item};
+  if(item.width!==exp.width)
+    return {result:'wrong_width',hardStop:true,msg:'STOP — wrong width. Scanned width '+item.width+'; task expects width '+exp.width+' ('+exp.sku+'). Width is small on the box end — read it, do not eyeball it.',parsed:item};
+  if(BIN_REQUIRED[ctx.mode]){
+    var bin=String(ctx.binScanned||'').trim().toUpperCase();
+    if(!bin) return {result:'missing_bin_scan',hardStop:true,msg:'STOP — no bin scanned. '+(MODE_LABEL[ctx.mode]||ctx.mode)+' needs the bin/location scan too (expected '+ctx.task.bin+').',parsed:item};
+    if(bin!==String(ctx.task.bin).toUpperCase())
+      return {result:'wrong_location',hardStop:true,msg:'STOP — wrong location. Scanned bin '+bin+'; task expects bin '+ctx.task.bin+'. A pair shelved/picked from the wrong slot becomes tomorrow’s mispick.',parsed:item};
+  }
+  // Duplicate: task quantity already fulfilled, or identical scan repeated within 2s at same station/task.
+  if(ctx.scannedCountForTask>=ctx.task.qty)
+    return {result:'duplicate_scan',hardStop:true,msg:'STOP — duplicate scan. This task already has '+ctx.scannedCountForTask+' of '+ctx.task.qty+' confirmed; another scan would double-count stock.',parsed:item};
+  var prior=ctx.priorEvents||[];
+  for(var i=prior.length-1;i>=0;i--){ var e=prior[i];
+    if(e.result==='ok'&&e.sku===item.sku&&e.order_id===ctx.task.order_id&&e.scan_type===ctx.mode){
+      if(ctx.nowMs&&e._ms&&ctx.nowMs-e._ms<2000) return {result:'duplicate_scan',hardStop:true,msg:'STOP — duplicate scan. Same pair scanned again within 2 seconds (double-trigger). Counted once.',parsed:item};
+      break;
+    } }
+  // Out of sequence: prerequisite stage for this order has no ok event yet.
+  var pre=PREREQ[ctx.mode];
+  if(pre&&ctx.task.order_id){
+    var seen=false;
+    for(var j=0;j<prior.length;j++){ if(prior[j].order_id===ctx.task.order_id&&prior[j].scan_type===pre&&(prior[j].result==='ok'||prior[j].result==='override')){seen=true;break;} }
+    if(!seen) return {result:'out_of_sequence',hardStop:true,msg:'STOP — out of sequence. '+(MODE_LABEL[ctx.mode]||ctx.mode)+' for order '+ctx.task.order_id+' before any '+(MODE_LABEL[pre]||pre)+' scan is on record. Either the earlier scan was skipped or this is the wrong order.',parsed:item};
+  }
+  return {result:'ok',hardStop:false,msg:'OK — '+item.brand+' '+item.model+', size '+item.size+' '+item.width+', matches the task.',parsed:item};
+}
+var CAUGHT_RESULTS={wrong_item:1,wrong_size:1,wrong_width:1,wrong_location:1,unknown_barcode:1,duplicate_scan:1,out_of_sequence:1,missing_bin_scan:1};
+function economics(events,costShelf,costCustomer){
+  var caught=0,overrides=0,ok=0;
+  events.forEach(function(e){ if(CAUGHT_RESULTS[e.result])caught++; if(e.result==='override')overrides++; if(e.result==='ok')ok++; });
+  var per=Math.max(0,(+costCustomer||0)-(+costShelf||0));
+  return {caught:caught,overrides:overrides,ok:ok,perCatch:per,protectedDollars:caught*per,
+    ratio:(+costShelf>0)?(+costCustomer/+costShelf):null};
+}
+function sessionStats(events){
+  function bucket(keyFn){var m={};events.forEach(function(e){var k=keyFn(e);if(!m[k])m[k]={total:0,errors:0};m[k].total++;if(CAUGHT_RESULTS[e.result])m[k].errors++;});return m;}
+  var errors=events.filter(function(e){return CAUGHT_RESULTS[e.result];}).length;
+  return {total:events.length,errors:errors,errorRate:events.length?errors/events.length:null,
+    byOperator:bucket(function(e){return e.operator_id;}),byStation:bucket(function(e){return e.station_id;}),
+    byType:bucket(function(e){return e.scan_type;}),byResult:bucket(function(e){return e.result;})};
+}
+function makeEvent(seq,fields){
+  return {event_id:'EVT-'+String(seq).padStart(5,'0'),timestamp:fields.timestamp,operator_id:fields.operator_id,
+    station_id:fields.station_id,location:fields.location,scan_type:fields.scan_type,sku:fields.sku||null,
+    size:(fields.size==null?null:fields.size),width:fields.width||null,bin:fields.bin||null,
+    expected:fields.expected||null,result:fields.result,order_id:fields.order_id||null,
+    login_shared:!!fields.login_shared,override_reason:fields.override_reason||null,_ms:fields._ms||null};
+}
+function toCsv(events){
+  var cols=['event_id','timestamp','operator_id','station_id','location','scan_type','sku','size','width','bin','expected','result','order_id','login_shared','override_reason'];
+  function esc(v){if(v==null)return '';var s=String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  return cols.join(',')+'\n'+events.map(function(e){return cols.map(function(c){return esc(e[c]);}).join(',');}).join('\n')+'\n';
+}
+/*PURE-END*/
+
+// ---- SAMPLE floor data ----
+var OPERATORS=[
+ {id:'OP-101',name:'Maya R. (SAMPLE)',shared:false},
+ {id:'OP-102',name:'Jordan T. (SAMPLE)',shared:false},
+ {id:'OP-103',name:'Priya S. (SAMPLE)',shared:false},
+ {id:'OP-104',name:'Devon K. (SAMPLE)',shared:false},
+ {id:'SHARED-LOGIN',name:'Shared station login (SAMPLE) — attribution void',shared:true}
+];
+var STATIONS=['STN-01','STN-02','STN-03','STN-04'];
+var LOCATIONS=['Warehouse (SAMPLE)','Store 1 (SAMPLE)','Store 2 (SAMPLE)'];
+var TASKS={
+ receiving:[{id:'RCV-1',sku:'HOK-CLF9-M105D-BLK',bin:'DOCK-1',qty:12,order_id:'PO-4471',note:'Inbound case, Hoka Clifton 9 size run'}],
+ putaway:[{id:'PUT-1',sku:'HOK-CLF9-M105D-BLK',bin:'A-04-12',qty:6,order_id:'PO-4471',note:'Shelve received pairs'}],
+ pick:[{id:'PCK-1',sku:'BRO-GHO16-M090D-BLU',bin:'B-02-07',qty:1,order_id:'ORD-9001',note:'Shopify order line'},
+       {id:'PCK-2',sku:'HOK-CLF9-M105D-BLK',bin:'A-04-12',qty:2,order_id:'ORD-9002',note:'Two pairs, same variant'}],
+ pack:[{id:'PAK-1',sku:'BRO-GHO16-M090D-BLU',bin:'PACK-1',qty:1,order_id:'ORD-9001',note:'Verify before carton close'},
+       {id:'PAK-2',sku:'SAU-RID17-M095D-WHT',bin:'PACK-2',qty:1,order_id:'ORD-9003',note:'No pick scan on record yet — try it'}],
+ returns_bench:[{id:'RET-1',sku:'ALT-LON8-M110D-RED',bin:'RET-BENCH',qty:1,order_id:'RMA-2210',note:'Returned pair, grade after scan'}],
+ cycle_count:[{id:'CYC-1',sku:'NBL-1080-M1052E-GRY',bin:'C-01-03',qty:4,order_id:null,note:'Blind count bin C-01-03'}],
+ store_transfer:[{id:'TRF-1',sku:'ONC-CLD5-W080B-WHT',bin:'XFER-1',qty:3,order_id:'TRF-778',note:'Warehouse → Store 1'}],
+ fba_prep:[{id:'FBA-1',sku:'HOK-CLF9-M105D-BLK',bin:'FBA-1',qty:10,order_id:'FBA-SHIP-31',note:'Prep + FNSKU check'}]
+};
+var LS_KEY='grivet-scanner-station-scribe-feed-v1';
+var events=[],pendingStop=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(events));}catch(e){}}
+function load(){try{events=JSON.parse(localStorage.getItem(LS_KEY))||[];}catch(e){events=[];}}
+function curOperator(){return OPERATORS.filter(function(o){return o.id===$('operatorSel').value;})[0]||OPERATORS[0];}
+function curTask(){var list=TASKS[$('modeSel').value]||[];return list.filter(function(t){return t.id===$('taskSel').value;})[0]||list[0];}
+function scannedCount(task,mode){return events.filter(function(e){return e.order_id===task.order_id&&e.scan_type===mode&&e.expected===task.sku&&(e.result==='ok'||e.result==='override');}).length;}
+function beep(ok){try{var ctx=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=ok?1320:220;o.type=ok?'sine':'square';g.gain.value=.08;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+(ok?.09:.28));}catch(e){}}
+function flash(ok){var c=$('scanCard');c.classList.remove('flash-ok','flash-bad');void c.offsetWidth;c.classList.add(ok?'flash-ok':'flash-bad');setTimeout(function(){c.classList.remove('flash-ok','flash-bad');},700);}
+
+function recordScan(raw,bin,overrideReason){
+  var mode=$('modeSel').value,task=curTask(),op=curOperator(),now=new Date();
+  var verdict=evaluateScan(raw,{task:task,mode:mode,binScanned:bin,priorEvents:events,nowMs:now.getTime(),scannedCountForTask:scannedCount(task,mode)});
+  var result=verdict.result,reason=null;
+  if(verdict.hardStop&&overrideReason){result='override';reason=overrideReason;}
+  var p=verdict.parsed;
+  var ev=makeEvent(events.length+1,{timestamp:now.toISOString(),_ms:now.getTime(),operator_id:op.id,station_id:$('stationSel').value,
+    location:$('locationSel').value,scan_type:mode,sku:p?p.sku:String(raw||'').trim().toUpperCase()||null,
+    size:p?p.size:null,width:p?p.width:null,bin:(bin||task.bin||null),expected:task.sku,result:result,
+    order_id:task.order_id,login_shared:op.shared,override_reason:reason});
+  events.push(ev);save();
+  return {ev:ev,verdict:verdict};
+}
+function doScan(){
+  var raw=$('scanIn').value,bin=$('binIn').value;
+  if(!String(raw).trim()){$('scanResult').innerHTML='<div class="warn">Nothing scanned yet — type/paste a barcode or tap a chip.</div>';$('scanIn').focus();return;}
+  var r=recordScan(raw,bin,null);
+  $('scanIn').value='';$('scanIn').focus();
+  beep(!r.verdict.hardStop);flash(!r.verdict.hardStop);
+  if(r.verdict.hardStop){
+    pendingStop={raw:raw,bin:bin};
+    $('scanResult').innerHTML='<div class="stop" role="alert"><strong>'+esc(r.verdict.msg)+'</strong><br>Event '+esc(r.ev.event_id)+' written to the Scribe feed as <span class="mono">'+esc(r.ev.result)+'</span>. Fix the pair/bin and re-scan — or override below with a reason (the override is logged with your login).</div>';
+    $('overrideBox').innerHTML='<label for="ovReason">Override reason (required, logged to Scribe)</label><input id="ovReason" placeholder="e.g. Lead verified pair in hand, box mislabeled — ticket opened"><button onclick="doOverride()">Override with reason</button>';
+  }else{
+    pendingStop=null;$('overrideBox').innerHTML='';
+    $('scanResult').innerHTML='<div class="good"><strong>'+esc(r.verdict.msg)+'</strong> Event '+esc(r.ev.event_id)+' → Scribe feed.</div>';
+  }
+  renderAll();
+}
+function doOverride(){
+  var reason=$('ovReason').value.trim();
+  if(!reason){$('scanResult').innerHTML='<div class="bad"><strong>Override refused — a reason is required.</strong> An unexplained override is exactly how errors ship. Type why, then override.</div>';return;}
+  if(!pendingStop)return;
+  var r=recordScan(pendingStop.raw,pendingStop.bin,reason);
+  pendingStop=null;$('overrideBox').innerHTML='';beep(false);flash(false);
+  $('scanResult').innerHTML='<div class="warn"><strong>Override logged.</strong> Event '+esc(r.ev.event_id)+' result=<span class="mono">override</span>, reason on record under '+esc(r.ev.operator_id)+'. The Scribe sees it; a lead can review it.</div>';
+  $('scanIn').focus();renderAll();
+}
+function chipScan(sku,bin){$('scanIn').value=sku;if(bin!=null)$('binIn').value=bin;doScan();}
+
+function setOperator(){renderLogin();$('scanIn').focus();}
+function setStation(){renderAll();}
+function setMode(){
+  var mode=$('modeSel').value;
+  $('taskSel').innerHTML=TASKS[mode].map(function(t){return '<option value="'+t.id+'">'+t.id+' — '+esc(t.note)+'</option>';}).join('');
+  pendingStop=null;$('overrideBox').innerHTML='';$('scanResult').innerHTML='';
+  renderTask();renderAll();$('scanIn').focus();
+}
+function renderLogin(){
+  var op=curOperator();
+  $('loginState').innerHTML=op.shared
+    ?'<div class="bad"><strong>Shared-login warning:</strong> events under SHARED-LOGIN cannot be attributed to a person. The Scribe will flag them <span class="mono">login_shared=true</span> and must refuse “who made this error” for them. Log in as yourself — it takes two seconds and it is the whole accountability chain.</div>'
+    :'<div class="good">Logged in as <strong>'+esc(op.id)+' · '+esc(op.name)+'</strong>. Every scan from here is bound to this login until you switch.</div>';
+}
+function renderTask(){
+  var mode=$('modeSel').value,t=curTask();if(!t)return;
+  var item=catalogLookup(t.sku),done=scannedCount(t,mode);
+  $('taskInfo').innerHTML='<div class="good"><strong>Expected:</strong> '+esc(item.brand+' '+item.model)+' — size '+item.size+' '+esc(item.width)+' · <span class="mono">'+esc(t.sku)+'</span><br>Bin <span class="mono">'+esc(t.bin)+'</span> · Qty '+t.qty+' · Confirmed so far '+done+'/'+t.qty+(t.order_id?' · Order/ref <span class="mono">'+esc(t.order_id)+'</span>':'')+'<br><small>'+esc(t.note)+' (SAMPLE)</small></div>';
+  // chips: correct + traps derived from catalog
+  var traps=CATALOG.filter(function(c){var p=parseSku(c.sku),e=parseSku(t.sku);return p.brandCode===e.brandCode&&p.modelCode===e.modelCode&&c.sku!==t.sku;});
+  var other=CATALOG.filter(function(c){return c.sku!==t.sku&&traps.indexOf(c)<0;})[0];
+  var html='<p><small>Mock catalog quick-scan:</small></p><button class="chip" onclick="chipScan(\''+t.sku+'\',\''+t.bin+'\')">✓ Correct pair + bin</button>';
+  traps.slice(0,2).forEach(function(c){var p=parseSku(c.sku),e=parseSku(t.sku);var lbl=p.size!==e.size?'Trap: wrong size '+p.size:'Trap: wrong width '+p.width;
+    html+='<button class="chip" onclick="chipScan(\''+c.sku+'\',\''+t.bin+'\')">'+lbl+' · '+c.sku+'</button>';});
+  if(other)html+='<button class="chip" onclick="chipScan(\''+other.sku+'\',\''+t.bin+'\')">Trap: wrong item · '+other.sku+'</button>';
+  html+='<button class="chip" onclick="chipScan(\''+t.sku+'\',\'Z-99-99\')">Trap: wrong bin Z-99-99</button>';
+  html+='<button class="chip" onclick="chipScan(\'NOT-A-BARCODE\',\''+t.bin+'\')">Trap: unknown barcode</button>';
+  $('chips').innerHTML=html;
+}
+function renderFeed(){
+  var fr=$('fResult').value,ft=$('fType').value,fx=$('fText').value.trim().toLowerCase();
+  var list=events.slice().reverse().filter(function(e){
+    return (!fr||e.result===fr)&&(!ft||e.scan_type===ft)&&(!fx||(e.operator_id+' '+e.sku+' '+e.order_id).toLowerCase().indexOf(fx)>=0);});
+  $('feed').innerHTML=list.length?list.slice(0,100).map(function(e){
+    var cls=e.result==='ok'?'ok':(e.result==='override'?'flag':'err');
+    return '<div class="ev '+cls+'"><strong>'+esc(e.event_id)+'</strong> · '+esc(e.timestamp.replace('T',' ').slice(0,19))+' · <strong>'+esc(e.result)+'</strong> · '+esc(MODE_LABEL[e.scan_type]||e.scan_type)+'<br><span class="mono">'+esc(e.sku||'—')+'</span> size '+esc(e.size==null?'—':e.size)+' '+esc(e.width||'')+' · bin '+esc(e.bin||'—')+' · expected <span class="mono">'+esc(e.expected||'—')+'</span><br>'+esc(e.operator_id)+(e.login_shared?' (SHARED — attribution void)':'')+' @ '+esc(e.station_id)+' · '+esc(e.location)+(e.order_id?' · '+esc(e.order_id):'')+(e.override_reason?'<br>Override reason: '+esc(e.override_reason):'')+'</div>';
+  }).join(''):'<p><small>No events match. Scan something — every scan lands here.</small></p>';
+}
+function bucketTable(title,m){
+  var keys=Object.keys(m).sort();if(!keys.length)return '';
+  return '<h3>'+title+'</h3><div class="tblwrap"><table><tr><th>Key</th><th>Scans</th><th>Errors caught</th><th>Error rate</th></tr>'+
+   keys.map(function(k){var b=m[k];return '<tr><td>'+esc(MODE_LABEL[k]||k)+'</td><td>'+b.total+'</td><td>'+b.errors+'</td><td>'+(b.total?(100*b.errors/b.total).toFixed(1)+'% of '+b.total:'—')+'</td></tr>';}).join('')+'</table></div>';
+}
+function renderStats(){
+  var s=sessionStats(events);
+  $('stats').innerHTML='<p><strong>'+s.total+' scans</strong> · '+s.errors+' errors caught at scan · error rate <strong>'+(s.errorRate==null?'— (no scans yet)':(100*s.errorRate).toFixed(1)+'% ('+s.errors+' of '+s.total+')')+'</strong>. Rates without denominators are trivia — every rate here shows its n. Small-n operators are not ranked; context (station, mode, training) comes before any coaching conversation.</p>'
+   +bucketTable('By operator',s.byOperator)+bucketTable('By station',s.byStation)+bucketTable('By scan type',s.byType)+bucketTable('By result',s.byResult);
+}
+function renderEcon(){
+  var cs=parseFloat($('costShelf').value)||0,cc=parseFloat($('costCustomer').value)||0;
+  var e=economics(events,cs,cc);
+  $('econProtected').textContent='$'+e.protectedDollars.toFixed(2);
+  $('econCaught').textContent=e.caught;$('econShipped').textContent=e.overrides;
+  $('econMath').innerHTML=e.caught+' caught × ($'+cc.toFixed(2)+' customer-found − $'+cs.toFixed(2)+' caught-at-scan = $'+e.perCatch.toFixed(2)+' saved each'+(e.ratio?', ≈'+e.ratio.toFixed(0)+'× gap':'')+') = <strong>$'+e.protectedDollars.toFixed(2)+' protected</strong> (SAMPLE assumptions).';
+}
+function renderAll(){renderLogin();renderTask();renderFeed();renderStats();renderEcon();}
+function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function exportLog(kind){
+  if(kind==='csv')download('scanner-station-scan-log-SAMPLE.csv',toCsv(events),'text/csv');
+  else download('scanner-station-scan-log-SAMPLE.json',JSON.stringify(events,null,2),'application/json');
+}
+function clearFeed(){events=[];save();pendingStop=null;$('overrideBox').innerHTML='';$('scanResult').innerHTML='<div class="warn">Feed cleared in this browser.</div>';renderAll();}
+// Seeded SAMPLE session: deterministic walk through the gate so stats/economics demo honestly.
+function seedSession(announce){
+  events=[];save();
+  var base=Date.now()-3600000,seq=0;
+  function push(mode,task,raw,bin,op,station,override){
+    seq++;var now=base+seq*45000;
+    var verdict=evaluateScan(raw,{task:task,mode:mode,binScanned:bin,priorEvents:events,nowMs:now,scannedCountForTask:events.filter(function(e){return e.order_id===task.order_id&&e.scan_type===mode&&e.expected===task.sku&&(e.result==='ok'||e.result==='override');}).length});
+    var result=verdict.hardStop&&override?'override':verdict.result,p=verdict.parsed;
+    events.push(makeEvent(events.length+1,{timestamp:new Date(now).toISOString(),_ms:now,operator_id:op,station_id:station,location:'Warehouse (SAMPLE)',scan_type:mode,sku:p?p.sku:raw,size:p?p.size:null,width:p?p.width:null,bin:bin||task.bin,expected:task.sku,result:result,order_id:task.order_id,login_shared:op==='SHARED-LOGIN',override_reason:override||null}));
+  }
+  var rcv=TASKS.receiving[0],put=TASKS.putaway[0],pck=TASKS.pick[0],pak=TASKS.pack[0],ret=TASKS.returns_bench[0],cyc=TASKS.cycle_count[0];
+  for(var i=0;i<8;i++)push('receiving',rcv,rcv.sku,'DOCK-1','OP-101','STN-01');
+  push('receiving',rcv,'HOK-CLF9-M100D-BLK','DOCK-1','OP-101','STN-01');           // wrong size caught
+  for(var j=0;j<5;j++)push('putaway',put,put.sku,put.bin,'OP-102','STN-02');
+  push('putaway',put,put.sku,'A-04-13','OP-102','STN-02');                        // wrong bin caught
+  push('pick',pck,'BRO-GHO16-M0902E-BLU',pck.bin,'OP-103','STN-03');              // wrong width caught
+  push('pick',pck,pck.sku,pck.bin,'OP-103','STN-03');                             // ok
+  push('pack',pak,pak.sku,pak.bin,'OP-104','STN-01');                             // ok (pick on record)
+  push('returns_bench',ret,ret.sku,ret.bin,'OP-101','STN-04');
+  push('returns_bench',ret,'XYZ-UNKNOWN-1',ret.bin,'SHARED-LOGIN','STN-04');      // unknown + shared login
+  push('cycle_count',cyc,cyc.sku,cyc.bin,'OP-102','STN-02');
+  push('cycle_count',cyc,cyc.sku,cyc.bin,'OP-102','STN-02');
+  save();
+  if(announce)$('scanResult').innerHTML='<div class="good">Seeded SAMPLE session loaded: '+events.length+' events through the real gate logic.</div>';
+  renderAll();
+}
+// init
+$('operatorSel').innerHTML=OPERATORS.map(function(o){return '<option value="'+o.id+'">'+o.id+' — '+esc(o.name)+'</option>';}).join('');
+$('stationSel').innerHTML=STATIONS.map(function(s){return '<option>'+s+'</option>';}).join('');
+$('locationSel').innerHTML=LOCATIONS.map(function(s){return '<option>'+esc(s)+'</option>';}).join('');
+$('modeSel').innerHTML=MODES.map(function(m){return '<option value="'+m+'">'+MODE_LABEL[m]+'</option>';}).join('');
+$('fResult').innerHTML='<option value="">All results</option>'+['ok','wrong_item','wrong_size','wrong_width','wrong_location','missing_bin_scan','duplicate_scan','out_of_sequence','unknown_barcode','override'].map(function(r){return '<option>'+r+'</option>';}).join('');
+$('fType').innerHTML='<option value="">All types</option>'+MODES.map(function(m){return '<option value="'+m+'">'+MODE_LABEL[m]+'</option>';}).join('');
+load();
+setMode();
+if(!events.length)seedSession(false); else renderAll();
+$('scanIn').focus();
+</script></body></html>

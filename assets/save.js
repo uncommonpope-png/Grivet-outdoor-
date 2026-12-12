@@ -1,6 +1,7 @@
 // Grivet creative-space save layer: localStorage first (save-on-leave),
 // Cloudflare Worker second (so Pope/Ms GCP can see progress). Porsha pattern.
 (function () {
+  if (!document.querySelector('[data-pick],[data-answer]')) return; // nothing to save on this page
   var API = 'https://grivet-warehouse-api.uncommonpope.workers.dev';
   var vid = localStorage.getItem('grivet_visitor_id');
   if (!vid) {
@@ -30,14 +31,15 @@
     var bar = document.getElementById('progress-bar');
     var label = document.getElementById('progress-label');
     if (bar) bar.style.width = pct + '%';
-    if (label) label.textContent = pct + '% explored — your picks save as you go';
+    if (label) label.textContent = pct + '% explored (' + done + ' of ' + keys.length + ') — your picks save as you go';
+    var wrap = document.getElementById('progress-wrap');
+    if (wrap) wrap.setAttribute('aria-valuenow', pct);
   }
 
   function save(key, type, value) {
     store[key] = value;
     localStorage.setItem('grivet_answers', JSON.stringify(store));
     progress();
-    toast('Saving…');
     fetch(API + '/api/answers', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -64,7 +66,8 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-pick]') : null;
     if (!el) return;
-    save(el.getAttribute('data-pick'), 'pick', el.getAttribute('data-value'));
+    var key = el.getAttribute('data-pick'), val = el.getAttribute('data-value');
+    save(key, 'pick', store[key] === val ? '' : val); // tap again to clear
     apply();
   });
   document.addEventListener('input', function (e) {

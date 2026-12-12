@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donation &amp; Disposal Packet — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:30px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:10px 15px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;min-height:38px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:200px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 63 · Donation &amp; Disposal Packet<span class="badge">SAMPLE DATA</span></h1>
+<p>Grade-D returns and unsellable stock need a documented exit — donated, destroyed or recycled — with the paperwork to prove it. This packet tracks each lot's disposition, the documents each route requires, and what is still missing before year-end. Tax treatment is the accountant's call: verify with your CPA.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Disposition packet at a glance (SAMPLE)</h2>
+<p class="sub">Sample unsellable lots from returns grading and stockroom cleanouts. Values are sample cost basis for paperwork prep — not a tax determination.</p>
+<div class="controls"><label>Disposition filter<select id="dispFilter"><option value="">All dispositions</option><option>donate</option><option>destroy</option><option>recycle</option><option>pending</option></select></label>
+<button id="exportBtn" class="secondary">Download packet summary (.txt)</button>
+<button id="resetBtn" class="ghost">Reset sample</button></div>
+<div class="cards" id="cards"></div>
+<div class="note"><strong>Verify with your accountant:</strong> what counts as a deductible donation, subnormal-goods write-down evidence, and destruction documentation rules are tax questions. This packet assembles the proof; the CPA decides the treatment.</div>
+<div id="lots"></div></section>
+<section><h2>Year-end paperwork prep</h2><div id="prep"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every name, count, date and dollar figure here is invented and labeled SAMPLE. Nothing is connected to any Grivet system, nothing is sent, deployed or posted, and this has not been sent to Grivet. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only, not a current capability. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+
+/* Documents each disposition route needs before the lot is packet-ready. */
+var REQUIRED_DOCS={
+ donate:["photo","approval","charity-ack","pickup-receipt"],
+ destroy:["photo","approval","destruction-cert","witness-signoff"],
+ recycle:["photo","approval","recycler-receipt"],
+ pending:["photo","approval"]
+};
+var DOC_LABEL={"photo":"Lot photo","approval":"Manager approval","charity-ack":"Charity acknowledgment",
+ "pickup-receipt":"Pickup receipt","destruction-cert":"Destruction certificate",
+ "witness-signoff":"Witness sign-off","recycler-receipt":"Recycler receipt"};
+/* SAMPLE lots. unitCost = sample cost basis. ageDays = days sitting unsellable. */
+var SEED_LOTS=[
+ {id:"LOT-01",desc:"Grade-D trainers, mismatched pairs",qty:42,unitCost:38.50,disp:"donate",docs:["photo","approval","charity-ack"],ageDays:26},
+ {id:"LOT-02",desc:"Water-damaged shoeboxes, shoes sound",qty:18,unitCost:44.00,disp:"donate",docs:["photo","approval","charity-ack","pickup-receipt"],ageDays:12},
+ {id:"LOT-03",desc:"Counterfeit-suspect returns, brand-directed",qty:7,unitCost:52.25,disp:"destroy",docs:["photo","approval"],ageDays:41},
+ {id:"LOT-04",desc:"Single shoes, mates lost",qty:63,unitCost:21.75,disp:"donate",docs:["photo"],ageDays:88},
+ {id:"LOT-05",desc:"Moldy apparel carton",qty:120,unitCost:6.40,disp:"destroy",docs:["photo","approval","destruction-cert","witness-signoff"],ageDays:9},
+ {id:"LOT-06",desc:"Worn-out demo fleet shoes",qty:25,unitCost:47.90,disp:"recycle",docs:["photo","approval","recycler-receipt"],ageDays:33},
+ {id:"LOT-07",desc:"Discontinued socks, broken packs",qty:340,unitCost:2.85,disp:"donate",docs:["photo","approval"],ageDays:54},
+ {id:"LOT-08",desc:"Recalled style, vendor instructions pending",qty:16,unitCost:58.00,disp:"pending",docs:["photo"],ageDays:17},
+ {id:"LOT-09",desc:"Crushed-carton boots, unsellable",qty:11,unitCost:61.30,disp:"destroy",docs:["photo","approval","destruction-cert"],ageDays:22},
+ {id:"LOT-10",desc:"Last-season apparel, tags removed",qty:86,unitCost:14.60,disp:"donate",docs:["photo","approval","charity-ack","pickup-receipt"],ageDays:15},
+ {id:"LOT-11",desc:"Damaged hangers and fixtures",qty:200,unitCost:0.90,disp:"recycle",docs:["photo"],ageDays:120},
+ {id:"LOT-12",desc:"Open-box grade-D, disposition undecided",qty:29,unitCost:33.15,disp:"pending",docs:[],ageDays:97}
+];
+function round2(n){return Math.round(n*100)/100;}
+function lotValue(lot){return round2(lot.qty*lot.unitCost);}
+function missingDocs(lot){return REQUIRED_DOCS[lot.disp].filter(function(d){return lot.docs.indexOf(d)<0;});}
+function packetReady(lot){return lot.disp!=="pending"&&missingDocs(lot).length===0;}
+function packetSummary(lots){
+ var byDisp={};
+ lots.forEach(function(l){
+  if(!byDisp[l.disp])byDisp[l.disp]={lots:0,qty:0,value:0,ready:0};
+  byDisp[l.disp].lots++;byDisp[l.disp].qty+=l.qty;
+  byDisp[l.disp].value=round2(byDisp[l.disp].value+lotValue(l));
+  if(packetReady(l))byDisp[l.disp].ready++;});
+ return {lots:lots.length,
+  qty:lots.reduce(function(a,l){return a+l.qty;},0),
+  value:round2(lots.reduce(function(a,l){return a+lotValue(l);},0)),
+  ready:lots.filter(packetReady).length,
+  readyValue:round2(lots.filter(packetReady).reduce(function(a,l){return a+lotValue(l);},0)),
+  pending:lots.filter(function(l){return l.disp==="pending";}).length,
+  aging:lots.filter(function(l){return l.ageDays>90&&!packetReady(l);}).length,
+  missingDocCount:lots.reduce(function(a,l){return a+missingDocs(l).length;},0),
+  byDisp:byDisp};
+}
+function yearEndPrep(lots){
+ var s=packetSummary(lots);
+ var checks=[
+  {label:"Every lot has a disposition decided",done:s.pending===0,detail:s.pending+" still pending"},
+  {label:"Charity acknowledgments on file for donations",done:lots.filter(function(l){return l.disp==="donate";}).every(function(l){return l.docs.indexOf("charity-ack")>=0;}),detail:"Required proof for donated lots"},
+  {label:"Destruction certificates + witness sign-off complete",done:lots.filter(function(l){return l.disp==="destroy";}).every(function(l){return packetReady(l);}),detail:"Brand-directed destruction especially"},
+  {label:"No lot sitting unsellable >90 days without packet",done:s.aging===0,detail:s.aging+" aging lots"},
+  {label:"Packet reviewed with accountant (CPA decides treatment)",done:false,detail:"Cannot be done in this prototype"}];
+ return {checks:checks,ready:checks.filter(function(c){return c.done;}).length,of:checks.length,summary:s};
+}
+function packetText(lots){
+ var p=yearEndPrep(lots),s=p.summary;
+ var lines=["DONATION & DISPOSAL PACKET — SAMPLE DATA ONLY",
+  "Verify tax treatment with your accountant; values are sample cost basis.","",
+  "Lots: "+s.lots+"  Units: "+s.qty+"  Sample cost value: $"+s.value.toFixed(2),
+  "Packet-ready lots: "+s.ready+" ($"+s.readyValue.toFixed(2)+" sample cost)",""];
+ lots.forEach(function(l){
+  lines.push(l.id+" | "+l.desc+" | qty "+l.qty+" | $"+lotValue(l).toFixed(2)+" | "+l.disp+
+   " | missing: "+(missingDocs(l).map(function(d){return DOC_LABEL[d];}).join(", ")||"none"));});
+ lines.push("","Year-end prep:");
+ p.checks.forEach(function(c){lines.push((c.done?"[x] ":"[ ] ")+c.label+" — "+c.detail);});
+ return lines.join("\n");
+}
+
+/*LOGIC_END*/
+
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function money(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pill(txt,cls){return "<span class='pill "+cls+"'>"+esc(txt)+"</span>";}
+function download(name,text,type){var b=new Blob([text],{type:type||"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function tbl(head,rows){return "<div class='tblwrap'><table><tr>"+head.map(function(h){return "<th"+(h[0]==="#"?" class='n'":"")+">"+esc(h.replace(/^#/,""))+"</th>";}).join("")+"</tr>"+rows.join("")+"</table></div>";}
+
+var KEY="grivet-donation-disposal-packet-v1";
+
+var state={lots:JSON.parse(JSON.stringify(SEED_LOTS)),disp:""};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.lots)state=sv;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function render(){
+ var lots=state.disp?state.lots.filter(function(l){return l.disp===state.disp;}):state.lots;
+ var s=packetSummary(lots);$("dispFilter").value=state.disp;
+ $("cards").innerHTML=
+  "<div class='card'><div class='v'>"+s.lots+"</div><div class='l'>SAMPLE unsellable lots ("+s.qty.toLocaleString()+" units)</div></div>"+
+  "<div class='card'><div class='v'>"+money(s.value)+"</div><div class='l'>SAMPLE cost value awaiting documented exit</div></div>"+
+  "<div class='card good'><div class='v'>"+s.ready+"</div><div class='l'>SAMPLE packet-ready lots ("+money(s.readyValue)+")</div></div>"+
+  "<div class='card warn'><div class='v'>"+s.missingDocCount+"</div><div class='l'>SAMPLE documents still missing</div></div>"+
+  "<div class='card "+(s.aging?"bad":"good")+"'><div class='v'>"+s.aging+"</div><div class='l'>SAMPLE lots aging &gt;90 days, packet incomplete</div></div>";
+ var rows=lots.slice().sort(function(a,b){return b.ageDays-a.ageDays;}).map(function(l){
+  var miss=missingDocs(l),ready=packetReady(l);
+  return "<tr><td><strong>"+l.id+"</strong><br>"+esc(l.desc)+"</td><td class='n'>"+l.qty+"</td><td class='n'>"+money(lotValue(l))+"</td>"+
+   "<td>"+pill(l.disp,l.disp==="pending"?"red":l.disp==="donate"?"green":l.disp==="destroy"?"orange":"grey")+"<br><span class='small'>"+l.ageDays+"d sitting</span></td>"+
+   "<td>"+(miss.length?esc(miss.map(function(d){return DOC_LABEL[d];}).join(", ")):pill("packet-ready","green"))+"</td>"+
+   "<td>"+(miss.length?"<button class='smallbtn' data-doc='"+l.id+"'>File next document</button>":"")+"</td></tr>";});
+ $("lots").innerHTML=tbl(["Lot (SAMPLE)","#Qty","#Sample cost value","Disposition","Missing documents",""],rows);
+ var p=yearEndPrep(state.lots);
+ $("prep").innerHTML="<p class='sub'>Year-end prep: <strong>"+p.ready+" of "+p.of+"</strong> checks green on the full sample packet.</p>"+
+  tbl(["Check","Status","Detail"],p.checks.map(function(c){
+   return "<tr><td>"+esc(c.label)+"</td><td>"+pill(c.done?"done":"open",c.done?"green":"amber")+"</td><td>"+esc(c.detail)+"</td></tr>";}))+
+  "<p class='small'>By disposition (sample): "+Object.keys(p.summary.byDisp).map(function(k){
+   var d=p.summary.byDisp[k];return k+" — "+d.lots+" lots, "+money(d.value)+", "+d.ready+" ready";}).join(" · ")+".</p>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-doc]"),function(b){
+  b.addEventListener("click",function(){
+   var l=state.lots.filter(function(x){return x.id===b.getAttribute("data-doc");})[0];
+   var m=missingDocs(l);if(l&&m.length){l.docs.push(m[0]);save();render();}});});
+}
+$("dispFilter").addEventListener("change",function(){state.disp=this.value;save();render();});
+$("exportBtn").addEventListener("click",function(){download("donation-disposal-packet-sample.txt",packetText(state.lots));});
+$("resetBtn").addEventListener("click",function(){state={lots:JSON.parse(JSON.stringify(SEED_LOTS)),disp:""};save();render();});
+render();
+
+</script></body></html>

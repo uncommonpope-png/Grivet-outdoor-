@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same-Day Store Courier Planner — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 84 · Same-Day Store Courier Planner<span class="badge">SAMPLE DATA</span></h1>
+<p>Bundle inter-store transfers by lane, route same-day courier runs under van capacity with ETAs and late flags, and hand the driver a scan-checked manifest.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Same-day courier runs (sample)</h2>
+<p class="sub">Inter-store transfers bundled by lane (same origin → same destination rides together), then routed nearest-stop-first under van capacity, with an ETA and a late flag per stop. The driver gets a manifest; a human dispatches.</p>
+<div class="controls">
+<label>Depart from (sample)<input id="depart" type="time" value="10:00"></label>
+<label>Van capacity (units)<input id="vanCap" type="number" value="40" min="5" max="200"></label>
+<label>Average speed (mph, sample)<input id="speed" type="number" value="28" min="5" max="60"></label>
+<label>Minutes per stop<input id="stopMin" type="number" value="8" min="0" max="60"></label>
+<button id="replan" class="secondary">Re-plan runs</button></div>
+<p class="small">Store positions are SAMPLE map coordinates, not real Grivet locations or drive times. Replace with the real 8 locations and measured drive times to go live.</p>
+<div class="cards" id="cards"></div><div id="verdict"></div></section>
+<section><h2>Runs &amp; driver manifests</h2><div id="trips"></div></section>
+<section><h2>Scanner station</h2>
+<p class="sub">Scanner-first: scan (or type) a code and press Enter. Each scan is recorded as an event on feed <strong>courier.scan</strong>, which feeds <strong>Scribe (System 23)</strong> — Scribe collects, a human decides. Scanning a transfer tote at load time checks it against the manifest — wrong van, caught at the dock.</p>
+<div class="controls"><label>Scan code<input id="scanCode" placeholder="TRF-8401" autocomplete="off"></label>
+<button id="scanBtn">Record scan</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="scanMsg"></p><div id="scanLog"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every order, time, rate and cost figure is invented and labeled SAMPLE — not real Grivet data, carrier terms, or prices. Nothing is connected, sent, or deployed. An AI layer extending the owner's own systems; a human approves every action. A Seshat trained on Grivet data is a post-hiring step only. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+function fmtTime(min){min=((Math.round(min)%1440)+1440)%1440;var h=Math.floor(min/60),m=min%60;
+ var ap=h>=12?"PM":"AM";var h12=h%12===0?12:h%12;return h12+":"+(m<10?"0":"")+m+" "+ap;}
+var STORES=[
+ {id:"WH",name:"Warehouse (sample)",x:0,y:0},
+ {id:"S1",name:"Store 1 (sample)",x:4,y:3},{id:"S2",name:"Store 2 (sample)",x:9,y:-2},
+ {id:"S3",name:"Store 3 (sample)",x:-6,y:5},{id:"S4",name:"Store 4 (sample)",x:-11,y:-4},
+ {id:"S5",name:"Store 5 (sample)",x:14,y:8},{id:"S6",name:"Store 6 (sample)",x:2,y:-10},
+ {id:"S7",name:"Store 7 (sample)",x:-3,y:13},{id:"S8",name:"Store 8 (sample)",x:18,y:-6}];
+var SEED_TRANSFERS=(function(){var out=[];var dests=["S1","S2","S3","S4","S5","S6","S7","S8"];
+ for(var i=0;i<24;i++){var from=i<16?"WH":dests[i%8];var to=dests[(i*3+1)%8];
+  if(to===from)to=dests[(i*3+2)%8];
+  out.push({id:"TRF-"+(8401+i),from:from,to:to,units:2+(i*4)%14,
+   readyMin:540+(i%5)*30,dueMin:660+(i%6)*35,
+   reason:["size-run fill","customer pickup","stockout cover","event kit"][i%4],status:"open"});}
+ return out;})();
+function dist(a,b){return Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y));}
+function storeById(stores,id){return stores.filter(function(s){return s.id===id;})[0];}
+function bundleTransfers(transfers){
+ var map={};
+ transfers.filter(function(t){return t.status==="open";}).forEach(function(t){
+  var k=t.from+"->"+t.to;
+  if(!map[k])map[k]={from:t.from,to:t.to,transfers:[],units:0,
+   readyMin:t.readyMin,dueMin:t.dueMin};
+  map[k].transfers.push(t);map[k].units+=t.units;
+  map[k].readyMin=Math.max(map[k].readyMin,t.readyMin);
+  map[k].dueMin=Math.min(map[k].dueMin,t.dueMin);});
+ return Object.keys(map).map(function(k){return map[k];});}
+function planRoutes(transfers,stores,opts){
+ var bundles=bundleTransfers(transfers);
+ var origins={};
+ bundles.forEach(function(b){(origins[b.from]=origins[b.from]||[]).push(b);});
+ var trips=[];
+ Object.keys(origins).sort().forEach(function(originId){
+  var remaining=origins[originId].slice();
+  var origin=storeById(stores,originId);
+  var tripNo=0;
+  while(remaining.length){
+   tripNo++;
+   var depart=Math.max(opts.departMin,Math.min.apply(null,remaining.map(function(b){return b.readyMin;})));
+   var stops=[],load=0,here=origin,clock=depart,miles=0;
+   while(remaining.length){
+    var sorted=remaining.slice().sort(function(a,b){
+     return dist(here,storeById(stores,a.to))-dist(here,storeById(stores,b.to));});
+    var next=null;
+    for(var i=0;i<sorted.length;i++){if(load+sorted[i].units<=opts.vanCap){next=sorted[i];break;}}
+    if(!next)break;
+    var dest=storeById(stores,next.to);var leg=dist(here,dest);
+    miles+=leg;clock+=leg/opts.speedMph*60;
+    var eta=clock;clock+=opts.stopMin;load+=next.units;
+    stops.push({bundle:next,etaMin:eta,late:eta>next.dueMin,legMiles:leg});
+    here=dest;remaining.splice(remaining.indexOf(next),1);}
+   if(!stops.length){ /* single bundle bigger than van: split-load trip, flagged */
+    var big=remaining.shift();
+    var d2=storeById(stores,big.to);var leg2=dist(origin,d2);
+    stops.push({bundle:big,etaMin:depart+leg2/opts.speedMph*60,
+     late:depart+leg2/opts.speedMph*60>big.dueMin,legMiles:leg2,overCapacity:true});
+    load=big.units;miles=leg2;clock=depart+leg2/opts.speedMph*60+opts.stopMin;here=d2;}
+   var back=dist(here,origin);miles+=back;clock+=back/opts.speedMph*60;
+   trips.push({id:originId+"-RUN-"+tripNo,origin:originId,departMin:depart,
+    stops:stops,load:load,miles:miles,returnMin:clock,
+    lateStops:stops.filter(function(s){return s.late;}).length});}});
+ trips.sort(function(a,b){return a.departMin-b.departMin||a.id.localeCompare(b.id);});
+ return{trips:trips,bundles:bundles};}
+function manifestLines(trip){
+ var lines=[];
+ trip.stops.forEach(function(s,si){s.bundle.transfers.forEach(function(t){
+  lines.push({stop:si+1,to:s.bundle.to,transferId:t.id,units:t.units,
+   reason:t.reason,etaMin:s.etaMin});});});
+ return lines;}
+function scanOntoVan(trips,transferId){
+ for(var i=0;i<trips.length;i++){var lines=manifestLines(trips[i]);
+  for(var j=0;j<lines.length;j++){if(lines[j].transferId===transferId)
+   return{ok:true,tripId:trips[i].id,stop:lines[j].stop,
+    verdict:transferId+" is on "+trips[i].id+", stop "+lines[j].stop+" ("+lines[j].to+"), ETA "+fmtTime(lines[j].etaMin)+". Load it."};}}
+ return{ok:false,verdict:transferId+" is not on any manifest — do not load it; ask a lead where it goes."};}
+function summarizeRoutes(plan){
+ return{trips:plan.trips.length,bundles:plan.bundles.length,
+  units:plan.bundles.reduce(function(s,b){return s+b.units;},0),
+  miles:plan.trips.reduce(function(s,t){return s+t.miles;},0),
+  lateStops:plan.trips.reduce(function(s,t){return s+t.lateStops;},0)};}
+
+/*LOGIC_END*/
+var KEY="grivet-store-courier-planner-v1";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n,d){return Number(n).toFixed(d===undefined?1:d);}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function loadState(seedFn){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return seedFn();}
+function renderScans(){var el=$("scanLog");if(!el)return;
+ el.innerHTML=state.scans.length?state.scans.slice(-8).reverse().map(function(s){
+  return '<p class="small" style="margin:4px 0">'+esc(s.at)+' · <strong>'+esc(s.code)+'</strong> — '+esc(s.verdict)+'</p>';}).join("")
+  :'<p class="small">No scans yet this session. Every scan is an event on the feed named below.</p>';}
+function logScan(code,verdict){state.scans.push({code:code,verdict:verdict,at:new Date().toLocaleTimeString()});save();renderScans();}
+
+
+function seed(){return{v:1,transfers:JSON.parse(JSON.stringify(SEED_TRANSFERS)),scans:[],departed:[]};}
+var state=loadState(seed);var plan=null;
+function render(){var t=($("depart").value||"10:00").split(":");
+ plan=planRoutes(state.transfers,STORES,{departMin:Number(t[0])*60+Number(t[1]),
+  vanCap:Number($("vanCap").value)||40,speedMph:Number($("speed").value)||28,
+  stopMin:Number($("stopMin").value)||0});
+ var s=summarizeRoutes(plan);
+ $("cards").innerHTML=
+  '<div class="card"><div class="v">'+s.trips+'</div><div class="l">courier runs planned (sample)</div></div>'+
+  '<div class="card"><div class="v">'+s.bundles+'</div><div class="l">transfer bundles · '+s.units+' units</div></div>'+
+  '<div class="card"><div class="v">'+fmt(s.miles,0)+' mi</div><div class="l">total route miles (sample map)</div></div>'+
+  '<div class="card '+(s.lateStops?"bad":"good")+'"><div class="v">'+s.lateStops+'</div><div class="l">stops arriving after their due time</div></div>';
+ $("verdict").innerHTML=s.lateStops?'<div class="note"><strong>'+s.lateStops+' stop(s) land late.</strong> Depart earlier, split the run, or call the receiving store with the real ETA before they promise a customer.</div>'
+  :'<div class="note"><strong>Every stop lands before its due time</strong> on the sample map. Load by manifest scan, not by memory.</div>';
+ $("trips").innerHTML=plan.trips.map(function(trip){
+  var lines=manifestLines(trip);
+  return "<h3>"+trip.id+" · from "+esc(storeById(STORES,trip.origin).name)+" · depart "+fmtTime(trip.departMin)+
+   " · load "+trip.load+" units · "+fmt(trip.miles,1)+" mi · back "+fmtTime(trip.returnMin)+"</h3>"+
+   '<div class="tblwrap"><table><thead><tr><th>Stop</th><th>Deliver to</th><th>Transfer</th><th class="n">Units</th><th>Reason</th><th>ETA</th></tr></thead><tbody>'+
+   lines.map(function(l){var stop=trip.stops[l.stop-1];
+    return "<tr><td>"+l.stop+"</td><td>"+esc(storeById(STORES,l.to).name)+"</td><td>"+l.transferId+
+     '</td><td class="n">'+l.units+"</td><td>"+esc(l.reason)+"</td><td>"+fmtTime(l.etaMin)+
+     (stop.late?" "+pill("LATE","red"):"")+(stop.overCapacity?" "+pill("over van capacity","amber"):"")+"</td></tr>";}).join("")+
+   "</tbody></table></div>";}).join("")||'<p class="small">No open transfers.</p>';
+ renderScans();}
+$("replan").onclick=render;
+["depart","vanCap","speed","stopMin"].forEach(function(id){$(id).onchange=render;});
+function doScan(){var code=$("scanCode").value.trim().toUpperCase();if(!code)return;
+ var r=scanOntoVan(plan.trips,code);
+ $("scanMsg").innerHTML=r.ok?'<span class="ok">'+esc(r.verdict)+"</span>":'<span class="err">'+esc(r.verdict)+"</span>";
+ logScan(code,r.verdict);$("scanCode").value="";$("scanCode").focus();}
+$("scanBtn").onclick=doScan;
+$("scanCode").addEventListener("keydown",function(e){if(e.key==="Enter")doScan();});
+$("resetBtn").onclick=function(){state=seed();save();render();};
+render();
+
+</script>
+</body></html>

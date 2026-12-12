@@ -713,4 +713,134 @@ loadPrefs();
 loadCSV(SAMPLE_CSV,'Built-in SAMPLE export ('+SAMPLE_ROWS+' SKU rows, invented data, as of '+SAMPLE_AS_OF+')',SAMPLE_AS_OF);
 
 </script>
+
+<style>
+.w5card{background:#fff;border:2px solid #14342B;border-radius:14px;padding:18px;margin:16px auto;max-width:1080px;box-sizing:border-box}
+.w5card h2{color:#14342B;margin:.2em 0}.w5badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;font-size:13px}
+.w5tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}.w5tbl table{width:100%;border-collapse:collapse;min-width:520px}
+.w5tbl td,.w5tbl th{padding:8px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
+.w5grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.w5stat{border:1px solid #ddd6c9;border-radius:12px;padding:12px}.w5stat b{display:block;font-size:1.35rem;color:#14342B}
+.w5card label{display:block;font-weight:650;margin:10px 0 4px}.w5card input{width:100%;min-height:48px;font:inherit;padding:8px;border:2px solid #9aa79f;border-radius:10px;box-sizing:border-box}
+.w5card button{min-height:50px;font:inherit;font-weight:750;padding:10px 18px;border-radius:12px;border:2px solid #14342B;background:#14342B;color:#fff;cursor:pointer;margin:8px 6px 8px 0}
+.w5note{border-left:8px solid #E86A2C;background:#FFF3EA;padding:10px 14px;border-radius:8px;overflow-wrap:anywhere}
+.w5card small{color:#4c5a52}
+</style>
+
+<section class="w5card" id="w5-inventory" aria-label="Wave 5 deepening SAMPLE">
+<span class="w5badge">SAMPLE — WAVE 5 DEEPENING</span>
+<h2>Aging curve + broken-run revenue-at-risk</h2>
+<p>Grounded in the studies: one stock pool promised to Shopify/Amazon/eBay/Walmart/stores,
+broken size runs stranding fringe sizes, and aging stock whose markdown window closes
+while the run is still incomplete. This panel turns the digest into (a) an aging curve
+with weeks-to-clear per age band and a 30/60/90-day crossing projection, and (b) a
+ranked broken-run list with a transparent SAMPLE revenue-at-risk estimate.
+<b>Formula is shown; every dollar is SAMPLE (sample cost/retail from the loaded file).</b></p>
+<div class="w5grid">
+<div><label for="w5iHorizon">SAMPLE horizon for revenue-at-risk (weeks)</label>
+<input id="w5iHorizon" type="number" min="1" max="52" step="1" value="8"></div>
+</div>
+<button type="button" id="w5iRun">Recompute from loaded inventory (SAMPLE)</button>
+<div id="w5iOut" aria-live="polite"></div>
+</section>
+<script>
+/*W5PURE-START inventory*/
+function w5AgingCurve(rows,opts){
+  opts=opts||{};
+  var bands=[[0,30],[31,60],[61,90],[91,180],[181,365],[366,Infinity]];
+  var list=(rows||[]).filter(function(r){return r&&Number(r.qty)>0;});
+  var totalCost=list.reduce(function(s,r){return s+(Number(r.costValue)||0);},0);
+  var cum=0;
+  var curve=bands.map(function(b){
+    var inB=list.filter(function(r){return r.ageDays!=null&&r.ageDays>=b[0]&&r.ageDays<=b[1];});
+    var units=inB.reduce(function(s,r){return s+Number(r.qty);},0);
+    var cost=inB.reduce(function(s,r){return s+(Number(r.costValue)||0);},0);
+    var rate=inB.reduce(function(s,r){return s+(Number(r.weeklyRate)||0);},0);
+    cum+=cost;
+    return {label:b[1]===Infinity?"366+ days":b[0]+"–"+b[1]+" days",skus:inB.length,units:units,
+      costValue:Math.round(cost*100)/100,
+      costSharePct:totalCost?Math.round(1000*cost/totalCost)/10:null,
+      cumulativeCostPct:totalCost?Math.round(1000*cum/totalCost)/10:null,
+      weeklySalesRate:Math.round(rate*100)/100,
+      weeksToClear:rate>0?Math.round(10*units/rate)/10:null};
+  });
+  var unknown=list.filter(function(r){return r.ageDays==null;});
+  /* Crossing projection: units that will pass 180/365 days in the next
+     30/60/90 days if unsold, net of expected sales at current rate. */
+  function crossing(threshold,days){
+    var gross=0,net=0;
+    list.forEach(function(r){
+      if(r.ageDays==null||r.ageDays>threshold||r.ageDays+days<=threshold)return;
+      var expectedSales=Math.min(Number(r.qty),(Number(r.weeklyRate)||0)*(days/7));
+      gross+=Number(r.qty);net+=Number(r.qty)-expectedSales;
+    });
+    return {threshold:threshold,inDays:days,grossUnits:gross,netUnits:Math.round(net*10)/10};
+  }
+  return {curve:curve,totalCost:Math.round(totalCost*100)/100,
+    unknownDate:{skus:unknown.length,units:unknown.reduce(function(s,r){return s+Number(r.qty);},0)},
+    crossings:[crossing(180,30),crossing(180,60),crossing(180,90),crossing(365,30),crossing(365,60),crossing(365,90)],
+    note:"SAMPLE: weeks-to-clear = units in band / summed weekly sales rate of those SKUs (null = no recorded sales rate, never faked). Crossing net units subtract expected sales at today's rate."};
+}
+function w5BrokenRunRisk(brokenRuns,opts){
+  opts=opts||{};
+  var horizon=Math.max(1,Number(opts.horizonWeeks)||8);
+  var coreTotal=Math.max(1,Number(opts.coreSizeCount)||9);
+  var rows=(brokenRuns||[]).map(function(g){
+    var grows=g.rows||[];
+    var weeklyUnits=grows.reduce(function(s,r){return s+(Number(r.weeklyRate)||0);},0);
+    var weeklyRetail=grows.reduce(function(s,r){return s+(Number(r.weeklyRate)||0)*(Number(r.retail)||0);},0);
+    var missing=(g.coreMissing||[]).length;
+    var missingShare=missing/coreTotal;
+    /* SAMPLE estimate: if the run were complete, the missing core sizes
+       would plausibly carry roughly their share of the style's demand.
+       At-risk = missing share x current weekly retail velocity x horizon.
+       It is an exposure estimate, not a sales forecast or revenue claim. */
+    var atRisk=missingShare*weeklyRetail*horizon;
+    var fringeUnits=grows.filter(function(r){return (g.coreMissing||[]).indexOf(r.size)<0&&
+      [8,8.5,9,9.5,10,10.5,11,11.5,12].indexOf(r.size)<0;})
+      .reduce(function(s,r){return s+Number(r.qty||0);},0);
+    return {key:g.key,brand:g.brand,model:g.model,color:g.color,width:g.width,
+      units:g.units,costValue:Math.round((Number(g.costValue)||0)*100)/100,
+      corePresent:(g.corePresent||[]).length,coreMissing:g.coreMissing||[],
+      missingSharePct:Math.round(1000*missingShare)/10,
+      weeklyUnits:Math.round(weeklyUnits*100)/100,
+      weeklyRetailVelocity:Math.round(weeklyRetail*100)/100,
+      revenueAtRiskSample:Math.round(atRisk*100)/100,fringeUnits:fringeUnits,
+      action:weeklyUnits>0?"Transfer/complete the run or markdown the fringe — it still sells."
+        :"No sales rate: markdown/liquidation candidate, completing the run buys nothing."};
+  }).sort(function(a,b){return b.revenueAtRiskSample-a.revenueAtRiskSample||b.costValue-a.costValue;});
+  return {rows:rows,horizonWeeks:horizon,
+    totalAtRiskSample:Math.round(rows.reduce(function(s,r){return s+r.revenueAtRiskSample;},0)*100)/100,
+    totalCostStranded:Math.round(rows.reduce(function(s,r){return s+r.costValue;},0)*100)/100,
+    formula:"SAMPLE revenue-at-risk = (missing core sizes / "+coreTotal+") x style weekly retail velocity (sample rate x sample retail) x "+horizon+" weeks. Exposure estimate only — not Grivet revenue, not a forecast."};
+}
+/*W5PURE-END inventory*/
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function money(n){return "$"+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function render(){
+    var out=document.getElementById("w5iOut");
+    try{
+      var parsed=parseInventory(currentCSV);
+      var d=computeInventory(parsed.records,opts());
+      var curve=w5AgingCurve(d.rows);
+      var risk=w5BrokenRunRisk(d.brokenRuns,{horizonWeeks:Number(document.getElementById("w5iHorizon").value)});
+      var h='<div class="w5grid">'
+        +'<div class="w5stat"><small>Broken runs ranked</small><b>'+risk.rows.length+'</b><small>stranded sample cost '+money(risk.totalCostStranded)+'</small></div>'
+        +'<div class="w5stat"><small>SAMPLE revenue-at-risk ('+risk.horizonWeeks+' wks)</small><b>'+money(risk.totalAtRiskSample)+'</b></div>'
+        +'<div class="w5stat"><small>Units crossing 180 days in 90d (net of expected sales)</small><b>'+curve.crossings[2].netUnits+'</b><small>gross '+curve.crossings[2].grossUnits+'</small></div>'
+        +'<div class="w5stat"><small>Unknown received date</small><b>'+curve.unknownDate.units+' units</b><small>'+curve.unknownDate.skus+' SKUs — age never invented</small></div></div>';
+      h+='<h3>Aging curve (SAMPLE)</h3><div class="w5tbl"><table><tr><th>Age band</th><th>SKUs</th><th>Units</th><th>Sample cost</th><th>Cumulative % of cost</th><th>Weekly sales rate</th><th>Weeks to clear</th></tr>'
+        +curve.curve.map(function(b){return '<tr><td>'+esc(b.label)+'</td><td>'+b.skus+'</td><td>'+b.units+'</td><td>'+money(b.costValue)+'</td><td>'+(b.cumulativeCostPct==null?"—":b.cumulativeCostPct+"%")+'</td><td>'+b.weeklySalesRate+'</td><td>'+(b.weeksToClear==null?"no sales rate":b.weeksToClear)+'</td></tr>';}).join("")+'</table></div>';
+      h+='<h3>Broken runs by SAMPLE revenue-at-risk</h3><div class="w5tbl"><table><tr><th>Style</th><th>Core present</th><th>Missing core</th><th>Units / sample cost</th><th>Weekly retail velocity (SAMPLE)</th><th>At-risk (SAMPLE)</th><th>Action</th></tr>'
+        +risk.rows.slice(0,15).map(function(r){return '<tr><td>'+esc(r.brand+" "+r.model+" · "+r.color+" · "+r.width)+'</td><td>'+r.corePresent+'/9</td><td>'+esc(r.coreMissing.join(", ")||"—")+'</td><td>'+r.units+' / '+money(r.costValue)+'</td><td>'+money(r.weeklyRetailVelocity)+'</td><td><b>'+money(r.revenueAtRiskSample)+'</b></td><td><small>'+esc(r.action)+'</small></td></tr>';}).join("")+'</table></div>';
+      h+='<p class="w5note">'+esc(curve.note)+' '+esc(risk.formula)+'</p>';
+      out.innerHTML=h;
+    }catch(e){out.innerHTML='<p class="w5note">Could not recompute from the loaded file yet: '+esc(e.message)+' (SAMPLE panel — load inventory above, then recompute.)</p>';}
+  }
+  document.getElementById("w5iRun").addEventListener("click",render);
+  render();
+})();
+</script>
+
 </body></html>

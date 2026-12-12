@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Return / Refund Status Visibility — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:210px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.good-note{background:#EAF5EE;border-left-color:#1E7A46}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+.barwrap{background:#E9E4D8;border-radius:4px;min-width:90px}
+ul{padding-left:22px}li{margin:4px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 72 · Customer Return / Refund Status Visibility<span class="badge">SAMPLE DATA</span></h1>
+<p>Every return visible to the customer — label, transit, intake, grading, refund — with stuck detection so Grivet contacts them before they have to ask where their refund is.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Visibility defuses contacts before they form</h2>
+<p class="sub">Refund variance and unreachable support are the angriest complaint theme in the study. This gives every return a customer-visible status — label → transit → intake → grading → refund — fed by returns triage (#1), with stuck detection so Grivet contacts the customer before the customer contacts Grivet.</p>
+<div class="cards" id="cards"></div></section>
+<section><h2>Return journeys (SAMPLE)</h2>
+<div class="controls"><label>Show<select id="filter"><option value="all">All</option><option value="stuck">Stuck only</option><option value="active">Active</option></select></label>
+<button id="csvBtn" class="secondary">Download journeys (.csv)</button><button id="resetBtn" class="ghost">Reset sample</button></div>
+<div id="journeys"></div></section>
+<section><h2>Advance a return (demo of #1 feed)</h2>
+<div class="controls"><label>Return<select id="advItem"></select></label>
+<button id="advBtn">Advance one step</button></div>
+<p class="small">In live use each step change comes from a scan/grade/refund event in #1 — the customer message updates itself. Saved in this browser only.</p></section>
+<section><h2>Contact-deflection estimate (SAMPLE math)</h2>
+<div class="controls"><label>Stuck/active returns per week<input type="number" id="dStuck" value="120" min="0"></label>
+<label>"Where is my refund?" contacts per stuck return<input type="number" id="dContacts" value="1.6" min="0" step="any"></label>
+<label>Share deflected by visible status (%)<input type="number" id="dShare" value="55" min="0" max="100"></label></div>
+<div id="deflect"></div>
+<div class="note">Estimate only — measure real contact reasons before/after with the baseline pack (#66). Marketplace SLA deadlines ride in the same queue in live use.</div></section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every figure is invented and labeled SAMPLE unless it is a field for a real quote or measurement to be entered and verified; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems at ~200-employee, 8-location scale; a Seshat trained on Grivet data is a post-hiring possibility only, not a current capability.</p></footer>
+<script>
+/*LOGIC-START*/
+
+const TODAY='2026-12-11';
+const STEPS=['Label created','In transit','Received at warehouse','Grading','Refund issued'];
+const STEP_SLA_DAYS=[2,5,2,3,2]; // max days allowed in each step (SAMPLE policy targets)
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000)}
+function journeyState(r,today){today=today||TODAY;
+ const daysInStep=daysBetween(r.stepSince,today);
+ const sla=STEP_SLA_DAYS[r.step];
+ const stuck=r.step<4&&daysInStep>sla;
+ return {stepName:STEPS[r.step],daysInStep,sla,stuck,
+  totalDays:daysBetween(r.labelDate,today),
+  label:r.step>=4?'REFUNDED':stuck?'STUCK — contact proactively':'ON TRACK',
+  cls:r.step>=4?'green':stuck?'red':'amber'}}
+function customerMessage(r,today){const j=journeyState(r,today);
+ const base={0:'Your return label is ready — drop the box at any carrier point and we will track it from there.',
+  1:'Your return is on its way to us. We will message you the day it arrives.',
+  2:'We have your return. It is in the grading queue now.',
+  3:'We are grading your return (condition check). Refund decision follows within '+STEP_SLA_DAYS[3]+' days.',
+  4:'Your refund has been issued. Bank posting times vary; the amount and method are in your email.'}[r.step];
+ return (j.stuck?'Sorry for the delay — your return has been at "'+j.stepName+'" longer than our target and we are on it. ':'')+base}
+function queueStats(returns,today){const js=returns.map(r=>journeyState(r,today));
+ const active=js.filter(j=>j.label!=='REFUNDED');
+ return {total:returns.length,active:active.length,stuck:js.filter(j=>j.stuck).length,
+  refunded:js.filter(j=>j.label==='REFUNDED').length,
+  meanTotalDays:js.length?js.reduce((a,j)=>a+j.totalDays,0)/js.length:0}}
+function deflectionEstimate(stuck,contactsPerStuck,visibilityShare){ // SAMPLE planning math
+ return Math.round(stuck*contactsPerStuck*visibilityShare)}
+const RETURNS=[
+ {id:'RET-9001',channel:'Shopify',item:'Tempo Runner 12 · 10',step:1,stepSince:'2026-12-09',labelDate:'2026-12-08'},
+ {id:'RET-9002',channel:'Amazon',item:'Trail Beast GTX · 11',step:3,stepSince:'2026-12-05',labelDate:'2026-11-29'},
+ {id:'RET-9003',channel:'eBay',item:'Court Classic · 9',step:2,stepSince:'2026-12-10',labelDate:'2026-12-06'},
+ {id:'RET-9004',channel:'Shopify',item:'Recovery Slide · 10',step:4,stepSince:'2026-12-10',labelDate:'2026-12-03'},
+ {id:'RET-9005',channel:'Walmart',item:'Road Glide 9 · 8.5',step:1,stepSince:'2026-12-02',labelDate:'2026-12-01'},
+ {id:'RET-9006',channel:'Amazon',item:'Marathon Elite · 10.5',step:3,stepSince:'2026-12-10',labelDate:'2026-12-07'},
+ {id:'RET-9007',channel:'Store',item:'Kids Zoom · 3Y',step:2,stepSince:'2026-12-07',labelDate:'2026-12-07'},
+ {id:'RET-9008',channel:'Shopify',item:'Trail Sock 2pk · L',step:0,stepSince:'2026-12-11',labelDate:'2026-12-11'}];
+const LOGIC={TODAY,STEPS,STEP_SLA_DAYS,daysBetween,journeyState,customerMessage,queueStats,deflectionEstimate,RETURNS};
+
+/*LOGIC-END*/
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>'$'+fmt(n,2);
+const pct=(n,d=1)=>fmt(n*100,d)+'%';
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function table(head,rows){return '<div class="tblwrap"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function loadState(key,seed){try{const s=localStorage.getItem(key);return s?JSON.parse(s):JSON.parse(JSON.stringify(seed))}catch(e){return JSON.parse(JSON.stringify(seed))}}
+function saveState(key,s){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+
+
+const KEY='grivet72';let state=loadState(KEY,{returns:RETURNS});
+function render(){const R=state.returns,st=queueStats(R);
+ $('cards').innerHTML='<div class="card"><div class="v">'+st.active+'</div><div class="l">active SAMPLE returns · '+st.refunded+' refunded</div></div>'
+ +'<div class="card '+(st.stuck?'bad':'good')+'"><div class="v">'+st.stuck+'</div><div class="l">stuck past step SLA — contact proactively</div></div>'
+ +'<div class="card"><div class="v">'+fmt(st.meanTotalDays,1)+'d</div><div class="l">mean label→today age (SAMPLE)</div></div>';
+ const f=$('filter').value;
+ const rows=R.map(r=>({r,j:journeyState(r)})).filter(x=>f==='all'||(f==='stuck'&&x.j.stuck)||(f==='active'&&x.j.label!=='REFUNDED'));
+ $('journeys').innerHTML=rows.length?table(['Return','Progress','Days in step / SLA','State','Customer sees'],
+  rows.map(x=>'<tr><td><strong>'+esc(x.r.id)+'</strong><br>'+esc(x.r.item)+'<br><span class="small">'+esc(x.r.channel)+' · label '+esc(x.r.labelDate)+'</span></td>'
+   +'<td>'+STEPS.map((s,i)=>'<span class="pill '+(i<x.r.step?'green':i===x.r.step?'orange':'grey')+'" style="margin:1px">'+esc(s)+'</span>').join(' ')+'</td>'
+   +'<td class="n">'+x.j.daysInStep+'d / '+x.j.sla+'d</td><td>'+pill(x.j.label,x.j.cls)+'</td>'
+   +'<td class="small">'+esc(customerMessage(x.r))+'</td></tr>'))
+  :'<p class="small">Nothing matches this filter.</p>';
+ $('advItem').innerHTML=R.filter(r=>r.step<4).map(r=>'<option value="'+r.id+'">'+r.id+' · '+esc(r.item)+' — '+esc(STEPS[r.step])+'</option>').join('');
+ deflect();}
+function deflect(){const n=deflectionEstimate(+$('dStuck').value||0,+$('dContacts').value||0,(+$('dShare').value||0)/100);
+ $('deflect').innerHTML='<div class="cards"><div class="card good"><div class="v">~'+n+' / week</div><div class="l">SAMPLE contacts deflected at these inputs — verify with real contact-reason counts</div></div></div>'}
+$('filter').onchange=render;
+['dStuck','dContacts','dShare'].forEach(id=>$(id).oninput=deflect);
+$('advBtn').onclick=()=>{const r=state.returns.find(x=>x.id===$('advItem').value);if(r&&r.step<4){r.step++;r.stepSince=TODAY;saveState(KEY,state);render()}};
+$('resetBtn').onclick=()=>{state={returns:JSON.parse(JSON.stringify(RETURNS))};saveState(KEY,state);render()};
+$('csvBtn').onclick=()=>download('return-journeys-sample.csv','return,channel,item,step,days_in_step,sla,state,label_date\n'
+ +state.returns.map(r=>{const j=journeyState(r);return [r.id,r.channel,'"'+r.item+'"',j.stepName,j.daysInStep,j.sla,j.label,r.labelDate].join(',')}).join('\n'),'text/csv');
+render();
+
+</script></body></html>

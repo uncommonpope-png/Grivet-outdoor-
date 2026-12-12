@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review-to-Listing Fix Loop — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#14342B;color:#fff;padding:20px}header a{color:#FFD9C4}h1{margin:4px 0;font-size:30px}h2{color:#14342B}h3{margin:10px 0 6px}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:middle}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd6c9;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}label{font-weight:650;display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px;font:inherit;background:#fff}textarea{min-height:76px}
+button{background:#14342B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.orange{background:#E86A2C}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.banner{background:#FFF3E6;border:2px solid #E86A2C;border-radius:12px;padding:14px;font-weight:650}
+pre{white-space:pre-wrap;word-break:break-word;background:#F7F5F0;border:1px solid #ddd6c9;border-radius:10px;padding:14px;font:15px/1.55 system-ui}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}th,td{border:1px solid #ddd6c9;padding:7px;text-align:left;vertical-align:top}th{background:#14342B;color:#fff}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px}h1{font-size:25px}}
+.pass{color:#1E7A46;font-weight:800}.warn{color:#B7791F;font-weight:800}.fail{color:#B3261E;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;background:#E3F2E8;color:#14532D}.pill.warn{background:#FBF0D3;color:#7a5510}.pill.fail{background:#F9E1DF;color:#B3261E}
+.small{font-size:15px;color:#4a554f}.bar{height:14px;background:#E9E2D2;border-radius:6px;min-width:70px}.bar i{display:block;height:14px;background:#E86A2C;border-radius:6px}
+.heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.heat div{border-radius:12px;padding:12px;border:1px solid #ddd6c9}
+footer{padding:24px;text-align:center;color:#4a554f;font-size:15px}</style></head><body>
+<header><div>GRIVET OUTDOORS — Warehouse Systems</div><h1>Review-to-Listing Fix Loop <span class="badge">SAMPLE DATA</span></h1>
+<a href="../index.html">← All warehouse systems</a></header>
+<main>
+<p class="banner">Review themes per product turned into concrete listing fixes, then verified against the reviews that arrive after the fix. This closes the loop the Review Mining Board (#21) opens: that system classifies reviews and drafts replies; this one changes the listing so the review stops happening — and refuses to call a fix verified until enough post-fix reviews exist. Nothing is published from this page. All reviews are SAMPLE DATA.</p>
+
+<section class="card"><h2>Loop board (sample reviews)</h2><div id="stats"></div>
+<div class="tblwrap"><table id="agg"><thead><tr><th>Product (sample)</th><th>Theme</th><th>Reviews</th><th>Share of product</th><th>Avg stars</th><th>Proposal?</th></tr></thead><tbody></tbody></table></div>
+<p class="small">Proposal rule (sample thresholds): a product×theme earns a listing-fix proposal at <b>3+ reviews and 25%+ of that product's reviews</b>. Below that it's watched, not acted on — two unhappy reviews shouldn't rewrite a listing. Verification rule: an applied fix needs <b>8+ post-fix reviews</b> for that product before any verdict; then the theme's share after vs before decides <b>verified improving</b> (share down 40%+), <b>still present</b> (share flat or up — reopen), or <b>inconclusive</b>. "We changed the listing" is not evidence it worked.</p></section>
+<section class="card"><h2>Fix queue — propose → approve → apply → verify</h2><div id="fixes"></div></section>
+<section class="card"><h2>Add a sample review</h2>
+<div class="grid">
+<div><label>Product</label><select id="fProduct"></select></div>
+<div><label>Theme</label><select id="fTheme"></select></div>
+<div><label>Stars</label><select id="fStars"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div><label>Days ago</label><input id="fDays" type="number" value="0" min="0"></div>
+</div><label>Review text (sample)</label><textarea id="fText" placeholder="e.g. Runs small, wish the listing had said to size up."></textarea>
+<p><button class="orange" id="addBtn">Add review</button> <span id="addMsg" class="small"></span></p></section>
+<section class="card"><h2>Export loop digest</h2><pre id="digest"></pre>
+<p><button class="orange" id="dlBtn">Download digest (.txt)</button></p></section>
+
+<p><button class="ghost" id="resetBtn">Reset all to sample data</button></p>
+</main>
+<footer>Prototype with SAMPLE DATA only — sample reviews, nothing published. A fix is not 'verified' until post-fix reviews say so.</footer>
+<script>
+"use strict";
+
+/* ---------- Pure logic (tested in Node) ---------- */
+var THEME_LABEL={"fit-small":"Runs small / sizing surprise","width":"Width confusion","condition":"Condition not as described",
+ "shipping-expectation":"Shipping-time surprise","color-photo":"Color/photo mismatch","durability-info":"Durability / care questions","praise":"Praise"};
+var FIX_TEMPLATES={
+ "fit-small":"Add a fit note at the top of the listing: 'Runs small — most customers go up a half size from their usual running shoe.' Add the same line to the size selector help text.",
+ "width":"Add a width guide block: which widths this model actually comes in, what 2E/4E mean in plain words, and 'if you wear a wide in other brands, start with the 2E here.'",
+ "condition":"Tighten condition language + photos: grade each pair, photograph soles/insoles of the actual pair, and state 'open-box means tried on indoors, inspected' (or the true grade) in the first two lines.",
+ "shipping-expectation":"State the real dispatch + transit window on the listing ('ships in 1–2 business days; most orders arrive in 3–6') instead of leaving the marketplace default to promise faster.",
+ "color-photo":"Re-shoot the colorway in daylight, add a 'color in natural light' photo, and name the color in words next to the swatch.",
+ "durability-info":"Add a care/durability block: expected mileage range, rotation advice, and what is/isn't covered — set the expectation before the purchase, not after.",
+ "praise":"No fix — praise theme. Consider quoting (with permission) in the listing."
+};
+var PROPOSE_MIN=3,PROPOSE_SHARE=0.25,VERIFY_MIN_POST=8;
+function aggregateThemes(reviews){
+ var byProduct={},rows={};
+ (reviews||[]).forEach(function(r){byProduct[r.product]=(byProduct[r.product]||0)+1;
+  var k=r.product+"|"+r.theme;
+  if(!rows[k])rows[k]={product:r.product,theme:r.theme,count:0,stars:0};
+  rows[k].count++;rows[k].stars+=Number(r.stars);});
+ return Object.keys(rows).map(function(k){var r=rows[k];
+  return{product:r.product,theme:r.theme,label:THEME_LABEL[r.theme]||r.theme,count:r.count,
+   productTotal:byProduct[r.product],share:r.count/byProduct[r.product],
+   avgStars:Math.round(r.stars/r.count*10)/10,
+   severity:Math.round(r.count*(6-(r.stars/r.count))*10)/10};})
+  .sort(function(a,b){return b.severity-a.severity;});
+}
+function proposeFixes(reviews,existingFixes){
+ var taken={};(existingFixes||[]).forEach(function(f){if(f.status!=="rejected")taken[f.product+"|"+f.theme]=1;});
+ return aggregateThemes(reviews)
+  .filter(function(r){return r.theme!=="praise"&&r.count>=PROPOSE_MIN&&r.share>=PROPOSE_SHARE&&!taken[r.product+"|"+r.theme];})
+  .map(function(r){return{id:"prop-"+r.product+"-"+r.theme,product:r.product,theme:r.theme,status:"proposed",
+   evidence:r.count,share:Math.round(r.share*100),severity:r.severity,appliedDaysAgo:null,
+   fixText:FIX_TEMPLATES[r.theme]||"Review the listing against this theme and draft a fix."};});
+}
+function verificationVerdict(fix,reviews){
+ if(fix.status!=="applied"&&fix.status!=="verified"&&fix.status!=="reopened")
+  return{verdict:"NOT_APPLIED",postN:0,preRate:null,postRate:null,detail:"Fix is not applied yet — nothing to verify."};
+ var mine=(reviews||[]).filter(function(r){return r.product===fix.product;});
+ var post=mine.filter(function(r){return Number(r.daysAgo)<Number(fix.appliedDaysAgo);});
+ var pre=mine.filter(function(r){return Number(r.daysAgo)>=Number(fix.appliedDaysAgo);});
+ var preTheme=pre.filter(function(r){return r.theme===fix.theme;}).length;
+ var postTheme=post.filter(function(r){return r.theme===fix.theme;}).length;
+ var preRate=pre.length?preTheme/pre.length:null,postRate=post.length?postTheme/post.length:null;
+ if(post.length<VERIFY_MIN_POST)
+  return{verdict:"NOT_YET_VERIFIABLE",postN:post.length,preRate:preRate,postRate:postRate,
+   detail:"Only "+post.length+" post-fix reviews (need "+VERIFY_MIN_POST+") — too early to claim anything."};
+ if(preRate===null||preRate===0)
+  return{verdict:"INCONCLUSIVE",postN:post.length,preRate:preRate,postRate:postRate,detail:"No pre-fix baseline for this theme."};
+ if(postRate<=preRate*0.6)
+  return{verdict:"VERIFIED_IMPROVING",postN:post.length,preRate:preRate,postRate:postRate,
+   detail:"Theme share fell from "+Math.round(preRate*100)+"% to "+Math.round(postRate*100)+"% across "+post.length+" post-fix reviews."};
+ if(postRate>=preRate)
+  return{verdict:"STILL_PRESENT",postN:post.length,preRate:preRate,postRate:postRate,
+   detail:"Theme share is flat/up ("+Math.round(preRate*100)+"% → "+Math.round(postRate*100)+"%) — the fix didn't land; reopen and try a stronger change."};
+ return{verdict:"INCONCLUSIVE",postN:post.length,preRate:preRate,postRate:postRate,
+  detail:"Theme share moved "+Math.round(preRate*100)+"% → "+Math.round(postRate*100)+"% — direction is right, evidence isn't decisive yet."};
+}
+function loopSummary(reviews,fixes){
+ var s={reviews:reviews.length,proposals:proposeFixes(reviews,fixes).length,byStatus:{},verified:0,stillPresent:0,notYet:0};
+ fixes.forEach(function(f){s.byStatus[f.status]=(s.byStatus[f.status]||0)+1;
+  var v=verificationVerdict(f,reviews).verdict;
+  if(v==="VERIFIED_IMPROVING")s.verified++;else if(v==="STILL_PRESENT")s.stillPresent++;
+  else if(v==="NOT_YET_VERIFIABLE")s.notYet++;});
+ return s;
+}
+function digestText(reviews,fixes,dateStr){
+ var s=loopSummary(reviews,fixes);
+ var lines=["GRIVET OUTDOORS — Warehouse Systems",
+ "REVIEW-TO-LISTING FIX LOOP DIGEST (SAMPLE DATA — sample reviews, nothing published)",
+ "Generated: "+(dateStr||""),
+ s.reviews+" sample reviews · "+s.proposals+" new proposals · "+s.verified+" verified improving · "+s.stillPresent+" still present · "+s.notYet+" not yet verifiable","","== PROPOSALS =="];
+ proposeFixes(reviews,fixes).forEach(function(p){
+  lines.push(p.product+" — "+(THEME_LABEL[p.theme]||p.theme)+": "+p.evidence+" reviews ("+p.share+"% of product)");
+  lines.push("  Fix: "+p.fixText);});
+ lines.push("","== FIXES IN FLIGHT ==");
+ fixes.forEach(function(f){var v=verificationVerdict(f,reviews);
+  lines.push("["+f.status.toUpperCase()+" · "+v.verdict+"] "+f.product+" — "+(THEME_LABEL[f.theme]||f.theme));
+  lines.push("  Fix: "+f.fixText);lines.push("  Verification: "+v.detail);});
+ return lines.join("\n");
+}
+/* Sample reviews expanded from a spec table: [product, theme, count, stars, firstDaysAgo, stepDays].
+   Counts are chosen so one applied fix verifies, one is still present, one is too early. */
+var REVIEW_SPEC=[
+ ["Hoka Clifton 9","fit-small",8,2,34,2],["Hoka Clifton 9","praise",6,5,33,2],
+ ["Hoka Clifton 9","fit-small",1,2,6,1],["Hoka Clifton 9","praise",9,5,18,2],
+ ["Brooks Adrenaline GTS 24","width",6,2,32,2],["Brooks Adrenaline GTS 24","praise",6,5,31,2],
+ ["Brooks Adrenaline GTS 24","width",5,2,15,3],["Brooks Adrenaline GTS 24","praise",5,4,14,3],
+ ["ASICS Gel-Kayano 31","condition",5,1,24,3],["ASICS Gel-Kayano 31","praise",5,5,23,3],
+ ["ASICS Gel-Kayano 31","condition",1,2,3,1],["ASICS Gel-Kayano 31","praise",2,5,4,2],
+ ["Brooks Ghost 16","color-photo",5,2,20,3],["Brooks Ghost 16","praise",4,5,19,4],
+ ["Altra Torin 7","shipping-expectation",4,2,18,4],["Altra Torin 7","praise",4,5,17,4],
+ ["Saucony Ride 17","durability-info",2,3,15,5],["Saucony Ride 17","praise",6,5,16,3]
+];
+var THEME_TEXT={"fit-small":"Runs small — wish the listing had said to size up. (sample)",
+ "width":"Didn't understand the width options until they arrived. (sample)",
+ "condition":"Condition wasn't what the listing led me to expect. (sample)",
+ "shipping-expectation":"Took much longer than the listing implied. (sample)",
+ "color-photo":"Color looks different from the photos. (sample)",
+ "durability-info":"How long should these last? Listing doesn't say. (sample)",
+ "praise":"Great fit, exactly as described. (sample)"};
+var SAMPLE_REVIEWS=[];
+REVIEW_SPEC.forEach(function(spec,si){
+ for(var i=0;i<spec[2];i++)SAMPLE_REVIEWS.push({id:"r"+si+"-"+i,product:spec[0],theme:spec[1],
+  stars:spec[3],daysAgo:spec[4]-i*spec[5]>=0?spec[4]-i*spec[5]:i,text:THEME_TEXT[spec[1]]});});
+var SAMPLE_FIXES=[
+ {id:"f1",product:"Hoka Clifton 9",theme:"fit-small",status:"applied",appliedDaysAgo:20,fixText:FIX_TEMPLATES["fit-small"]},
+ {id:"f2",product:"Brooks Adrenaline GTS 24",theme:"width",status:"applied",appliedDaysAgo:18,fixText:FIX_TEMPLATES["width"]},
+ {id:"f3",product:"ASICS Gel-Kayano 31",theme:"condition",status:"applied",appliedDaysAgo:5,fixText:FIX_TEMPLATES["condition"]}
+];
+var PRODUCTS=["Hoka Clifton 9","Brooks Adrenaline GTS 24","ASICS Gel-Kayano 31","Brooks Ghost 16","Altra Torin 7","Saucony Ride 17"];
+if(typeof module!=="undefined"&&module.exports){module.exports={THEME_LABEL:THEME_LABEL,FIX_TEMPLATES:FIX_TEMPLATES,
+ aggregateThemes:aggregateThemes,proposeFixes:proposeFixes,verificationVerdict:verificationVerdict,
+ loopSummary:loopSummary,digestText:digestText,SAMPLE_REVIEWS:SAMPLE_REVIEWS,SAMPLE_FIXES:SAMPLE_FIXES,PRODUCTS:PRODUCTS};}
+
+/* ---------- Browser UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById("agg")){
+
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function money(n){return "$"+Number(n||0).toFixed(2);}
+ function loadState(key,fresh){var s;try{s=JSON.parse(localStorage.getItem(key))||null;}catch(e){s=null;}return s&&s.__v? s:fresh();}
+ function download(name,text){var b=new Blob([text],{type:"text/plain"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+
+ var KEY="grivet-review-listing-fix-loop-state-v1";
+ function fresh(){return{__v:1,reviews:JSON.parse(JSON.stringify(SAMPLE_REVIEWS)),fixes:JSON.parse(JSON.stringify(SAMPLE_FIXES))};}
+ var state=loadState(KEY,fresh);if(!state.reviews||!state.fixes)state=fresh();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+ var VL={VERIFIED_IMPROVING:["VERIFIED IMPROVING",""],STILL_PRESENT:["STILL PRESENT — REOPEN","fail"],
+  NOT_YET_VERIFIABLE:["NOT YET VERIFIABLE","warn"],INCONCLUSIVE:["INCONCLUSIVE","warn"],NOT_APPLIED:["NOT APPLIED","warn"]};
+ function render(){
+  var s=loopSummary(state.reviews,state.fixes);
+  document.getElementById("stats").innerHTML="<p><b>"+s.reviews+"</b> sample reviews · <b>"+s.proposals+"</b> new fix proposals · <span class='pass'>"+s.verified+" verified improving</span> · <span class='fail'>"+s.stillPresent+" still present</span> · "+s.notYet+" not yet verifiable</p>";
+  var proposals={};proposeFixes(state.reviews,state.fixes).forEach(function(p){proposals[p.product+"|"+p.theme]=1;});
+  document.querySelector("#agg tbody").innerHTML=aggregateThemes(state.reviews).map(function(r){
+   return "<tr><td><b>"+esc(r.product)+"</b></td><td>"+esc(r.label)+"</td><td>"+r.count+"</td><td>"+Math.round(r.share*100)+"%<div class='bar'><i style='width:"+Math.round(r.share*100)+"%'></i></div></td><td>"+r.avgStars+"★</td><td>"+
+   (proposals[r.product+"|"+r.theme]?"<span class='pill warn'>PROPOSE FIX</span>":r.theme==="praise"?"—":"watched")+"</td></tr>";}).join("");
+  var cards=proposeFixes(state.reviews,state.fixes).map(function(p){
+   return "<div class='card' style='margin:10px 0'><div><b>"+esc(p.product)+"</b> — "+esc(THEME_LABEL[p.theme])+" · "+p.evidence+" sample reviews ("+p.share+"% of product) · <span class='pill warn'>PROPOSED</span></div>"+
+   "<label>Listing fix (editable)</label><textarea data-proptext='"+esc(p.id)+"'>"+esc(p.fixText)+"</textarea>"+
+   "<button data-adopt='"+esc(p.id)+"'>Approve into fix queue</button></div>";}).join("");
+  cards+=state.fixes.map(function(f){var v=verificationVerdict(f,state.reviews),pill=VL[v.verdict];
+   var btn=f.status==="approved"?"<button data-apply='"+esc(f.id)+"'>Mark applied today</button>":
+    (v.verdict==="STILL_PRESENT"&&f.status!=="reopened"?"<button data-reopen='"+esc(f.id)+"'>Reopen fix</button>":"")+
+    (v.verdict==="VERIFIED_IMPROVING"&&f.status!=="verified"?"<button data-verify='"+esc(f.id)+"'>Close as verified</button>":"");
+   return "<div class='card' style='margin:10px 0'><div><b>"+esc(f.product)+"</b> — "+esc(THEME_LABEL[f.theme]||f.theme)+" · status <b>"+esc(f.status)+"</b>"+
+   (f.appliedDaysAgo!=null?" · applied "+f.appliedDaysAgo+"d ago":"")+" · <span class='pill "+pill[1]+"'>"+pill[0]+"</span></div>"+
+   "<p class='small'>"+esc(f.fixText)+"</p><p class='small'>Verification: "+esc(v.detail)+"</p>"+btn+"</div>";}).join("");
+  document.getElementById("fixes").innerHTML=cards||"<p class='small'>Nothing in the queue.</p>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-adopt]"),function(b){b.onclick=function(){
+   var p=proposeFixes(state.reviews,state.fixes).filter(function(x){return x.id===b.dataset.adopt;})[0];if(!p)return;
+   var ta=document.querySelector("[data-proptext='"+p.id+"']");
+   state.fixes.unshift({id:"u"+Date.now(),product:p.product,theme:p.theme,status:"approved",appliedDaysAgo:null,fixText:ta?ta.value:p.fixText});
+   save();render();};});
+  function wire(attr,fn){Array.prototype.forEach.call(document.querySelectorAll("["+attr+"]"),function(b){b.onclick=function(){
+   state.fixes.forEach(function(f){if(f.id===b.getAttribute(attr))fn(f);});save();render();};});}
+  wire("data-apply",function(f){f.status="applied";f.appliedDaysAgo=0;});
+  wire("data-reopen",function(f){f.status="reopened";});
+  wire("data-verify",function(f){f.status="verified";});
+  document.getElementById("digest").textContent=digestText(state.reviews,state.fixes,new Date().toISOString().slice(0,10));
+ }
+ document.getElementById("fProduct").innerHTML=PRODUCTS.map(function(p){return "<option>"+esc(p)+"</option>";}).join("");
+ document.getElementById("fTheme").innerHTML=Object.keys(THEME_LABEL).map(function(t){return "<option value='"+t+"'>"+esc(THEME_LABEL[t])+"</option>";}).join("");
+ document.getElementById("addBtn").onclick=function(){
+  state.reviews.unshift({id:"u"+Date.now(),product:document.getElementById("fProduct").value,
+   theme:document.getElementById("fTheme").value,stars:Number(document.getElementById("fStars").value),
+   daysAgo:Math.max(0,Number(document.getElementById("fDays").value)||0),
+   text:document.getElementById("fText").value||"(sample review)"});
+  save();render();document.getElementById("addMsg").textContent="Added — board, proposals and verification recomputed.";};
+ document.getElementById("dlBtn").onclick=function(){download("grivet-review-fix-loop-digest-sample.txt",digestText(state.reviews,state.fixes,new Date().toISOString().slice(0,10)));};
+ document.getElementById("resetBtn").onclick=function(){state=fresh();save();render();};
+ render();
+}
+
+</script></body></html>

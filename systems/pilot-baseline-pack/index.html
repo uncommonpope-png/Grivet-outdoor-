@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Per-Pilot Baseline Pack — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select,.controls textarea{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:210px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.good-note{background:#EAF5EE;border-left-color:#1E7A46}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+.barwrap{background:#E9E4D8;border-radius:4px;min-width:90px}
+ul{padding-left:22px}li{margin:4px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 66 · Per-Pilot Baseline Pack<span class="badge">SAMPLE DATA</span></h1>
+<p>Before any AI pilot: freeze the pre-AI baseline — error rates, cycle times and labor per function, with a powered sample and a named owner — so results are provable, not vibes.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+
+<section><h2>Why baselines come before pilots</h2>
+<p class="sub">An AI pilot without a frozen pre-AI baseline can only produce an opinion. This pack captures, per function, the error rate, cycle time and labor <em>before</em> anything changes — with a powered sample size, a named owner, a frozen definition and a denominator — so a later result is provable or honestly inconclusive.</p>
+<div class="cards" id="cards"></div>
+<div class="note"><strong>Rule:</strong> no pilot starts until its baseline reads PROVABLE (or the caveats are written down and accepted). Changing a metric definition mid-pilot restarts the baseline.</div>
+</section>
+<section><h2>Baseline register (SAMPLE)</h2><p class="sub">Seeded sample baselines for eight pilotable functions. “n needed” = observations per period to detect the target change at 80% power (normal approximation, editable target).</p>
+<div class="controls"><label>Target change to detect (%)<input type="number" id="target" value="20" min="1" max="90"></label>
+<button id="csvBtn" class="secondary">Download register (.csv)</button><button id="resetBtn" class="ghost">Reset sample</button></div>
+<div id="register"></div></section>
+<section><h2>Capture a measurement</h2><p class="sub">Daily observation entry — the template a lead fills in during the baseline window. Saved in this browser only.</p>
+<div class="controls">
+<label>Function<select id="mFn"></select></label>
+<label>Date<input type="date" id="mDate"></label>
+<label>Value<input type="number" id="mVal" step="any" placeholder="e.g. 6.1"></label>
+<label>Denominator (units)<input type="number" id="mDen" step="any" placeholder="e.g. 1000 picks"></label>
+<label>Labor hours<input type="number" id="mLab" step="any" placeholder="e.g. 7.5"></label>
+<label>Measured by<input type="text" id="mBy" placeholder="name / role"></label>
+<button id="addBtn">Add measurement</button></div>
+<div id="entries"></div></section>
+<section><h2>Pre / post proof simulator</h2><p class="sub">Slide a hypothetical post-pilot improvement for the selected function; the seeded daily series shows whether that change would be statistically supported or inconclusive at the current baseline length. This is the honesty check before anyone claims a win.</p>
+<div class="controls"><label>Function<select id="sFn"></select></label>
+<label>Hypothetical change (%) <span id="chgVal"></span><input type="range" id="chg" min="-60" max="60" step="5" value="-25"></label>
+<label>Post-pilot days<input type="number" id="postDays" value="21" min="3" max="90"></label></div>
+<div id="sim"></div></section>
+<section><h2>Measurement templates</h2>
+<h3>Per-function baseline sheet (copy for each pilot)</h3>
+<ul><li><strong>Metric + frozen definition</strong> — exact numerator, denominator, exclusions; signed by measurement owner.</li>
+<li><strong>Window</strong> — at least 14 days including a weekend and a peak-ish day; note season/promo context.</li>
+<li><strong>Error rate</strong> — per 1,000 units, counted the same way every day (scanner log, not memory).</li>
+<li><strong>Cycle time</strong> — start/stop timestamps defined; report median and mean.</li>
+<li><strong>Labor</strong> — hours per 1,000 units by station; include rework hours.</li>
+<li><strong>Guardrail metrics</strong> — what must not get worse (safety, customer contacts, overtime).</li>
+<li><strong>Decision rule, written in advance</strong> — e.g. “adopt if ≥15% better and significant; extend if inconclusive; stop if guardrail breaks.”</li></ul>
+<div class="note good-note"><strong>Provable beats impressive:</strong> a small, significant, denominator-clean improvement is worth more than a big number nobody can reproduce.</div>
+</section>
+
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every figure is invented and labeled SAMPLE unless it is a field for a real quote or measurement to be entered and verified; no Grivet revenue figure appears anywhere. Nothing is connected, deployed or sent. An AI layer extending the owner's own systems at ~200-employee, 8-location scale; a Seshat trained on Grivet data is a post-hiring possibility only, not a current capability.</p></footer>
+<script>
+/*LOGIC-START*/
+
+function mean(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}
+function median(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function sd(a){if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))}
+function ci95(a){if(a.length<2)return 0;return 1.96*sd(a)/Math.sqrt(a.length)}
+// observations per group to detect a relative change in a rate/mean, two-sided alpha .05 power .8 (normal approx)
+function nToDetect(base,relDelta,cv){const d=Math.abs(base*relDelta);if(d<=0)return Infinity;const s=Math.abs(base*(cv==null?0.5:cv));return Math.ceil(2*Math.pow(1.96+0.84,2)*s*s/(d*d))}
+function readiness(f){ // f: {days,n,hasOwner,hasDefinition,hasDenominator,seasonNote}
+  let score=0;const gaps=[];
+  if(f.days>=14)score+=25;else if(f.days>=7){score+=15;gaps.push('under 14 baseline days')}else gaps.push('under 7 baseline days');
+  if(f.n>=f.nNeeded)score+=25;else if(f.n>=f.nNeeded/2){score+=12;gaps.push('sample under powered n')}else gaps.push('sample far under powered n');
+  if(f.hasOwner)score+=15;else gaps.push('no named measurement owner');
+  if(f.hasDefinition)score+=15;else gaps.push('metric definition not frozen');
+  if(f.hasDenominator)score+=10;else gaps.push('no denominator (per 1,000 orders etc.)');
+  if(f.seasonNote)score+=10;else gaps.push('seasonality / peak note missing');
+  return {score,gaps,verdict:score>=85?'PROVABLE':score>=60?'USABLE WITH CAVEATS':'NOT PROVABLE YET'};
+}
+function compare(pre,post,lowerBetter){const pm=mean(pre),qm=mean(post);const se=Math.sqrt(Math.pow(sd(pre),2)/Math.max(pre.length,1)+Math.pow(sd(post),2)/Math.max(post.length,1));
+  const diff=qm-pm,z=se>0?diff/se:0;const improved=lowerBetter?diff<0:diff>0;
+  return {preMean:pm,postMean:qm,diff,rel:pm!==0?diff/Math.abs(pm):0,z,significant:Math.abs(z)>=1.96,improved,
+    verdict:!pre.length||!post.length?'NO DATA':Math.abs(z)<1.96?'INCONCLUSIVE — keep measuring':improved?'IMPROVEMENT (statistically supported)':'WORSE (statistically supported)'};}
+function laborPer1000(hours,units){return units>0?hours/units*1000:0}
+const FUNCTIONS=[
+ {id:'pick',name:'Pick errors',unit:'errors / 1,000 picks',lower:true,base:6.4,cv:0.45,days:21,n:18400,owner:true,def:true,denom:true,season:true,system:'#7 Pick-Error'},
+ {id:'pack',name:'Pack-station catches / escapes',unit:'escapes / 1,000 packs',lower:true,base:3.1,cv:0.55,days:14,n:9200,owner:true,def:true,denom:true,season:false,system:'#14 Pack Verifier'},
+ {id:'grade',name:'Returns grading cycle time',unit:'minutes / return',lower:true,base:11.8,cv:0.5,days:18,n:640,owner:true,def:true,denom:true,season:true,system:'#1 Returns Triage'},
+ {id:'refund',name:'Refund cycle time',unit:'days intake → refund',lower:true,base:4.6,cv:0.6,days:21,n:580,owner:false,def:true,denom:true,season:true,system:'#72 Return Visibility'},
+ {id:'recv',name:'Receiving variance rate',unit:'variance lines / 100 lines',lower:true,base:2.7,cv:0.5,days:9,n:410,owner:true,def:false,denom:true,season:false,system:'#11 Receiving QC'},
+ {id:'count',name:'Inventory record accuracy',unit:'% locations exact',lower:false,base:91.2,cv:0.04,days:12,n:900,owner:true,def:true,denom:true,season:false,system:'#8 Cycle Count'},
+ {id:'answer',name:'Staff question → answer time',unit:'minutes',lower:true,base:23,cv:0.8,days:6,n:85,owner:false,def:false,denom:false,season:false,system:'#2 Staff Assistant'},
+ {id:'listing',name:'Listing QA defects',unit:'defects / 100 listings',lower:true,base:14.5,cv:0.45,days:16,n:720,owner:true,def:true,denom:true,season:true,system:'#4 Listing Pipeline'}];
+function seededSeries(f,seed){let x=seed;const rnd=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648};
+  return Array.from({length:f.days},()=>+(f.base*(1+(rnd()-0.5)*2*f.cv*0.55)).toFixed(3))}
+const LOGIC={mean,median,sd,ci95,nToDetect,readiness,compare,laborPer1000,FUNCTIONS,seededSeries};
+
+/*LOGIC-END*/
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>'$'+fmt(n,2);
+const pct=(n,d=1)=>fmt(n*100,d)+'%';
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function table(head,rows){return '<div class="tblwrap"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function loadState(key,seed){try{const s=localStorage.getItem(key);return s?JSON.parse(s):JSON.parse(JSON.stringify(seed))}catch(e){return JSON.parse(JSON.stringify(seed))}}
+function saveState(key,s){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+
+
+const KEY='grivet66';let state=loadState(KEY,{entries:[]});
+FUNCTIONS.forEach(f=>{$('mFn').innerHTML+='<option value="'+f.id+'">'+esc(f.name)+'</option>';$('sFn').innerHTML+='<option value="'+f.id+'">'+esc(f.name)+'</option>'});
+function rows(){const t=+$('target').value/100;return FUNCTIONS.map((f,i)=>{const s=seededSeries(f,1000+i*77);const need=nToDetect(f.base,t,f.cv);
+ const r=readiness({days:f.days,n:f.n,nNeeded:need,hasOwner:f.owner,hasDefinition:f.def,hasDenominator:f.denom,seasonNote:f.season});
+ return {f,s,need,r,m:mean(s),med:median(s),ci:ci95(s)}})}
+function render(){const R=rows();const prov=R.filter(x=>x.r.verdict==='PROVABLE').length;
+ $('cards').innerHTML='<div class="card good"><div class="v">'+prov+' / '+R.length+'</div><div class="l">SAMPLE baselines PROVABLE</div></div>'
+ +'<div class="card warn"><div class="v">'+R.filter(x=>x.r.verdict!=='PROVABLE').length+'</div><div class="l">need more days, n, owner or definition first</div></div>'
+ +'<div class="card"><div class="v">'+fmt(mean(R.map(x=>x.r.score)),0)+'</div><div class="l">mean readiness score / 100 (SAMPLE)</div></div>';
+ $('register').innerHTML=table(['Function (pilot)','Unit','Baseline mean ±95% CI','Median','Days','n / n needed','Readiness','Gaps'],
+  R.map(x=>'<tr><td><strong>'+esc(x.f.name)+'</strong><br><span class="small">'+esc(x.f.system)+'</span></td><td>'+esc(x.f.unit)+'</td><td class="n">'+fmt(x.m,2)+' ± '+fmt(x.ci,2)+'</td><td class="n">'+fmt(x.med,2)+'</td><td class="n">'+x.f.days+'</td><td class="n">'+x.f.n.toLocaleString()+' / '+x.need.toLocaleString()+'</td><td>'+pill(x.r.verdict+' '+x.r.score,x.r.verdict==='PROVABLE'?'green':x.r.score>=60?'amber':'red')+'</td><td>'+esc(x.r.gaps.join('; ')||'—')+'</td></tr>'));
+ const E=state.entries;
+ $('entries').innerHTML=E.length?table(['Date','Function','Value','Denominator','Labor hrs','Labor /1,000 units','By'],
+   E.map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc((FUNCTIONS.find(f=>f.id===e.fn)||{}).name||e.fn)+'</td><td class="n">'+e.val+'</td><td class="n">'+e.den+'</td><td class="n">'+e.lab+'</td><td class="n">'+fmt(laborPer1000(+e.lab,+e.den),2)+'</td><td>'+esc(e.by)+'</td></tr>'))
+  :'<p class="small">No measurements entered yet in this browser.</p>';
+ sim();}
+function sim(){const f=FUNCTIONS.find(x=>x.id===$('sFn').value)||FUNCTIONS[0];const chg=+$('chg').value;$('chgVal').textContent=chg+'%';
+ const pre=seededSeries(f,4242);const postF=Object.assign({},f,{base:f.base*(1+chg/100),days:+$('postDays').value});
+ const post=seededSeries(postF,9876);const c=compare(pre,post,f.lower);
+ $('sim').innerHTML='<div class="cards"><div class="card"><div class="v">'+fmt(c.preMean,2)+'</div><div class="l">pre mean ('+esc(f.unit)+', SAMPLE)</div></div>'
+ +'<div class="card"><div class="v">'+fmt(c.postMean,2)+'</div><div class="l">post mean, hypothetical '+chg+'%</div></div>'
+ +'<div class="card '+(c.significant?(c.improved?'good':'bad'):'warn')+'"><div class="v" style="font-size:20px">'+esc(c.verdict)+'</div><div class="l">z = '+fmt(c.z,2)+' · relative change '+fmt(c.rel*100,1)+'%</div></div></div>'}
+$('target').oninput=render;$('chg').oninput=sim;$('sFn').onchange=sim;$('postDays').oninput=sim;
+$('addBtn').onclick=()=>{if(!$('mVal').value||!$('mDate').value){alert('Date and value are required.');return}
+ state.entries.push({fn:$('mFn').value,date:$('mDate').value,val:$('mVal').value,den:$('mDen').value||0,lab:$('mLab').value||0,by:$('mBy').value||'—'});saveState(KEY,state);render()};
+$('resetBtn').onclick=()=>{state={entries:[]};saveState(KEY,state);$('target').value=20;render()};
+$('csvBtn').onclick=()=>{const R=rows();download('pilot-baselines-sample.csv','function,unit,mean,ci95,median,days,n,n_needed,readiness,gaps\n'+R.map(x=>[x.f.name,x.f.unit,fmt(x.m,3),fmt(x.ci,3),fmt(x.med,3),x.f.days,x.f.n,x.need,x.r.verdict,'"'+x.r.gaps.join('; ')+'"'].join(',')).join('\n'),'text/csv')};
+render();
+
+</script></body></html>

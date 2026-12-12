@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutoff Countdown Board — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 83 · Cutoff Countdown Board<span class="badge">SAMPLE DATA</span></h1>
+<p>Live countdowns to every carrier/channel cutoff, with orders flagged at-risk while there is still time to pull them forward — before the truck leaves, not after.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Cutoff countdowns (sample clock)</h2>
+<p class="sub">One board for every carrier/channel cutoff. An order is <strong>at-risk</strong> when its estimated pick+pack time plus the safety buffer no longer fits before its cutoff — flagged while there is still time to pull it forward, not when the truck leaves. The sample clock ticks live; jump it to see the board change.</p>
+<div class="controls">
+<label>Sample clock<input id="clock" type="time" value="14:30"></label>
+<label>Safety buffer (min)<input id="buffer" type="number" value="15" min="0" max="120"></label>
+<button id="jump15" class="secondary">+15 minutes</button>
+<button id="pauseBtn" class="ghost">Pause clock</button></div>
+<p class="small">Cutoffs and pick+pack estimates are SAMPLE values — replace with Grivet's real carrier cutoffs (verify in each carrier account) and measured station times to go live.</p>
+<div class="cards" id="cards"></div><div id="verdict"></div></section>
+<section><h2>Lanes by time to cutoff</h2>
+<div class="tblwrap"><table><thead><tr><th>Carrier / channel</th><th>Cutoff</th><th class="n">Countdown</th><th class="n">Open</th><th class="n">Work left (est.)</th><th>Safe</th><th>Watch</th><th>At-risk</th><th>Missed</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>Flagged orders — act on these first</h2>
+<p class="sub">Sorted by how many minutes short each order is. Pull forward, split the pick across stations, or move the promise and tell the customer before the cutoff passes.</p>
+<div class="tblwrap"><table><thead><tr><th>Order</th><th>Lane</th><th class="n">Units</th><th class="n">Est. pick+pack</th><th class="n">Minutes short</th><th>State</th></tr></thead><tbody id="flagged"></tbody></table></div></section>
+<section><h2>Scanner station</h2>
+<p class="sub">Scanner-first: scan (or type) a code and press Enter. Each scan is recorded as an event on feed <strong>cutoff.scan</strong>, which feeds <strong>Scribe (System 23)</strong> — Scribe collects, a human decides. Scanning a packed order takes it off the board and clears its flag.</p>
+<div class="controls"><label>Scan code<input id="scanCode" placeholder="ORD-8301" autocomplete="off"></label>
+<button id="scanBtn">Record scan</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="scanMsg"></p><div id="scanLog"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every order, time, rate and cost figure is invented and labeled SAMPLE — not real Grivet data, carrier terms, or prices. Nothing is connected, sent, or deployed. An AI layer extending the owner's own systems; a human approves every action. A Seshat trained on Grivet data is a post-hiring step only. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+function fmtTime(min){min=((Math.round(min)%1440)+1440)%1440;var h=Math.floor(min/60),m=min%60;
+ var ap=h>=12?"PM":"AM";var h12=h%12===0?12:h%12;return h12+":"+(m<10?"0":"")+m+" "+ap;}
+function fmtCountdown(min){var neg=min<0;var a=Math.abs(Math.round(min));
+ return (neg?"-":"")+Math.floor(a/60)+"h "+(a%60<10?"0":"")+(a%60)+"m";}
+var LANES=[
+ {id:"usps-shopify",carrier:"USPS",channel:"Shopify",cutoffMin:960},
+ {id:"fedex-amazon",carrier:"FedEx",channel:"Amazon",cutoffMin:990},
+ {id:"ups-shopify",carrier:"UPS",channel:"Shopify",cutoffMin:1020},
+ {id:"ups-ebay",carrier:"UPS",channel:"eBay",cutoffMin:1020},
+ {id:"fedex-walmart",carrier:"FedEx",channel:"Walmart",cutoffMin:1050},
+ {id:"dhl-shopify",carrier:"DHL",channel:"Shopify",cutoffMin:1080}];
+var SEED_ORDERS=(function(){var out=[];
+ for(var i=0;i<36;i++){var lane=LANES[i%LANES.length];
+  out.push({id:"ORD-"+(8301+i),laneId:lane.id,units:1+(i*2)%5,
+   estMin:15+((i*13)%85),status:"open"});}
+ return out;})();
+function classifyOrder(order,lane,nowMin,bufferMin){
+ if(order.status!=="open")return "done";
+ var left=lane.cutoffMin-nowMin;
+ if(left<0)return "missed";
+ if(order.estMin+bufferMin>left)return "at-risk";
+ if(left<60)return "watch";
+ return "safe";}
+function board(nowMin,lanes,orders,bufferMin){
+ var rows=lanes.map(function(lane){
+  var mine=orders.filter(function(o){return o.laneId===lane.id;});
+  var counts={safe:0,watch:0,"at-risk":0,missed:0,done:0};
+  mine.forEach(function(o){counts[classifyOrder(o,lane,nowMin,bufferMin)]++;});
+  var open=mine.filter(function(o){return o.status==="open";});
+  return{lane:lane,countdownMin:lane.cutoffMin-nowMin,counts:counts,
+   openCount:open.length,
+   workMin:open.reduce(function(s,o){return s+o.estMin;},0)};});
+ rows.sort(function(a,b){return a.countdownMin-b.countdownMin;});
+ var flagged=[];
+ orders.forEach(function(o){var lane=lanes.filter(function(l){return l.id===o.laneId;})[0];
+  if(!lane)return;var c=classifyOrder(o,lane,nowMin,bufferMin);
+  if(c==="at-risk"||c==="missed")flagged.push({order:o,lane:lane,state:c,
+   shortByMin:o.estMin+bufferMin-(lane.cutoffMin-nowMin)});});
+ flagged.sort(function(a,b){return b.shortByMin-a.shortByMin;});
+ var next=rows.filter(function(r){return r.countdownMin>=0&&r.openCount>0;})[0]||null;
+ return{rows:rows,flagged:flagged,next:next,
+  atRisk:flagged.filter(function(f){return f.state==="at-risk";}).length,
+  missed:flagged.filter(function(f){return f.state==="missed";}).length};}
+function scanPicked(orders,orderId){
+ var o=orders.filter(function(x){return x.id===orderId;})[0];
+ if(!o)return{ok:false,verdict:orderId+" not found on the board — check the label, do not guess."};
+ if(o.status!=="open")return{ok:false,verdict:orderId+" was already marked "+o.status+" — duplicate scan ignored."};
+ return{ok:true,verdict:orderId+" picked and packed — off the countdown board."};}
+
+/*LOGIC_END*/
+var KEY="grivet-cutoff-countdown-board-v1";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n,d){return Number(n).toFixed(d===undefined?1:d);}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function loadState(seedFn){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return seedFn();}
+function renderScans(){var el=$("scanLog");if(!el)return;
+ el.innerHTML=state.scans.length?state.scans.slice(-8).reverse().map(function(s){
+  return '<p class="small" style="margin:4px 0">'+esc(s.at)+' · <strong>'+esc(s.code)+'</strong> — '+esc(s.verdict)+'</p>';}).join("")
+  :'<p class="small">No scans yet this session. Every scan is an event on the feed named below.</p>';}
+function logScan(code,verdict){state.scans.push({code:code,verdict:verdict,at:new Date().toLocaleTimeString()});save();renderScans();}
+
+
+function seed(){return{v:1,orders:JSON.parse(JSON.stringify(SEED_ORDERS)),scans:[],paused:false};}
+var state=loadState(seed);
+function nowMin(){var t=($("clock").value||"14:30").split(":");return Number(t[0])*60+Number(t[1]);}
+function render(){var now=nowMin(),buffer=Number($("buffer").value)||0;
+ var b=board(now,LANES,state.orders,buffer);
+ $("cards").innerHTML=
+  '<div class="card"><div class="v">'+fmtTime(now)+'</div><div class="l">sample clock'+(state.paused?" (paused)":" (ticking)")+'</div></div>'+
+  '<div class="card '+(b.atRisk?"warn":"good")+'"><div class="v">'+b.atRisk+'</div><div class="l">at-risk orders — flagged before cutoff</div></div>'+
+  '<div class="card '+(b.missed?"bad":"good")+'"><div class="v">'+b.missed+'</div><div class="l">orders past cutoff still open</div></div>'+
+  '<div class="card"><div class="v">'+(b.next?fmtCountdown(b.next.countdownMin):"—")+'</div><div class="l">to next cutoff with open orders'+(b.next?" ("+esc(b.next.lane.carrier)+" / "+esc(b.next.lane.channel)+")":"")+'</div></div>';
+ $("verdict").innerHTML=b.missed?'<div class="note"><strong>'+b.missed+' order(s) are past cutoff and still open.</strong> Re-promise them now and tell the channel — a late promise told early is a save; discovered tomorrow it is a refund.</div>'
+  :b.atRisk?'<div class="note"><strong>'+b.atRisk+' order(s) will not fit before cutoff at current estimates.</strong> Pull them to the front of the pick queue or split across pack stations.</div>'
+  :'<div class="note"><strong>Nothing at risk.</strong> Every open order fits before its cutoff with the buffer intact.</div>';
+ $("rows").innerHTML=b.rows.map(function(r){
+  var cd=r.countdownMin<0?pill(fmtCountdown(r.countdownMin),"red"):r.countdownMin<60?pill(fmtCountdown(r.countdownMin),"amber"):pill(fmtCountdown(r.countdownMin),"green");
+  return "<tr><td><strong>"+esc(r.lane.carrier)+"</strong> / "+esc(r.lane.channel)+"</td><td>"+fmtTime(r.lane.cutoffMin)+
+   '</td><td class="n">'+cd+'</td><td class="n">'+r.openCount+'</td><td class="n">'+r.workMin+" min</td><td>"+r.counts.safe+
+   "</td><td>"+r.counts.watch+"</td><td>"+(r.counts["at-risk"]?'<strong class="err">'+r.counts["at-risk"]+"</strong>":"0")+
+   "</td><td>"+(r.counts.missed?'<strong class="err">'+r.counts.missed+"</strong>":"0")+"</td></tr>";}).join("");
+ $("flagged").innerHTML=b.flagged.map(function(f){
+  return "<tr><td><strong>"+f.order.id+"</strong></td><td>"+esc(f.lane.carrier)+" / "+esc(f.lane.channel)+
+   '</td><td class="n">'+f.order.units+'</td><td class="n">'+f.order.estMin+' min</td><td class="n">'+Math.round(f.shortByMin)+
+   "</td><td>"+(f.state==="missed"?pill("MISSED","red"):pill("at-risk","amber"))+"</td></tr>";}).join("")
+   ||'<tr><td colspan="6">No flagged orders.</td></tr>';
+ renderScans();}
+setInterval(function(){if(state.paused)return;var n=nowMin()+1;
+ $("clock").value=String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");render();},60000);
+$("jump15").onclick=function(){var n=nowMin()+15;
+ $("clock").value=String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");render();};
+$("pauseBtn").onclick=function(){state.paused=!state.paused;save();
+ $("pauseBtn").textContent=state.paused?"Resume clock":"Pause clock";render();};
+$("clock").onchange=render;$("buffer").onchange=render;
+function doScan(){var code=$("scanCode").value.trim().toUpperCase();if(!code)return;
+ var r=scanPicked(state.orders,code);
+ if(r.ok){state.orders.filter(function(o){return o.id===code;})[0].status="picked";save();}
+ $("scanMsg").innerHTML=r.ok?'<span class="ok">'+esc(r.verdict)+"</span>":'<span class="err">'+esc(r.verdict)+"</span>";
+ logScan(code,r.verdict);$("scanCode").value="";$("scanCode").focus();render();}
+$("scanBtn").onclick=doScan;
+$("scanCode").addEventListener("keydown",function(e){if(e.key==="Enter")doScan();});
+$("resetBtn").onclick=function(){state=seed();$("clock").value="14:30";save();render();};
+if(state.paused)$("pauseBtn").textContent="Resume clock";
+render();
+
+</script>
+</body></html>

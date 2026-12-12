@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pallet &amp; Supplies Reorder Point System — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;min-height:44px;border:1px solid #C9C2B2;border-radius:8px;width:190px;max-width:100%;background:#fff}
+.controls input[type=range]{width:220px}.controls input[type=checkbox]{width:24px;height:24px;min-height:24px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.blind{background:#F3E9E9;border-left:5px solid #B3261E;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.bar{height:14px;background:#E86A2C;border-radius:4px;min-width:2px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}
+</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 111 · Pallet &amp; Supplies Reorder Point System<span class="badge">SAMPLE DATA</span></h1>
+<p>Running out of pallets or stretch wrap stops the dock as surely as running out of shoes. This tracks sample consumption per supply, computes a reorder point from usage, variability, and supplier lead time, and queues what to order before the stockout — not after. Distinct from System 53 (Packaging &amp; Waste), which prices pack materials per order; 111 keeps the dock stocked.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section>
+<h2>Reorder queue (SAMPLE stock)</h2>
+<p class="sub">Reorder point = daily use × lead days + safety stock (1.65 × daily σ × √lead, ≈95% service level). Edit on-hand counts as you count; raise the volume slider for peak and watch reorder points move. Supplier names are generic sample placeholders.</p>
+<div class="controls">
+<label>Volume: <span id="volVal"></span><input type="range" id="vol" min="60" max="180" step="5"></label>
+<button id="resetBtn" class="ghost">Reset sample stock</button>
+<button id="csvBtn" class="secondary">Download order list (.csv)</button>
+</div>
+<div class="cards" id="cards"></div>
+<div id="queue"></div>
+</section>
+<section>
+<h2>Consumption tracking (SAMPLE 14 days)</h2>
+<p class="sub">Sample daily use for the three fastest movers. The variability (σ) is what sizes safety stock — a supply used unevenly needs a bigger cushion than its average suggests.</p>
+<div id="consumption"></div>
+</section>
+<section>
+<h2>Supplier lead times (SAMPLE)</h2>
+<div id="suppliers"></div>
+<div class="note">Lead time is the silent term in every reorder point: a supplier who slips from 3 to 6 days doubles the stock you must hold. When a delivery lands late, update the lead time here first — the reorder points follow.</div>
+</section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every stock count, usage rate, lead time and supplier is invented and labeled SAMPLE; no prices and no Grivet revenue figure appear anywhere. Nothing is connected, deployed, ordered or sent. An AI layer extending the owner's own systems; a Seshat trained on Grivet data is a post-hiring step only. Not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var Z95=1.65; /* ~95% cycle service level */
+/* dailyUse, sigma = sample units/day; par = sample target stock after reorder */
+var SUPPLIES=[
+ {id:"pallets",label:"Pallets 48×40 (good grade)",unit:"pallets",dailyUse:46,sigma:11,onHand:212,leadDays:4,par:520,supplier:"Sample Supplier A — pallet yard"},
+ {id:"wrap",label:"Stretch wrap rolls",unit:"rolls",dailyUse:9,sigma:2.4,onHand:38,leadDays:3,par:120,supplier:"Sample Supplier B — packaging"},
+ {id:"labels",label:"Shipping labels (rolls of 500)",unit:"rolls",dailyUse:6.5,sigma:1.6,onHand:61,leadDays:5,par:140,supplier:"Sample Supplier B — packaging"},
+ {id:"ribbon",label:"Printer ribbon",unit:"rolls",dailyUse:1.8,sigma:0.6,onHand:9,leadDays:7,par:36,supplier:"Sample Supplier C — print"},
+ {id:"tape",label:"Packing tape (cases)",unit:"cases",dailyUse:2.6,sigma:0.8,onHand:22,leadDays:3,par:55,supplier:"Sample Supplier B — packaging"},
+ {id:"gloves",label:"Work gloves (pairs)",unit:"pairs",dailyUse:14,sigma:4,onHand:180,leadDays:6,par:420,supplier:"Sample Supplier D — safety"},
+ {id:"blades",label:"Box-cutter blades (packs)",unit:"packs",dailyUse:3.2,sigma:1.1,onHand:17,leadDays:6,par:70,supplier:"Sample Supplier D — safety"},
+ {id:"dunnage",label:"Dunnage air pillows (cases)",unit:"cases",dailyUse:4.4,sigma:1.5,onHand:41,leadDays:4,par:110,supplier:"Sample Supplier B — packaging"},
+ {id:"batteries",label:"Scanner batteries",unit:"batteries",dailyUse:0.7,sigma:0.4,onHand:14,leadDays:10,par:30,supplier:"Sample Supplier E — devices"},
+ {id:"shrink",label:"Shrink film (FBA prep rolls)",unit:"rolls",dailyUse:2.1,sigma:0.9,onHand:6,leadDays:5,par:48,supplier:"Sample Supplier B — packaging"}
+];
+/* Sample 14-day consumption series for fast movers (units/day). */
+var SERIES={
+ pallets:[42,48,51,39,55,61,38,44,47,52,58,40,46,50],
+ wrap:[8,9,11,7,10,12,6,9,9,10,11,8,9,10],
+ labels:[6,7,7,5,8,8,4,6,7,7,8,5,6,7]
+};
+function mean(a){return a.reduce(function(s,x){return s+x;},0)/a.length;}
+function stdev(a){var m=mean(a);return Math.sqrt(mean(a.map(function(x){return (x-m)*(x-m);})));}
+function reorderPoint(s,volPct){
+ var use=s.dailyUse*volPct/100, sig=s.sigma*Math.sqrt(volPct/100);
+ var safety=Z95*sig*Math.sqrt(s.leadDays);
+ return {use:use,safety:safety,rop:Math.ceil(use*s.leadDays+safety)};
+}
+function assess(s,volPct,onHand){
+ var r=reorderPoint(s,volPct);
+ var cover=r.use>0?onHand/r.use:Infinity;
+ var status=onHand<=r.rop?"order-now":(cover<=s.leadDays+3?"order-soon":"ok");
+ /* Stockout before a delivery ordered today could arrive? */
+ var gapDays=Math.max(0,s.leadDays-cover);
+ return {id:s.id,label:s.label,unit:s.unit,supplier:s.supplier,onHand:onHand,
+  dailyUse:Math.round(r.use*10)/10,leadDays:s.leadDays,rop:r.rop,
+  safety:Math.round(r.safety),coverDays:Math.round(cover*10)/10,status:status,
+  orderQty:status==="ok"?0:Math.max(0,s.par-onHand),gapDays:Math.round(gapDays*10)/10};
+}
+function assessAll(volPct,stock){
+ return SUPPLIES.map(function(s){
+  return assess(s,volPct,stock&&stock[s.id]!=null?stock[s.id]:s.onHand);
+ }).sort(function(a,b){
+  var rank={"order-now":0,"order-soon":1,"ok":2};
+  return rank[a.status]-rank[b.status]||a.coverDays-b.coverDays;
+ });
+}
+function supplierSummary(rows){
+ var by={};
+ rows.forEach(function(r){
+  if(!by[r.supplier])by[r.supplier]={supplier:r.supplier,items:0,orderNow:0,maxLead:0};
+  by[r.supplier].items++;by[r.supplier].maxLead=Math.max(by[r.supplier].maxLead,r.leadDays);
+  if(r.status==="order-now")by[r.supplier].orderNow++;
+ });
+ return Object.keys(by).sort().map(function(k){return by[k];});
+}
+/*LOGIC_END*/
+var KEY="grivet-pallet-supplies-reorder-state-v1";
+var state={vol:100,stock:{}};
+try{var saved=JSON.parse(localStorage.getItem(KEY));if(saved)state=saved;}catch(e){}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function render(){
+ $("vol").value=state.vol;$("volVal").textContent=state.vol+"% of sample volume";
+ var rows=assessAll(state.vol,state.stock);
+ var now=rows.filter(function(r){return r.status==="order-now";});
+ var soon=rows.filter(function(r){return r.status==="order-soon";});
+ var gap=rows.filter(function(r){return r.gapDays>0;});
+ $("cards").innerHTML=[
+  {v:now.length,l:"sample supplies at/below reorder point — order now",c:now.length?"bad":"good"},
+  {v:soon.length,l:"order soon (cover ≤ lead + 3 days)",c:soon.length?"warn":"good"},
+  {v:gap.length,l:"would stock out before a delivery ordered today lands",c:gap.length?"bad":"good"},
+  {v:rows.length,l:"supplies tracked (SAMPLE)",c:""}
+ ].map(function(c){return '<div class="card '+c.c+'"><div class="v">'+c.v+'</div><div class="l">'+c.l+"</div></div>";}).join("");
+ $("queue").innerHTML='<div class="tblwrap"><table><tr><th>Supply (SAMPLE)</th><th class="n">On hand</th><th class="n">Use/day</th><th class="n">Lead</th><th class="n">Reorder pt</th><th class="n">Cover</th><th>Status</th><th class="n">Order qty to par</th></tr>'+
+  rows.map(function(r){
+   var cls=r.status==="order-now"?"red":r.status==="order-soon"?"amber":"green";
+   return "<tr><td><strong>"+esc(r.label)+"</strong><br><span class='small'>"+esc(r.supplier)+" · safety stock "+r.safety+" "+esc(r.unit)+'</span></td>'+
+    '<td class="n"><input type="number" min="0" data-stock="'+r.id+'" value="'+r.onHand+'" style="width:84px;font:inherit;padding:6px;border:1px solid #C9C2B2;border-radius:8px"></td>'+
+    '<td class="n">'+r.dailyUse+" "+esc(r.unit)+'</td><td class="n">'+r.leadDays+'d</td><td class="n">'+r.rop+'</td><td class="n">'+r.coverDays+'d'+(r.gapDays>0?'<br><span class="pill red">gap '+r.gapDays+"d</span>":"")+'</td>'+
+    '<td><span class="pill '+cls+'">'+r.status.replace("-"," ").toUpperCase()+'</span></td><td class="n">'+(r.orderQty||"—")+"</td></tr>";
+  }).join("")+"</table></div>";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-stock]"),function(inp){
+  inp.addEventListener("change",function(){
+   state.stock[inp.getAttribute("data-stock")]=Math.max(0,Number(inp.value)||0);render();
+  });
+ });
+ $("consumption").innerHTML='<div class="tblwrap"><table><tr><th>Supply</th><th>Sample 14-day use</th><th class="n">Mean/day</th><th class="n">σ/day</th><th class="n">Peak day</th></tr>'+
+  Object.keys(SERIES).map(function(id){
+   var s=SUPPLIES.filter(function(x){return x.id===id;})[0],a=SERIES[id];
+   return "<tr><td><strong>"+esc(s.label)+"</strong></td><td>"+a.join(" · ")+'</td><td class="n">'+mean(a).toFixed(1)+'</td><td class="n">'+stdev(a).toFixed(1)+'</td><td class="n">'+Math.max.apply(null,a)+"</td></tr>";
+  }).join("")+"</table></div>";
+ $("suppliers").innerHTML='<div class="tblwrap"><table><tr><th>Supplier (SAMPLE placeholder)</th><th class="n">Supplies</th><th class="n">Longest lead</th><th class="n">Order-now lines</th></tr>'+
+  supplierSummary(rows).map(function(s){
+   return "<tr><td>"+esc(s.supplier)+'</td><td class="n">'+s.items+'</td><td class="n">'+s.maxLead+' days</td><td class="n">'+s.orderNow+"</td></tr>";
+  }).join("")+"</table></div>";
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+ window._rows=rows;
+}
+$("vol").addEventListener("input",function(){state.vol=Number($("vol").value);render();});
+$("resetBtn").addEventListener("click",function(){state={vol:100,stock:{}};render();});
+$("csvBtn").addEventListener("click",function(){
+ var rows=window._rows.filter(function(r){return r.orderQty>0;});
+ var csv="supply,unit,on_hand,reorder_point,cover_days,lead_days,order_qty,supplier\n"+
+  rows.map(function(r){return ['"'+r.label+'"',r.unit,r.onHand,r.rop,r.coverDays,r.leadDays,r.orderQty,'"'+r.supplier+'"'].join(",");}).join("\n")+
+  "\n# SAMPLE DATA - Grivet System 111 reorder list; nothing ordered\n";
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="supplies-order-list-sample.csv";a.click();URL.revokeObjectURL(a.href);
+});
+render();
+</script></body></html>

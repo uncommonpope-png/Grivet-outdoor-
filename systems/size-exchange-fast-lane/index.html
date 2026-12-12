@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Size-Exchange Fast Lane — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#F7F5F0;color:#1C2420;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}header .brand{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:28px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 6px;font-size:22px;color:#14342B}.sub{color:#4C5850;margin:0 0 12px}.small{font-size:14px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px;min-width:0}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}.card .v{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.card .l{font-size:13px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{padding:8px 9px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}th{background:#14342B;color:#fff;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}.pill.pine{background:#14342B}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}button.small-btn{padding:6px 10px;min-height:44px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.controls label{font-size:13px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:9px;border:1px solid #C9C2B2;border-radius:8px;min-height:44px;max-width:100%;background:#fff}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
+@media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 120 · Size-Exchange Fast Lane<span class="badge">SAMPLE DATA</span></h1>
+<p>Exchanges are returns with a second chance attached. Replacement reserved before the return lands, lane priority by stock risk and wait time, SLA breaches flagged.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<main>
+<section><h2>At a glance — SAMPLE</h2><p class="sub">1 SAMPLE exchange breached 48h with zero replacement stock — the lane says hunt-or-refund instead of promising.</p><div class="cards" id="cards"></div></section>
+
+<section><h2>Board — SAMPLE data, real logic</h2>
+<div class="tblwrap"><table><thead><tr><th>Exchange</th><th>Size change</th><th>Replacement stock</th><th>Waiting</th><th>Decision</th><th>SLA</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="msg">Actions save in this browser (localStorage) and log a Scribe-feed event locally. Nothing leaves this device.</p>
+<div class="controls"><label>Order (sample)<input id="f_order" type="text" value="SAMPLE order 9007"></label><label>From size<input id="f_from" type="text" value="M10"></label><label>To size<input id="f_to" type="text" value="M10.5"></label><label>Replacement stock<input id="f_stock" type="number" value="3"></label><label>Waiting hours<input id="f_ageH" type="number" value="2"></label><button id="addBtn">Add sample record</button><button id="csvBtn" class="secondary">Export CSV</button><button id="resetBtn" class="ghost">Reset sample data</button></div></section>
+<section><h2>Why this layer</h2><p class="sub">Footwear's #1 return reason is size. Treating an exchange as a plain return + new order loses the sale and the customer. The fast lane reserves the replacement pair the moment the exchange is requested — if stock allows — and says honestly when it doesn't.</p>
+<div class="note"><b>Honest limits:</b> all data on this page is invented SAMPLE data. Thresholds are planning defaults to agree with Grivet leads, not observed Grivet numbers. A Seshat trained on Grivet's own data is a post-hiring step only; the GSK kernel is a designed connection point, NOT connected. Nothing here is connected to Grivet and nothing has been sent to Grivet.</div>
+<h2>To go live</h2><p class="sub">Exchange policy as actually honored (hold duration, ship-first vs return-first); Real-time stock by size/width across warehouse + stores; Customer messaging templates for reserve / no-stock / shipped states; Scribe feed: exchange rate by model-size (fit evidence for buying).</p></section>
+</main>
+<footer>Prototype with SAMPLE data at Grivet's current scale (~200 employees, 8 locations). Entries save locally on this device only.</footer>
+<script>
+"use strict";
+/*LOGIC*/
+function laneScore(x){var s=x.ageH*4; if(x.stock<=2)s+=35; else if(x.stock<=5)s+=15; if(x.channel==='store')s+=10; return s;}
+function reserveDecision(x){if(x.stock<=0)return 'No stock — offer hunt/refund, do not promise'; if(x.stock===1)return 'Reserve now — last pair, hold 72h'; return 'Reserve replacement now';}
+function slaState(x){return x.ageH>48?'breached':x.ageH>24?'at-risk':'on-time';}
+/*ENDLOGIC*/
+var SEED=[
+{id:'EX-201',order:'SAMPLE order 9001',from:'M10',to:'M10.5',stock:4,ageH:6,channel:'online',done:false},
+{id:'EX-202',order:'SAMPLE order 9002',from:'W8',to:'W8.5',stock:1,ageH:30,channel:'online',done:false},
+{id:'EX-203',order:'SAMPLE order 9003',from:'M11W',to:'M11',stock:0,ageH:52,channel:'store',done:false},
+{id:'EX-204',order:'SAMPLE order 9004',from:'W7',to:'W7.5',stock:9,ageH:3,channel:'online',done:false},
+{id:'EX-205',order:'SAMPLE order 9005',from:'M9',to:'M9.5',stock:2,ageH:27,channel:'store',done:false},
+{id:'EX-206',order:'SAMPLE order 9006',from:'W10',to:'W9.5',stock:6,ageH:14,channel:'online',done:false}];
+var KEY='grivet-wave5-size-exchange-fast-lane-v1', FEED='grivet-size-exchange-fast-lane-scribe-feed-v1';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+var rows; try{rows=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(SEED))}catch(e){rows=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function feed(ev){try{var f=JSON.parse(localStorage.getItem(FEED))||[];f.push({system:120,event:ev,at:new Date().toISOString(),sample:true});localStorage.setItem(FEED,JSON.stringify(f))}catch(e){}}
+function render(){
+ rows.sort(function(a,b){return laneScore(b)-laneScore(a)});
+ var cards=(function(){var breach=rows.filter(function(r){return slaState(r)==='breached'}).length;
+var nostock=rows.filter(function(r){return r.stock<=0}).length;
+return [[rows.filter(function(r){return !r.done}).length+' in lane','open SAMPLE exchanges',''],[breach+' SLA breached','waiting over 48h',breach?'bad':'good'],[nostock+' no-stock','cannot promise — hunt or refund honestly',nostock?'warn':'good'],[rows.filter(function(r){return r.done}).length+' reserved','replacement held for customer','good']];})();
+ document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card '+c[2]+'"><div class="v">'+esc(c[0])+'</div><div class="l">'+esc(c[1])+'</div></div>'}).join('');
+ document.getElementById('tbody').innerHTML=rows.map(function(r,i){
+   var cells=(function(r){var s=slaState(r);return ['<b>'+r.id+'</b><br><span class=small>'+esc(r.order)+' · '+r.channel+'</span>',r.from+' → '+r.to,r.stock+' pairs',r.ageH+'h',esc(reserveDecision(r)),pill(s==='breached'?'red':s==='at-risk'?'amber':'green',s)];})(r);
+   return '<tr>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'<td><button class="small-btn" data-i="'+i+'">'+esc('Reserve / resolve')+'</button>'+(r.done?' <span class="pill green">done</span>':'')+'</td></tr>';
+ }).join('');
+ Array.prototype.forEach.call(document.querySelectorAll('#tbody button'),function(b){b.onclick=function(){var r=rows[+b.dataset.i];(function(r){r.done=true;})(r);save();feed('action:'+r.id);render();document.getElementById('msg').textContent='Saved locally + Scribe-feed event logged (SAMPLE).';}});
+ 
+}
+document.getElementById('addBtn').onclick=function(){var f={};f.order=document.getElementById('f_order').value;f.from=document.getElementById('f_from').value;f.to=document.getElementById('f_to').value;f.stock=document.getElementById('f_stock').value;f.ageH=document.getElementById('f_ageH').value;
+ var rec=(function(f){return {id:'EX-'+Date.now()%100000,order:f.order,from:f.from,to:f.to,stock:+f.stock,ageH:+f.ageH,channel:'online',done:false};})(f); rows.push(rec); save(); feed('add:'+rec.id); render();};
+document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stringify(SEED));save();render();};
+document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='size-exchange-fast-lane-sample.csv';a.click();};
+render();
+</script></body></html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship-from-Store Router — Grivet Outdoors Warehouse Systems</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#1C2420;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14342B;color:#fff;padding:20px 16px}
+header .brand{font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase;color:#F2C49B}
+header h1{margin:4px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;max-width:70ch;color:#DCE8E1}header a{color:#FFB27A}
+.badge{display:inline-block;background:#E86A2C;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:23px;color:#14342B}h3{margin:18px 0 6px;font-size:19px;color:#14342B}
+.sub{color:#4C5850;margin:0 0 12px}.small{font-size:15px;color:#4C5850}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#F7F5F0;border:1px solid #E3DED2;border-top:5px solid #14342B;border-radius:12px;padding:12px}
+.card.warn{border-top-color:#B7791F}.card.bad{border-top-color:#B3261E}.card.good{border-top-color:#1E7A46}
+.card .v{font-size:28px;font-weight:800;line-height:1.1}.card .l{font-size:14px;color:#4C5850}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px}th,td{padding:6px 7px}header h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid #E9E4D8;text-align:left;vertical-align:top}
+th{background:#14342B;color:#fff;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.pill.red{background:#B3261E}.pill.amber{background:#B7791F}.pill.green{background:#1E7A46}.pill.grey{background:#6B7670}.pill.orange{background:#E86A2C}
+button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:#14342B}button.ghost{background:#fff;color:#14342B;border:2px solid #14342B}
+button.smallbtn{padding:6px 10px;font-size:14px;min-height:44px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{font-size:14px;font-weight:600;color:#4C5850;display:block}
+.controls input,.controls select{font:inherit;padding:8px;border:1px solid #C9C2B2;border-radius:8px;width:170px;max-width:100%;background:#fff;min-height:44px}
+.note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:#B3261E;font-weight:700}.ok{color:#1E7A46;font-weight:700}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:15px}
+@media print{header,button,.controls{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<header>
+<div class="brand">Grivet Outdoors — Warehouse Systems</div>
+<h1>System 85 · Ship-from-Store Router<span class="badge">SAMPLE DATA</span></h1>
+<p>Route each order to a store or the warehouse by whole-order stock, promise feasibility, capacity and sample cost — split avoidance first, cheapest second.</p>
+<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p>
+</header>
+<main>
+<section><h2>Route each order: store or warehouse? (sample)</h2>
+<p class="sub">Every node — warehouse plus 8 sample stores — is tested for the whole order first (split avoidance), then promise feasibility, then remaining daily capacity, then sample cost. An order no single node can fill is flagged <strong>would-split</strong> for System 86, never silently split here.</p>
+<div class="controls">
+<label>Sample cost per mile ($)<input id="perMile" type="number" value="0.18" step="0.01" min="0" max="5"></label>
+<label>Handling hours before ship<input id="handlingHrs" type="number" value="6" min="0" max="72"></label>
+<label>Transit speed (mi/hr, sample)<input id="mph" type="number" value="22" min="1" max="80"></label>
+<button id="reroute" class="secondary">Re-route orders</button></div>
+<p class="small">Handling and per-mile figures are SAMPLE planning values, not Grivet costs or carrier rates. Store stock is sample — real routing is only as honest as real-time store inventory.</p>
+<div class="cards" id="cards"></div><div id="verdict"></div></section>
+<section><h2>Routing decisions</h2>
+<div class="tblwrap"><table><thead><tr><th>Order</th><th>Lines</th><th class="n">Promise</th><th>Routed to</th><th class="n">Miles (sample)</th><th class="n">Sample cost</th><th class="n">vs warehouse-only</th><th>State</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>Scanner station</h2>
+<p class="sub">Scanner-first: scan (or type) a code and press Enter. Each scan is recorded as an event on feed <strong>shipfromstore.scan</strong>, which feeds <strong>Scribe (System 23)</strong> — Scribe collects, a human decides. Scanning an order at the pick face confirms the routed node before anyone picks it at the wrong store.</p>
+<div class="controls"><label>Scan code<input id="scanCode" placeholder="ORD-8501" autocomplete="off"></label>
+<button id="scanBtn">Record scan</button><button id="resetBtn" class="ghost">Reset sample data</button></div>
+<p class="small" id="scanMsg"></p><div id="scanLog"></div></section>
+</main>
+<footer><p><strong>Prototype with sample data.</strong> Every order, time, rate and cost figure is invented and labeled SAMPLE — not real Grivet data, carrier terms, or prices. Nothing is connected, sent, or deployed. An AI layer extending the owner's own systems; a human approves every action. A Seshat trained on Grivet data is a post-hiring step only. Built Dec 2026 as a working prototype for discussion; not affiliated with or endorsed by Grivet Outdoors.</p></footer>
+<script>
+"use strict";
+/*LOGIC_START*/
+
+/* Pure logic: no DOM. Tested in Node by extracting this block. */
+var NODES=[
+ {id:"WH",name:"Warehouse (sample)",x:0,y:0,cap:60,handlingSample:4.50,stock:{"SHOE-10":8,"SHOE-11":6,"TEE-M":20,"TEE-L":14,"SOCK":30,"SPIKE-9":4}},
+ {id:"S1",name:"Store 1 (sample)",x:4,y:3,cap:12,handlingSample:5.25,stock:{"SHOE-10":2,"TEE-M":5,"SOCK":9}},
+ {id:"S2",name:"Store 2 (sample)",x:9,y:-2,cap:10,handlingSample:5.25,stock:{"SHOE-11":3,"TEE-L":4,"SOCK":6}},
+ {id:"S3",name:"Store 3 (sample)",x:-6,y:5,cap:10,handlingSample:5.25,stock:{"SHOE-10":1,"SHOE-11":1,"TEE-M":3}},
+ {id:"S4",name:"Store 4 (sample)",x:-11,y:-4,cap:8,handlingSample:5.25,stock:{"TEE-L":6,"SOCK":12}},
+ {id:"S5",name:"Store 5 (sample)",x:14,y:8,cap:8,handlingSample:5.25,stock:{"SHOE-10":3,"SPIKE-9":2,"SOCK":4}},
+ {id:"S6",name:"Store 6 (sample)",x:2,y:-10,cap:10,handlingSample:5.25,stock:{"SHOE-11":2,"TEE-M":6,"TEE-L":2}},
+ {id:"S7",name:"Store 7 (sample)",x:-3,y:13,cap:8,handlingSample:5.25,stock:{"SPIKE-9":3,"SOCK":8}},
+ {id:"S8",name:"Store 8 (sample)",x:18,y:-6,cap:8,handlingSample:5.25,stock:{"SHOE-10":2,"TEE-L":3,"SOCK":5}}];
+var SEED_ORDERS=(function(){var skus=["SHOE-10","SHOE-11","TEE-M","TEE-L","SOCK","SPIKE-9"];var out=[];
+ for(var i=0;i<30;i++){var lines=[{sku:skus[i%6],qty:1}];
+  if(i%3===0)lines.push({sku:"SOCK",qty:1});
+  if(i%7===0)lines.push({sku:skus[(i+2)%6],qty:1});
+  if(i%10===9)lines=[{sku:"SHOE-10",qty:9}]; /* no single node holds 9: would split */
+  if(i===27)lines=[{sku:"SOCK",qty:99}]; /* more than every node combined: hold */
+  out.push({id:"ORD-"+(8501+i),x:((i*7)%31)-12,y:((i*11)%27)-11,
+   promiseHrs:[24,48,72][i%3],lines:lines,status:"open"});}
+ return out;})();
+function distXY(ax,ay,bx,by){return Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by));}
+function nodeCanFill(node,order){
+ return order.lines.every(function(l){return (node.stock[l.sku]||0)>=l.qty;});}
+function totalStock(nodes,sku){return nodes.reduce(function(s,n){return s+(n.stock[sku]||0);},0);}
+function routeOrders(orders,nodes,opts){
+ var capLeft={};nodes.forEach(function(n){capLeft[n.id]=n.cap;});
+ var results=orders.filter(function(o){return o.status==="open";}).map(function(o){
+  var impossible=o.lines.some(function(l){return totalStock(nodes,l.sku)<l.qty;});
+  var cands=nodes.filter(function(n){return nodeCanFill(n,o);}).map(function(n){
+   var miles=distXY(o.x,o.y,n.x,n.y);
+   var transitHrs=opts.handlingHrs+miles/opts.milesPerHour;
+   return{node:n,miles:miles,transitHrs:transitHrs,
+    promiseOk:transitHrs<=o.promiseHrs,capOk:capLeft[n.id]>0,
+    costSample:n.handlingSample+miles*opts.perMileSample};});
+  var feasible=cands.filter(function(c){return c.promiseOk&&c.capOk;})
+   .sort(function(a,b){return a.costSample-b.costSample;});
+  var wh=cands.filter(function(c){return c.node.id==="WH";})[0]||null;
+  var pick=feasible[0]||null;
+  if(pick)capLeft[pick.node.id]--;
+  var state=impossible?"hold-no-stock":pick?"routed":
+   (cands.length?"no-feasible-node":"would-split");
+  return{order:o,pick:pick,state:state,candidates:cands,
+   baselineSample:wh?wh.costSample:null,
+   savingSample:(pick&&wh)?wh.costSample-pick.costSample:null};});
+ return results;}
+function summarizeRouting(results){
+ var routed=results.filter(function(r){return r.state==="routed";});
+ return{orders:results.length,routed:routed.length,
+  fromStore:routed.filter(function(r){return r.pick.node.id!=="WH";}).length,
+  fromWarehouse:routed.filter(function(r){return r.pick.node.id==="WH";}).length,
+  wouldSplit:results.filter(function(r){return r.state==="would-split";}).length,
+  hold:results.filter(function(r){return r.state==="hold-no-stock";}).length,
+  noFeasible:results.filter(function(r){return r.state==="no-feasible-node";}).length,
+  savingSample:routed.reduce(function(s,r){return s+(r.savingSample||0);},0)};}
+function scanRouted(results,orderId){
+ var r=results.filter(function(x){return x.order.id===orderId;})[0];
+ if(!r)return{ok:false,verdict:orderId+" not in the routing run — do not pick it until it is routed."};
+ if(r.state!=="routed")return{ok:false,verdict:orderId+" is "+r.state+" — a human decides before anyone picks it."};
+ return{ok:true,nodeId:r.pick.node.id,
+  verdict:orderId+" routes to "+r.pick.node.name+" ("+r.pick.miles.toFixed(1)+" sample mi, promise "+r.order.promiseHrs+"h). Pick it there."};}
+
+/*LOGIC_END*/
+var KEY="grivet-ship-from-store-router-v1";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n,d){return Number(n).toFixed(d===undefined?1:d);}
+function pill(t,c){return '<span class="pill '+c+'">'+esc(t)+'</span>';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function loadState(seedFn){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return seedFn();}
+function renderScans(){var el=$("scanLog");if(!el)return;
+ el.innerHTML=state.scans.length?state.scans.slice(-8).reverse().map(function(s){
+  return '<p class="small" style="margin:4px 0">'+esc(s.at)+' · <strong>'+esc(s.code)+'</strong> — '+esc(s.verdict)+'</p>';}).join("")
+  :'<p class="small">No scans yet this session. Every scan is an event on the feed named below.</p>';}
+function logScan(code,verdict){state.scans.push({code:code,verdict:verdict,at:new Date().toLocaleTimeString()});save();renderScans();}
+
+
+function seed(){return{v:1,orders:JSON.parse(JSON.stringify(SEED_ORDERS)),scans:[]};}
+var state=loadState(seed);var results=[];
+function render(){
+ results=routeOrders(state.orders,NODES,{perMileSample:Number($("perMile").value)||0,
+  handlingHrs:Number($("handlingHrs").value)||0,milesPerHour:Number($("mph").value)||22});
+ var s=summarizeRouting(results);
+ $("cards").innerHTML=
+  '<div class="card"><div class="v">'+s.routed+' / '+s.orders+'</div><div class="l">orders routed whole, no split</div></div>'+
+  '<div class="card"><div class="v">'+s.fromStore+'</div><div class="l">ship from a store · '+s.fromWarehouse+' from warehouse</div></div>'+
+  '<div class="card '+(s.wouldSplit?"warn":"good")+'"><div class="v">'+s.wouldSplit+'</div><div class="l">would split — handed to System 86</div></div>'+
+  '<div class="card '+(s.hold?"bad":"good")+'"><div class="v">'+s.hold+'</div><div class="l">hold: not enough stock anywhere</div></div>'+
+  '<div class="card '+(s.savingSample>0?"good":"")+'"><div class="v">$'+fmt(s.savingSample,2)+'</div><div class="l">sample saving vs warehouse-only routing</div></div>';
+ $("verdict").innerHTML='<div class="note"><strong>Split avoidance first, cost second.</strong> A cheaper node that cannot fill the whole order is never picked here — that decision belongs to the split-shipment preventer (System 86) with a human watching.</div>';
+ $("rows").innerHTML=results.map(function(r){
+  var st=r.state==="routed"?pill("routed","green"):r.state==="would-split"?pill("would split","amber"):
+   r.state==="hold-no-stock"?pill("HOLD","red"):pill("no feasible node","amber");
+  return "<tr><td><strong>"+r.order.id+"</strong></td><td>"+r.order.lines.map(function(l){return l.sku+" ×"+l.qty;}).join(", ")+
+   '</td><td class="n">'+r.order.promiseHrs+"h</td><td>"+(r.pick?esc(r.pick.node.name):"—")+
+   '</td><td class="n">'+(r.pick?fmt(r.pick.miles,1):"—")+'</td><td class="n">'+(r.pick?"$"+fmt(r.pick.costSample,2):"—")+
+   '</td><td class="n">'+(r.savingSample===null?"—":(r.savingSample>=0?"−$":"+$")+fmt(Math.abs(r.savingSample),2))+
+   "</td><td>"+st+"</td></tr>";}).join("");
+ renderScans();}
+$("reroute").onclick=render;
+["perMile","handlingHrs","mph"].forEach(function(id){$(id).onchange=render;});
+function doScan(){var code=$("scanCode").value.trim().toUpperCase();if(!code)return;
+ var r=scanRouted(results,code);
+ $("scanMsg").innerHTML=r.ok?'<span class="ok">'+esc(r.verdict)+"</span>":'<span class="err">'+esc(r.verdict)+"</span>";
+ logScan(code,r.verdict);$("scanCode").value="";$("scanCode").focus();}
+$("scanBtn").onclick=doScan;
+$("scanCode").addEventListener("keydown",function(e){if(e.key==="Enter")doScan();});
+$("resetBtn").onclick=function(){state=seed();save();render();};
+render();
+
+</script>
+</body></html>
