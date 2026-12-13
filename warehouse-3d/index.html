@@ -278,6 +278,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
     <button id="voicesBtn" type="button" class="on">💬 Voices</button>
     <button id="numbersBtn" type="button">🔢 Your numbers</button>
     <button id="storesBtn" type="button">🏬 8 Stores</button>
+    <button id="oppBtn" type="button" class="primary">💰 Opportunity Desk</button>
     <button id="replayBtn" type="button">⏪ Replay</button>
     <button id="exportBtn" type="button">🎥 Export clip</button>
     <button id="moveBtn" type="button" class="primary">♟ Your move</button>
@@ -452,6 +453,8 @@ var STATIONS={
   d:'Grivet already sells strong on eBay. The buy-side scanner adds the other direction: underpriced pairs flagged with margin after fees, relist prepared, one button — a human taps buy. No automated buying, ever.'},
  fba:{n:'FBA Prep Corner',pos:[46,0,-26],cam:[32,13,-8],look:[47,2,-26],sys:['fbaPrepQC','compliance'],
   d:'Amazon FBA cartons prepped and QC-checked; sign-off blocks on a critical fail so account health is protected before the truck.'},
+ opportunity:{n:'Opportunity Desk — one employee + Scribe',pos:[-12,0,36],cam:[-24,12,52],look:[-12,2,36],sys:['listingQA','priceMapMonitor','markdown'],
+  d:'A dedicated corner where one employee works with the Scribe hunting marketplace opportunities: eBay buy-to-resell (human taps buy, never automated), returns routed to their best channel, sourcing scout for lots/materials/adjacent lines, and the platform roadmap beyond eBay — StockX, GOAT, Poshmark, Mercari, Whatnot, TikTok Shop, Depop, Grailed. Their floor: an empty corner.'},
  scribe:{n:'Office Overlook — Scribe Core',pos:[40,7,6],cam:[16,17,26],look:[42,7,4],sys:['kpi','scheduler','seasonality','markdown','deflection'],
   d:'One master agent leadership conversates with. Every scan flows here as light when recording is on; when it is off, the core goes grey and the Scribe honestly cannot see. In the real build this core is one dedicated PC on your floor — the Scribe and all 142 systems run locally on your hardware, no cloud subscription, record never leaves the building. A trained-on-Grivet assistant comes only after hiring — your data, your hardware.'}
 };
@@ -728,7 +731,7 @@ Floor.prototype.buildWorld=function(){
   if(this.stockMesh.instanceColor)this.stockMesh.instanceColor.needsUpdate=true;
   this.refreshStock();
   /* stations */
-  this.stationPos={receiving:[-24,-40],pack:[24,10],returns:[24,26],dock:[0,41],fba:[24,-36],stores:[-24,32],ebay:[12,36],scribe:[0,-42]};
+  this.stationPos={receiving:[-24,-40],pack:[24,10],returns:[24,26],dock:[0,41],fba:[24,-36],stores:[-24,32],ebay:[12,36],scribe:[0,-42],opportunity:[-12,36]};
   var self=this;
   Object.keys(this.stationPos).forEach(function(k){
     var p=self.stationPos[k];
@@ -800,6 +803,36 @@ Floor.prototype.buildWorld=function(){
   }else{
     box(MATS.dark,11,1.02,-42,7.6,0.24,2.6,g); /* same desk, dark — no record */
     var sp2=textSprite('DESK — NO RECORD','#ffb3ad',0.55);sp2.position.set(11,4.6,-42);g.add(sp2);
+  }
+
+  /* OPPORTUNITY DESK — dedicated employee + Scribe (right floor); empty corner (left) */
+  if(side==='right'){
+    box(MATS.orange,-12,0.05,36,11,0.04,0.35,g);box(MATS.orange,-12,0.05,31.5,11,0.04,0.35,g);
+    box(MATS.dark,-12,1.02,36,7.6,0.24,2.6,g);box(MATS.rack,-15.2,0.5,36,0.4,1,2.2,g);box(MATS.rack,-8.8,0.5,36,0.4,1,2.2,g);
+    box(MATS.dark,-12,0.55,38.6,1.5,0.18,1.5,g);box(MATS.dark,-12,1.25,39.25,1.5,1.5,0.18,g); /* chair */
+    /* seated employee */
+    var emp=new THREE.Group();emp.position.set(-12,0,38.4);g.add(emp);
+    box(new THREE.MeshLambertMaterial({color:0xE86A2C}),0,1.55,0,0.95,1.15,0.62,emp);
+    var eh=new THREE.Mesh(GEO.sph,MATS.skin);eh.scale.set(0.66,0.66,0.66);eh.position.set(0,2.5,0);emp.add(eh);
+    box(MATS.dark,0,2.82,0,0.78,0.22,0.78,emp); /* cap */
+    box(new THREE.MeshLambertMaterial({color:0xE86A2C}),-0.62,1.5,-0.55,0.3,0.3,1.15,emp);
+    box(new THREE.MeshLambertMaterial({color:0xE86A2C}),0.62,1.5,-0.55,0.3,0.3,1.15,emp);
+    box(MATS.dark,-0.35,0.75,-0.5,0.42,0.42,1.3,emp);box(MATS.dark,0.35,0.75,-0.5,0.42,0.42,1.3,emp);
+    box(MATS.boxAlt,-15.6,0.7,34,2.2,1.4,1.8,g);box(MATS.box,-15.6,1.75,34,1.8,0.7,1.5,g); /* returns stack */
+    var rl=textSprite('RETURNS → ROUTED','#c792ea',0.55);rl.position.set(-15.6,3.1,34);g.add(rl);
+    window.__oppScreens=[];
+    ['QUEUE','RETURNS','SCOUT'].forEach(function(kind,mi){
+      var cv=document.createElement('canvas');cv.width=512;cv.height=320;
+      var tx=new THREE.CanvasTexture(cv);if(THREE.SRGBColorSpace)tx.colorSpace=THREE.SRGBColorSpace;
+      var mx=-14.4+mi*2.45;
+      box(MATS.dark,mx,2.15,35.3,2.3,1.55,0.12,g);
+      var scr=new THREE.Mesh(new THREE.PlaneGeometry(2.14,1.4),new THREE.MeshBasicMaterial({map:tx}));
+      scr.position.set(mx,2.15,35.38);scr.rotation.y=Math.PI;g.add(scr);
+      window.__oppScreens.push({kind:kind,cv:cv,tx:tx})});
+    var od=textSprite('OPPORTUNITY DESK','#8fe3bb',1.45);od.position.set(-12,5.2,36);g.add(od);
+    var od2=textSprite('HUMAN TAPS BUY','#F2B183',0.8);od2.position.set(-12,3.9,36);g.add(od2);
+  }else{
+    var ec=textSprite('EMPTY CORNER — NO DESK','#ffb3ad',0.55);ec.position.set(-12,4.6,36);g.add(ec);
   }
   /* heatmap overlay (hidden) */
   var hc=document.createElement('canvas');hc.width=66;hc.height=92;this.heatCanvas=hc;
@@ -1608,7 +1641,7 @@ function flyTo(x,y,z,tx,ty,tz){
   cam.theta=Math.atan2(dx,dz);cam.phi=Math.acos(Math.max(-1,Math.min(1,(y-ty)/cam.dist)));
 }
 /* ===== inspect: worker / package / station / truck / code journey ===== */
-var STATION_SYS={receiving:'receiving',pack:'pack',returns:'returns',dock:'stores',fba:'fba',stores:'stores',ebay:'ebay',scribe:'scribe'};
+var STATION_SYS={receiving:'receiving',pack:'pack',returns:'returns',dock:'stores',fba:'fba',stores:'stores',ebay:'ebay',scribe:'scribe',opportunity:'opportunity'};
 function panel(html){var p=$('inspectPanel');p.innerHTML='<button class="x" type="button" aria-label="Close">×</button>'+html;
   p.classList.add('open');p.querySelector('.x').addEventListener('click',function(){p.classList.remove('open')});return p}
 function journeyHtml(history){return '<div class="journey">'+history.map(function(h){return '<div>'+h+'</div>'}).join('')+'</div>'}
@@ -1679,7 +1712,7 @@ function openStation(key,floor){
      '<p><button type="button" class="chipbtn" data-demo="'+SLUGS[k]+'">▶ Run this system’s live demo</button>'+
      '<a class="chipbtn" style="display:inline-block;text-decoration:none;padding:9px 12px" href="../systems/'+SLUGS[k]+'/index.html">Open this system’s full demo page</a></p>'+
      '<div class="demoSlot"></div></div>'}).join('');
-  var stationKeys={receiving:['receiving'],racking:['racking'],pick:['pick'],pack:['pack'],returns:['returns'],stores:['stores','dock'],ebay:['ebay'],fba:['fba'],scribe:['scribe','pack','pick','returns','receiving','racking','stores']}[stKey]||[key];
+  var stationKeys={receiving:['receiving'],racking:['racking'],pick:['pick'],pack:['pack'],returns:['returns'],stores:['stores','dock'],ebay:['ebay'],opportunity:['opportunity','ebay','returns'],fba:['fba'],scribe:['scribe','pack','pick','returns','receiving','racking','stores']}[stKey]||[key];
   function streamFor(){return DECISIONS.filter(function(d){return d.floor===floor.side&&stationKeys.indexOf(d.station)>=0})}
   var p=panel('<h2>'+st.n+'</h2><p><b>'+(ours?'Same floor + our layer — systems actually running in this sim':'Their floor today')+
     '</b> · Sample data, real logic</p><p>'+st.d+'</p>'+
@@ -2177,6 +2210,58 @@ setInterval(drawScribeScreens,1400);setTimeout(drawScribeScreens,600);
     g.fillStyle='#14342B';g.font='800 34px system-ui';g.fillText('🛒 '+LISTING_LINES[li%LISTING_LINES.length].slice(0,30),28,82);
     g.font='700 28px system-ui';g.fillStyle='#B84A12';g.fillText('SAMPLE · Scribe listing skill',28,140);tx.needsUpdate=true;li++}
   draw();setInterval(draw,3200)})();
+
+/* ===== Opportunity Desk: monitor cards + sample queue panel ===== */
+var OPP_CARDS=[
+ ['eBay','BUY-TO-RESELL','10.5 2E @ $92','margin ≈ $34 · TAP TO APPROVE'],
+ ['RETURNS','ROUTE: eBay OPEN-BOX','grade B, box ✓','recover ≈ $91.82'],
+ ['RETURNS','ROUTE: POSHMARK','grade C bundle','recover ≈ $46.40'],
+ ['SCOUT','CLOSEOUT LOT','landed $41 vs $58','human approves lot'],
+ ['SCOUT','MATERIALS','mailers + tape quote','≈ $0.31/order SAMPLE'],
+ ['StockX','NEW PLATFORM','limited colorway $210','net ≈ $179.80'],
+ ['Whatnot','LIVE LOT','dead stock → show','8% + processing · verify'],
+ ['TikTok Shop','ADJACENT LINE','recovery content','6% referral · verify']];
+function drawOppScreens(){
+  if(!window.__oppScreens)return;
+  var base=Math.floor(Date.now()/2800);
+  window.__oppScreens.forEach(function(sc,mi){
+    var g=sc.cv.getContext('2d');g.fillStyle='#0b1f18';g.fillRect(0,0,512,320);
+    g.fillStyle='#E86A2C';g.fillRect(0,0,512,44);g.fillStyle='#fff';g.font='800 25px system-ui';
+    g.fillText(sc.kind==='QUEUE'?'OPPORTUNITY QUEUE':sc.kind==='RETURNS'?'RETURNS → BEST CHANNEL':'SOURCING SCOUT',16,32);
+    for(var r=0;r<3;r++){var c=OPP_CARDS[(base+mi*3+r)%OPP_CARDS.length];
+      var y=64+r*82;g.fillStyle='rgba(247,245,240,.08)';g.fillRect(14,y,484,72);
+      g.fillStyle='#F2B183';g.font='800 24px system-ui';g.fillText(c[0]+' · '+c[1],26,y+30);
+      g.fillStyle='#E8F3EC';g.font='600 21px system-ui';g.fillText(c[2],26,y+58);
+      g.fillStyle='#8fe3bb';g.font='700 20px system-ui';g.fillText(c[3].slice(0,30),270,y+58)}
+    sc.tx.needsUpdate=true});
+}
+setInterval(drawOppScreens,2800);setTimeout(drawOppScreens,700);
+var OPP_Q=[
+ {t:'eBay buy-to-resell · SAMPLE',b:'Trainer US 10.5 2E listed $92; sold range $149–$165.',m:'Landed $101. Relist $159 over $150 cliff (~8% ≈ $12.72) − $11 ship = $135.28. <b>Margin ≈ $34.28.</b> Verify fee in Seller Hub.'},
+ {t:'Return routed · SAMPLE',b:'Grade B worn-once, box present. Policy 15% + $8.95; FAQ conflict flagged.',m:'eBay open-box $119 − 13.6% − $11 = <b>$91.82 recovered</b> vs outlet $64.'},
+ {t:'Return routed · SAMPLE',b:'Grade C no-box bundle.',m:'Poshmark $58 − 20% = <b>$46.40</b> (buyer-paid label) vs donate $0; Whatnot lot if unsold 21 days.'},
+ {t:'Sourcing scout · SAMPLE',b:'Closeout lot, broken sizes your stores are short on.',m:'Landed $41 vs $58 current. Brand authorization checked; <b>human approves.</b>'},
+ {t:'Materials scout · SAMPLE',b:'Mailers + tape alternate quote.',m:'≈ $0.31/order SAMPLE saving; source + landed cost shown; <b>human approves switch.</b>'},
+ {t:'StockX expansion · SAMPLE',b:'Limited colorway, unworn, perfect box.',m:'$210 − 9% − 3% − $5 = <b>$179.80</b> vs $164 markdown. Authentication by platform.'}];
+function openOpportunity(){
+  var i=0,app=0,pass=0;
+  var p=panel('<h2>💰 Opportunity Desk — SAMPLE queue</h2>'+
+  '<p>One dedicated employee + the Scribe, hunting every marketplace. <b>Scribe finds and prices; human taps buy — never automated buying.</b> Returns routed to best channel; sourcing scout for lots, materials, adjacent lines. Platform roadmap: eBay → StockX/GOAT → Poshmark/Mercari → Whatnot/TikTok Shop → Depop/Grailed. Fees verify in each seller hub.</p>'+
+  '<div id="oppCard" style="background:#0E2A22;color:#E8F3EC;border-radius:12px;padding:14px;min-height:110px"></div>'+
+  '<p><button class="chipbtn" id="oppApprove">✓ Approve — human taps buy</button> '+
+  '<button class="chipbtn" id="oppPass">Pass</button></p>'+
+  '<div id="oppLog" style="font-size:13px">6 sample opportunities. Nothing here buys anything.</div>'+
+  '<p style="font-size:12.5px"><a href="../index.html#opportunity-desk" style="color:#F2B183">Full desk pitch + platform table →</a></p>');
+  function show(){var el=p.querySelector('#oppCard');if(!el)return;
+    if(i>=OPP_Q.length){el.innerHTML='<b>Queue clear.</b> Approved '+app+' · Passed '+pass+'. Real build: Scribe refills from live scans, every decision logged with its reason.';return}
+    el.innerHTML='<div style="color:#F2B183;font-weight:800">'+OPP_Q[i].t+'</div><p>'+OPP_Q[i].b+'</p><p>'+OPP_Q[i].m+'</p>'}
+  p.querySelector('#oppApprove').addEventListener('click',function(){if(i<OPP_Q.length){app++;i++;p.querySelector('#oppLog').textContent='Approved — you tap buy yourself in platform checkout. Scribe never buys. ('+app+' approved, '+pass+' passed)';show();scribeSay('Opportunity approved by human at the desk — tap-to-buy, budget cap checked.')}});
+  p.querySelector('#oppPass').addEventListener('click',function(){if(i<OPP_Q.length){pass++;i++;p.querySelector('#oppLog').textContent='Passed — reason logged, queue learns. ('+app+' approved, '+pass+' passed)';show()}});
+  show();
+  flyTo(floors.right.cx-24,16,58,floors.right.cx-12,2,36);
+}
+$('oppBtn').addEventListener('click',openOpportunity);
+
 /* manager huddles + warehouse rhythm events */
 setInterval(function(){try{
   if(SIM.paused||!VOICES.on)return;
