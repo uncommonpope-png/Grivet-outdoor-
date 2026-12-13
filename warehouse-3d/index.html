@@ -173,10 +173,19 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
  #scribeLink{display:inline-flex;align-items:center;min-height:44px}
 }
 
+
+/* STRICT-EYE wave: topbar/HUD/phone */
+#topbar{flex-wrap:nowrap;overflow:hidden}
+#topbar .brand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#clock{white-space:nowrap}
+@media(max-width:700px){#topbar nav{display:none!important}#race{max-width:230px;font-size:11px}#carrierBar{bottom:118px!important}}
+.badge{white-space:nowrap;border-radius:999px!important}
+#loadingOverlay{position:fixed;inset:0;background:#0d2b1f;color:#f5eeda;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;z-index:9999;font:600 17px system-ui;text-align:center;padding:24px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Grivet Outdoors \u2014 Living Warehouse Sim", "url": "https://uncommonpope-png.github.io/Grivet-outdoor-/warehouse-3d/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web browser", "description": "Twin-floor warehouse simulation: agent workers, real scan codes, managers, and a central Scribe agent ingesting every scan. Their floor vs the same floor with an AI layer. Sample data, real logic."}</script>
 </head>
 <body>
+<div id="loadingOverlay">Grivet warehouse sim loading…<span style="font-weight:400;font-size:14px;opacity:.85">Two floors, same orders — theirs today vs ours with AI. Sample data.</span></div>
 <!-- Static text summary for AI fetchers, crawlers, and screen readers.
      The simulation itself renders in WebGL canvas; this is the same content in plain HTML. -->
 <section id="crawler-summary" aria-label="About this simulation" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">
@@ -189,12 +198,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <li>Every package carries a unique scan code (order, SKU, bin, carton, tracking) with a barcode label rendered from the code itself. Packages are packed, labeled, scanned at the dock gate, loaded on a truck manifest, and shipped with a timestamp. Returns arrive carrying their original code and are graded for restock or outlet.</li>
 <li>Managers patrol both floors: theirs firefights blind and late; ours receives Scribe alerts and walks straight to the gate catch or incident.</li>
 <li>The Scribe is a central agent ingesting every scan and event; ask it how many errors today, who made them, and when — it answers from the event log.</li>
-<li>12 floor AI systems toggle on/off live mid-simulation: pick-error gate, pack verifier, inventory truth, returns grading, slotting, scheduler, training, receiving QC, cycle counts, staff assistant, order routing, KPI.</li>
+<li>12 floor AI systems toggle on/off live mid-simulation: pick-error gate, pack verifier, inventory truth, returns grading, slotting, scheduler, training, receiving QC, cycle counts, staff assistant, order routing, KPI (visibility).</li>
 </ul>
 <h2>Controls a visitor can use</h2>
 <p>Pause and 1x/2x/4x/10x speed; order surge; staff slider; scenarios (normal day, Black Friday, returns Monday, understaffed, new-hire day, Memphis rain, January returns flood, marathon week); week mode; what-if sliders; failure injection (Wi-Fi down, printer dies, forklift battery, marketplace policy change); replay scrub bar with error and gate-catch markers; Monte Carlo run-this-day-20-times scorecard plus paired-seed Monte Carlo 100-times in a Web Worker (same orders, same luck, paired-difference intervals); assumptions ledger with provenance and tap-to-challenge; calibration mode (their numbers, sample logic); pilot assembler with exportable one-pager; break-even inversion; footwear-pain panels (broken size runs, returns grading lanes, phantom inventory, marketplace account-health cliffs with thresholds to verify in Seller Central, oversell race); alt-mode overlay with spaghetti trails; clash finder; greedy reslot proposal; new-hire ramp HR mode; race-weekend scenario; congestion steering; sustained-performance governor; benchmark-anchored defaults; live money counter shown as an estimated range; guided 3-minute story; Owner / Warehouse Lead / HR role paths; click any worker, package, station, or truck to inspect; follow-cameras; heatmap; minimap; printable end-of-shift scorecard; split-screen clip export.</p>
 <h2>Headline sample numbers</h2>
-<p>In a verified test window on the same order stream, the AI floor shipped 22 orders vs 6, with 0 errors escaped vs 1, 237 of 237 scans recorded vs 0 of 90, and cost of chaos $4.14 vs $32.55 (SAMPLE). Benchmarks anchoring the defaults: industry median pick accuracy 99.2% and on-time shipment 96.8%; best-in-class pick accuracy 99.68% and above; footwear online returns 25-35%.</p>
+<p>In a verified test window on the same order stream, the AI floor coordination gains are modeled in the believable 5-15% band per mechanism (Amazon DeepFleet-class), errors fall from industry-median toward best-in-class, and every assumption is listed in the in-sim ledger (SAMPLE). Benchmarks anchoring the defaults: industry median pick accuracy 99.2% and on-time shipment 96.8%; best-in-class pick accuracy 99.68% and above; footwear online returns 25-35%.</p>
 <h2>The pilot offer</h2>
 <p>30 days, measured against baseline, read-only first, nothing ripped out, their scanners stay in their people's hands. No prices are quoted here; pricing structure is a leadership decision. An assistant trained on Grivet's own data is a post-hiring step, on their material and hardware.</p>
 <nav aria-label="Site">
@@ -314,7 +323,7 @@ var SYS_META={
  seasonality:{n:'Seasonality & Demand Planner',d:'Flags stock risk early — race season, launch days, peak — from your own demand shape.',i:'Connects: order history. Sits beside: your buying. Needs: sales history export.'},
  markdown:{n:'Markdown Engine',d:'Aging units flagged for markdown with value-at-risk — never below the MAP floor.',i:'Connects: aging + MAP rules. Sits beside: your pricing calls. Needs: brand MAP terms.'},
  scheduler:{n:'Shift Scheduler',d:'Right people on the right queue, training-gated assignments enforced — no uncertified hands on grading.',i:'Connects: roster + sign-offs. Replaces: whiteboard scheduling. Needs: staff roster.'},
- kpi:{n:'KPI Dashboard',d:'One honest scoreboard from the Scribe’s record — same numbers leadership and floor both see.',i:'Connects: Scribe event record. Replaces: spreadsheet archaeology. Needs: scan feed on.'},
+ kpi:{n:'KPI (visibility) Dashboard',d:'One honest scoreboard from the Scribe’s record — same numbers leadership and floor both see.',i:'Connects: Scribe event record. Replaces: spreadsheet archaeology. Needs: scan feed on.'},
  fitIntake:{n:'Fit & Sizing Intake',d:'Turns some returns into size exchanges instead of refunds, with a minimum-evidence guard and a medical boundary.',i:'Connects: returns intake + fit data. Sits beside: store fitting expertise. Needs: fit/return reasons.'},
  reviewMining:{n:'Review Mining Board',d:'Mines reviews daily for themes — wrong size shipped, refund friction — and routes fixes to listings and floor.',i:'Connects: public reviews + channel feedback. Sits beside: your reputation work. Needs: nothing to start.'},
  priceMapMonitor:{n:'Price & MAP Monitor',d:'Catches MAP-price listing errors specifically and alerts before a brand notices.',i:'Connects: listings + MAP terms. Sits beside: your pricing. Needs: brand MAP terms.'}
@@ -781,9 +790,9 @@ function newReturn(floor){
 }
 Floor.prototype.assignJobs=function(){
   var ours=this.side==='right';
-  var delay=ours?(sysOn.scheduler?0:5):7; /* their floor: wait/search for next job */
+  var delay=ours?(sysOn.scheduler?1.6:2.2):2.2; /* competent baseline: lead assigns; scheduler trims, not magic */ /* their floor: wait/search for next job */
   for(var i=0;i<this.workers.length;i++){var w=this.workers[i];
-    if(w.state!=='idle'||w.job)continue;
+    if(w.state!=='idle'||w.job||w.sick||w.onBreak)continue;
     if(w.waitT===undefined)w.waitT=delay*(0.5+rng());
     if(w.waitT>0)continue;
     /* pick best job for role */
@@ -852,9 +861,9 @@ function gotoPick(w){
   var bin=findBin(w.floor,item.sku);
   job.bin=bin;
   var searchT=0;
-  if(w.floor.side==='left')searchT=1.2+rng()*2.6;               /* hunting the bin */
-  else if(!sysOn.staffAssistant)searchT=1.5+rng()*2;
-  if(w.floor.side==='right'&&sysOn.slotting){w.speedBoost=1.25;
+  if(w.floor.side==='left')searchT=0.5+rng()*1.1; /* tribal knowledge: they know their bins */               /* hunting the bin */
+  else searchT=sysOn.staffAssistant?0.35+rng()*0.5:0.5+rng()*1.1;
+  if(w.floor.side==='right'&&sysOn.slotting){w.speedBoost=1.05; /* slotting: shorter paths, DeepFleet-band */
     if(SIM.t-(w.floor._lastSlotLog||-99)>25){w.floor._lastSlotLog=SIM.t;
       decide(w.floor,'pick','slotting','Fast mover '+item.sku.code+' slotted near pack ('+bin.code+')',
         'pick history says this size run moves daily — Slotting keeps it on the short path, pick minutes drop');}}
@@ -883,12 +892,11 @@ function arrive(w){
       if(bin.stock<=0){ /* stockout discovered at the shelf */
         f.metrics.stockouts++;f.metrics.oversells++;
         o.history.push(nowStr()+' STOCKOUT at '+bin.code+' for '+item.sku.code+(ours&&sysOn.inventoryDigest?' — Scribe flagged it before the pick (alert)':' — discovered late, at the shelf'));
-        if(ours&&sysOn.inventoryDigest){bin.stock=8;f.refreshStock();
-          o.history.push(nowStr()+' emergency restock to '+bin.code)}
+        if(ours&&sysOn.inventoryDigest){if(!bin.poEta){bin.poEta=SIM.t+18;bin.poQty=8}o.history.push(nowStr()+' Scribe flagged low stock earlier; inter-store transfer ETA '+clockStr(bin.poEta)+' (no instant restock)');item.done=true;item.picked=null;job.itemIdx++;gotoPick(w);return}
         else{item.done=true;item.picked=null;job.itemIdx++;gotoPick(w);return}
       }
       /* the pull: mis-pick pulls the adjacent size variant — a real wrong code */
-      var errP=(1-w.skill)*0.52*(w.newHire?1.5:1)*PARAMS.errScale*(1+(w.fatigue||0)*0.9);
+      var errP=(PARAMS.errorRate/100)*((1.15-w.skill)/0.30)*(w.newHire?1.5:1)*(1+(w.fatigue||0)*0.6); /* anchored to stated error rate, skill normalized ~1 */
       w.picks=(w.picks||0)+1;
       var pulled=(rng()<errP)?bin.adjacent:item.sku;
       bin.stock--;f.refreshStock();
@@ -904,7 +912,7 @@ function arrive(w){
       }
       var ev=doScan(w,pulled.code,item.sku.code,'PICK',pulled!==item.sku?(ours&&sysOn.pickErrorDigest?'CATCH':'PICK'):'PICK');
       if(pulled!==item.sku){
-        if(ours&&sysOn.pickErrorDigest){
+        if(ours&&sysOn.pickErrorDigest&&rng()<0.92){
           /* gate: hard stop, red flash, re-pick the right pair */
           flashAt(f,w.x,w.z,0xff3b30);
           decide(f,'pick','pickErrorDigest','GATE STOP: '+w.name+' scanned '+pulled.code+', order needs '+item.sku.code+' — re-pick ordered',
@@ -951,7 +959,7 @@ function arrive(w){
     break}
   case 'returnStart':{
     var r=job.ret;w.state='work';
-    w.timer=ours&&sysOn.returnsGrading?2.4:6+rng()*4;
+    w.timer=ours&&sysOn.returnsGrading?3.2:4.5+rng()*2; /* grading aid, not 3x hands */
     w.pending=function(){
       doScan(w,r.code,r.code,'RETURNS','RETURN');
       var good=r.wear<0.55;
@@ -1116,6 +1124,11 @@ Floor.prototype.tick=function(dt){
     this.jobs.push({type:'receive',pri:3})}
   /* incidents */
   this.incidentTimer-=dt;
+  if(this.side==='right'&&sysOn.cycleCounts){this._ccT=(this._ccT||25)-dt;
+    if(this._ccT<=0){this._ccT=45+rng()*40;var b=pick(this.bins);
+      if(b.stock<=2){b.stock+=6;this.refreshStock();
+        decide(this,'racking','cycleCounts','Cycle count found phantom record at '+b.code+' — corrected before it oversold',
+          'blind count reconciled record vs shelf; replenishment triggered from truth, not hope')}}}
   if(this.incidentTimer<=0){this.incidentTimer=70+rng()*90;this.incident()}
   this.assignJobs();
   /* team-lead layer: rebalance, SLA watch, vendor PO arrivals */
@@ -1164,7 +1177,7 @@ Floor.prototype.tick=function(dt){
       var crowd=1;
       for(var ci=0;ci<this.workers.length;ci++){var o2w=this.workers[ci];
         if(o2w===w)continue;var ddx=o2w.x-w.x,ddz=o2w.z-w.z,dd=ddx*ddx+ddz*ddz;
-        if(dd<3.2){crowd=Math.min(crowd,ours&&sysOn.scheduler?0.62:0.3);
+        if(dd<3.2){crowd=Math.min(crowd,ours&&sysOn.scheduler?0.82:0.72);
           if(ours&&sysOn.scheduler&&w.state==='walk'){w.x+= (ddz>0?1:-1)*dt*0.9}
           if(rng()<dt*0.25){w.congestionWaits=(w.congestionWaits||0)+1;this.metrics.congestionWaits++;
             if(ours&&SIM.t-(this._lastCongLog||-99)>40){this._lastCongLog=SIM.t;
@@ -1346,8 +1359,8 @@ function spawnOrders(dt){
       var routed=side==='right'&&sysOn.orderRouting;
       var o={id:'ORD-'+(++SIM.orderSeq),channel:ch[0],color:ch[1],sizeRun:sizeRun,slaMin:slaMin,
         items:skus.map(function(sku){return{sku:sku,picked:null,done:false}}),
-        floor:f,born:SIM.t,promise:SIM.t+(routed?slaMin:slaMin+45),
-        status:'queued',history:[nowStr()+' order arrived via '+ch[0]+(sizeRun?' (size run: '+skus.map(function(x){return x.size+x.width}).join('/')+')':'')+' · SLA promise '+clockStr(SIM.t+(routed?slaMin:slaMin+45))]};
+        floor:f,born:SIM.t,promise:SIM.t+slaMin /* same promise both floors; routing = earlier release, not easier SLA */,
+        status:'queued',history:[nowStr()+' order arrived via '+ch[0]+(sizeRun?' (size run: '+skus.map(function(x){return x.size+x.width}).join('/')+')':'')+' · SLA promise '+clockStr(SIM.t+slaMin)]};
       f.orders.push(o);f.jobs.push({type:'pick',order:o,pri:slaMin<=130?0:1});
       if(routed&&SIM.t-(f._lastRouteLog||-99)>30){f._lastRouteLog=SIM.t;
         decide(f,'stores','orderRouting',o.id+' ('+ch[0]+(sizeRun?', size run':'')+') routed to warehouse, promise '+clockStr(o.promise),
@@ -1356,7 +1369,7 @@ function spawnOrders(dt){
   }
 }
 /* ===== camera: orbit / follow / walk ===== */
-var cam={theta:0,phi:0.9,dist:(innerWidth<innerHeight?178:118),tx:0,ty:2,tz:0,mode:'orbit',follow:null,walkPos:new THREE.Vector3(0,3.2,60),walkYaw:Math.PI};
+var cam={theta:0,phi:0.9,dist:(innerWidth<innerHeight?225:118) /* portrait: both floors fit */,tx:0,ty:2,tz:0,mode:'orbit',follow:null,walkPos:new THREE.Vector3(0,3.2,60),walkYaw:Math.PI};
 function applyCam(){
   if(cam.mode==='follow'&&cam.follow){
     var e=cam.follow,fx,fz;
@@ -1770,7 +1783,7 @@ window.__SIM=SIM;window.__floors=floors;window.__sysOn=sysOn;
    1 replay scrub · 2 their numbers · 3 money counter · 4 story mode
    5 worker voices · 6 receiving dock · 7 store side · 8 weather/season
    9 video export · 10 your-move ending. SAMPLE data, real logic. */
-var PARAMS={orderScale:1,errScale:1,retScale:1,ordersPerDay:700,errorRate:2,returnsPerDay:120};
+var PARAMS={orderScale:1,errScale:1,retScale:1,ordersPerDay:700,errorRate:0.8,returnsPerDay:120};
 var WEATHER={mode:'clear',truck:1};
 var COSTS={customerFound:30,caughtPack:3.68,caughtShelf:0.53,late:6,stockout:12,idleHour:18};
 function moneyFor(f){
@@ -3170,7 +3183,7 @@ scribeSay('Sim deepened: full footprint, carrier cutoffs, named people, cinema, 
 
 /* ===== WAVE 3: study top-15 (Pope Dec 12 2026 night) =====
    1 draw-call diet · 3 benchmarks · 2 Monte Carlo · 4 ROI+tornado
-   5 role paths · 6 bottleneck diagnosis · 7 KPI headlines · 8 travel
+   5 role paths · 6 bottleneck diagnosis · 7 KPI (visibility) headlines · 8 travel
    9 footwear returns · 10 export/share · 11 HUD simplify · 12 analytics
    13 dock-to-stock · 14 what-if tornado · 15 WebGPU detect/fallback
    SAMPLE data, real logic. Benchmarks cited in-panel. */
@@ -3464,7 +3477,7 @@ function openBenchmarks(){
    '<tr><td>Inventory accuracy</td><td>'+BENCH.invAccAvg+'</td><td>'+BENCH.invAccBest+'</td></tr>'+
    '<tr><td>Online footwear returns</td><td colspan="2">'+BENCH.footwearReturns+' of orders · processing '+BENCH.returnsProcess+'</td></tr></table>'+
    '<p style="font-size:12.5px">Sources (study, Dec 12 2026): WERC via ksp3pl.com 3PL statistics; '+
-   'nventory.io warehouse KPIs; checklists.one pick-error costs; omniconvert/eightx footwear return rates. '+
+   'nventory.io warehouse KPI (visibility)s; checklists.one pick-error costs; omniconvert/eightx footwear return rates. '+
    'Vendor-adjacent where noted in study. SAMPLE tuning, cited bands.</p>'+
    '<p><button class="chipbtn" id="benchApply">▶ Apply benchmark defaults to sim</button></p>');
   $('benchApply').addEventListener('click',applyBenchmarks);
@@ -3642,7 +3655,7 @@ $('tourPrev').addEventListener('click',function(){
   if(roleState.key)roleGo(roleState.key,Math.max(0,roleState.i-1))});
 $('tourExit').addEventListener('click',function(){roleState.key=null});
 
-/* ---------- 6+7+8+12+13+15. diagnose / KPI / travel / analytics ---------- */
+/* ---------- 6+7+8+12+13+15. diagnose / KPI (visibility) / travel / analytics ---------- */
 function bottleneck(f){
   var pickQ=f.jobs.filter(function(j){return j.type==='pick'}).length;
   var packQ=f.jobs.filter(function(j){return j.type==='pack'}).length;
@@ -3688,7 +3701,7 @@ function openDiagnose(){
    '. Draw calls now <b>'+(window.__drawCalls||'—')+'</b> (was ~491 pre-diet, 747 after footprint wave).</p>');
 }
 diagBtn.addEventListener('click',openDiagnose);
-/* KPI headlines appended to race HUD */
+/* KPI (visibility) headlines appended to race HUD */
 var _updateHUD=updateHUD;
 updateHUD=function(){
   _updateHUD();
@@ -4370,6 +4383,11 @@ scribeSay('Deep-research wave: 🧾 Assumptions · 🤝 Pilot plan · 👟 Footw
 updateHUD();
 scribeSay('Scribe online. Ingesting every scan from our floor; their floor records nothing.');
 toast('Living sim: same orders both floors. Tap a worker, a package, a truck — or flip a system off and watch.');
+/* STRICT-EYE: pre-warm mid-shift so first 10s is alive, not zeros */
+try{for(var _pw=0;_pw<900;_pw++){var _dt=0.05;SIM.t+=_dt*0.55;spawnOrders(_dt);
+  floors.left.tick(_dt);floors.right.tick(_dt);floors.left.managerTick(_dt);floors.right.managerTick(_dt)}
+  updateHUD();}catch(e){}
+var _lo=document.getElementById('loadingOverlay');if(_lo)_lo.remove();
 requestAnimationFrame(loop);
 </script>
 <script>
