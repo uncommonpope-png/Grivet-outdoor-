@@ -9,7 +9,7 @@
 - Managers patrol both floors. On the current floor the manager firefights blind; with the AI layer, a central agent called the Scribe ingests every scan and alerts the manager straight to the problem.
 - 12 floor AI systems toggle on/off live mid-simulation (pick-error gate, pack verifier, inventory truth, returns grading, slotting, scheduler, training, receiving QC, cycle counts, staff assistant, order routing, KPI), each with a visible mechanical effect.
 - Replay scrub bar with error/catch markers, Monte Carlo "run this day 20x" scorecard (median + P10-P90), benchmark-anchored defaults (industry median vs best-in-class bands shown), live money counter, guided 3-minute story tour, and role paths for Owner / Warehouse Lead / HR.
-- Credibility layer: assumptions ledger with provenance tags and tap-to-challenge objection log, calibration mode (their numbers, sample logic; calibration is not validation), paired-seed Monte Carlo 100x in a Web Worker (same orders, same luck; paired-difference intervals), break-even inversion, pilot assembler with exportable champion one-pager, footwear-pain panels (broken size runs, returns second warehouse, phantom inventory, marketplace account-health cliffs — thresholds verify in Seller Central — oversell race), alt-mode overlay, clash finder, reslot heuristic, new-hire ramp HR mode, race-weekend scenario, sustained-performance governor.
+- Credibility layer: assumptions ledger with provenance tags and tap-to-challenge objection log, calibration mode (their numbers, sample logic; calibration is not validation), paired Monte Carlo 100x in a Web Worker (clone-state floors, common random numbers — same orders, same luck; paired-difference intervals), one shared model driving live floor + Monte Carlo + ROI (sub-additive gains, capped), break-even inversion with pilot cost structure, break-even fee ceiling and adverse cases, record-vs-physical inventory ledgers, finite benches, carrier hold-to-next-pull, validation harness, pilot assembler with exportable champion one-pager, footwear-pain panels (broken size runs, returns second warehouse, phantom inventory, marketplace account-health cliffs — thresholds verify in Seller Central — oversell race), alt-mode overlay, clash finder, reslot heuristic, new-hire ramp HR mode, race-weekend scenario, sustained-performance governor.
 - Their scanners stay in their people's hands. Nothing is ripped out; read-only first. Scanner/software stack shown is labeled ASSUMED with swap points.
 
 ## Key pages
@@ -26,6 +26,14 @@
 Master agent (the Scribe: one conversable agent over every system, cited answers, refuses to guess) · Inbound receiving and putaway · Inventory truth, counts and movement · Outbound route, pick, pack, ship · Returns grading and routing · People, training and planning · Customer and marketplace (Amazon/eBay/Walmart/Shopify health, listing QA) · Scanner layer and floor flow · Supply, stores and transfers · Building, money and leadership · eBay buy-side scanner (finds and prices; a human taps buy — never automated buying) · Implementation tooling (pilot scorecard, rollout tracker, TCO, data exit).
 
 Start here — 5 demos in 5 minutes: Scanner Station, the Scribe, Returns Grading, Inventory Truth, eBay Arbitrage Scanner.
+
+## Structural wave (Dec 12, 2026 late)
+
+- One shared MODEL (rates, mechanism gains, costs) drives the live 3D floor, Monte Carlo and ROI/break-even — no separate analytic model. Combined coordination gain is sub-additive (1-prod(1-g)), capped at 15%.
+- Floors start clone-state (identical inventory ledgers and staff skill), orders/returns spawn mirrored with paired ids, exogenous draws are paired (common random numbers), same SLA promise both floors. Defensible claim: "same orders, same luck, only the system differs" for the modeled mechanisms — still SAMPLE inputs, not measured Grivet data.
+- ROI subtracts pilot/implementation cost structure (shadow/setup/training/downtime-risk hours) and shows a break-even fee ceiling; our fee is not quoted. Adverse cases (low volume, already-good baseline, adoption friction, worst stack) shown with negative outcomes where they occur.
+- Inventory has record and physical ledgers; phantom divergence grows on the current floor, cycle counts reconcile ours. Pack/returns benches are finite capacity. Missed carrier cutoffs hold to the next pull (tomorrow).
+- Validation harness in-sim (Menu > Numbers > Validate sim): soak run, invariant checks, stream hash. Headless soak is not phone proof; pilot week 1 shadow is validation.
 
 ## Honest labels
 
