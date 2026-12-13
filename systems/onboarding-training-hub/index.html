@@ -19,8 +19,16 @@ label.choice input[type=radio],label.choice input[type=checkbox]{width:22px;heig
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:700px){.tblwrap::before{content:'Swipe table sideways \2192';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px;min-width:640px}td,th{padding:6px}}
 </style></head><body>
+<!-- findability-nav -->
+<nav aria-label="Site" style="position:sticky;top:0;z-index:60;background:#0E2A22;color:#fff;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:system-ui,sans-serif">
+<a href="../index.html" style="color:#fff;font-weight:850;text-decoration:none;background:#C24E12;border-radius:999px;padding:10px 16px">← All 142 systems</a>
+<a href="../../warehouse-3d/index.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">▶ Warehouse Sim</a>
+<a href="../../implementation.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">How It Installs</a>
+<a href="../../pitch.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">Pitch</a>
+</nav>
+
 <header><div class="brand">GRIVET OUTDOORS — Warehouse Systems</div><h1>Onboarding Training Hub <span class="badge">SAMPLE DATA</span></h1>
-<a href="../index.html">← All systems</a></header>
+<a href="../index.html">← All 142 systems</a></header>
 <main>
 <style>
 .sm{border:3px solid #14342B;border-radius:16px;padding:18px;margin:0 0 18px;background:#FFFCF4}
@@ -478,4 +486,5 @@ function render(){renderTabs();renderModule();renderRoster();renderDashboard();r
   $('overall').textContent='Overall: '+o.done+'/'+o.total+' steps ('+o.pct+'%) · '+o.signoffs+'/'+o.modules+' module sign-offs'+(o.fullyTrained?' · FULLY TRAINED ✓':'');
  }else{$('who').textContent='Enter a name to start checking off steps. You can still read modules and take the quiz.';$('overall').textContent='';$('overallbar').style.width='0%';}}
 seedIfEmpty();renderQuiz();render();
-</script></body></html>
+</script><nav aria-label="More demos" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:18px 16px 30px;font-family:system-ui,sans-serif"><a href="../warehouse-staff-assistant/index.html" style="font-weight:800;color:#14342B;border:2px solid #14342B;border-radius:999px;padding:11px 16px;text-decoration:none">← Prev demo: Warehouse Staff Assistant</a><a href="../index.html" style="font-weight:850;color:#fff;background:#C24E12;border-radius:999px;padding:11px 16px;text-decoration:none">← All 142 systems</a><a href="../shift-scheduler/index.html" style="font-weight:800;color:#14342B;border:2px solid #14342B;border-radius:999px;padding:11px 16px;text-decoration:none">Next demo: Shift Scheduler →</a></nav>
+</body></html>

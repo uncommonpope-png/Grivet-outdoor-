@@ -20,10 +20,20 @@ button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16
 .note{background:#FFF6E8;border-left:5px solid #B7791F;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
 footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
 @media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
+<!-- findability-nav -->
+<nav aria-label="Site" style="position:sticky;top:0;z-index:60;background:#0E2A22;color:#fff;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:system-ui,sans-serif">
+<a href="../index.html" style="color:#fff;font-weight:850;text-decoration:none;background:#C24E12;border-radius:999px;padding:10px 16px">← All 142 systems</a>
+<a href="../../warehouse-3d/index.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">▶ Warehouse Sim</a>
+<a href="../../implementation.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">How It Installs</a>
+<a href="../../pitch.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">Pitch</a>
+</nav>
+
 <header><div class="brand">Grivet Outdoors — Warehouse Systems</div>
 <h1>System 122 · Vendor Carton Compliance Scanner<span class="badge">SAMPLE DATA</span></h1>
 <p>Catch the vendor's mistake at the dock, not in the deduction letter. Each inbound carton scanned against ASN, label, UPC, and quantity rules — accept, quarantine, or reject with evidence.</p>
-<p style="margin-top:10px"><a href="../index.html">← All warehouse systems</a></p></header>
+<p style="margin-top:10px"><a href="../index.html">← All 142 systems</a></p></header>
+<div style="background:#FFF4E8;border-bottom:3px solid #E86A2C;padding:12px 16px;font-family:system-ui,sans-serif;font-size:16.5px"><b>👀 What you're looking at:</b> Catch the vendor&#x27;s mistake at the dock, not in the deduction letter. <span style="color:#4C5850">SAMPLE data — tap around freely; nothing here touches real Grivet data.</span></div>
+
 <main>
 <style>
 .sm{border:3px solid #14342B;border-radius:16px;padding:18px;margin:0 0 18px;background:#FFFCF4}
@@ -125,4 +135,5 @@ document.getElementById('resetBtn').onclick=function(){rows=JSON.parse(JSON.stri
 document.getElementById('csvBtn').onclick=function(){var keys=Object.keys(rows[0]||{});var csv=keys.join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='vendor-carton-compliance-scanner-sample.csv';a.click();};
 render();
-</script></body></html>
+</script><nav aria-label="More demos" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:18px 16px 30px;font-family:system-ui,sans-serif"><a href="../store-to-store-size-hunt/index.html" style="font-weight:800;color:#14342B;border:2px solid #14342B;border-radius:999px;padding:11px 16px;text-decoration:none">← Prev demo: Store-to-Store Size Hunt</a><a href="../index.html" style="font-weight:850;color:#fff;background:#C24E12;border-radius:999px;padding:11px 16px;text-decoration:none">← All 142 systems</a><a href="../peak-day-war-room/index.html" style="font-weight:800;color:#14342B;border:2px solid #14342B;border-radius:999px;padding:11px 16px;text-decoration:none">Next demo: Peak-Day War Room →</a></nav>
+</body></html>

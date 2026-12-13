@@ -114,11 +114,9 @@ select{font:inherit;background:#1b4234;color:#fff;border:1px solid rgba(255,255,
   <span class="brand">Grivet Outdoors · Living Warehouse Sim</span><span class="badge">SAMPLE DATA — REAL SIM</span>
   <span id="clock">Day 1 · 06:00</span>
   <nav aria-label="Site">
-    <a href="../systems/index.html">142 Systems</a>
-    <a href="../implementation.html">Implementation</a>
-    <a href="../pitch.html">The Pitch</a>
-    <a href="../creative-space.html">Creative Space</a>
-    <a href="../mock-warehouse/index.html">2D Mock</a>
+    <a href="../systems/index.html" style="background:#C24E12;border-color:#C24E12;font-weight:850">🧩 142 Systems →</a>
+    <a href="../implementation.html">How It Installs</a>
+    <a href="../pitch.html">Pitch</a>
     <a href="../index.html">Home</a>
   </nav>
 </header>
@@ -1385,8 +1383,8 @@ function openStation(key,floor){
     var on=ours&&(SIM_SYSTEMS.indexOf(k)<0||sysOn[k]);
     return '<div class="sys '+(on?'on':'off')+'"><span class="st">'+(ours?(on?'RUNNING IN SIM':'OFF — flip it in ⚙ Systems'):'TODAY — MANUAL')+'</span><b>'+SYS_META[k].n+'</b>'+
      '<p>'+SYS_META[k].d+'</p><div class="impl"><b>How it implements:</b> '+SYS_META[k].i+'</div>'+
-     '<p><button type="button" class="chipbtn" data-demo="'+SLUGS[k]+'">▶ Run live demo here</button>'+
-     '<a class="chipbtn" style="display:inline-block;text-decoration:none;padding:9px 12px" href="../systems/'+SLUGS[k]+'/index.html">Open full demo</a></p>'+
+     '<p><button type="button" class="chipbtn" data-demo="'+SLUGS[k]+'">▶ Run this system’s live demo</button>'+
+     '<a class="chipbtn" style="display:inline-block;text-decoration:none;padding:9px 12px" href="../systems/'+SLUGS[k]+'/index.html">Open this system’s full demo page</a></p>'+
      '<div class="demoSlot"></div></div>'}).join('');
   var stationKeys={receiving:['receiving'],racking:['racking'],pick:['pick'],pack:['pack'],returns:['returns'],stores:['stores','dock'],ebay:['ebay'],fba:['fba'],scribe:['scribe','pack','pick','returns','receiving','racking','stores']}[stKey]||[key];
   function streamFor(){return DECISIONS.filter(function(d){return d.floor===floor.side&&stationKeys.indexOf(d.station)>=0})}
@@ -1396,7 +1394,7 @@ function openStation(key,floor){
     '<div class="decStream" id="decStream">'+decHtml(streamFor())+'</div>'+
     '<p style="font-size:12px">Every line is a real sim event naming its system toggle. Flip that system in ⚙ Systems and watch this stream change.</p>'+
     '<h3>Systems that live here</h3>'+sysHtml+
-    '<h3>Go deeper</h3><p><a class="chipbtn" style="display:inline-block;text-decoration:none;padding:9px 12px" href="../systems/index.html">142-system catalog</a>'+
+    '<h3>Go deeper</h3><p><a class="chipbtn" style="display:inline-block;text-decoration:none;padding:9px 12px" href="../systems/index.html">🧩 See all 142 systems — live demos</a>'+
     '<a class="chipbtn" style="display:inline-block;text-decoration:none;padding:9px 12px" href="../implementation.html">Implementation</a></p>');
   p.querySelectorAll('[data-demo]').forEach(function(b){
     b.addEventListener('click',function(){

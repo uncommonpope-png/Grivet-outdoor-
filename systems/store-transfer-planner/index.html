@@ -29,13 +29,23 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#F7F5F0;border:1px so
 @media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px;min-width:680px}td,th{padding:7px 6px}}
 @media print{header .noprint,.tabs,.noprint,footer{display:none!important}body{background:#fff}.card{border:none}}
 </style></head><body>
+<!-- findability-nav -->
+<nav aria-label="Site" style="position:sticky;top:0;z-index:60;background:#0E2A22;color:#fff;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:system-ui,sans-serif">
+<a href="../index.html" style="color:#fff;font-weight:850;text-decoration:none;background:#C24E12;border-radius:999px;padding:10px 16px">← All 142 systems</a>
+<a href="../../warehouse-3d/index.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">▶ Warehouse Sim</a>
+<a href="../../implementation.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">How It Installs</a>
+<a href="../../pitch.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">Pitch</a>
+</nav>
+
 <header>
-<div class="noprint"><a href="../index.html">← All systems</a></div>
+<div class="noprint"><a href="../index.html">← All 142 systems</a></div>
 <div>GRIVET OUTDOORS — Warehouse Systems</div>
 <h1>Store Transfer Planner</h1>
 <span class="badge">SAMPLE DATA</span>
 <p>Eight stores, one warehouse, one outlet flow. This planner spots the store about to stock out of a core size while pairs sit in the warehouse, consolidates broken size runs to the outlet instead of letting them die one pair at a time, and turns accepted moves into a pickable transfer manifest.</p>
 </header>
+<div style="background:#FFF4E8;border-bottom:3px solid #E86A2C;padding:12px 16px;font-family:system-ui,sans-serif;font-size:16.5px"><b>👀 What you're looking at:</b> Eight stores, one warehouse, one outlet flow. <span style="color:#4C5850">SAMPLE data — tap around freely; nothing here touches real Grivet data.</span></div>
+
 <main>
 <style>
 .sm{border:3px solid #14342B;border-radius:16px;padding:18px;margin:0 0 18px;background:#FFFCF4}
@@ -484,4 +494,5 @@ function resetPicks(){
   if(confirm("Clear all ticked transfer/outlet lines?")){picks={};savePicks();renderAll();}
 }
 renderAll();
-</script></body></html>
+</script><nav aria-label="More demos" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:18px 16px 30px;font-family:system-ui,sans-serif"><a href="../cycle-count-variance/index.html" style="font-weight:800;color:#14342B;border:2px solid #14342B;border-radius:999px;padding:11px 16px;text-decoration:none">← Prev demo: Cycle Count &amp; Variance</a><a href="../index.html" style="font-weight:850;color:#fff;background:#C24E12;border-radius:999px;padding:11px 16px;text-decoration:none">← All 142 systems</a><a href="../markdown-engine/index.html" style="font-weight:800;color:#14342B;border:2px solid #14342B;border-radius:999px;padding:11px 16px;text-decoration:none">Next demo: Markdown Engine (MAP-safe) →</a></nav>
+</body></html>

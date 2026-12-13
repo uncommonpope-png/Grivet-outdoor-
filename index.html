@@ -27,17 +27,26 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="orient" id="orient" hidden>
+  <span><b>New here?</b> <a href="warehouse-3d/index.html">1) Watch the warehouse sim</a> ·
+  <a href="systems/index.html">2) Run a live demo</a> ·
+  <a href="implementation.html">3) See how it installs</a></span>
+  <button class="x" type="button" id="orient-x" aria-label="Dismiss">✕</button>
+</div>
+<script>(function(){try{if(!localStorage.getItem('grivet-orient-dismissed'))document.getElementById('orient').hidden=false;}catch(e){document.getElementById('orient').hidden=false;}
+document.getElementById('orient-x').addEventListener('click',function(){document.getElementById('orient').hidden=true;try{localStorage.setItem('grivet-orient-dismissed','1');}catch(e){}});})();</script>
 <header class="hero">
   <div class="hero-inner">
     <div class="hero-copy">
       <div class="brand">Grivet Outdoors · Memphis <span class="miles">Miles ahead</span></div>
       <h1>Your warehouse, with AI <span class="accent">switched on.</span> <span class="badge">SAMPLE DATA</span></h1>
-      <p class="lead">Grivet runs no AI systems today — so we built the before-and-after. A mock warehouse, 142 working AI prototypes, and a creative space that maps every warehouse function — all built around the scanner: every scan on the floor reports to one Scribe agent leadership can conversate with.</p>
-      <p>Flip systems on and off and watch the flow change. Nothing here touches your real data; every number is labeled sample until you say otherwise.</p>
+      <p class="lead">Grivet runs no AI today — so we built the before-and-after: a living warehouse sim and <b>142 working AI systems, each with a live demo</b>, built around the scanner. Every scan reports to one Scribe agent leadership can conversate with.</p>
+      
       <div class="cta-row">
-        <a class="cta cta-primary" href="warehouse-3d/index.html">▶ Walk the 3D warehouse — their floor vs our floor</a>
-        <a class="cta cta-ghost" href="systems/index.html">Open the 142 systems</a>
+        <a class="cta cta-primary cta-big" href="warehouse-3d/index.html">▶ Watch the warehouse run</a>
+        <a class="cta cta-systems cta-big" href="systems/index.html">🧩 See all 142 systems — live demos</a>
       </div>
+      <p>Flip systems on and off and watch the flow change. Nothing here touches your real data; every number is labeled sample until you say otherwise.</p>
       <p class="hero-micro">Built to keep a word given <b>Dec 2</b> · Local since 2015 · Sample data, real logic</p>
     </div>
 
@@ -109,16 +118,27 @@
   </div>
 </header>
 
+
+<section class="demos-strip" aria-labelledby="demos-strip-h">
+  <h2 id="demos-strip-h">142 working systems — each with a live demo you can run</h2>
+  <p class="sub">Not slides. Tap one and it runs in your browser on labeled SAMPLE data. Start with these four:</p>
+  <div class="demo-cards">
+    <a class="demo-card" href="systems/scanner-station/index.html"><h3>Scanner Station</h3><p>The gate every scan passes — wrong size or bin stops at scan time.</p><span class="run">▶ Run demo</span></a>
+    <a class="demo-card" href="systems/scribe-agent/index.html"><h3>The Scribe</h3><p>One agent leadership can ask: &ldquo;How many errors today, who, when?&rdquo;</p><span class="run">▶ Run demo</span></a>
+    <a class="demo-card" href="systems/returns-grading-triage/index.html"><h3>Returns Grading</h3><p>Grade a return A/B/C/D, route it, refund math line by line.</p><span class="run">▶ Run demo</span></a>
+    <a class="demo-card" href="systems/ebay-arbitrage-scanner/index.html"><h3>eBay Buy-Side Scanner</h3><p>Find underpriced pairs in the market Grivet already sells in. A human taps buy — never automated.</p><span class="run">▶ Run demo</span></a>
+  </div>
+  <a class="all" href="systems/index.html">🧩 See all 142 systems →</a>
+</section>
+
 <nav class="menu" aria-label="Site">
-  <a href="warehouse-3d/index.html">▶ 3D Warehouse</a>
-  <a href="mock-warehouse/index.html">2D Mock</a>
-  <a href="systems/index.html">142 Systems</a>
-  <a href="creative-space.html">Creative Space</a>
-  <a href="implementation.html">How It Implements</a>
+  <a href="warehouse-3d/index.html">▶ Warehouse Sim</a>
+  <a class="nav-systems" href="systems/index.html">🧩 142 Systems — live demos</a>
+  <a href="implementation.html">How It Installs</a>
+  <a href="pitch.html">Pitch</a>
   <a href="#scanner">Scanner → Scribe</a>
-  <a href="#pilot">Pilot Path</a>
+  <a href="#pilot">Pilot</a>
   <a href="#honest">Honest Limits</a>
-  <a href="pitch.html">The Pitch</a>
 </nav>
 
 <div class="company-strip" aria-label="About Grivet Outdoors">
@@ -144,7 +164,7 @@
     <article class="chapter" data-reveal><div class="no">02</div><div>
       <div class="when">The twin floors</div><h3>Same orders. Two warehouses. Race them.</h3>
       <p>Left: the regular floor today. Right: the same floor with our layer on. Identical SAMPLE demand runs through both, so every difference you see is the layer — not luck, not a different day.</p>
-      <a class="open" href="warehouse-3d/index.html">Walk the 3D twin warehouse</a></div></article>
+      <a class="open" href="warehouse-3d/index.html">▶ Watch the warehouse run</a></div></article>
     <article class="chapter" data-reveal><div class="no">03</div><div>
       <div class="when">Every scan → the Scribe</div><h3>The scan stops disappearing.</h3>
       <p>Today a scan proves one step and vanishes. With the layer on, every login-bound scan reports to one Scribe agent: who scanned what pair, which size and width, where, and when — and leadership asks it plain questions, answered from the record with citations.</p>
@@ -152,7 +172,7 @@
     <article class="chapter" data-reveal><div class="no">04</div><div>
       <div class="when">The systems</div><h3><span data-syscount>142</span> working prototypes, not slideware.</h3>
       <p>Returns grading, inventory truth, listing QA, pick-error warning, training, the eBay buy side where a human always taps buy — each one opens, runs on labeled SAMPLE data, and shows its logic. Star and rank them in the creative space; your picks save.</p>
-      <a class="open" href="systems/index.html">Open the systems</a></div></article>
+      <a class="open" href="systems/index.html">🧩 See all 142 systems — live demos</a></div></article>
     <article class="chapter" data-reveal><div class="no">05</div><div>
       <div class="when">The pilot</div><h3>Small first. Proof in your numbers.</h3>
       <p>Read-only first, one station, measured against baseline, with kill criteria agreed before anything starts. No scanner replacement, nothing ripped out — and a trained assistant on Grivet&rsquo;s own data comes last, only after hiring, on your material and your hardware.</p>
@@ -172,7 +192,7 @@
         <div class="kicker">Walk the floor · interactive showroom</div>
         <h3>3D Twin Warehouse</h3>
         <p>Their warehouse in 3D, twice: left, the regular floor today; right, the same floor with our layer on top. Same sample orders race through both. Walk it, tap any station — receiving, pick, pack, returns, stores dock, eBay desk, Scribe core — and run that station’s systems live, see the code, and the with-vs-without numbers. Guided tour tells the pitch while you walk.</p>
-        <a class="open" href="warehouse-3d/index.html">Enter the 3D warehouse</a>
+        <a class="open" href="warehouse-3d/index.html">▶ Watch the warehouse run</a>
       </div>
       <div class="card" data-reveal>
         <div class="door-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8M12 18v3"/></svg></div>
@@ -186,21 +206,21 @@
         <div class="kicker">142 working prototypes</div>
         <h3>The Systems</h3>
         <p>Returns grading, staff assistant, inventory truth, listing QA/MAP, FBA prep QC, training, pick-error warning, cycle counts, compliance — and over a hundred more, from the scanner station and scan-path optimizer to vendor deductions, access registers, and the eBay buy-side scanner (alerts and prepares; a human taps buy — no automated buying, ever). The first 22 live inside the master Scribe agent today, the scanner feed already collects into it, and the rest are its named next sources — leadership conversates with one agent, not 142 dashboards. Count, honestly: numbering runs 1–72, 75–114, and 116–143 (73 and 74 unused), the Scanner Station is unnumbered, and the eBay scanner carries provisional #115 — highest number 143, true total 142.</p>
-        <a class="open" href="systems/index.html">Open the systems</a>
+        <a class="open" href="systems/index.html">🧩 See all 142 systems — live demos</a>
       </div>
       <div class="card" data-reveal>
         <div class="door-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></div>
         <div class="kicker">Your picks save</div>
         <h3>Creative Space</h3>
         <p>Every warehouse function mapped deep, pain points to rank, builds to star, and the questions we'd ask before building anything real. Leave and come back — your picks are still here. Inside: the scan-to-Scribe headline layer, all 142 systems searchable to star and rank, and the eBay buy-side loop (a human taps buy — no automated buying, ever).</p>
-        <a class="open" href="creative-space.html">Enter the creative space</a>
+        <a class="open" href="creative-space.html">Explore the creative space</a>
       </div>
       <div class="card" data-reveal>
         <div class="door-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/><path d="M8.5 7.5 15.5 11M8.5 16.5 15.5 13"/></svg></div>
         <div class="kicker">The full flow, no bullshit</div>
         <h3>How It Implements</h3>
         <p>Do you have to replace your scanners? No — your guns stay in your people's hands. The full implementation flow: how each of the 142 systems connects to what you already run, where it sits, what it replaces or sits beside, what it needs from you, and the phase ladder — export watcher first, one-station pilot measured against baseline, trained assistant last and only after hiring.</p>
-        <a class="open" href="implementation.html">Read the implementation flow</a>
+        <a class="open" href="implementation.html">See how it installs</a>
       </div>
       <div class="card" data-reveal>
         <div class="door-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a1 1 0 0 1 1-1h13v16H5a1 1 0 0 0-1 1Zm0 0a1 1 0 0 0 1 1h13"/><path d="M8 8h6M8 12h4"/></svg></div>
@@ -290,7 +310,7 @@
   </section>
 </main>
 <footer>
-  <nav class="footnav" aria-label="Footer"><a href="warehouse-3d/index.html">3D Warehouse</a><a href="mock-warehouse/index.html">Mock Warehouse</a><a href="systems/index.html">142 Systems</a><a href="creative-space.html">Creative Space</a><a href="implementation.html">How It Implements</a><a href="pitch.html">The Pitch</a><a href="#scanner">Scanner → Scribe</a><a href="#pilot">Pilot Path</a><a href="#honest">Honest Limits</a></nav>
+  <nav class="footnav" aria-label="Footer"><a href="warehouse-3d/index.html">▶ Warehouse Sim</a><a href="systems/index.html">🧩 142 Systems — live demos</a><a href="implementation.html">How It Installs</a><a href="pitch.html">Pitch</a><a href="creative-space.html">Explore (creative space)</a><a href="mock-warehouse/index.html">2D mock warehouse</a></nav>
   <p class="signoff">Built for <b>Grivet Outdoors</b> by Craig Jones — Miles ahead, local since 2015. Sample-data prototypes — not connected to any Grivet system.</p>
 </footer>
 </body>
