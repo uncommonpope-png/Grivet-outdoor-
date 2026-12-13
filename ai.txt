@@ -33,3 +33,5 @@ Start here — 5 demos in 5 minutes: Scanner Station, the Scribe, Returns Gradin
 - No prices are quoted on this site; pricing structure is a leadership decision.
 - An assistant trained on Grivet's own data is a post-hiring step, on their material and hardware — not something running today.
 - Built to keep a word given Dec 2, 2026: workflow plans and systems sent to show worth, in place of a warehouse interview.
+
+Sim controls: 8 primary buttons (pause, speed, story, systems count, menu); all other controls grouped in a menu sheet (Watch / Numbers / Systems & stress / Pilot / Setup). Camera: drag orbit with inertia, pinch zoom, preset views, reset.

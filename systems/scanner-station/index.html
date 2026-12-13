@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 @media(max-width:700px){.tblwrap::before{content:'Swipe table sideways →';display:block;font-size:13px;font-weight:700;color:#8A4B12;padding:0 0 6px}table{font-size:14px;min-width:520px}td,th{padding:8px 6px}}
 </style></head><body>
 <!-- findability-nav -->
-<nav aria-label="Site" style="position:sticky;top:0;z-index:60;background:#0E2A22;color:#fff;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:system-ui,sans-serif">
+<nav aria-label="Site" style="position:sticky;top:0;z-index:60;background:#0E2A22;color:#fff;padding:8px 12px;display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;font-family:system-ui,sans-serif;white-space:nowrap">
 <a href="../index.html" style="color:#fff;font-weight:850;text-decoration:none;background:#C24E12;border-radius:999px;padding:10px 16px">← All 142 systems</a>
 <a href="../../warehouse-3d/index.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">▶ Warehouse Sim</a>
 <a href="../../implementation.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">How It Installs</a>
@@ -89,7 +89,14 @@ tg.addEventListener('click',function(){ba.hidden=!ba.hidden;tg.setAttribute('ari
 var c=r.querySelector('.sm-count'),m=r.querySelector('.sm-min'),o=r.querySelector('.sm-out');
 function calc(){var h=(parseFloat(c.value)||0)*(parseFloat(m.value)||0)*4.33/60;
  o.textContent='≈ '+h.toFixed(1)+' hours/month back (your numbers, SAMPLE rate)';}
-c.addEventListener('input',calc);m.addEventListener('input',calc);calc();play();})();</script><!--SHOWME-END-->
+c.addEventListener('input',calc);m.addEventListener('input',calc);calc();
+[c,m].forEach(function(el){el.addEventListener('focus',function(){el.select()});
+ el.addEventListener('change',function(){var v=parseFloat(el.value)||0;
+  el.value=Math.max(0,Math.min(el===c?1000000:600,v));calc()})});
+if('IntersectionObserver' in window&&!reduced){var played=false;
+ var io=new IntersectionObserver(function(es){es.forEach(function(en){
+  if(en.isIntersecting&&!played){played=true;play();io.disconnect()}})},{threshold:.35});
+ io.observe(r);}else play();})();</script><!--SHOWME-END-->
 
 <div class="card warn"><strong>Prototype only.</strong> Operators, stations, tasks, SKUs, and orders are SAMPLE. Nothing is connected to any Grivet system and nothing leaves this browser. Events persist in this browser under the documented key <span class="mono">grivet-scanner-station-scribe-feed-v1</span> so System 23 (Scribe Agent) can ingest the same shape when wired live.</div>
 
@@ -311,9 +318,9 @@ function recordScan(raw,bin,overrideReason){
 }
 function doScan(){
   var raw=$('scanIn').value,bin=$('binIn').value;
-  if(!String(raw).trim()){$('scanResult').innerHTML='<div class="warn">Nothing scanned yet — type/paste a barcode or tap a chip.</div>';$('scanIn').focus();return;}
+  if(!String(raw).trim()){$('scanResult').innerHTML='<div class="warn">Nothing scanned yet — type/paste a barcode or tap a chip.</div>';$('scanIn').focus({preventScroll:true});return;}
   var r=recordScan(raw,bin,null);
-  $('scanIn').value='';$('scanIn').focus();
+  $('scanIn').value='';$('scanIn').focus({preventScroll:true});
   beep(!r.verdict.hardStop);flash(!r.verdict.hardStop);
   if(r.verdict.hardStop){
     pendingStop={raw:raw,bin:bin};
@@ -332,17 +339,17 @@ function doOverride(){
   var r=recordScan(pendingStop.raw,pendingStop.bin,reason);
   pendingStop=null;$('overrideBox').innerHTML='';beep(false);flash(false);
   $('scanResult').innerHTML='<div class="warn"><strong>Override logged.</strong> Event '+esc(r.ev.event_id)+' result=<span class="mono">override</span>, reason on record under '+esc(r.ev.operator_id)+'. The Scribe sees it; a lead can review it.</div>';
-  $('scanIn').focus();renderAll();
+  $('scanIn').focus({preventScroll:true});renderAll();
 }
 function chipScan(sku,bin){$('scanIn').value=sku;if(bin!=null)$('binIn').value=bin;doScan();}
 
-function setOperator(){renderLogin();$('scanIn').focus();}
+function setOperator(){renderLogin();$('scanIn').focus({preventScroll:true});}
 function setStation(){renderAll();}
 function setMode(){
   var mode=$('modeSel').value;
   $('taskSel').innerHTML=TASKS[mode].map(function(t){return '<option value="'+t.id+'">'+t.id+' — '+esc(t.note)+'</option>';}).join('');
   pendingStop=null;$('overrideBox').innerHTML='';$('scanResult').innerHTML='';
-  renderTask();renderAll();$('scanIn').focus();
+  renderTask();renderAll();$('scanIn').focus({preventScroll:true});
 }
 function renderLogin(){
   var op=curOperator();
@@ -434,6 +441,6 @@ $('fType').innerHTML='<option value="">All types</option>'+MODES.map(function(m)
 load();
 setMode();
 if(!events.length)seedSession(false); else renderAll();
-$('scanIn').focus();
+$('scanIn').focus({preventScroll:true});
 </script><nav aria-label="More demos" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:18px 16px 30px;font-family:system-ui,sans-serif"><a href="../return-status-visibility/index.html" style="font-weight:800;color:#14342B;border:2px solid #14342B;border-radius:999px;padding:11px 16px;text-decoration:none">← Prev demo: Customer Return / Refund Status Visibility</a><a href="../index.html" style="font-weight:850;color:#fff;background:#C24E12;border-radius:999px;padding:11px 16px;text-decoration:none">← All 142 systems</a><a href="../scan-path-optimizer/index.html" style="font-weight:800;color:#14342B;border:2px solid #14342B;border-radius:999px;padding:11px 16px;text-decoration:none">Next demo: Scan-Path Optimizer →</a></nav>
 </body></html>

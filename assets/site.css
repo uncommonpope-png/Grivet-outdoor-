@@ -365,3 +365,11 @@ nav.menu a.nav-systems{background:var(--orange-ink);border-color:var(--orange-in
   .cta-row{margin:16px 0 12px}
   .cta-row .cta-big{flex:1 1 100%;min-height:62px}
 }
+
+/* functionality wave */
+nav.menu{mask-image:linear-gradient(90deg,#000 92%,transparent)}
+nav.menu a{min-height:48px;display:inline-flex;align-items:center}
+.newhere a,.banner a{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px}
+@media(max-width:700px){.hero{padding-top:22px}}
+.orient a{display:inline-flex;align-items:center;min-height:44px}
+.orient .x{min-width:44px;min-height:44px}

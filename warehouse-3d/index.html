@@ -105,6 +105,74 @@ select{font:inherit;background:#1b4234;color:#fff;border:1px solid rgba(255,255,
 .liveDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9e6b;animation:pulseDot 1.2s infinite}
 @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.25}}
 .fatBar{background:#e8ded0;border-radius:6px;height:10px;overflow:hidden}.fatBar i{display:block;height:100%;background:linear-gradient(90deg,#2e9e6b,#f2c14e,#d64541)}
+
+/* FUNCTIONALITY WAVE: grouped menu, thumb targets, panel placement */
+#race.compact table tr:nth-child(n+5){display:none}
+#race.compact>div:last-child{display:none}
+#race .rhead{cursor:pointer}
+#dock button{min-height:48px;font-size:13.5px}
+#dock .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#dock .row::-webkit-scrollbar{display:none}
+#menuBtn{margin-left:auto;flex:none}
+#menuSheet{display:none;max-height:62dvh;overflow:auto;padding:4px 2px 10px}
+#menuSheet.open{display:block}
+.menuGroup h3{margin:12px 2px 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--sand)}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.menuGrid button{min-height:52px;text-align:left;font-size:13.5px}
+.menuRow{display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:13.5px;color:#fff}
+.menuRow>span{flex:0 0 118px;font-weight:700;color:var(--sand)}
+.menuRow input[type=range]{flex:1;height:44px}
+.menuRow select,.menuRow input[type=number]{min-height:48px}
+#sysPanel{max-height:52dvh}
+#sysGrid{display:block}
+.sysMaster{display:flex;gap:6px;margin:6px 0}
+.sysMaster button{flex:1;min-height:48px;font-weight:700}
+.sysGroup h4{margin:10px 2px 5px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--sand)}
+.sysGroup{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sysGroup h4{grid-column:1/-1}
+.sysTgl{position:relative;text-align:left;min-height:64px;padding:8px 52px 8px 10px}
+.sysTgl .sysName{display:block;font-weight:800;font-size:13px;line-height:1.2}
+.sysTgl .sysFx{display:block;font-size:11.5px;opacity:.85;margin-top:2px;line-height:1.25}
+.sysTgl .st{position:absolute;top:8px;right:8px;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.18)}
+.sysTgl.on{background:#1e5c40;border-color:#2e9e6b}
+.sysTgl.off{background:#4a2320;border-color:#d64541;opacity:.92}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+#simHint{position:fixed;z-index:28;left:8px;right:8px;bottom:132px;background:rgba(247,243,236,.97);color:var(--ink);
+ border-radius:14px;padding:11px 13px;font-size:13.5px;box-shadow:0 14px 40px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center}
+#simHint button{background:var(--orange);border-color:var(--orange);font-weight:800;min-height:44px;flex:none}
+@media (max-width:700px){
+ .panel{left:8px;right:8px;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));width:auto;max-height:56dvh}
+ .panel .x{width:44px;height:44px;min-height:44px}
+ #race{top:96px;max-height:34dvh;overflow:auto}
+ #tourCard,#storyCard{bottom:calc(84px + env(safe-area-inset-bottom))}
+ #replayBar{bottom:calc(84px + env(safe-area-inset-bottom))}
+ #dock button{padding:8px 10px;font-size:13px;min-height:48px}
+ #topbar a{min-height:40px;display:inline-flex;align-items:center}
+ .menuGrid{grid-template-columns:1fr 1fr}
+ .sysGroup{grid-template-columns:1fr}
+}
+@media (min-width:701px){.menuGrid{grid-template-columns:repeat(4,1fr)}#menuSheet{max-height:48dvh}}
+/* functionality wave 2: fit row, no pinch page-zoom, bubble clamp */
+#race,#topbar{touch-action:none}
+#dock,.panel,#ticker,#menuSheet{touch-action:pan-y}
+.bubble{max-width:46vw;white-space:normal;text-align:center;line-height:1.25}
+#carrierBar{max-width:min(430px,calc(100vw - 16px))}
+@media(max-width:700px){
+ #dock .row{gap:4px;overflow:visible}
+ #dock .row button{padding:8px 7px;font-size:12.5px}
+ #dock .spd{min-width:34px;padding:8px 4px}
+ #pauseBtn{padding:8px 6px}
+ #menuBtn{min-width:48px;font-size:18px}
+ #topbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 8px}
+ #topbar .brand{font-size:13px}
+ #topbar nav{flex-wrap:nowrap}
+ #topbar a{min-height:44px;padding:6px 10px;font-size:12.5px}
+ #race{top:64px}
+ #simHint{bottom:196px}
+ .chipbtn{min-height:44px}
+ #scribeLink{display:inline-flex;align-items:center;min-height:44px}
+}
+
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Grivet Outdoors \u2014 Living Warehouse Sim", "url": "https://uncommonpope-png.github.io/Grivet-outdoor-/warehouse-3d/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web browser", "description": "Twin-floor warehouse simulation: agent workers, real scan codes, managers, and a central Scribe agent ingesting every scan. Their floor vs the same floor with an AI layer. Sample data, real logic."}</script>
 </head>
@@ -1496,7 +1564,7 @@ function updateHUD(){
   '<tr><td>Late</td><td>'+L.late+'</td><td class="ours">'+R.late+'</td></tr>'+
   '<tr><td>Errors escaped</td><td>'+L.errorsShipped+'</td><td class="ours">'+R.errorsShipped+'</td></tr>'+
   '<tr><td>Gate catches</td><td>—</td><td class="ours">'+R.caught+'</td></tr>'+
-  '<tr><td>Scans recorded</td><td>'+L.recorded+'/'+L.scans+'</td><td class="ours">'+R.recorded+'/'+R.scans+'</td></tr>'+
+  '<tr><td>Scans recorded/attempted</td><td>'+L.recorded+'/'+L.scans+'</td><td class="ours">'+R.recorded+'/'+R.scans+'</td></tr>'+
   '<tr><td>Queue depth</td><td>'+queue(floors.left)+'</td><td class="ours">'+queue(floors.right)+'</td></tr>'+
   '<tr><td>Worker utilization</td><td>'+util(floors.left)+'%</td><td class="ours">'+util(floors.right)+'%</td></tr>'+
   '<tr><td>Returns graded</td><td>'+L.returnsDone+'</td><td class="ours">'+R.returnsDone+'</td></tr>'+
@@ -2090,7 +2158,7 @@ function openYourMove(){
    '<tr><td>Shipped</td><td>'+L.shipped+'</td><td><b>'+R.shipped+'</b></td></tr>'+
    '<tr><td>Errors escaped</td><td>'+L.errorsShipped+'</td><td><b>'+R.errorsShipped+'</b></td></tr>'+
    '<tr><td>Gate catches</td><td>—</td><td><b>'+R.caught+'</b></td></tr>'+
-   '<tr><td>Scans recorded</td><td>'+L.recorded+'/'+L.scans+'</td><td><b>'+R.recorded+'/'+R.scans+'</b></td></tr>'+
+   '<tr><td>Scans recorded/attempted</td><td>'+L.recorded+'/'+L.scans+'</td><td><b>'+R.recorded+'/'+R.scans+'</b></td></tr>'+
    '<tr><td>💸 Cost of chaos</td><td>$'+mL.total.toFixed(2)+'</td><td><b>$'+mR.total.toFixed(2)+'</b></td></tr></table>'+
    '<h3>The pilot offer</h3>'+
    '<p><b>30 days, measured.</b> Read-only first — export watcher before any integration. '+
@@ -4303,6 +4371,219 @@ updateHUD();
 scribeSay('Scribe online. Ingesting every scan from our floor; their floor records nothing.');
 toast('Living sim: same orders both floors. Tap a worker, a package, a truck — or flip a system off and watch.');
 requestAnimationFrame(loop);
+</script>
+<script>
+/* ===== FUNCTIONALITY WAVE Dec 12 2026: grouped menu, camera feel,
+   toggle clarity, panel placement. Reorganizes existing controls —
+   every handler/id preserved. ===== */
+(function(){
+'use strict';
+var dock=document.getElementById('dock'),row=dock.querySelector('.row');
+/* --- grouped menu sheet --- */
+var sheet=document.createElement('div');sheet.id='menuSheet';
+sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','All sim controls');
+var GROUPS=[
+ ['👀 Watch',['tourBtn','cinemaBtn','followBtn','followOrdBtn','walkBtn','heatBtn','altBtn','mapBtn','tickerBtn','voicesBtn','soundBtn','errBtn','clashBtn','replayBtn','storesBtn']],
+ ['🔢 Numbers',['numbersBtn','whatifBtn','benchBtn','mcBtn','mc2Btn','roiBtn','diagBtn','drillBtn','scoreBtn','decBtn','ledgerBtn','painBtn','reslotBtn','exportLogBtn','exportBtn']],
+ ['⚙ Systems & stress',['surgeBtn','failBtn','weekBtn','roleBtn']],
+ ['🤝 Pilot',['moveBtn','pilotBtn','hrBtn']]
+];
+var byId=function(id){return document.getElementById(id)};
+GROUPS.forEach(function(g){
+  var sec=document.createElement('div');sec.className='menuGroup';
+  sec.innerHTML='<h3>'+g[0]+'</h3>';
+  var grid=document.createElement('div');grid.className='menuGrid';
+  g[1].forEach(function(id){var el=byId(id);if(el){el.style.display='';grid.appendChild(el)}});
+  sec.appendChild(grid);sheet.appendChild(sec);
+});
+/* staff + scenario + seed as labeled rows in Numbers group */
+var setup=document.createElement('div');setup.className='menuGroup';
+setup.innerHTML='<h3>🎛 Setup</h3>';
+[['Staff per floor','staffRange','staffVal'],['Scenario','scenarioSel',null],['Seed','seedInput','seedBtn']].forEach(function(r){
+  var line=document.createElement('label');line.className='menuRow';
+  line.innerHTML='<span>'+r[0]+'</span>';
+  [r[1],r[2]].forEach(function(id){var el=id&&byId(id);if(el){el.style.display='';line.appendChild(el)}});
+  setup.appendChild(line);
+});
+sheet.appendChild(setup);
+dock.insertBefore(sheet,row);
+/* primary row order: pause, speeds, story, systems, menu */
+var menuBtn=document.createElement('button');menuBtn.type='button';menuBtn.id='menuBtn';
+menuBtn.className='primary';menuBtn.textContent='☰ Menu';menuBtn.setAttribute('aria-expanded','false');
+['pauseBtn'].forEach(function(id){var el=byId(id);if(el)row.appendChild(el)});
+row.querySelectorAll('.spd').forEach(function(b){row.appendChild(b)});
+['storyBtn','sysBtn'].forEach(function(id){var el=byId(id);if(el)row.appendChild(el)});
+row.appendChild(menuBtn);
+/* retire old More + stray labels */
+var more=byId('moreBtn');if(more)more.style.display='none';
+row.querySelectorAll('.lbl').forEach(function(l){l.style.display='none'});
+var KEEP_OPEN={heatBtn:1,mapBtn:1,voicesBtn:1,soundBtn:1,surgeBtn:1};
+function setSheet(open){sheet.classList.toggle('open',open);
+  menuBtn.setAttribute('aria-expanded',open?'true':'false');
+  menuBtn.textContent=open?'✕ Close':'☰ Menu';}
+menuBtn.addEventListener('click',function(){setSheet(!sheet.classList.contains('open'))});
+sheet.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(b&&!KEEP_OPEN[b.id])setSheet(false);});
+/* --- systems toggles: grouped, plain effect, master switch, count badge --- */
+var SYS_GROUPS=[
+ ['Catch errors',['pickErrorDigest','packVerifier','receivingQC','cycleCounts']],
+ ['Move faster',['slotting','scheduler','orderRouting','inventoryDigest']],
+ ['People & returns',['training','staffAssistant','returnsGrading','kpi']]
+];
+var SYS_EFFECT={
+ pickErrorDigest:'Gate catches wrong size/item at scan',
+ packVerifier:'Second scan check before the box seals',
+ receivingQC:'Bad inbound stock caught at the door',
+ cycleCounts:'Blind counts find wrong stock early',
+ slotting:'Fast sizes live near pack',
+ scheduler:'Right people on the right bench',
+ orderRouting:'Orders routed by cutoff + stock',
+ inventoryDigest:'Broken size runs flagged daily',
+ training:'New hires ramp to full speed',
+ staffAssistant:'Floor answers, cited, no guessing',
+ returnsGrading:'Exact refund math, fast restock',
+ kpi:'Every number seen daily, by station'};
+function renderSys(){
+  var grid=byId('sysGrid');if(!grid)return;
+  var on=SIM_SYSTEMS.filter(function(k){return sysOn[k]}).length;
+  var sb=byId('sysBtn');if(sb)sb.textContent='⚙ Systems '+on+'/12';
+  var html='<div class="sysMaster"><button type="button" id="sysAllOn">All on</button>'+
+    '<button type="button" id="sysAllOff">All off — see the floor without us</button></div>';
+  SYS_GROUPS.forEach(function(g){
+    html+='<div class="sysGroup"><h4>'+g[0]+'</h4>';
+    g[1].forEach(function(k){
+      html+='<button type="button" data-k="'+k+'" class="sysTgl '+(sysOn[k]?'on':'off')+'" aria-pressed="'+!!sysOn[k]+'">'+
+        '<span class="sysName">'+SYS_META[k].n+'</span>'+
+        '<span class="sysFx">'+SYS_EFFECT[k]+'</span>'+
+        '<span class="st">'+(sysOn[k]?'ON':'OFF')+'</span></button>';});
+    html+='</div>';});
+  grid.innerHTML=html;
+  grid.querySelectorAll('.sysTgl').forEach(function(b){
+    b.addEventListener('click',function(){var k=b.getAttribute('data-k');
+      sysOn[k]=!sysOn[k];renderSys();
+      toast(SYS_META[k].n+' '+(sysOn[k]?'ON — watch our floor respond':'OFF — watch what breaks'));
+      scribeSay(SYS_META[k].n+' switched '+(sysOn[k]?'ON':'OFF')+' mid-sim by leadership.');});});
+  var ao=byId('sysAllOn'),af=byId('sysAllOff');
+  if(ao)ao.addEventListener('click',function(){SIM_SYSTEMS.forEach(function(k){sysOn[k]=true});renderSys();
+    toast('All 12 systems ON');scribeSay('All systems on. Full layer live.');});
+  if(af)af.addEventListener('click',function(){SIM_SYSTEMS.forEach(function(k){sysOn[k]=false});renderSys();
+    toast('All systems OFF — this is the floor without the layer');
+    scribeSay('All systems off by leadership. Watching the floor unaided.');});
+}
+renderSys();
+/* --- camera feel: inertia, smooth flyTo, pan, floor clamp, pinch-tap guard --- */
+var vel={theta:0,phi:0},dragging=false,lastPinchAt=0,flyAnim=null;
+var cvs=renderer.domElement,lastPt=null,ptCount=0;
+cvs.addEventListener('pointerdown',function(e){ptCount++;dragging=true;lastPt=[e.clientX,e.clientY,performance.now()];vel.theta=vel.phi=0;flyAnim=null;},true);
+cvs.addEventListener('pointermove',function(e){
+  if(!dragging||!lastPt)return;
+  var now=performance.now(),dt=Math.max(1,now-lastPt[2]);
+  if(ptCount>=2){lastPinchAt=now}
+  else if(e.shiftKey||e.button===2||e.buttons===4){
+    var s=cam.dist*0.0016,dx=e.clientX-lastPt[0],dy=e.clientY-lastPt[1];
+    cam.tx-=(Math.cos(cam.theta)*dx)*s;cam.tz+=(Math.sin(cam.theta)*dx)*s;
+    cam.tx-=(Math.sin(cam.theta)*dy)*s;cam.tz-=(Math.cos(cam.theta)*dy)*s;
+    cam.tx=Math.max(-95,Math.min(95,cam.tx));cam.tz=Math.max(-75,Math.min(75,cam.tz));
+  }else{
+    vel.theta=-(e.clientX-lastPt[0])*0.005/(dt/16.7);
+    vel.phi=-(e.clientY-lastPt[1])*0.004/(dt/16.7);
+  }
+  lastPt=[e.clientX,e.clientY,now];
+},true);
+['pointerup','pointercancel'].forEach(function(ev){
+  cvs.addEventListener(ev,function(){ptCount=Math.max(0,ptCount-1);if(!ptCount)dragging=false;},true);});
+cvs.addEventListener('contextmenu',function(e){e.preventDefault()});
+var _tapPick=tapPick;
+tapPick=function(e){if(performance.now()-lastPinchAt<350)return;_tapPick(e)};
+var _flyTo=flyTo;
+flyTo=function(x,y,z,tx,ty,tz){
+  var dx=x-tx,dz=z-tz,dist=Math.max(12,Math.hypot(dx,dz,y-ty));
+  var to={tx:tx,ty:ty,tz:tz,dist:dist,theta:Math.atan2(dx,dz),
+    phi:Math.acos(Math.max(-1,Math.min(1,(y-ty)/dist)))};
+  /* shortest theta path */
+  while(to.theta-cam.theta>Math.PI)to.theta-=2*Math.PI;
+  while(to.theta-cam.theta<-Math.PI)to.theta+=2*Math.PI;
+  flyAnim={t0:performance.now(),dur:950,
+    from:{tx:cam.tx,ty:cam.ty,tz:cam.tz,dist:cam.dist,theta:cam.theta,phi:cam.phi},to:to};
+  cam.mode='orbit';vel.theta=vel.phi=0;
+};
+function camTick(){
+  requestAnimationFrame(camTick);
+  if(flyAnim){
+    var k=Math.min(1,(performance.now()-flyAnim.t0)/flyAnim.dur);
+    var e=1-Math.pow(1-k,3),f=flyAnim.from,t=flyAnim.to;
+    ['tx','ty','tz','dist','theta','phi'].forEach(function(p){cam[p]=f[p]+(t[p]-f[p])*e});
+    if(k>=1)flyAnim=null;
+  }else if(!dragging&&cam.mode==='orbit'&&(Math.abs(vel.theta)>0.0004||Math.abs(vel.phi)>0.0004)){
+    cam.theta+=vel.theta;cam.phi+=vel.phi;vel.theta*=0.92;vel.phi*=0.92;
+  }
+  cam.phi=Math.max(0.14,Math.min(1.38,cam.phi));
+  cam.dist=Math.max(9,Math.min(190,cam.dist));
+}
+requestAnimationFrame(camTick);
+/* reset-view chip joins camera presets */
+var camRowEl=document.querySelector('div[style*="bottom:118px"]');
+if(camRowEl){var rb=document.createElement('button');rb.type='button';rb.textContent='⌂ Reset';
+  rb.style.cssText='min-height:44px;padding:8px 10px';
+  rb.addEventListener('click',function(){
+    flyTo(0,86,innerWidth<innerHeight?150:118,0,2,0);toast('View reset — both floors');});
+  camRowEl.appendChild(rb);}
+/* first-visit hint, dismissible */
+try{
+  if(!localStorage.getItem('grivetSimHint')){
+    var hint=document.createElement('div');hint.id='simHint';
+    hint.innerHTML='<span>Drag to look around · pinch to zoom · tap any worker or package · <b>☰ Menu</b> has everything, grouped.</span> <button type="button">Got it</button>';
+    document.body.appendChild(hint);
+    hint.querySelector('button').addEventListener('click',function(){
+      hint.remove();try{localStorage.setItem('grivetSimHint','1')}catch(e){}});
+    setTimeout(function(){if(hint.parentNode)hint.remove()},14000);
+  }
+}catch(e){}
+var raceEl=document.getElementById('race');
+if(innerWidth<=700)raceEl.classList.add('compact');
+raceEl.addEventListener('click',function(e){if(e.target.closest('a'))return;
+ raceEl.classList.toggle('compact');
+ toast(raceEl.classList.contains('compact')?'Scoreboard compact — tap it to expand':'Scoreboard expanded');});
+
+/* phone-compact primary labels so Menu itself is on-screen */
+if(innerWidth<=700){
+  var pb=byId('pauseBtn');if(pb){pb.textContent='⏸';pb.setAttribute('aria-label','Pause or play');
+    pb.addEventListener('click',function(){setTimeout(function(){
+      pb.textContent=SIM.paused?'▶':'⏸';},0)});}
+  var stb=byId('storyBtn');if(stb){stb.textContent='🎬 Story';stb.setAttribute('aria-label','Story, 3 minute guided tour');}
+  menuBtn.textContent='☰';menuBtn.setAttribute('aria-label','Menu — all controls grouped');
+  var _setSheet=setSheet;setSheet=function(open){_setSheet(open);
+    menuBtn.textContent=open?'✕':'☰';};
+  var syb=byId('sysBtn');if(syb)syb.textContent='⚙ 12/12';
+  var _renderSys=renderSys;
+  renderSys=function(){_renderSys();var b=byId('sysBtn');
+    if(b&&innerWidth<=700)b.textContent='⚙ '+SIM_SYSTEMS.filter(function(k){return sysOn[k]}).length+'/12';};
+  renderSys();
+}
+/* hint dismisses when menu opens; Esc closes panels/cards */
+menuBtn.addEventListener('click',function(){var h=byId('simHint');if(h)h.remove()});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  ['inspectPanel','storyCard','tourCard','replayBar','ticker','minimap'].forEach(function(id){
+    var el=byId(id);if(el)el.classList.remove('open')});
+  var sp=byId('sysPanel');if(sp)sp.classList.remove('open');
+  setSheet(false);
+});
+/* sysPanel own close button */
+(function(){var sp=byId('sysPanel');if(!sp)return;
+  var x=document.createElement('button');x.type='button';x.textContent='✕ Close systems';
+  x.style.cssText='min-height:48px;width:100%;margin-top:8px;font-weight:800';
+  x.addEventListener('click',function(){sp.classList.remove('open');
+    var b=byId('sysBtn');if(b)b.setAttribute('aria-expanded','false')});
+  sp.appendChild(x);})();
+/* story and systems never stack */
+var _storyBtn=byId('storyBtn');
+if(_storyBtn)_storyBtn.addEventListener('click',function(){
+  var sp=byId('sysPanel');if(sp)sp.classList.remove('open');setSheet(false);});
+decide(floors.right,'scribe','kpi','Functionality wave: grouped menu, camera damping, plain toggles',
+  'same systems, findable in one thumb');
+})();
+
 </script>
 </body>
 </html>

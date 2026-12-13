@@ -21,7 +21,7 @@ button{background:#E86A2C;color:#fff;border:0;border-radius:10px;padding:11px 16
 footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:#4C5850;font-size:14px}
 @media print{header button,.controls,button{display:none}section{border:0}body{background:#fff}}</style></head><body>
 <!-- findability-nav -->
-<nav aria-label="Site" style="position:sticky;top:0;z-index:60;background:#0E2A22;color:#fff;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:system-ui,sans-serif">
+<nav aria-label="Site" style="position:sticky;top:0;z-index:60;background:#0E2A22;color:#fff;padding:8px 12px;display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;font-family:system-ui,sans-serif;white-space:nowrap">
 <a href="../index.html" style="color:#fff;font-weight:850;text-decoration:none;background:#C24E12;border-radius:999px;padding:10px 16px">← All 142 systems</a>
 <a href="../../warehouse-3d/index.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">▶ Warehouse Sim</a>
 <a href="../../implementation.html" style="color:#fff;font-weight:700;text-decoration:none;border:2px solid #3E6B5A;border-radius:999px;padding:9px 14px">How It Installs</a>
@@ -82,7 +82,14 @@ tg.addEventListener('click',function(){ba.hidden=!ba.hidden;tg.setAttribute('ari
 var c=r.querySelector('.sm-count'),m=r.querySelector('.sm-min'),o=r.querySelector('.sm-out');
 function calc(){var h=(parseFloat(c.value)||0)*(parseFloat(m.value)||0)*4.33/60;
  o.textContent='≈ '+h.toFixed(1)+' hours/month back (your numbers, SAMPLE rate)';}
-c.addEventListener('input',calc);m.addEventListener('input',calc);calc();play();})();</script><!--SHOWME-END-->
+c.addEventListener('input',calc);m.addEventListener('input',calc);calc();
+[c,m].forEach(function(el){el.addEventListener('focus',function(){el.select()});
+ el.addEventListener('change',function(){var v=parseFloat(el.value)||0;
+  el.value=Math.max(0,Math.min(el===c?1000000:600,v));calc()})});
+if('IntersectionObserver' in window&&!reduced){var played=false;
+ var io=new IntersectionObserver(function(es){es.forEach(function(en){
+  if(en.isIntersecting&&!played){played=true;play();io.disconnect()}})},{threshold:.35});
+ io.observe(r);}else play();})();</script><!--SHOWME-END-->
 
 <section><h2>At a glance — SAMPLE</h2><p class="sub">Warehouse pair at 97% confidence vs a nearer store's single pair at 31h-old count — promise the sure one.</p><div class="cards" id="cards"></div></section>
 
