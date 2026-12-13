@@ -9,6 +9,7 @@
 - Managers patrol both floors. On the current floor the manager firefights blind; with the AI layer, a central agent called the Scribe ingests every scan and alerts the manager straight to the problem.
 - 12 floor AI systems toggle on/off live mid-simulation (pick-error gate, pack verifier, inventory truth, returns grading, slotting, scheduler, training, receiving QC, cycle counts, staff assistant, order routing, KPI), each with a visible mechanical effect.
 - Replay scrub bar with error/catch markers, Monte Carlo "run this day 20x" scorecard (median + P10-P90), benchmark-anchored defaults (industry median vs best-in-class bands shown), live money counter, guided 3-minute story tour, and role paths for Owner / Warehouse Lead / HR.
+- Credibility layer: assumptions ledger with provenance tags and tap-to-challenge objection log, calibration mode (their numbers, sample logic; calibration is not validation), paired-seed Monte Carlo 100x in a Web Worker (same orders, same luck; paired-difference intervals), break-even inversion, pilot assembler with exportable champion one-pager, footwear-pain panels (broken size runs, returns second warehouse, phantom inventory, marketplace account-health cliffs — thresholds verify in Seller Central — oversell race), alt-mode overlay, clash finder, reslot heuristic, new-hire ramp HR mode, race-weekend scenario, sustained-performance governor.
 - Their scanners stay in their people's hands. Nothing is ripped out; read-only first. Scanner/software stack shown is labeled ASSUMED with swap points.
 
 ## Key pages
