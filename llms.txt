@@ -43,3 +43,11 @@ Start here — 5 demos in 5 minutes: Scanner Station, the Scribe, Returns Gradin
 - Built to keep a word given Dec 2, 2026: workflow plans and systems sent to show worth, in place of a warehouse interview.
 
 Sim controls: 8 primary buttons (pause, speed, story, systems count, menu); all other controls grouped in a menu sheet (Watch / Numbers / Systems & stress / Pilot / Setup). Camera: drag orbit with inertia, pinch zoom, preset views, reset.
+
+## The Scribe PC (Dec 13, 2026)
+
+- One dedicated PC on Grivet's floor runs the master Scribe + 142 systems locally: no cloud subscription, no per-seat fees, no per-question metering; scan record never leaves the building; works offline. Local, not "open source" as a slogan.
+- Always local: scan record, deterministic systems, Scribe conversation (open-weight model via Ollama/llama.cpp class tooling, grounded in the log, cited, blind refusal). Internet outbound-only and named: marketplace APIs under Grivet accounts, carrier rates, updates. Nothing inbound; LAN-only.
+- Hardware tiers ASSUMED: Tier 0 qualifying spare PC (32GB RAM/SSD) may cost zero; Tier 1 dedicated desktop + UPS; Tier 2 optional GPU 12-24GB VRAM. Running cost SAMPLE electricity ~$68-158/yr. Our fee still not quoted.
+- Record deepens daily (memory); fine-tuning on Grivet material post-hiring only, on their data/hardware, controlled tested batches. Backups nightly to Grivet-controlled storage, restore tested; PC failure = floor runs as today.
+- Field notes: Octopus Twin closest analogue; NVIDIA/Siemens/Dematic twins are robot-floor enterprise; MIT CTL Nov 2026 ~39%/36% of GenAI/agentic warehouse cases document significant gains; eBay $150 fee cliff verify in Seller Hub; government winnable lanes state/local/schools/subcontracting/cooperatives/exchanges, federal prime imported shoes Berry/TAA-blocked.

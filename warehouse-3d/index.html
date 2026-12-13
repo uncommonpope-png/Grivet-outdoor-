@@ -198,6 +198,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <li>Every package carries a unique scan code (order, SKU, bin, carton, tracking) with a barcode label rendered from the code itself. Packages are packed, labeled, scanned at the dock gate, loaded on a truck manifest, and shipped with a timestamp. Returns arrive carrying their original code and are graded for restock or outlet.</li>
 <li>Managers patrol both floors: theirs firefights blind and late; ours receives Scribe alerts and walks straight to the gate catch or incident.</li>
 <li>The Scribe is a central agent ingesting every scan and event; ask it how many errors today, who made them, and when — it answers from the event log.</li>
+<li>The Scribe PC: in the real build the Scribe and all 142 systems run locally on one dedicated PC on Grivet's floor — no cloud subscription, no per-seat fees, data never leaves the building, works offline. Only named outbound calls (marketplace APIs, carrier rates, updates) use the internet; nothing inbound. Training on Grivet material stays post-hiring, on their data and hardware.</li>
 <li>12 floor AI systems toggle on/off live mid-simulation: pick-error gate, pack verifier, inventory truth, returns grading, slotting, scheduler, training, receiving QC, cycle counts, staff assistant, order routing, KPI (visibility).</li>
 </ul>
 <h2>Controls a visitor can use</h2>
@@ -452,7 +453,7 @@ var STATIONS={
  fba:{n:'FBA Prep Corner',pos:[46,0,-26],cam:[32,13,-8],look:[47,2,-26],sys:['fbaPrepQC','compliance'],
   d:'Amazon FBA cartons prepped and QC-checked; sign-off blocks on a critical fail so account health is protected before the truck.'},
  scribe:{n:'Office Overlook — Scribe Core',pos:[40,7,6],cam:[16,17,26],look:[42,7,4],sys:['kpi','scheduler','seasonality','markdown','deflection'],
-  d:'One master agent leadership conversates with. Every scan flows here as light when recording is on; when it is off, the core goes grey and the Scribe honestly cannot see. A trained-on-Grivet assistant comes only after hiring — your data, your hardware.'}
+  d:'One master agent leadership conversates with. Every scan flows here as light when recording is on; when it is off, the core goes grey and the Scribe honestly cannot see. In the real build this core is one dedicated PC on your floor — the Scribe and all 142 systems run locally on your hardware, no cloud subscription, record never leaves the building. A trained-on-Grivet assistant comes only after hiring — your data, your hardware.'}
 };
 var SLUGS={returnsGrading:'returns-grading-triage',inventoryDigest:'inventory-truth-digest',
  staffAssistant:'warehouse-staff-assistant',listingQA:'listing-pipeline-qa',fbaPrepQC:'fba-prep-qc',
@@ -1667,7 +1668,7 @@ window.__openStationDecisions=function(key,floor){openStation(key,floor)};
 function openScribe(){
   var L=floors.left.metrics,R=floors.right.metrics;
   var p=panel('<h2>The Scribe — live</h2>'+
-  '<p>Every scan on our floor lands here: code, worker, station, time. Their floor beeps into the air — '+
+  '<p><b>The Scribe PC:</b> in the real build, this core is one dedicated computer on your floor running the Scribe and all 142 systems locally — no cloud subscription, no per-seat fees, your record never leaves the building, and it keeps working offline. <a href="../implementation.html#scribe-pc" style="color:#F2B183">How it installs</a></p>'+'<p>Every scan on our floor lands here: code, worker, station, time. Their floor beeps into the air — '+
   fmt(L.scans)+' scans, '+fmt(L.recorded)+' recorded. Ours: '+fmt(R.scans)+' scans, '+fmt(R.recorded)+' recorded.</p>'+
   '<p><button class="chipbtn" data-q="errors">How many errors today, who, when?</button>'+
   '<button class="chipbtn" data-q="late">What is late right now?</button>'+

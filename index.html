@@ -138,6 +138,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
   <a href="implementation.html">How It Installs</a>
   <a href="pitch.html">Pitch</a>
   <a href="#scanner">Scanner → Scribe</a>
+  <a href="#scribe-pc">The Scribe PC</a>
   <a href="#pilot">Pilot</a>
   <a href="#honest">Honest Limits</a>
 </nav>
@@ -284,6 +285,37 @@ document.getElementById('orient-x').addEventListener('click',function(){document
     <p class="linkrow"><a class="open" href="systems/scanner-station/index.html">Open the scanner station</a> <a class="open" href="creative-space.html#scan">Scan → Scribe in the creative space</a> <a class="open" href="creative-space.html#catalog">Star &amp; rank all 142</a> <a class="open" href="creative-space.html#ebay">eBay buy side</a></p>
   </section>
 
+
+  <section id="scribe-pc" aria-labelledby="scribe-pc-h">
+    <h2 id="scribe-pc-h">The Scribe PC — one computer on your floor, and the AI runs on it <span class="badge">LOCAL · YOUR HARDWARE</span></h2>
+    <p class="sub">Give the Scribe <b>one dedicated PC in your building</b> and the whole layer runs there: the master Scribe and the 142 systems, on your hardware, on your network. <b>No cloud subscription. No per-seat fees. No per-question metering.</b> Your scan record never leaves the building, and the floor keeps running if the internet goes down. It is not &ldquo;open source&rdquo; as a slogan — it is <b>local</b>: your machine, your data, your system.</p>
+    <div class="scanflow">
+      <div class="scanstep" data-reveal><div class="kicker">Runs local, always</div><b>The record + the rules</b><p>Every scan event, the gate checks, slotting, returns grading math, digests, alerts — deterministic systems that never needed a cloud in the first place. They run on the Scribe PC whether the internet is up or not.</p></div>
+      <div class="scanstep" data-reveal><div class="kicker">Runs local, on the PC</div><b>The Scribe conversation</b><p>Plain-word questions answered from your own scan record by an open-weight language model running on the PC itself (Ollama / llama.cpp class tooling) — grounded in the log, cited, and refusing to guess outside it. No question, and no scan, is sent to anybody&rsquo;s cloud to be answered.</p></div>
+      <div class="scanstep" data-reveal><div class="kicker">Still uses the internet</div><b>Only the outside world</b><p>Marketplace APIs (Shopify / Amazon / eBay / Walmart), carrier rate lookups, and software updates — each named, each outbound-only, each switchable off. Nothing inbound: the Scribe PC does not accept connections from the internet.</p></div>
+    </div>
+    <div class="grid">
+      <div class="card" data-reveal><span class="phase-num">TIER 0 · ASSUMED</span><h3>A spare PC you already own</h3><p>A modern office PC with 32&nbsp;GB RAM and an SSD may already qualify — the record, the rules, and a small local model. We check the actual machine before promising anything; if it qualifies, the hardware cost is zero because you already bought it.</p></div>
+      <div class="card" data-reveal><span class="phase-num">TIER 1 · ASSUMED</span><h3>One dedicated PC</h3><p>A current desktop, 32&nbsp;GB RAM, fast SSD, wired to your LAN, on a small UPS. Comfortable local model, every system, years of scan record. One-time hardware, bought by you, owned by you — ranges labeled ASSUMED until we spec against your floor.</p></div>
+      <div class="card" data-reveal><span class="phase-num">TIER 2 · ASSUMED</span><h3>PC + graphics card</h3><p>Add a GPU (12–24&nbsp;GB VRAM class) and the Scribe answers faster with a larger local model, and photo grading gets headroom. Optional, later, only if the numbers earn it — never required to start.</p></div>
+      <div class="card" data-reveal><span class="phase-num">RUNNING COST · SAMPLE</span><h3>Electricity, roughly</h3><p>A PC drawing a SAMPLE 65–150&nbsp;W around the clock uses about 570–1,315&nbsp;kWh a year — at a SAMPLE $0.12/kWh, roughly $68–$158 a year. That is the meter running. There is no second meter in a cloud billing console.</p></div>
+    </div>
+    <p class="sub"><b>It grows with your warehouse — honestly.</b> Every scan makes the record deeper, so the Scribe&rsquo;s answers get sharper: it remembers your size runs, your error patterns, your peak weeks. That is memory growing daily. Training a model on Grivet&rsquo;s own material is the deeper step, and it stays where we put it from the start: <b>post-hiring only, on your material, on your hardware</b> — the Scribe PC is exactly that home. And it happens in controlled, tested batches, never a model quietly rewriting itself on your floor.</p>
+    <p class="sub"><b>Versus the cloud version of this pitch:</b> per-seat subscriptions that grow with headcount, per-question API metering, your operational record living on a vendor&rsquo;s servers, and a floor that stops thinking when the connection drops. The Scribe PC inverts all four. What it does not do: remove the need for backups (nightly, to a drive or NAS you control), updates (scheduled, tested, reversible), or a human who owns it. Those are in the implementation plan, named.</p>
+    <p class="linkrow"><a class="open" href="implementation.html#scribe-pc">How the Scribe PC installs</a> <a class="open" href="pitch.html#scribe-pc">The Scribe PC in the pitch</a> <a class="open" href="systems/scribe-agent/index.html">Run the Scribe demo</a></p>
+  </section>
+
+  <section id="field-notes" aria-labelledby="field-notes-h">
+    <h2 id="field-notes-h">Field notes — what the rest of the world is doing <span class="badge">RESEARCHED DEC 2026</span></h2>
+    <p class="sub">We study the simulation and warehouse-AI field so this pitch stays honest about what is new and what is not.</p>
+    <div class="grid">
+      <div class="card" data-reveal><h3>Warehouse twins exist — for robots</h3><p>NVIDIA, Siemens, and Dematic build digital twins for automated, robot-heavy warehouses. The closest analogue to this site is Octopus Twin: same orders played twice, today&rsquo;s rules vs proposed. What we have not found elsewhere: a twin built for a <b>human scanner floor</b> at a ~200-person retailer, with 142 runnable systems attached, openable free on a phone before any contract.</p></div>
+      <div class="card" data-reveal><h3>Most AI warehouse claims are soft</h3><p>MIT&rsquo;s Center for Transportation &amp; Logistics (Nov 2026) found only about 39% / 36% of GenAI / agentic warehouse cases document significant gains, typically ~20%. Amazon&rsquo;s DeepFleet coordination claim is ~10%. That is why our modeled combined gain sits at 10.5%, capped — in the believable band, not above it.</p></div>
+      <div class="card" data-reveal><h3>eBay: the $150 fee cliff</h3><p>Athletic-shoe final-value fees step down at $150 (about 13.6/12.7% below, 8/7% at $150+ — <b>verify in your Seller Hub</b>). Pricing and Promoted Listings math that ignores the cliff leaves money on the table; our marketplace systems price with it in view. Buying stays human-tap, always.</p></div>
+      <div class="card" data-reveal><h3>Government lanes, honestly</h3><p>Federal prime sales of imported running shoes are largely Berry Amendment / TAA-blocked. The winnable lanes for a retailer like Grivet: state and local safety-footwear allowance programs, school team sales, subcontracting under uniform primes, cooperative purchasing, and military-exchange resale. A growth lane to explore together — not a promise.</p></div>
+    </div>
+  </section>
+
   <section id="pilot" aria-labelledby="pilot-h">
     <h2 id="pilot-h">The pilot path</h2>
     <p class="sub">Small first, proof in your numbers, then expand. No big-bang replacement of anything.</p>
@@ -302,7 +334,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
         <li>Every prototype runs on <b>sample/mock data</b>, labeled as such. No Grivet system has been accessed; nobody at Grivet has been contacted through this site.</li>
         <li>What we know about your current scanner and software stack is <b>ASSUMED</b> — the common stack, labeled as assumed, with swap points ready for the real names once we're in the building.</li>
         <li>Some things should be <b>bought, not built</b>: real-time channel sync, a WMS, rate shopping, returns labels, and the scanner/printer hardware itself. We'll say so plainly — recommending the right buys is part of the value. The scan-to-Scribe layer above that hardware is the build.</li>
-        <li>A trained assistant on Grivet's own data comes <b>last, and only after hiring</b> — on your material, on your hardware. It is not part of what's shown here.</li>
+        <li>A trained assistant on Grivet's own data comes <b>last, and only after hiring</b> — on your material, on your hardware. It is not part of what's shown here. The <a href="#scribe-pc">Scribe PC</a> is the home it would live in when that day comes.</li>
         <li>The eBay buy-side scanner alerts and prepares; <b>a human taps buy — no automated buying, ever</b>. Nothing on this site is wired into your operation.</li>
         <li>Returns logic follows your published policy page and flags where your FAQ reads differently. You'd confirm which promise governs before anything goes live.</li>
         <li>Thresholds and assumptions are study-derived defaults, shown in the open, ready to be replaced by your real numbers.</li>

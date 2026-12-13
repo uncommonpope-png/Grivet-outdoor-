@@ -164,6 +164,7 @@ p{text-wrap:pretty}
 <a href="implementation.html" aria-current="page">How It Installs</a>
 <a href="pitch.html">Pitch</a>
 <a href="#scanners">Your Scanners Stay</a>
+<a href="#scribe-pc">The Scribe PC</a>
 <a href="#assumed-stack">Assumed Stack</a>
 <a href="#intro">How Implementation Works</a>
 <a href="#errors">Errors &amp; Control</a>
@@ -183,6 +184,24 @@ p{text-wrap:pretty}
 <div class="d"><span class="kicker">Commitment 2</span><b>Read-only first</b><p>An export watcher before anything writes. Your owner-built systems stay the system of record; assumed stack names are labeled ASSUMED with swap points ready.</p></div>
 <div class="d"><span class="kicker">Commitment 3</span><b>One-station pilot</b><p>Measured against baseline, kill criteria agreed before it starts. Proof in your numbers, then expand station by station.</p></div>
 <div class="d"><span class="kicker">Commitment 4</span><b>Trained assistant last</b><p>A Seshat trained on Grivet&rsquo;s own data waits until after hiring — on your material, on your hardware. The GSK kernel is a designed connection point, not wired.</p></div>
+</div></section>
+
+
+<section id="scribe-pc"><div class="answer">
+<div class="kicker" style="color:#F2B183">Where it lives</div>
+<h2>The Scribe PC — one dedicated computer, and the AI runs free on your hardware</h2>
+<p class="big">Your floor, your PC, your record. No cloud subscription, no per-seat fees.</p>
+<p><b>The idea, plainly:</b> Grivet supplies <b>one PC dedicated to the Scribe</b> — a spare office machine if it qualifies, or one bought for the job and owned by Grivet either way. The master Scribe and the 142 systems run on that PC, on your LAN, in your building. The scan record never leaves. Leadership&rsquo;s questions are answered on the machine, from the record, by an open-weight language model running locally (Ollama / llama.cpp class tooling; model licenses checked per model before install). If the internet drops, the floor keeps its memory and its gate.</p>
+<p><b>What runs where — no blur:</b></p>
+<ul>
+<li><b>Always local:</b> scan ingestion and the event record; every deterministic system (gate checks, slotting lists, returns math, digests, alerts, cycle counts) — these are rules and arithmetic, they never needed a cloud; the Scribe conversation, grounded in the local record with citations and blind refusal outside it.</li>
+<li><b>Internet, outbound only, each named and switchable:</b> marketplace APIs under Grivet&rsquo;s own accounts (Shopify / Amazon / eBay / Walmart), carrier rate lookups, and software/model updates. <b>Nothing inbound</b> — the Scribe PC accepts no connections from the internet; floor devices reach it on the LAN only.</li>
+<li><b>Never:</b> your scan record, staff data, or questions sent to a vendor cloud for answering; automated eBay buying (a human taps buy, always).</li>
+</ul>
+<p><b>Hardware tiers — ASSUMED until we see your floor:</b> Tier 0, a spare modern PC (32&nbsp;GB RAM, SSD) may already qualify — hardware cost zero. Tier 1, one dedicated current desktop (32&nbsp;GB RAM, fast SSD, wired LAN, small UPS) — one-time purchase, owned by Grivet. Tier 2, add a GPU (12–24&nbsp;GB VRAM class) for a larger/faster local model and photo-grading headroom — optional, later, only if earned. Running cost is electricity: a SAMPLE 65–150&nbsp;W draw is roughly 570–1,315&nbsp;kWh/yr, about $68–$158/yr at a SAMPLE $0.12/kWh. Compare the cloud shape: per-seat fees that grow with headcount plus per-question metering, forever.</p>
+<p><b>It grows with the warehouse — the honest mechanism:</b> the record deepens with every scan, so retrieval and answers sharpen daily; that is memory, and it starts with the pilot. Fine-tuning a model on Grivet&rsquo;s own material is the deeper step and stays <b>post-hiring only, on your material, on your hardware</b> — this PC is that home — done in controlled batches, tested against held-out questions before it ever answers leadership. No model rewrites itself live on your floor.</p>
+<p><b>Keeping it alive:</b> nightly backup to a drive/NAS Grivet controls (restore tested, not assumed); UPS ride-through and clean auto-restart after power loss; updates scheduled, staged, and reversible, never mid-shift; a named owner on your team and a one-page runbook; disk-health and temperature watch with alerts to the Scribe itself. If the PC dies, the floor runs exactly as today — scanners and owner-built systems untouched — and the record restores from backup onto a replacement machine. That failure mode is the point of building beside your systems, not inside them.</p>
+<p><b>Security shape:</b> LAN-only service, no inbound ports, outbound allowlist (marketplaces, carriers, update source), local accounts with roles (leadership asks; floor sees station views), disk encryption, and an export/exit path — the full record exports in open formats, because it is yours.</p>
 </div></section>
 
 <section id="scanners"><div class="answer">
