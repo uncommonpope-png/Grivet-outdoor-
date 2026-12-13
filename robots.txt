@@ -1,0 +1,24 @@
+# Grivet Outdoors warehouse AI prototypes — public demo site.
+# AI fetchers and crawlers are welcome: this site was built to be read.
+User-agent: *
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://uncommonpope-png.github.io/Grivet-outdoor-/sitemap.xml

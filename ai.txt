@@ -1,0 +1,34 @@
+# Grivet Outdoors — Warehouse AI, Working Prototypes
+
+> A living twin-warehouse simulation and 142 working AI system prototypes built for Grivet Outdoors, a Memphis running retailer (8 locations, local since 2015, "Miles ahead"). Two warehouse floors run the same order stream: their current floor vs the same floor with an AI layer on top. Sample data, real logic — every number on this site is labeled SAMPLE unless it cites a published benchmark.
+
+## What this is
+
+- Agent workers with job queues walk real aisle paths; handheld scanners fire real scan events. Every package carries a unique scan code validated against its job, so mis-picks are caught by code comparison, not chance.
+- Packages are picked, packed, labeled, scanned at the dock gate, loaded on a truck manifest, and shipped. Returns arrive carrying their original code and are graded for restock or outlet.
+- Managers patrol both floors. On the current floor the manager firefights blind; with the AI layer, a central agent called the Scribe ingests every scan and alerts the manager straight to the problem.
+- 12 floor AI systems toggle on/off live mid-simulation (pick-error gate, pack verifier, inventory truth, returns grading, slotting, scheduler, training, receiving QC, cycle counts, staff assistant, order routing, KPI), each with a visible mechanical effect.
+- Replay scrub bar with error/catch markers, Monte Carlo "run this day 20x" scorecard (median + P10-P90), benchmark-anchored defaults (industry median vs best-in-class bands shown), live money counter, guided 3-minute story tour, and role paths for Owner / Warehouse Lead / HR.
+- Their scanners stay in their people's hands. Nothing is ripped out; read-only first. Scanner/software stack shown is labeled ASSUMED with swap points.
+
+## Key pages
+
+- [Home](https://uncommonpope-png.github.io/Grivet-outdoor-/): story, live counters (SAMPLE), doors to sim and systems.
+- [Living warehouse sim](https://uncommonpope-png.github.io/Grivet-outdoor-/warehouse-3d/): the twin-floor simulation. Needs JavaScript/WebGL; a text summary is embedded in the page for readers without it.
+- [142 systems — live demos](https://uncommonpope-png.github.io/Grivet-outdoor-/systems/): every system has a runnable demo opening with an animated worked example (sample input, decision, output, money/time saved).
+- [How it installs](https://uncommonpope-png.github.io/Grivet-outdoor-/implementation.html): implementation flow, phases, per-system cards.
+- [The pitch](https://uncommonpope-png.github.io/Grivet-outdoor-/pitch.html): plain-English case, 30-second / 3-minute / 15-minute versions, objections, FAQ.
+- [Creative space](https://uncommonpope-png.github.io/Grivet-outdoor-/creative-space.html): walk the warehouse, rank what hurts, pick what to build first.
+
+## The 142 systems, by area
+
+Master agent (the Scribe: one conversable agent over every system, cited answers, refuses to guess) · Inbound receiving and putaway · Inventory truth, counts and movement · Outbound route, pick, pack, ship · Returns grading and routing · People, training and planning · Customer and marketplace (Amazon/eBay/Walmart/Shopify health, listing QA) · Scanner layer and floor flow · Supply, stores and transfers · Building, money and leadership · eBay buy-side scanner (finds and prices; a human taps buy — never automated buying) · Implementation tooling (pilot scorecard, rollout tracker, TCO, data exit).
+
+Start here — 5 demos in 5 minutes: Scanner Station, the Scribe, Returns Grading, Inventory Truth, eBay Arbitrage Scanner.
+
+## Honest labels
+
+- All operational numbers are SAMPLE data with real logic, or published benchmarks cited in place (e.g. industry median pick accuracy 99.2%, best-in-class 99.68%+; footwear online returns 25-35%).
+- No prices are quoted on this site; pricing structure is a leadership decision.
+- An assistant trained on Grivet's own data is a post-hiring step, on their material and hardware — not something running today.
+- Built to keep a word given Dec 2, 2026: workflow plans and systems sent to show worth, in place of a warehouse interview.

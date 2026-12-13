@@ -106,8 +106,41 @@ select{font:inherit;background:#1b4234;color:#fff;border:1px solid rgba(255,255,
 @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.25}}
 .fatBar{background:#e8ded0;border-radius:6px;height:10px;overflow:hidden}.fatBar i{display:block;height:100%;background:linear-gradient(90deg,#2e9e6b,#f2c14e,#d64541)}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Grivet Outdoors \u2014 Living Warehouse Sim", "url": "https://uncommonpope-png.github.io/Grivet-outdoor-/warehouse-3d/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web browser", "description": "Twin-floor warehouse simulation: agent workers, real scan codes, managers, and a central Scribe agent ingesting every scan. Their floor vs the same floor with an AI layer. Sample data, real logic."}</script>
 </head>
 <body>
+<!-- Static text summary for AI fetchers, crawlers, and screen readers.
+     The simulation itself renders in WebGL canvas; this is the same content in plain HTML. -->
+<section id="crawler-summary" aria-label="About this simulation" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">
+<h1>Grivet Outdoors — Living Warehouse Simulation</h1>
+<p>A living simulation of Grivet Outdoors' warehouse (Memphis running retailer, 8 locations, local since 2015). Two floors run the identical order stream: their current floor on the left, the same floor with our AI layer on the right. Sample data, real logic — every number is labeled SAMPLE or cites a published benchmark.</p>
+<h2>What actually happens in the sim</h2>
+<ul>
+<li>Every worker is an agent with a job queue (receive, putaway, pick, pack, ship, returns), walking real aisle paths and carrying totes. On the current floor workers wait and hunt; with the AI layer the Scribe assigns the next job instantly.</li>
+<li>Handheld scanners actually scan: the gun raises, the beam hits the label, and a real scan event fires — package code, worker, station, timestamp — validated against the job. Mis-picks pull the adjacent size variant, a real wrong code; catch vs escape is code comparison, not dice.</li>
+<li>Every package carries a unique scan code (order, SKU, bin, carton, tracking) with a barcode label rendered from the code itself. Packages are packed, labeled, scanned at the dock gate, loaded on a truck manifest, and shipped with a timestamp. Returns arrive carrying their original code and are graded for restock or outlet.</li>
+<li>Managers patrol both floors: theirs firefights blind and late; ours receives Scribe alerts and walks straight to the gate catch or incident.</li>
+<li>The Scribe is a central agent ingesting every scan and event; ask it how many errors today, who made them, and when — it answers from the event log.</li>
+<li>12 floor AI systems toggle on/off live mid-simulation: pick-error gate, pack verifier, inventory truth, returns grading, slotting, scheduler, training, receiving QC, cycle counts, staff assistant, order routing, KPI.</li>
+</ul>
+<h2>Controls a visitor can use</h2>
+<p>Pause and 1x/2x/4x/10x speed; order surge; staff slider; scenarios (normal day, Black Friday, returns Monday, understaffed, new-hire day, Memphis rain, January returns flood, marathon week); week mode; what-if sliders; failure injection (Wi-Fi down, printer dies, forklift battery, marketplace policy change); replay scrub bar with error and gate-catch markers; Monte Carlo run-this-day-20-times scorecard; benchmark-anchored defaults; live money counter; guided 3-minute story; Owner / Warehouse Lead / HR role paths; click any worker, package, station, or truck to inspect; follow-cameras; heatmap; minimap; printable end-of-shift scorecard; split-screen clip export.</p>
+<h2>Headline sample numbers</h2>
+<p>In a verified test window on the same order stream, the AI floor shipped 22 orders vs 6, with 0 errors escaped vs 1, 237 of 237 scans recorded vs 0 of 90, and cost of chaos $4.14 vs $32.55 (SAMPLE). Benchmarks anchoring the defaults: industry median pick accuracy 99.2% and on-time shipment 96.8%; best-in-class pick accuracy 99.68% and above; footwear online returns 25-35%.</p>
+<h2>The pilot offer</h2>
+<p>30 days, measured against baseline, read-only first, nothing ripped out, their scanners stay in their people's hands. No prices are quoted here; pricing structure is a leadership decision. An assistant trained on Grivet's own data is a post-hiring step, on their material and hardware.</p>
+<nav aria-label="Site">
+<a href="../">Home</a> · <a href="../systems/">142 systems — live demos</a> · <a href="../implementation.html">How it installs</a> · <a href="../pitch.html">The pitch</a> · <a href="../llms.txt">Plain-text summary for AI tools (llms.txt)</a>
+</nav>
+</section>
+<noscript>
+<div style="position:fixed;inset:0;background:#0E2A22;color:#f7f3ec;padding:24px;overflow:auto;font-family:system-ui,sans-serif;z-index:99">
+<h1>Grivet Outdoors — Living Warehouse Simulation</h1>
+<p>This page is a real-time 3D simulation and needs JavaScript and WebGL. In it, two warehouse floors run the same orders — Grivet's current floor vs the same floor with an AI layer: agent workers, scanners firing real scan codes, packages manifested and shipped, managers, and a central Scribe agent ingesting every scan. Sample data, real logic.</p>
+<p>Without JavaScript you can still read everything: <a style="color:#F2B183" href="../llms.txt">plain-text summary (llms.txt)</a> · <a style="color:#F2B183" href="../systems/">142 systems with live demos</a> · <a style="color:#F2B183" href="../implementation.html">how it installs</a> · <a style="color:#F2B183" href="../pitch.html">the pitch</a> · <a style="color:#F2B183" href="../">home</a>.</p>
+</div>
+</noscript>
+
 <div id="vignette"></div>
 <div id="scene" aria-label="Living 3D simulation of Grivet's warehouse. Drag to orbit, tap any worker, package or station to inspect it."></div>
 <header class="bar" id="topbar">
