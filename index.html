@@ -343,6 +343,19 @@ document.getElementById('orient-x').addEventListener('click',function(){document
   </section>
 
   
+<section id="research-builds" aria-labelledby="research-builds-h">
+  <h2 id="research-builds-h">Research Builds — the top builds, running <span class="badge">SAMPLE</span></h2>
+  <p class="sub">Built from the Dec 13 deep dives into simulation tech, warehouse AI, and eBay automation. One shared model, honest labels, human taps buy.</p>
+  <div class="grid">
+    <div class="card"><h3>⏪ Event-log replay</h3><p>Every scan an event. Scrub any period; Ask the Scribe answers citing event IDs. Export the log sample.</p><button type="button" class="btn" data-rb-open="replay">Run it</button></div>
+    <div class="card"><h3>⚖️ Lockstep A/B</h3><p>Same orders twice — today&rsquo;s rules vs the Scribe layer. Clone-state, paired draws, plain verdict.</p><button type="button" class="btn" data-rb-open="ab">Run it</button></div>
+    <div class="card"><h3>🏷️ eBay listing factory</h3><p>One shoe becomes variation listings by size/GTIN, with the $150 fee cliff interactive. Verify rates in Seller Hub.</p><button type="button" class="btn" data-rb-open="ebay">Run it</button></div>
+    <div class="card"><h3>↩ Returns routing board</h3><p>Grade intake routes each return to its best channel, margin recovery totaled vs restock-only.</p><button type="button" class="btn" data-rb-open="returns">Run it</button></div>
+    <div class="card"><h3>🚚 Rate-shop + audit</h3><p>Carrier options per parcel, chosen vs default saving, invoice audit catches overcharges.</p><button type="button" class="btn" data-rb-open="rate">Run it</button></div>
+    <div class="card"><h3>🎯 Golden-zone slotting</h3><p>Fast movers move near pack; travel paths redraw inside the 15&ndash;31% named-case band, labeled sample.</p><button type="button" class="btn" data-rb-open="slot">Run it</button></div>
+  </div>
+  <p class="sub">Installable offline (PWA) for warehouse dead zones. WebGPU deferred honestly until fallback is tested on real phones — the governed WebGL build is the safe path today.</p>
+</section>
 <section id="opportunity-desk" aria-labelledby="opportunity-desk-h">
   <div class="kicker">Growth, staffed — not hoped for</div>
   <h2 id="opportunity-desk-h">The Opportunity Desk — one employee, one Scribe, every marketplace <span class="badge">SAMPLE QUEUE</span></h2>
@@ -463,5 +476,6 @@ document.getElementById('orient-x').addEventListener('click',function(){document
   },1700)}
 })();
 </script>
+<script src="assets/research-builds.js" defer></script>
 </body>
 </html>
