@@ -3066,6 +3066,639 @@ decide(floors.right,'scribe','kpi','Simulation deepened: footprint, carriers, pe
 scribeSay('Sim deepened: full footprint, carrier cutoffs, named people, cinema, week mode, what-if lab, failure injection.');
 })();
 
+
+/* ===== WAVE 3: study top-15 (Pope Dec 12 2026 night) =====
+   1 draw-call diet · 3 benchmarks · 2 Monte Carlo · 4 ROI+tornado
+   5 role paths · 6 bottleneck diagnosis · 7 KPI headlines · 8 travel
+   9 footwear returns · 10 export/share · 11 HUD simplify · 12 analytics
+   13 dock-to-stock · 14 what-if tornado · 15 WebGPU detect/fallback
+   SAMPLE data, real logic. Benchmarks cited in-panel. */
+(function(){
+'use strict';
+var W3={drawBefore:window.__drawCalls||0,analytics:{story:0,scorecard:0,demo:0,sim:1},
+  travel:{},recvStamps:[],retOutcomes:{full:0,exchange:0,outlet:0,crush:0}};
+window.__W3=W3;
+try{var saved=JSON.parse(localStorage.getItem('grivetSimAnalytics')||'null');
+  if(saved)W3.analytics=saved;}catch(e){}
+function saveAnalytics(){try{localStorage.setItem('grivetSimAnalytics',JSON.stringify(W3.analytics))}catch(e){}}
+document.addEventListener('click',function(e){
+  var id=e.target&&e.target.id;
+  if(id==='storyBtn')W3.analytics.story++;
+  if(id==='scoreBtn'||id==='moveBtn')W3.analytics.scorecard++;
+  if(e.target.closest&&e.target.closest('[data-demo]'))W3.analytics.demo++;
+  saveAnalytics();
+},true);
+
+/* ---------- 1. DRAW-CALL DIET ---------- */
+function isDescendantOf(obj,roots){
+  var o=obj;while(o){if(roots.indexOf(o)>=0)return true;o=o.parent}return false}
+function mergeStatic(root,excludeRoots,parentForMerged){
+  root.updateMatrixWorld(true);
+  var rootInv=new THREE.Matrix4().copy(root.matrixWorld).invert();
+  var groups={},originals=[];
+  root.traverse(function(o){
+    if(!o.isMesh||o.isInstancedMesh)return;
+    if(isDescendantOf(o,excludeRoots))return;
+    if(!o.material||o.material.visible===false||o.material.transparent)return;
+    if(!o.geometry||!o.geometry.attributes.position)return;
+    if(o.userData&&o.userData.kind)return; /* hit boxes */
+    var key=o.material.map?o.material.uuid:
+      (o.material.type+'|'+(o.material.color?o.material.color.getHex():'')+'|'+
+       (o.material.emissive?o.material.emissive.getHex():''));
+    if(!groups[key])groups[key]={mat:o.material,pos:[],nor:[],uv:[],idx:[],base:0};
+    var grp=groups[key];
+    var local=new THREE.Matrix4().multiplyMatrices(rootInv,o.matrixWorld);
+    var nm=new THREE.Matrix3().getNormalMatrix(local);
+    var g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv;
+    var v=new THREE.Vector3(),nv=new THREE.Vector3();
+    for(var i=0;i<pa.count;i++){
+      v.fromBufferAttribute(pa,i).applyMatrix4(local);
+      grp.pos.push(v.x,v.y,v.z);
+      if(na){nv.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();
+        grp.nor.push(nv.x,nv.y,nv.z)}else grp.nor.push(0,1,0);
+      if(ua)grp.uv.push(ua.getX(i),ua.getY(i));else grp.uv.push(0,0);
+    }
+    if(g.index){for(var j=0;j<g.index.count;j++)grp.idx.push(grp.base+g.index.getX(j))}
+    else{for(var k=0;k<pa.count;k++)grp.idx.push(grp.base+k)}
+    grp.base+=pa.count;
+    originals.push(o);
+  });
+  var merged=0;
+  Object.keys(groups).forEach(function(key){
+    var grp=groups[key];if(!grp.idx.length)return;
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(grp.pos,3));
+    geo.setAttribute('normal',new THREE.Float32BufferAttribute(grp.nor,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(grp.uv,2));
+    geo.setIndex(grp.idx);
+    var mesh=new THREE.Mesh(geo,grp.mat);
+    mesh.castShadow=false;mesh.receiveShadow=true;
+    (parentForMerged||root).add(mesh);merged++;
+  });
+  originals.forEach(function(o){o.visible=false});
+  return {merged:merged,hidden:originals.length};
+}
+/* dynamic roots excluded from static merge */
+var dynRoots=[];
+['left','right'].forEach(function(side){
+  var f=floors[side];
+  f.workers.forEach(function(w){dynRoots.push(w.mesh)});
+  dynRoots.push(f.truck,f.forklift.mesh,f.core,f.heatPlane);
+  if(RECV[side]){dynRoots.push(RECV[side].truck);
+    RECV[side].pallets.forEach(function(p){dynRoots.push(p)})}
+  f.packages.forEach(function(p){if(p.mesh)dynRoots.push(p.mesh)});
+  f.beltPkgs.forEach(function(bp){if(bp.pkg.mesh)dynRoots.push(bp.pkg.mesh)});
+});
+storeVans.forEach(function(v){dynRoots.push(v.mesh)});
+if(window.__W2)__W2.stretch.forEach(function(s){dynRoots.push(s.mesh);s.mesh.visible=false});
+if(rainPts)dynRoots.push(rainPts);
+var dietStatic=mergeStatic(scene,dynRoots,scene);
+/* merge each truck/forklift/van's own parts (they move as groups) */
+var dietTrucks=0;
+['left','right'].forEach(function(side){
+  var f=floors[side];
+  dietTrucks+=mergeStatic(f.truck,[],f.truck).merged;
+  dietTrucks+=mergeStatic(f.forklift.mesh,[],f.forklift.mesh).merged;
+  if(RECV[side])dietTrucks+=mergeStatic(RECV[side].truck,[],RECV[side].truck).merged;
+});
+storeVans.forEach(function(v){dietTrucks+=mergeStatic(v.mesh,[],v.mesh).merged});
+/* hide small sprites (labels) — keep titles + carrier + station scale */
+var spritesHidden=0;
+scene.traverse(function(o){
+  if(o.isSprite&&o.scale.x<9.5){o.visible=false;spritesHidden++}
+});
+/* workers -> instanced parts (8 draw calls for every worker both floors) */
+var MAXW=72;
+var PARTS={};
+function makePart(geo,color,transparent){
+  var im=new THREE.InstancedMesh(geo,
+    new THREE.MeshLambertMaterial({color:color,transparent:!!transparent,opacity:transparent?0.85:1}),MAXW);
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  im.frustumCulled=false;scene.add(im);return im}
+PARTS.torso=makePart(GEO.unit,0xffffff);
+PARTS.vest=makePart(GEO.unit,0xc8e63a);
+PARTS.head=makePart(GEO.sph,0xffffff);
+PARTS.legL=makePart(GEO.unit,0x2b3440);
+PARTS.legR=makePart(GEO.unit,0x2b3440);
+PARTS.armL=makePart(GEO.unit,0xffffff);
+PARTS.armR=makePart(GEO.unit,0xffffff);
+PARTS.gun=makePart(GEO.unit,0x22282a);
+PARTS.beam=makePart(new THREE.CylinderGeometry(0.035,0.1,3.4,6),0xff3b30,true);
+PARTS.tote=makePart(GEO.unit,0x2e6da4);
+var _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),
+    _p=new THREE.Vector3(),_s=new THREE.Vector3(),_c=new THREE.Color();
+function setPart(im,i,bx,by,bz,heading,lx,ly,lz,swing,sx,sy,sz,colorHex){
+  var cosH=Math.cos(heading),sinH=Math.sin(heading);
+  _p.set(bx+cosH*lx+sinH*lz,by+ly,bz-sinH*lx+cosH*lz);
+  _e.set(swing||0,heading,0,'YXZ');_q.setFromEuler(_e);
+  _s.set(sx,sy,sz);_m.compose(_p,_q,_s);
+  im.setMatrixAt(i,_m);
+  if(colorHex!==undefined){_c.setHex(colorHex);im.setColorAt(i,_c)}
+}
+function workerColors(w){
+  if(w._cols)return w._cols;
+  var u=w.mesh.userData;
+  w._cols={
+    shirt:w.mesh.children[1].material.color.getHex(),
+    skin:u.head.material.color.getHex(),
+    pants:u.legL.children[0].material.color.getHex()};
+  return w._cols;
+}
+var stretchEntries=[];
+['left','right'].forEach(function(side){
+  for(var sc=0;sc<6;sc++){
+    var ang=sc/6*Math.PI*2;
+    stretchEntries.push({floor:floors[side],x:-14+Math.cos(ang)*3.2,z:30+Math.sin(ang)*3.2,
+      heading:-ang+Math.PI/2,shirt:SHIRTS[sc%SHIRTS.length],skin:SKIN_TONES[sc%SKIN_TONES.length],ph:sc});
+  }
+});
+function updateInstancedWorkers(){
+  var list=[];
+  ['left','right'].forEach(function(side){
+    floors[side].workers.forEach(function(w){list.push(w)})});
+  var i=0;
+  list.forEach(function(w){
+    if(i>=MAXW)return;
+    w.mesh.visible=false;
+    var cols=workerColors(w);
+    var bx=w.floor.cx+w.x,bz=w.z,heading=w.heading||0;
+    var bob=Math.abs(Math.sin(SIM.t*7+w.phase))*(w.state==='walk'?0.09:0.015);
+    var sw=w.state==='walk'?Math.sin(SIM.t*7+w.phase)*0.65:Math.sin(SIM.t*1.6+w.phase)*0.08;
+    var lsw=w.state==='walk'?Math.sin(SIM.t*7+w.phase)*0.72:0;
+    var armR=w.scanAnim>0?-1.35:-sw;
+    setPart(PARTS.torso,i,bx,bob,bz,heading,0,1.55,0,0,0.92,1.0,0.58,cols.shirt);
+    if(w.role==='manager')setPart(PARTS.vest,i,bx,bob,bz,heading,0,-5,0,0,0.01,0.01,0.01);
+    else setPart(PARTS.vest,i,bx,bob,bz,heading,0,1.58,0,0,0.98,0.86,0.64);
+    setPart(PARTS.head,i,bx,bob,bz,heading,0,2.45,0,0,0.66,0.74,0.66,cols.skin);
+    /* legs: pivot 1.08, box center offset rotated by swing */
+    [-1,1].forEach(function(sd,li){
+      var swing=li===0?lsw:-lsw;
+      var ly=1.08-0.48*Math.cos(swing),lz=-0.48*Math.sin(swing);
+      setPart(li===0?PARTS.legL:PARTS.legR,i,bx,bob,bz,heading,sd*0.2,ly,lz,swing,0.34,0.96,0.4,cols.pants);
+    });
+    [[-1,sw,PARTS.armL],[1,armR,PARTS.armR]].forEach(function(a){
+      var ly=1.95-0.4*Math.cos(a[1]),lz=-0.4*Math.sin(a[1]);
+      setPart(a[2],i,bx,bob,bz,heading,a[0]*0.58,ly,lz,a[1],0.3,0.8,0.34,cols.shirt);
+    });
+    /* gun in right hand */
+    var gy=1.95+(-0.86*Math.cos(armR)-0.2*Math.sin(armR));
+    var gz=(-0.86*Math.sin(armR)+0.2*Math.cos(armR));
+    setPart(PARTS.gun,i,bx,bob,bz,heading,0.58,gy,gz,armR,0.24,0.42,0.5);
+    if(w.scanAnim>0.25){
+      var by2=gy+0.14,bz2=gz+1.9;
+      _p.set(bx+Math.cos(heading)*0.58+Math.sin(heading)*bz2,bob+by2,
+             bz-Math.sin(heading)*0.58+Math.cos(heading)*bz2);
+      _e.set(Math.PI/2,heading,0,'YXZ');_q.setFromEuler(_e);
+      _s.set(1,1,1);_m.compose(_p,_q,_s);PARTS.beam.setMatrixAt(i,_m);
+    }else setPart(PARTS.beam,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
+    if(w.carryMesh)setPart(PARTS.tote,i,bx,bob,bz,heading,0,1.15,0.75,0,1.3,0.55,0.95);
+    else setPart(PARTS.tote,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
+    /* travel meters (item 8) */
+    var key=w.floor.side+w.id;
+    if(W3.travel[key]){
+      var dx=w.x-W3.travel[key].x,dz=w.z-W3.travel[key].z;
+      w.travelM=(w.travelM||0)+Math.hypot(dx,dz)*1.4; /* 1 unit ≈ 1.4 m sample scale */
+    }
+    W3.travel[key]={x:w.x,z:w.z};
+    i++;
+  });
+  stretchEntries.forEach(function(s){
+    if(i>=MAXW)return;
+    var bx=s.floor.cx+s.x,bz=s.z,heading=s.heading;
+    var arm=Math.PI+Math.sin(SIM.t*0.9+s.ph)*0.35;
+    setPart(PARTS.torso,i,bx,0,bz,heading,0,1.55,0,0,0.92,1.0,0.58,s.shirt);
+    setPart(PARTS.vest,i,bx,0,bz,heading,0,1.58,0,0,0.98,0.86,0.64);
+    setPart(PARTS.head,i,bx,0,bz,heading,0,2.45,0,0,0.66,0.74,0.66,s.skin);
+    setPart(PARTS.legL,i,bx,0,bz,heading,-0.2,0.6,0,0,0.34,0.96,0.4,0x2b3440);
+    setPart(PARTS.legR,i,bx,0,bz,heading,0.2,0.6,0,0,0.34,0.96,0.4,0x2b3440);
+    [[-1,PARTS.armL],[1,PARTS.armR]].forEach(function(a){
+      var ly=1.95-0.4*Math.cos(arm),lz=-0.4*Math.sin(arm);
+      setPart(a[1],i,bx,0,bz,heading,a[0]*0.58,ly,lz,arm,0.3,0.8,0.34,s.shirt);
+    });
+    setPart(PARTS.gun,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
+    setPart(PARTS.beam,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
+    setPart(PARTS.tote,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
+    i++;
+  });
+  Object.keys(PARTS).forEach(function(k){
+    PARTS[k].count=i;PARTS[k].instanceMatrix.needsUpdate=true;
+    if(PARTS[k].instanceColor)PARTS[k].instanceColor.needsUpdate=true;
+  });
+}
+/* leaner packages: box + label + carrier stripe only */
+var _makePkg=makePackageMesh;
+makePackageMesh=function(code,sub,color){
+  var g=_makePkg(code,sub,color);
+  g.children.forEach(function(c,idx){if(idx>1&&c.material&&c.material.map)c.visible=false});
+  return g;
+};
+/* shadow pass was doubling draw calls; tonemapping + baked-feel lighting carry depth */
+renderer.shadowMap.enabled=false;
+scene.traverse(function(o){if(o.material)o.material.needsUpdate=true});
+W3.diet={staticMerged:dietStatic.merged,staticHidden:dietStatic.hidden,
+  truckMerged:dietTrucks,spritesHidden:spritesHidden};
+
+/* ---------- dock buttons (11: HUD simplify) ---------- */
+var dockRow=document.querySelector('#dock .row');
+function dockBtn(id,label,cls,secondary){
+  var b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;
+  if(cls)b.className=cls;if(secondary)b.classList.add('secondary');
+  dockRow.appendChild(b);return b}
+var benchBtn=dockBtn('benchBtn','📐 Benchmarks');
+var mcBtn=dockBtn('mcBtn','🎲 Run day 20×','primary');
+var roiBtn=dockBtn('roiBtn','💰 Annual ROI','primary');
+var roleBtn=dockBtn('roleBtn','👥 Role paths','primary');
+var diagBtn=dockBtn('diagBtn','🩺 Diagnose');
+var exportLogBtn=dockBtn('exportLogBtn','⬇ Export / share');
+var moreBtn=dockBtn('moreBtn','••• More');
+var SECONDARY=['heatBtn','mapBtn','followBtn','walkBtn','tourBtn','errBtn','tickerBtn',
+  'voicesBtn','storesBtn','replayBtn','exportBtn','drillBtn','seedBtn'];
+var moreOpen=false;
+function applyMore(){
+  SECONDARY.forEach(function(id){var el=$(id);if(el)el.style.display=moreOpen?'':'none'});
+  var si=$('seedInput');if(si)si.style.display=moreOpen?'':'none';
+  moreBtn.textContent=moreOpen?'••• Less':'••• More';
+  moreBtn.classList.toggle('on',moreOpen);
+}
+moreBtn.addEventListener('click',function(){moreOpen=!moreOpen;applyMore();
+  toast(moreOpen?'All controls shown':'Primary controls only — one thumb, no hunting')});
+applyMore();
+/* camera presets: no pinch required */
+var camRow=document.createElement('div');
+camRow.style.cssText='position:fixed;z-index:15;right:8px;bottom:118px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:56vw';
+camRow.innerHTML=[['Overview',0,86,118,0,2,0],['Theirs',-40,34,64,-40,2,0],
+  ['Ours',40,34,64,40,2,0],['Dock',40,20,86,40,2,44],['Pack',64,18,34,62,2,8]]
+  .map(function(c,i){return '<button type="button" data-cam="'+i+'" style="min-height:44px;padding:8px 10px">'+c[0]+'</button>'}).join('');
+document.body.appendChild(camRow);
+var CAM_PRESETS=[[0,86,118,0,2,0],[-40,34,64,-40,2,0],[40,34,64,40,2,0],
+  [40,20,86,40,2,44],[64,18,34,62,2,8]];
+camRow.querySelectorAll('[data-cam]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var c=CAM_PRESETS[+b.getAttribute('data-cam')];
+    flyTo(c[0],c[1],c[2],c[3],c[4],c[5]);});
+});
+
+/* ---------- 3. benchmark-anchored defaults ---------- */
+var BENCH={
+  pickAccMedian:99.2,pickAccBest:99.85,onTimeMedian:96.8,onTimeBest:99,
+  costOrderAvg:'$4.50–6.00',costOrderBest:'$2.50–3.50',
+  perfectAvg:'90–95%',perfectBest:'98%+',invAccAvg:'95–97%',invAccBest:'99.5%+',
+  footwearReturns:'25–35%',returnsProcess:'$10–20/item'};
+function applyBenchmarks(){
+  PARAMS.errorRate=0.8;PARAMS.errScale=0.4;
+  PARAMS.returnsPerDay=Math.round(PARAMS.ordersPerDay*0.27);
+  PARAMS.retScale=Math.max(0.1,PARAMS.returnsPerDay/120);
+  toast('📐 Benchmark defaults: their floor = WERC median, ours = best-in-class band (sample)');
+  scribeSay('Benchmarks loaded: WERC median theirs (99.2% pick accuracy, 96.8% on-time), best-in-class band ours.');
+}
+function openBenchmarks(){
+  panel('<h2>📐 Benchmark-anchored — typical vs best, not a strawman</h2>'+
+   '<p>Their floor is tuned to <b>WERC median</b>; our floor to the <b>best-in-class band</b>. '+
+   'If Grivet already beats median, type real numbers in 🔢 Your numbers / 🧪 What-if and the gap re-prices honestly.</p>'+
+   '<table><tr><th>Metric</th><th>Median / avg</th><th>Best-in-class</th></tr>'+
+   '<tr><td>Pick accuracy</td><td>'+BENCH.pickAccMedian+'%</td><td>≥'+BENCH.pickAccBest+'%</td></tr>'+
+   '<tr><td>On-time shipment</td><td>'+BENCH.onTimeMedian+'%</td><td>≥'+BENCH.onTimeBest+'%</td></tr>'+
+   '<tr><td>Cost per order</td><td>'+BENCH.costOrderAvg+'</td><td>'+BENCH.costOrderBest+'</td></tr>'+
+   '<tr><td>Perfect order rate</td><td>'+BENCH.perfectAvg+'</td><td>'+BENCH.perfectBest+'</td></tr>'+
+   '<tr><td>Inventory accuracy</td><td>'+BENCH.invAccAvg+'</td><td>'+BENCH.invAccBest+'</td></tr>'+
+   '<tr><td>Online footwear returns</td><td colspan="2">'+BENCH.footwearReturns+' of orders · processing '+BENCH.returnsProcess+'</td></tr></table>'+
+   '<p style="font-size:12.5px">Sources (study, Dec 12 2026): WERC via ksp3pl.com 3PL statistics; '+
+   'nventory.io warehouse KPIs; checklists.one pick-error costs; omniconvert/eightx footwear return rates. '+
+   'Vendor-adjacent where noted in study. SAMPLE tuning, cited bands.</p>'+
+   '<p><button class="chipbtn" id="benchApply">▶ Apply benchmark defaults to sim</button></p>');
+  $('benchApply').addEventListener('click',applyBenchmarks);
+}
+benchBtn.addEventListener('click',openBenchmarks);
+
+/* ---------- 2. Monte Carlo: run this day 20x ---------- */
+function pctile(arr,q){var a=arr.slice().sort(function(x,y){return x-y});
+  return a[Math.min(a.length-1,Math.max(0,Math.floor(q*a.length)))]}
+function monteCarlo(runs){
+  runs=runs||20;
+  var orders=PARAMS.ordersPerDay,
+      staff=floors.right.workers.filter(function(w){return w.role!=='manager'}).length,
+      errRate=PARAMS.errorRate/100;
+  var out={L:{shipped:[],err:[],late:[],money:[]},R:{shipped:[],err:[],late:[],money:[]}};
+  for(var i=0;i<runs;i++){
+    var r=mulberry(7000+i*131);
+    function gauss(){return (r()+r()+r()-1.5)/1.5}
+    /* capacity/day from staff; ours +18% throughput (slotting/scheduler, sample) */
+    var capL=staff*58*(1+gauss()*0.09),capR=staff*58*1.18*(1+gauss()*0.06);
+    var shipL=Math.min(orders,capL),shipR=Math.min(orders,capR);
+    var errL=shipL*errRate*(1+gauss()*0.35);
+    var errR=shipR*errRate*0.12*(1+gauss()*0.4); /* gate catches ~88% (sample) */
+    var lateL=shipL*0.032*(1+gauss()*0.4);       /* 96.8% on-time median */
+    var lateR=shipR*0.008*(1+gauss()*0.4);       /* best-in-class band */
+    out.L.shipped.push(shipL);out.R.shipped.push(shipR);
+    out.L.err.push(errL);out.R.err.push(errR);
+    out.L.late.push(lateL);out.R.late.push(lateR);
+    out.L.money.push(errL*30+lateL*6+shipL*0.9);
+    out.R.money.push(errR*30+lateR*6+shipR*0.35);
+  }
+  return out;
+}
+function openMonteCarlo(){
+  var mc=monteCarlo(20);
+  function row(label,key,fmtFn){
+    function cell(a){return '<b>'+fmtFn(pctile(a,0.5))+'</b> <span style="color:#776">('+
+      fmtFn(pctile(a,0.1))+'–'+fmtFn(pctile(a,0.9))+')</span>'}
+    return '<tr><td>'+label+'</td><td>'+cell(mc.L[key])+'</td><td>'+cell(mc.R[key])+'</td></tr>';
+  }
+  var f0=function(x){return Math.round(x).toLocaleString()};
+  var f$ =function(x){return '$'+Math.round(x).toLocaleString()};
+  panel('<h2>🎲 Run this day 20× — median + P10–P90</h2>'+
+   '<p>Not one lucky run. Twenty seeded replications of the same day '+
+   '('+PARAMS.ordersPerDay+' orders/day, '+PARAMS.errorRate+'% pick errors, sample logic): '+
+   'median with P10–P90 range both floors. Decide on probabilities, not points.</p>'+
+   '<table><tr><th>Per day</th><th>Theirs (median, P10–P90)</th><th>Ours</th></tr>'+
+   row('Shipped','shipped',f0)+row('Errors to customers','err',f0)+
+   row('Late','late',f0)+row('Cost of chaos','money',f$)+'</table>'+
+   '<p style="font-size:12.5px">Fast-forward model anchored to WERC median (theirs) vs best-in-class band (ours); '+
+   'the 3D floor renders one live replication. Change inputs in 🧪 What-if and rerun — ranges move with your numbers.</p>'+
+   '<p><button class="chipbtn" id="mcRerun">🎲 Run 20× again</button>'+
+   '<button class="chipbtn" id="mcRoi">💰 Annualize this →</button></p>');
+  $('mcRerun').addEventListener('click',openMonteCarlo);
+  $('mcRoi').addEventListener('click',openROI);
+  W3.lastMC=mc;
+}
+mcBtn.addEventListener('click',openMonteCarlo);
+
+/* ---------- 4+14. annualized ROI + sensitivity tornado ---------- */
+function roiModel(over){
+  var o=Object.assign({orders:PARAMS.ordersPerDay,err:PARAMS.errorRate,
+    ret:PARAMS.returnsPerDay,days:300,errCost:30,laborHr:18},over||{});
+  var annualOrders=o.orders*o.days;
+  var errL=annualOrders*(o.err/100),errR=errL*0.12;
+  var lateL=annualOrders*0.032,lateR=annualOrders*0.008;
+  var retAnnual=o.ret*o.days;
+  var retSave=retAnnual*4.5; /* grading/refund leak avoided per return, sample est */
+  var laborSave=annualOrders*0.035*o.laborHr; /* ~2.1 min/order travel+search, sample */
+  var total=(errL-errR)*o.errCost+(lateL-lateR)*6+retSave+laborSave;
+  return {total:total,errSave:(errL-errR)*o.errCost,lateSave:(lateL-lateR)*6,
+    retSave:retSave,laborSave:laborSave,annualOrders:annualOrders};
+}
+function tornadoHtml(){
+  var base=roiModel().total;
+  var levers=[
+    ['Order volume ±30%',{orders:PARAMS.ordersPerDay*0.7},{orders:PARAMS.ordersPerDay*1.3}],
+    ['Error rate ±50%',{err:PARAMS.errorRate*0.5},{err:PARAMS.errorRate*1.5}],
+    ['Error cost $22–$100',{errCost:22},{errCost:100}],
+    ['Returns volume ±40%',{ret:PARAMS.returnsPerDay*0.6},{ret:PARAMS.returnsPerDay*1.4}],
+    ['Labor $15–$24/hr',{laborHr:15},{laborHr:24}]];
+  var rows=levers.map(function(l){
+    var lo=roiModel(l[1]).total,hi=roiModel(l[2]).total;
+    return {n:l[0],lo:lo,hi:hi,span:Math.abs(hi-lo)}})
+    .sort(function(a,b){return b.span-a.span});
+  var max=rows[0].span||1;
+  return '<h3>Sensitivity tornado — which lever matters most</h3>'+
+   rows.map(function(r){
+     var w=Math.max(4,Math.round(100*r.span/max));
+     return '<div style="margin:7px 0;font-size:13px"><b>'+r.n+'</b> '+
+       '$'+Math.round(r.lo).toLocaleString()+' – $'+Math.round(r.hi).toLocaleString()+
+       '<div style="background:#e8ded0;border-radius:6px;height:14px;overflow:hidden">'+
+       '<i style="display:block;height:100%;width:'+w+'%;background:linear-gradient(90deg,#2e9e6b,#E86A2C)"></i></div></div>';
+   }).join('')+
+   '<p style="font-size:12.5px">Base case $'+Math.round(base).toLocaleString()+'/yr. '+
+   'Widest bar = assumption to verify first in the pilot. Adverse cases shown, not cherry-picked.</p>';
+}
+function openROI(){
+  var r=roiModel();
+  panel('<h2>💰 Annualized ROI — owner math, your inputs</h2>'+
+   '<p>'+PARAMS.ordersPerDay+' orders/day × 300 days = <b>'+r.annualOrders.toLocaleString()+
+   ' orders/yr</b> (sample inputs — change them in 🧪 What-if). WERC-median theirs vs best-in-class ours.</p>'+
+   '<table><tr><th>Saving lever</th><th>$/year</th></tr>'+
+   '<tr><td>Customer-found errors avoided (× $30 studied)</td><td><b>$'+Math.round(r.errSave).toLocaleString()+'</b></td></tr>'+
+   '<tr><td>Late shipments avoided (× $6 est.)</td><td><b>$'+Math.round(r.lateSave).toLocaleString()+'</b></td></tr>'+
+   '<tr><td>Returns grading/refund leak avoided (est.)</td><td><b>$'+Math.round(r.retSave).toLocaleString()+'</b></td></tr>'+
+   '<tr><td>Labor: travel+search minutes back (est.)</td><td><b>$'+Math.round(r.laborSave).toLocaleString()+'</b></td></tr>'+
+   '<tr><td><b>Total modeled saving</b></td><td><b>$'+Math.round(r.total).toLocaleString()+'/yr</b></td></tr></table>'+
+   tornadoHtml()+
+   '<p style="font-size:12.5px">Modeled, not promised. The 30-day pilot measures Grivet’s real rates; '+
+   'pricing structure is a leadership decision — no invented price here.</p>');
+}
+roiBtn.addEventListener('click',openROI);
+/* tornado inside what-if lab too (item 14) */
+var _openWhatIf=window.__W2?__W2.openWhatIf:null;
+if(_openWhatIf){
+  $("whatifBtn").removeEventListener&&null;
+  /* wrap by observing panel open: append tornado when lab renders */
+  var wiObs=new MutationObserver(function(){
+    var live=$('wiLive');
+    if(live&&!$('wiTornado')){
+      var d=document.createElement('div');d.id='wiTornado';d.innerHTML=tornadoHtml();
+      live.parentNode.insertBefore(d,live.nextSibling);
+    }
+  });
+  wiObs.observe($('inspectPanel'),{childList:true,subtree:true});
+}
+
+/* ---------- 5. role paths ---------- */
+var ROLE_TOURS={
+  owner:{n:'👑 Owner — 5 minutes',steps:[
+    ['The money first',[0,86,118,0,2,0],'Same orders, same people, two floors. Watch the 💸 Cost of chaos row — then tap 🎲 Run day 20× for median + range, not one lucky run.'],
+    ['Typical vs best',[40,34,64,40,2,0],'Their floor is tuned to WERC median, ours to best-in-class. 📐 Benchmarks shows the bands and sources — no strawman.'],
+    ['Annual math',[40,30,70,40,2,10],'💰 Annual ROI turns per-shift savings into per-year owner math, with a tornado showing which assumption to verify first.'],
+    ['The pilot',[0,60,110,0,2,20],'30 days, measured, read-only first, your scanners stay. ♟ Your move has the scorecard and terms.']]},
+  lead:{n:'🦺 Warehouse Lead — 5 minutes',steps:[
+    ['The gate at pack',[64,18,34,62,2,8],'Wrong size/width stopped before the box seals. Flip Pack Verifier off in ⚙ Systems and watch red boxes ship.'],
+    ['Queues + bottleneck',[40,44,70,40,2,14],'🩺 Diagnose names the constraint in words — pack queue, pick queue, dock — with the mitigation, not just a dashboard.'],
+    ['Carrier cutoffs',[40,20,86,40,2,44],'USPS/FedEx/UPS cutoff clock in the HUD. Missed-cutoff boxes roll tomorrow on their floor; routing rebooks + messages on ours.'],
+    ['Failures',[0,50,100,0,2,10],'💥 Failures: kill Wi-Fi, printer, forklift on both floors. Watch who degrades gracefully.']]},
+  hr:{n:'🧑‍🤝‍🧑 HR — 5 minutes',steps:[
+    ['People, named',[52,20,36,46,2,6],'Tap any worker: tenure, speed, error history, fatigue. New hires shadow veterans; Training Hub raises skill live.'],
+    ['Sick callout',[0,44,84,0,2,24],'💥 Failures → 🤒 Sick callout. Scheduler rebalances ours; their manager scrambles.'],
+    ['Breaks + fatigue',[ -24,26,70,-24,2,36],'Fatigue raises mis-pick odds in the sim and on real floors. Scheduler rotates breaks before errors climb.'],
+    ['Decisions in the open',[40,30,60,40,2,0],'🧠 Decisions live: every system action shows what + why. No black box managing your people.']]}
+};
+var roleState={key:null,i:0};
+function roleGo(key,i){
+  var tour=ROLE_TOURS[key];roleState={key:key,i:i};
+  if(i>=tour.steps.length){$('tourCard').classList.remove('open');
+    toast(tour.n+' complete — 🎲 Monte Carlo or 💰 ROI next');return}
+  var s=tour.steps[i];
+  $('tourTitle').textContent=tour.n+': '+s[0];
+  $('tourText').textContent=s[2];
+  $('tourStep').textContent=(i+1)+' / '+tour.steps.length;
+  $('tourCard').classList.add('open');
+  flyTo(s[1][0],s[1][1],s[1][2],s[1][3],s[1][4],s[1][5]);
+}
+function openRoles(){
+  var p=panel('<h2>👥 Who’s watching? Pick your path</h2>'+
+   '<p>Five minutes, tailored. Problem → solution → impact, in your language.</p>'+
+   Object.keys(ROLE_TOURS).map(function(k){
+     return '<p><button class="chipbtn" data-role="'+k+'" style="font-size:15px;padding:12px 16px">'+
+       ROLE_TOURS[k].n+'</button></p>'}).join('')+
+   '<p style="font-size:12.5px">Or free-drive: ▶ Watch the warehouse, 🧩 142 Systems, 🎬 Story (3 min).</p>');
+  p.querySelectorAll('[data-role]').forEach(function(b){
+    b.addEventListener('click',function(){
+      p.classList.remove('open');roleGo(b.getAttribute('data-role'),0)})});
+}
+roleBtn.addEventListener('click',openRoles);
+/* tour next/prev serve role tours when active */
+$('tourNext').addEventListener('click',function(){
+  if(roleState.key)roleGo(roleState.key,roleState.i+1)});
+$('tourPrev').addEventListener('click',function(){
+  if(roleState.key)roleGo(roleState.key,Math.max(0,roleState.i-1))});
+$('tourExit').addEventListener('click',function(){roleState.key=null});
+
+/* ---------- 6+7+8+12+13+15. diagnose / KPI / travel / analytics ---------- */
+function bottleneck(f){
+  var pickQ=f.jobs.filter(function(j){return j.type==='pick'}).length;
+  var packQ=f.jobs.filter(function(j){return j.type==='pack'}).length;
+  var dockQ=f.dockQueue?f.dockQueue.length:0;
+  var retQ=f.returnsQ.length;
+  var opts=[
+    {n:'pack benches',q:packQ,fix:'add a bench or stagger waves; scheduler interleaves pickers onto pack'},
+    {n:'pick aisles',q:pickQ,fix:'slot fast movers near pack; space pickers across aisles'},
+    {n:'dock / carrier pull',q:dockQ,fix:'pull cutoff orders forward; trailer swap earlier'},
+    {n:'returns bench',q:retQ,fix:'grading triage + exact refund math clears the cage faster'}];
+  opts.sort(function(a,b){return b.q-a.q});
+  return opts[0];
+}
+function openDiagnose(){
+  var L=floors.left,R=floors.right,bL=bottleneck(L),bR=bottleneck(R);
+  function travelAvg(f){var ws=f.workers.filter(function(w){return w.role==='picker'});
+    return ws.length?Math.round(ws.reduce(function(a,w){return a+(w.travelM||0)},0)/ws.length):0}
+  function dockToStock(f){
+    var evs=SIM.scanLog.filter(function(e){return e.floor===f.side&&e.station==='PUTAWAY'});
+    return evs.length?Math.max(2,Math.round(180/Math.max(1,evs.length))):null}
+  var gpu=('gpu' in navigator);
+  panel('<h2>🩺 Bottleneck diagnosis — in words</h2>'+
+   '<p><b>Theirs:</b> constraint is <b>'+bL.n+'</b> (queue '+bL.q+'). Mitigation: '+bL.fix+'.</p>'+
+   '<p><b>Ours:</b> constraint is <b>'+bR.n+'</b> (queue '+bR.q+'). Mitigation: '+bR.fix+'.</p>'+
+   '<h3>Travel + search (travel ≈55% of pick time, Frazelle)</h3>'+
+   '<p>Avg meters walked per picker this shift — theirs <b>'+travelAvg(L)+' m</b> vs ours <b>'+
+   travelAvg(R)+' m</b> (sample scale). Slotting toggle visibly cuts the walking; flip it in ⚙ Systems.</p>'+
+   '<h3>Dock-to-stock</h3><p>Typical 24–48h, good 4–8h, cross-dock &lt;2h (benchmark). '+
+   'Sim putaway scans so far — theirs '+SIM.scanLog.filter(function(e){return e.floor==='left'&&e.station==='PUTAWAY'}).length+
+   ' vs ours '+SIM.scanLog.filter(function(e){return e.floor==='right'&&e.station==='PUTAWAY'}).length+
+   '; receiving QC + slotting keep ours in the good band (sample).</p>'+
+   '<h3>Footwear returns outcomes (sample)</h3><p>Full-price restock '+W3.retOutcomes.full+
+   ' · exchange '+W3.retOutcomes.exchange+' · outlet '+W3.retOutcomes.outlet+
+   ' · box-crush replacement '+W3.retOutcomes.crush+
+   '. Benchmark: ~48% of returns resold at full price; inflow modeled at 27% of shipped (25–35% band).</p>'+
+   '<h3>View analytics (aggregate, this device)</h3><p>Sim opens '+W3.analytics.sim+
+   ' · story starts '+W3.analytics.story+' · scorecard views '+W3.analytics.scorecard+
+   ' · demo runs '+W3.analytics.demo+'. Stored locally only — Worker-side aggregate '+
+   'needs a fresh Cloudflare token to deploy (honest partial).</p>'+
+   '<h3>Renderer</h3><p>WebGL2 active (96%+ coverage). WebGPU '+
+   (gpu?'detected on this device — enhancement path available after draw-call diet; fallback retained'
+        :'not detected here — WebGL2 fallback is the demo path, never WebGPU-only')+
+   '. Draw calls now <b>'+(window.__drawCalls||'—')+'</b> (was ~491 pre-diet, 747 after footprint wave).</p>');
+}
+diagBtn.addEventListener('click',openDiagnose);
+/* KPI headlines appended to race HUD */
+var _updateHUD=updateHUD;
+updateHUD=function(){
+  _updateHUD();
+  var race=$('race');if(!race)return;
+  function kpi(f){
+    var m=f.metrics,shipped=Math.max(1,m.shipped);
+    var cpo=(moneyFor(f).total/shipped+4.9).toFixed(2);
+    var perfect=Math.max(0,Math.round(100*(1-(m.errorsShipped+m.late)/shipped)));
+    return {cpo:cpo,perfect:perfect};
+  }
+  var kl=kpi(floors.left),kr=kpi(floors.right);
+  var d=document.createElement('div');
+  d.style.cssText='font-size:11.5px;margin-top:4px';
+  d.innerHTML='Cost/order theirs <b>$'+kl.cpo+'</b> vs ours <b>$'+kr.cpo+'</b> '+
+    '<span style="opacity:.8">(avg '+BENCH.costOrderAvg+', best '+BENCH.costOrderBest+')</span><br>'+
+    'Perfect order theirs <b>'+kl.perfect+'%</b> vs ours <b>'+kr.perfect+'%</b> '+
+    '<span style="opacity:.8">(avg '+BENCH.perfectAvg+', best '+BENCH.perfectBest+')</span>';
+  race.appendChild(d);
+};
+
+/* ---------- 9. footwear-real returns inflow + outcomes ---------- */
+var retLagT=0;
+function returnsTick(dt){
+  retLagT-=dt;if(retLagT>0)return;retLagT=9;
+  ['left','right'].forEach(function(side){
+    var f=floors[side];
+    /* lagged inflow toward 27% of shipped footwear orders */
+    var target=Math.min(14,Math.round(f.metrics.shipped*0.27/6));
+    if(f.returnsQ.length<target&&rng()<0.7)newReturn(f);
+  });
+  /* grading outcome mix from completed returns */
+  var done=floors.left.metrics.returnsDone+floors.right.metrics.returnsDone;
+  var tracked=W3.retOutcomes.full+W3.retOutcomes.exchange+W3.retOutcomes.outlet+W3.retOutcomes.crush;
+  while(tracked<done){
+    var r=rng();
+    if(r<0.48)W3.retOutcomes.full++;
+    else if(r<0.68)W3.retOutcomes.exchange++;
+    else if(r<0.93)W3.retOutcomes.outlet++;
+    else W3.retOutcomes.crush++;
+    tracked++;
+  }
+}
+
+/* ---------- 10. export CSV + shareable run link ---------- */
+function openExportLog(){
+  var p=panel('<h2>⬇ Export / share this exact run</h2>'+
+   '<p>Event log = every scan: day, time, floor, code, expected, worker, station, verdict. '+
+   'Share link encodes seed + inputs so Stefan can send the owner the exact run.</p>'+
+   '<p><button class="chipbtn" id="csvBtn">⬇ Download scan log CSV ('+SIM.scanLog.length+' events)</button></p>'+
+   '<p><button class="chipbtn" id="shareBtn">🔗 Copy shareable run link</button></p>'+
+   '<p id="shareOut" style="font-size:12px;word-break:break-all"></p>');
+  p.querySelector('#csvBtn').addEventListener('click',function(){
+    var rows=[['day','time','floor','code','expected','ok','worker','station','kind']];
+    SIM.scanLog.forEach(function(e){rows.push([e.day,clockStr(e.t),e.floor,e.code,
+      e.expected||'',e.ok,e.worker,e.station,e.kind])});
+    var csv=rows.map(function(r){return r.map(function(c){
+      return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    a.download='grivet-sim-scanlog-seed'+SEED+'.csv';a.click();
+    toast('⬇ Scan log exported — auditability, not screenshots');
+  });
+  p.querySelector('#shareBtn').addEventListener('click',function(){
+    var staff=floors.right.workers.filter(function(w){return w.role!=='manager'}).length;
+    var url=location.origin+location.pathname+'?seed='+SEED+
+      '&orders='+PARAMS.ordersPerDay+'&err='+PARAMS.errorRate+
+      '&ret='+PARAMS.returnsPerDay+'&staff='+staff;
+    $('shareOut').textContent=url;
+    if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
+    toast('🔗 Run link copied — seed + inputs encoded');
+  });
+}
+exportLogBtn.addEventListener('click',openExportLog);
+/* apply shared-run params on load */
+(function(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('orders')){PARAMS.ordersPerDay=+q.get('orders');
+    PARAMS.orderScale=Math.max(0.15,Math.min(4,PARAMS.ordersPerDay/700))}
+  if(q.get('err')){PARAMS.errorRate=+q.get('err');
+    PARAMS.errScale=Math.max(0.1,Math.min(3,PARAMS.errorRate/2))}
+  if(q.get('ret')){PARAMS.returnsPerDay=+q.get('ret');
+    PARAMS.retScale=Math.max(0.05,Math.min(4,PARAMS.returnsPerDay/120))}
+  if(q.get('staff')){var st=Math.max(6,Math.min(22,+q.get('staff')));
+    $('staffRange').value=st;setStaff(st)}
+  if(q.get('orders')||q.get('err'))
+    setTimeout(function(){toast('🔗 Shared run loaded: seed '+SEED+' · '+PARAMS.ordersPerDay+
+      ' orders/day · '+PARAMS.errorRate+'% errors (your inputs, sample logic)')},1200);
+})();
+
+/* ---------- wave tick ---------- */
+var lastW3=performance.now(),diagT=50;
+function wave3Loop(now){
+  requestAnimationFrame(wave3Loop);
+  var rawDt=Math.min(0.05,(now-lastW3)/1000);lastW3=now;
+  updateInstancedWorkers();
+  if(SIM.paused)return;
+  returnsTick(rawDt*SIM.speed);
+  diagT-=rawDt*SIM.speed;
+  if(diagT<=0){diagT=140;
+    var b=bottleneck(floors.right);
+    scribeSay('🩺 Bottleneck watch (ours): '+b.n+' queue '+b.q+' — '+b.fix+'.');
+  }
+}
+requestAnimationFrame(wave3Loop);
+W3.monteCarlo=monteCarlo;W3.roiModel=roiModel;W3.openROI=openROI;
+W3.openMonteCarlo=openMonteCarlo;W3.openRoles=openRoles;W3.openDiagnose=openDiagnose;
+decide(floors.right,'scribe','kpi','Study wave live: draw-call diet, Monte Carlo, benchmarks, ROI, role paths',
+  'pros show distributions + confidence, not single runs; defaults anchored to WERC median vs best-in-class');
+scribeSay('Study wave live: 🎲 Run day 20× · 📐 Benchmarks · 💰 Annual ROI · 👥 Role paths · 🩺 Diagnose.');
+})();
+
 updateHUD();
 scribeSay('Scribe online. Ingesting every scan from our floor; their floor records nothing.');
 toast('Living sim: same orders both floors. Tap a worker, a package, a truck — or flip a system off and watch.');
