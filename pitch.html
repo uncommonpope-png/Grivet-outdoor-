@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- SYSTEM-COUNT-INTEGRATOR: current total 142. New 10x sections use data-syscount (synced from assets/site.js GRIVET_SYSTEM_COUNT where loaded); legacy static 142 references are inventoried in the Task D report by file:line. Do not change count without integrator sync. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grivet Outdoors — The Pitch: Why Grivet, Why Now</title>
@@ -207,6 +208,32 @@ footer{border-top:3px solid var(--peach);padding-top:8px}
   a{color:#14342B;text-decoration:none}
 }
 </style>
+<style id="tenx">
+/* 10X polish (Task D) — self-contained pages */
+h1{text-wrap:balance;font-size:clamp(34px,6vw,52px)!important;line-height:1.05!important;letter-spacing:-.015em}
+h2{text-wrap:balance;font-size:clamp(26px,4vw,36px)}
+p{text-wrap:pretty}
+#read-progress{position:fixed;inset:0 auto auto 0;height:5px;width:0;z-index:90;background:linear-gradient(90deg,#E86A2C,#F2B183);pointer-events:none}
+.decide{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px;margin:22px 0}
+.decide .d{background:linear-gradient(160deg,#14342B,#0E2A22);color:#DCE8E1;border-radius:18px;padding:20px;box-shadow:0 10px 30px -12px rgba(14,42,34,.35)}
+.decide .d b{display:block;color:#fff;font-size:21px;line-height:1.2;margin:4px 0 6px}
+.decide .d .kicker{color:#F2B183;font-size:12.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.decide .d p{margin:0;font-size:15.5px}
+.showme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px;margin:18px 0 26px}
+.showme{background:#fff;border:1px solid #E2DED3;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px -12px rgba(14,42,34,.25);display:flex;flex-direction:column}
+.showme .sm-head{background:linear-gradient(150deg,#1D4A3C,#0E2A22);color:#fff;padding:20px 22px 16px}
+.showme .sm-head .kicker{color:#F2B183;font-size:12.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.showme h3{margin:4px 0 0;color:#fff;font-size:24px;line-height:1.18}
+.sm-steps{list-style:none;margin:0;padding:8px 22px 4px}
+.sm-steps li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px dashed #E2DED3}
+.sm-steps li:last-child{border-bottom:0}
+.sm-steps .lab{font-size:12px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:#B84A12;padding-top:3px}
+.sm-steps .val{color:#3C4741;font-size:16px}.sm-steps .val b{color:#1C2420}
+.showme .open{margin:auto 22px 22px;display:inline-flex;align-items:center;justify-content:center;min-height:56px;background:#B84A12;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:14px 18px}
+.showme .open:active{transform:scale(.98)}
+@media(max-width:560px){.sm-steps li{grid-template-columns:88px minmax(0,1fr)}}
+@media print{#read-progress{display:none}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -236,6 +263,17 @@ footer{border-top:3px solid var(--peach);padding-top:8px}
 <div class="mkt">
 
 <!-- ============ 1. ONE-PAGER ============ -->
+
+<section aria-labelledby="decide-h">
+  <h2 id="decide-h">The decision, on one screen</h2>
+  <div class="decide">
+    <div class="d"><span class="kicker">Say it · 30 seconds</span><b>A layer, not a replacement</b><p>Your systems built this company. We built the layer that sits on top of them — every scan to one Scribe leadership can ask plain questions.</p></div>
+    <div class="d"><span class="kicker">Walk it · 10 minutes</span><b>Twin floors, same orders</b><p>Today&rsquo;s floor vs the floor with our layer on, identical SAMPLE demand. The difference you see is the layer.</p></div>
+    <div class="d"><span class="kicker">Prove it · one pilot</span><b>Measured vs baseline</b><p>Read-only first, one station, kill criteria agreed up front. No scanner replacement; assumed stack names labeled ASSUMED until we&rsquo;re in the building.</p></div>
+    <div class="d"><span class="kicker">Honest gates</span><b>What we won&rsquo;t claim</b><p>SAMPLE data, no invented prices, no automated eBay buying — a human taps buy. A trained assistant on your data comes last, only after hiring.</p></div>
+  </div>
+</section>
+
 <section id="mkt-one-pager">
   <div class="pine">
     <div class="kicker">Grivet Outdoors · Memphis</div>
@@ -438,6 +476,12 @@ if(links.length&&"IntersectionObserver" in window){
   Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)so.observe(s);});
 }
 })();
+</script>
+<script>
+/* 10X reading progress (Task D) */
+(function(){var b=document.createElement("div");b.id="read-progress";b.setAttribute("aria-hidden","true");document.body.appendChild(b);
+var tick=false;function p(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;b.style.width=(m>0?h.scrollTop/m*100:0)+"%";tick=false;}
+document.addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(p);}},{passive:true});p();})();
 </script>
 </body>
 </html>

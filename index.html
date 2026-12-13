@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- SYSTEM-COUNT-INTEGRATOR: current total 142. New 10x sections use data-syscount (synced from assets/site.js GRIVET_SYSTEM_COUNT where loaded); legacy static 142 references are inventoried in the Task D report by file:line. Do not change count without integrator sync. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grivet Outdoors — Warehouse AI, Working Prototypes</title>
@@ -41,6 +42,7 @@
     </div>
 
     <figure class="twin" aria-hidden="true">
+      <canvas id="twin-canvas" aria-hidden="true"></canvas>
       <figcaption><span>Today — regular floor</span><span class="on">With our layer — every scan to the Scribe</span></figcaption>
       <svg viewBox="0 0 560 300" role="presentation" focusable="false">
         <!-- left hall: today -->
@@ -95,6 +97,7 @@
           <text x="310" y="252" fill="#F2B183" font-size="13" font-weight="700">Every scan → the Scribe, on the record</text>
         </g>
       </svg>
+      <div class="twin-ticker" aria-hidden="true"><span>LIVE SAMPLE SIM · scans to Scribe <b id="ticker-scans">0</b></span><span class="catch">gate catches <b id="ticker-catches">0</b></span></div>
     </figure>
   </div>
 
@@ -125,6 +128,37 @@
     <li>Bink's Franklin</li><li>Bink's Murfreesboro</li><li>Bink's Hendersonville</li><li>Cumberland Transit Nashville</li>
   </ul>
 </div>
+
+
+<section class="story" aria-labelledby="story-h">
+  <div class="story-head">
+    <div class="kicker">The story, in five beats</div>
+    <h2 id="story-h">A word given Dec 2. A warehouse that can see itself.</h2>
+    <p>Scroll it like a walk down the aisle — from the promise, to the twin floors, to the pilot that proves it in your numbers, not ours.</p>
+  </div>
+  <div class="chapters">
+    <article class="chapter" data-reveal><div class="no">01</div><div>
+      <div class="when">Dec 2 · The word</div><h3>&ldquo;We&rsquo;ll build the AI systems.&rdquo;</h3>
+      <p>Grivet runs no AI today; the systems that grew it from about 3 people to about 200 across 8 locations were built in-house. The promise was never to replace them — it was to build the layer that sits on top. This site is that word, kept in working code.</p>
+      <a class="open" href="pitch.html">Read the pitch</a></div></article>
+    <article class="chapter" data-reveal><div class="no">02</div><div>
+      <div class="when">The twin floors</div><h3>Same orders. Two warehouses. Race them.</h3>
+      <p>Left: the regular floor today. Right: the same floor with our layer on. Identical SAMPLE demand runs through both, so every difference you see is the layer — not luck, not a different day.</p>
+      <a class="open" href="warehouse-3d/index.html">Walk the 3D twin warehouse</a></div></article>
+    <article class="chapter" data-reveal><div class="no">03</div><div>
+      <div class="when">Every scan → the Scribe</div><h3>The scan stops disappearing.</h3>
+      <p>Today a scan proves one step and vanishes. With the layer on, every login-bound scan reports to one Scribe agent: who scanned what pair, which size and width, where, and when — and leadership asks it plain questions, answered from the record with citations.</p>
+      <a class="open" href="#scanner">See the scanner flow</a></div></article>
+    <article class="chapter" data-reveal><div class="no">04</div><div>
+      <div class="when">The systems</div><h3><span data-syscount>142</span> working prototypes, not slideware.</h3>
+      <p>Returns grading, inventory truth, listing QA, pick-error warning, training, the eBay buy side where a human always taps buy — each one opens, runs on labeled SAMPLE data, and shows its logic. Star and rank them in the creative space; your picks save.</p>
+      <a class="open" href="systems/index.html">Open the systems</a></div></article>
+    <article class="chapter" data-reveal><div class="no">05</div><div>
+      <div class="when">The pilot</div><h3>Small first. Proof in your numbers.</h3>
+      <p>Read-only first, one station, measured against baseline, with kill criteria agreed before anything starts. No scanner replacement, nothing ripped out — and a trained assistant on Grivet&rsquo;s own data comes last, only after hiring, on your material and your hardware.</p>
+      <a class="open" href="#pilot">See the pilot path</a></div></article>
+  </div>
+</section>
 
 <main id="main">
   <div class="note" data-reveal><b>How to read this site:</b> the logic is real and coded — grading math, refund rules, oversell detection, MAP checks. The data is mock, built from public information about how Grivet operates: one Memphis warehouse feeding Shopify, Amazon, eBay, Walmart and the stores. Anything about your current scanners and software stack is labeled <b>ASSUMED</b> until we're in the building. Your real exports would replace the sample data, system by system.</div>
@@ -175,6 +209,44 @@
         <p>The plain-English case in one page: a layer on top of the systems you built, not a replacement — the one-pager, a 10-minute walkthrough script, straight answers to objections (including what it costs and what we assumed), and the owner FAQ. Honest limits up front.</p>
         <a class="open" href="pitch.html">Read the pitch</a>
       </div>
+    </div>
+  </section>
+
+
+  <section aria-labelledby="showme-h">
+    <h2 id="showme-h">Show me — input, decision, output, saved <span class="badge">SAMPLE DATA</span></h2>
+    <p class="sub">No adjectives. Three systems, framed the same way every time: what goes in, what the logic decides, what comes out, and what lands on the record.</p>
+    <div class="showme-grid">
+      <article class="showme" data-reveal>
+        <div class="sm-head"><div class="kicker">Scan layer · the gate</div><h3>Scanner Station</h3></div>
+        <ul class="sm-steps">
+          <li><span class="lab">Input</span><span class="val">A login-bound scan at receive, pick, pack, grade or count — expected model, size and width known before the pair moves.</span></li>
+          <li><span class="lab">Decision</span><span class="val">Match, or <b>stop at scan time</b>: wrong size, wrong bin, wrong width, unknown barcode. Overrides need a typed reason.</span></li>
+          <li><span class="lab">Output</span><span class="val">SAMPLE session: <b>22 scans, 18 ok, 4 caught</b> — $117.88 protected at SAMPLE cost assumptions.</span></li>
+          <li><span class="lab">Saved</span><span class="val">Every scan, catch and override to the Scribe — who, what, where, when.</span></li>
+        </ul>
+        <a class="open" href="systems/scanner-station/index.html">Run the scanner station</a>
+      </article>
+      <article class="showme" data-reveal>
+        <div class="sm-head"><div class="kicker">System 1 · Returns</div><h3>Returns Grading Triage</h3></div>
+        <ul class="sm-steps">
+          <li><span class="lab">Input</span><span class="val">Guided bench intake: condition checks on the returned pair, against your published policy.</span></li>
+          <li><span class="lab">Decision</span><span class="val">An <b>A/B/C/D grade</b> and a route — restock, eBay, outlet, brand claim, liquidation — same call at every bench.</span></li>
+          <li><span class="lab">Output</span><span class="val">SAMPLE: 8 returns → 3 restock · 3 eBay · 1 claim · 1 liquidation; <b>$658.50 of $1,160</b> SAMPLE retail recovered, refund math line by line.</span></li>
+          <li><span class="lab">Saved</span><span class="val">Evidence packet plus grader-override log, so disagreements become training data.</span></li>
+        </ul>
+        <a class="open" href="systems/returns-grading-triage/index.html">Grade a sample return</a>
+      </article>
+      <article class="showme" data-reveal>
+        <div class="sm-head"><div class="kicker">System 2 · The pilot</div><h3>Warehouse Staff Assistant</h3></div>
+        <ul class="sm-steps">
+          <li><span class="lab">Input</span><span class="val">A plain staff question, answered from Grivet's own SOPs and rules — cited, not improvised.</span></li>
+          <li><span class="lab">Decision</span><span class="val">Answer with the source, or say <b>&ldquo;I don't know — ask a lead&rdquo;</b> instead of guessing.</span></li>
+          <li><span class="lab">Output</span><span class="val">SAMPLE log: <b>8 of 10</b> questions answered from 111 KB entries; 2 honestly unanswered.</span></li>
+          <li><span class="lab">Saved</span><span class="val">Every question logged for leadership — the unanswered ones are the training to-do list.</span></li>
+        </ul>
+        <a class="open" href="systems/warehouse-staff-assistant/index.html">Ask the assistant</a>
+      </article>
     </div>
   </section>
 

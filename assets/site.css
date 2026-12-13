@@ -258,3 +258,72 @@ footer .signoff b{color:var(--green)}
   .scanstep b{color:#000}
   a{text-decoration:none;color:#000}
 }
+
+/* ================= 10X LAYER (Task D) ================= */
+:root{--tenx-orange:#E86A2C;--tenx-peach:#F2B183}
+html{scrollbar-color:var(--green-mid) var(--cream-2)}
+body{text-rendering:optimizeLegibility}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+#read-progress{position:fixed;inset:0 auto auto 0;height:5px;width:0;z-index:90;
+  background:linear-gradient(90deg,var(--tenx-orange),var(--tenx-peach));pointer-events:none}
+/* live canvas teaser over the SVG twin (SVG stays as no-JS fallback) */
+.twin{position:relative;margin:0;display:flex;flex-direction:column}
+.twin figcaption{order:-1}
+#twin-canvas{display:none;width:100%;aspect-ratio:560/300;border-radius:12px}
+.twin.canvas-on #twin-canvas{display:block}
+.twin.canvas-on svg{display:none}
+.twin-ticker{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 4px 4px;font-size:13.5px;font-weight:800;color:#B9CCC2;letter-spacing:.04em}
+.twin-ticker b{color:#fff;font-variant-numeric:tabular-nums}
+.twin-ticker .catch{color:var(--tenx-peach)}
+/* story scroll */
+.story{background:linear-gradient(180deg,var(--green-deep),var(--green) 55%,var(--green-deep));
+  color:#fff;padding:clamp(44px,7vw,84px) var(--pad)}
+.story-head{max-width:820px;margin-bottom:34px}
+.story-head .kicker{color:var(--tenx-peach)}
+.story-head h2{color:#fff;font-size:clamp(32px,5vw,54px);margin:8px 0 12px}
+.story-head p{color:#DCE8E1;font-size:clamp(17px,2vw,20px);margin:0}
+.chapters{display:grid;gap:16px}
+.chapter{display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;align-items:start;
+  background:rgba(247,245,240,.05);border:1px solid rgba(242,177,131,.28);border-radius:22px;
+  padding:clamp(20px,3.4vw,34px);transition:border-color .3s,background .3s,transform .3s}
+.chapter.active{border-color:var(--tenx-peach);background:rgba(242,177,131,.10);transform:translateX(4px)}
+.chapter .no{font-size:clamp(40px,6vw,64px);font-weight:900;line-height:.95;color:transparent;
+  -webkit-text-stroke:2px var(--tenx-peach);letter-spacing:-.03em}
+.chapter h3{color:#fff;font-size:clamp(24px,3.4vw,36px);margin:0 0 8px;line-height:1.12}
+.chapter p{color:#DCE8E1;margin:0 0 14px;max-width:760px;font-size:17.5px}
+.chapter .open{width:max-content;max-width:100%}
+.chapter .when{font-size:13px;font-weight:850;letter-spacing:.14em;color:var(--tenx-peach);text-transform:uppercase}
+/* SHOW ME framing */
+.showme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}
+.showme{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:var(--shadow);display:flex;flex-direction:column}
+.showme .sm-head{background:linear-gradient(150deg,var(--green-mid),var(--green-deep));color:#fff;padding:20px 22px 16px}
+.showme .sm-head .kicker{color:var(--tenx-peach)}
+.showme h3{margin:4px 0 0;color:#fff;font-size:24px;line-height:1.18}
+.sm-steps{list-style:none;margin:0;padding:8px 22px 4px;display:grid}
+.sm-steps li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.sm-steps li:last-child{border-bottom:0}
+.sm-steps .lab{font-size:12px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--orange-ink);padding-top:3px}
+.sm-steps .val{color:var(--muted);font-size:16px}
+.sm-steps .val b{color:var(--ink)}
+.showme .open{margin:auto 22px 22px}
+/* decision strip (pitch / implementation / creative reuse) */
+.decide{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px;margin:22px 0}
+.decide .d{background:linear-gradient(160deg,var(--green),var(--green-deep));color:#DCE8E1;
+  border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.decide .d b{display:block;color:#fff;font-size:21px;line-height:1.2;margin:4px 0 6px}
+.decide .d .kicker{color:var(--tenx-peach)}
+.decide .d p{margin:0;font-size:15.5px}
+@media (max-width:560px){
+  .chapter{grid-template-columns:1fr;gap:8px}
+  .chapter .no{font-size:38px}
+  .chapter .open{width:100%}
+  .sm-steps li{grid-template-columns:88px minmax(0,1fr)}
+  h2{font-size:30px}
+  .cta,.open,nav.menu a,.footnav a{min-height:56px}
+}
+@media (prefers-reduced-motion:reduce){.chapter{transform:none!important}}
+@media print{.story{background:#fff;color:#000}.chapter{border-color:#999;background:#fff}
+  .story-head h2,.chapter h3{color:#000}.story-head p,.chapter p{color:#333}}
