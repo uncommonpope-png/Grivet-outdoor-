@@ -39,6 +39,55 @@ ul.tight li{margin:4px 0}
 <header><div>GRIVET OUTDOORS — Warehouse Systems · System 23</div><h1>Scribe Agent <span class="badge">SAMPLE DATA</span></h1>
 <a href="../index.html">← All warehouse systems</a></header>
 <main>
+<style>
+.sm{border:3px solid #14342B;border-radius:16px;padding:18px;margin:0 0 18px;background:#FFFCF4}
+.sm h2{margin:0 0 4px}.sm .sm-sub{color:#4C5850;margin:0 0 12px}
+.sm-steps{display:grid;gap:10px}
+.sm-step{border:2px solid #E3DED2;border-left:8px solid #C9C2B2;border-radius:12px;padding:12px 14px;background:#fff;opacity:.45;transition:opacity .35s,border-color .35s}
+.sm-step.on{opacity:1;border-left-color:#E86A2C;box-shadow:0 2px 10px rgba(20,52,43,.12)}
+.sm-step.done{opacity:1;border-left-color:#1E7A46}
+.sm-tag{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.06em;color:#fff;background:#14342B;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.sm-step p{margin:0}.sm-step ul{margin:6px 0 0;padding-left:20px}.sm-step li{margin:3px 0}
+.sm-delta{font-size:19px;font-weight:750;color:#14342B}
+.sm-bar{height:8px;background:#E9E4D8;border-radius:99px;margin:12px 0;overflow:hidden}.sm-bar i{display:block;height:100%;width:0;background:#E86A2C;transition:width .4s}
+.sm-btns{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.sm-btns button{min-height:48px}
+.sm-ba{border:2px dashed #B7791F;border-radius:12px;padding:12px 14px;background:#FFF6E8;margin:10px 0}
+.sm code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#14342B;color:#F2E9D8;border-radius:10px;padding:12px;font-size:14.5px;margin:8px 0}
+.sm-try{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.sm-try label{font-size:14px;font-weight:700;color:#4C5850;display:block}
+.sm-try input{font:inherit;padding:10px;min-height:48px;border:2px solid #9aa79f;border-radius:10px;width:150px;background:#fff}
+.sm-out{font-weight:800;color:#1E7A46;font-size:18px}
+@media(prefers-reduced-motion:reduce){.sm-step,.sm-bar i{transition:none}}
+</style><!--SHOWME-START--><section class="sm" id="sm-scribe-agent" aria-label="Show me worked example">
+<h2>▶ SHOW ME — watch it work (30 seconds) <span class="badge">SAMPLE DATA</span></h2>
+<p class="sm-sub">One worked example, auto-playing: sample input flows in, the decision is highlighted step by step, output and the money/time delta land at the end. Full demo below.</p>
+<div class="sm-steps"><div class="sm-step"><span class="sm-tag">1 · INPUT — SAMPLE</span><p>You ask, in plain words: &#x27;How many errors today, who made them, when?&#x27; (SAMPLE feed on.)</p></div><div class="sm-step"><span class="sm-tag">2 · SYSTEM THINKING</span><ul><li>Scribe collects from every system inside it — scanner feed, returns, inventory, digests</li><li>Cross-references: same SKU / person / station appearing across systems</li><li>Answers with denominators and sources, and logs the human decision that follows</li></ul></div><div class="sm-step"><span class="sm-tag">3 · OUTPUT</span><p>One answer + daily digest + activity log. A Seshat trained on Grivet data is a post-hiring step only — shown honestly as waiting, not claimed now.</p></div><div class="sm-step"><span class="sm-tag">4 · MONEY / TIME SAVED</span><p class="sm-delta">One master agent to ask instead of 142 separate reports. SAMPLE data; nothing connected.</p></div></div>
+<div class="sm-bar"><i></i></div>
+<div class="sm-btns"><button type="button" class="sm-replay">↻ Replay</button>
+<button type="button" class="sm-toggle" aria-expanded="false">Before / After</button></div>
+<div class="sm-ba" hidden><p><strong>BEFORE:</strong> Answers live in separate systems and people&#x27;s heads; &#x27;how many errors today&#x27; takes a morning of asking around.</p><p><strong>AFTER:</strong> Ask once; the Scribe went and collected, cross-checked, and shows its work.</p></div>
+<p style="margin:8px 0 0"><strong>The rule, in the open:</strong></p><code>collect → cross-reference → answer with denominator + source; human decides, decision logged</code>
+<div class="sm-try"><div><label>Try your own — questions asked / week</label><input type="number" min="0" value="30" class="sm-count"></div>
+<div><label>Minutes saved each (SAMPLE assumption — change it)</label><input type="number" min="0" step="0.1" value="15" class="sm-min"></div>
+<div class="sm-out" aria-live="polite"></div></div>
+<p class="small">Try-your-own math uses only the two numbers above — your volume × your minutes — shown as hours/month. No Grivet revenue, price, or volume is claimed anywhere in this demo.</p>
+</section>
+<script>(function(){var r=document.getElementById("sm-scribe-agent");if(!r)return;
+var steps=[].slice.call(r.querySelectorAll('.sm-step')),bar=r.querySelector('.sm-bar i'),timers=[];
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function play(){timers.forEach(clearTimeout);timers=[];steps.forEach(function(s){s.className='sm-step'});bar.style.width='0';
+ if(reduced){steps.forEach(function(s){s.className='sm-step done'});bar.style.width='100%';return}
+ steps.forEach(function(s,i){timers.push(setTimeout(function(){steps.forEach(function(x,j){x.className='sm-step'+(j<i?' done':j===i?' on':'')});bar.style.width=((i+1)/steps.length*100)+'%';
+  if(i===steps.length-1)timers.push(setTimeout(function(){s.className='sm-step done'},900));},350+i*1100));});}
+r.querySelector('.sm-replay').addEventListener('click',play);
+var ba=r.querySelector('.sm-ba'),tg=r.querySelector('.sm-toggle');
+tg.addEventListener('click',function(){ba.hidden=!ba.hidden;tg.setAttribute('aria-expanded',String(!ba.hidden));});
+var c=r.querySelector('.sm-count'),m=r.querySelector('.sm-min'),o=r.querySelector('.sm-out');
+function calc(){var h=(parseFloat(c.value)||0)*(parseFloat(m.value)||0)*4.33/60;
+ o.textContent='≈ '+h.toFixed(1)+' hours/month back (your numbers, SAMPLE rate)';}
+c.addEventListener('input',calc);m.addEventListener('input',calc);calc();play();})();</script><!--SHOWME-END-->
+
 <p class="banner"><b>One master agent the owner can conversate with</b> — all 22 systems live inside it (tab: Ask the Scribe), and it answers for every part of the warehouse and takes manage instructions in the same conversation. Underneath, it is the layer that bounces between the other 22 systems and functions, collects what each one produced, cross-references it, and writes the daily warehouse digest. <b>Recommendations only — nothing auto-executes, nothing is sent anywhere, no customer is contacted.</b> A human approves every action. Why this layer exists: Grivet has grown to roughly 200 employees across 8 locations (Pope's firsthand account; older public headcount figures are stale), and at that size nobody sees the whole board — which is exactly what the Scribe is for. The owner built Grivet's current systems himself and likes AI but has not incorporated it yet; this layer <b>extends his systems, it does not replace his judgment</b>. All data on this page is SAMPLE unless you import a file or collect from a sibling prototype in this same browser.</p>
 
 <div class="grid" aria-label="The three roles">
