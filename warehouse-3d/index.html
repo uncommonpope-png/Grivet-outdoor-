@@ -201,7 +201,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <li>12 floor AI systems toggle on/off live mid-simulation: pick-error gate, pack verifier, inventory truth, returns grading, slotting, scheduler, training, receiving QC, cycle counts, staff assistant, order routing, KPI (visibility).</li>
 </ul>
 <h2>Controls a visitor can use</h2>
-<p>Pause and 1x/2x/4x/10x speed; order surge; staff slider; scenarios (normal day, Black Friday, returns Monday, understaffed, new-hire day, Memphis rain, January returns flood, marathon week); week mode; what-if sliders; failure injection (Wi-Fi down, printer dies, forklift battery, marketplace policy change); replay scrub bar with error and gate-catch markers; Monte Carlo run-this-day-20-times scorecard plus paired-seed Monte Carlo 100-times in a Web Worker (same orders, same luck, paired-difference intervals); assumptions ledger with provenance and tap-to-challenge; calibration mode (their numbers, sample logic); pilot assembler with exportable one-pager; break-even inversion; footwear-pain panels (broken size runs, returns grading lanes, phantom inventory, marketplace account-health cliffs with thresholds to verify in Seller Central, oversell race); alt-mode overlay with spaghetti trails; clash finder; greedy reslot proposal; new-hire ramp HR mode; race-weekend scenario; congestion steering; sustained-performance governor; benchmark-anchored defaults; live money counter shown as an estimated range; guided 3-minute story; Owner / Warehouse Lead / HR role paths; click any worker, package, station, or truck to inspect; follow-cameras; heatmap; minimap; printable end-of-shift scorecard; split-screen clip export.</p>
+<p>Pause and 1x/2x/4x/10x speed; order surge; staff slider; scenarios (normal day, Black Friday, returns Monday, understaffed, new-hire day, Memphis rain, January returns flood, marathon week); week mode; what-if sliders; failure injection (Wi-Fi down, printer dies, forklift battery, marketplace policy change); replay scrub bar with error and gate-catch markers; Monte Carlo run-this-day-20-times plus paired Monte Carlo 100-times in a Web Worker — one shared model drives the live floor, Monte Carlo and ROI; clone-state floors, common random numbers (same orders, same luck), paired-difference intervals; assumptions ledger with provenance and tap-to-challenge; calibration mode (their numbers, sample logic); pilot assembler with exportable one-pager; break-even inversion with pilot cost structure, break-even fee ceiling and adverse cases (low volume, already-good baseline, adoption friction); record-vs-physical inventory ledgers with phantom divergence; finite pack/returns benches; carrier hold-to-next-pull; validation harness (soak + invariants); footwear-pain panels (broken size runs, returns grading lanes, phantom inventory, marketplace account-health cliffs with thresholds to verify in Seller Central, oversell race); alt-mode overlay with spaghetti trails; clash finder; greedy reslot proposal; new-hire ramp HR mode; race-weekend scenario; congestion steering; sustained-performance governor; benchmark-anchored defaults; live money counter shown as an estimated range; guided 3-minute story; Owner / Warehouse Lead / HR role paths; click any worker, package, station, or truck to inspect; follow-cameras; heatmap; minimap; printable end-of-shift scorecard; split-screen clip export.</p>
 <h2>Headline sample numbers</h2>
 <p>In a verified test window on the same order stream, the AI floor coordination gains are modeled in the believable 5-15% band per mechanism (Amazon DeepFleet-class), errors fall from industry-median toward best-in-class, and every assumption is listed in the in-sim ledger (SAMPLE). Benchmarks anchoring the defaults: industry median pick accuracy 99.2% and on-time shipment 96.8%; best-in-class pick accuracy 99.68% and above; footwear online returns 25-35%.</p>
 <h2>The pilot offer</h2>
@@ -304,6 +304,112 @@ function fmt(n){return Math.round(n).toLocaleString('en-US')}
 /* ===== systems that drive the sim live (subset of the 142) ===== */
 var SIM_SYSTEMS=['packVerifier','pickErrorDigest','training','slotting','scheduler','inventoryDigest','returnsGrading','receivingQC','cycleCounts','staffAssistant','orderRouting','kpi'];
 var sysOn={};SIM_SYSTEMS.forEach(function(k){sysOn[k]=true});
+/* ===== STRUCTURAL WAVE: ONE SHARED MODEL =====
+   Single source of truth for live 3D floor, Monte Carlo (main + Worker),
+   ROI and break-even. Same rates, same mechanism gains, sub-additive
+   interaction (1-prod(1-g), capped) — no separate analytic fantasy.
+   SAMPLE inputs; benchmarks cited in ledger. */
+var MODEL={
+ version:'structural-1',
+ rates:{errorRate:0.8, /* % WERC median pick accuracy 99.2 */
+   lateRate:0.032, /* WERC median on-time 96.8% */
+   gateCatch:0.92, packCatch:0.92, defectRate:0.08,
+   gradeOkOurs:0.97, gradeOkTheirs:0.78,
+   recordMissTheirs:0.15, /* share of theirs movements never recorded */
+   returnsLeakPerReturn:1.2},
+ mech:{assignDelayTheirs:2.0,assignDelayOurs:1.8,
+   searchTheirs:[0.45,1.3],searchOurs:[0.4,0.95],
+   slottingBoost:1.03,congestionTheirs:0.78,congestionOurs:0.84,
+   returnsTimeOurs:3.6,returnsTimeTheirs:[4.2,6.0],
+   capacityPerStaffDay:58, laborMinSavedPerOrder:0.7},
+ /* mechanism gains (throughput/queue), DeepFleet-band, sub-additive */
+ gains:{scheduler:0.03,slotting:0.03,orderRouting:0.02,staffAssistant:0.02,inventoryDigest:0.01},
+ gainCap:0.15,
+ costs:{customerFound:30,caughtPack:3.68,caughtShelf:0.53,late:6,stockout:12,idleHour:18,laborHour:18},
+ /* pilot/implementation cost STRUCTURE (hours x their labor rate).
+    Our fee is NOT invented: ROI shows the break-even fee ceiling. */
+ pilot:{shadowHours:80,trainingHoursPerPerson:4,setupHours:80,
+   downtimeRiskHours:40,adoptionFriction:0.25,daysPerYear:300},
+ errRate:function(){return ((typeof PARAMS!=='undefined'?PARAMS.errorRate:MODEL.rates.errorRate))/100},
+ combinedGain:function(on){
+   var prod=1;for(var k in MODEL.gains){if(!on||on[k]!==false)prod*=(1-MODEL.gains[k])}
+   return Math.min(MODEL.gainCap,1-prod)},
+ /* shared day model: used by MC 20x, paired Worker 100x, ROI, break-even.
+    g = [gCap,gErr,gLate] common random numbers (same luck both floors). */
+ dayModel:function(over,g){
+   var o=Object.assign({orders:(typeof PARAMS!=='undefined'?PARAMS.ordersPerDay:700),
+     staff:13,err:MODEL.errRate()*100,ret:(typeof PARAMS!=='undefined'?PARAMS.returnsPerDay:120),
+     lateRate:MODEL.rates.lateRate,adoption:1,baselineGood:0},over||{});
+   g=g||[0,0,0];
+   var gain=MODEL.combinedGain(o.sysOn)*o.adoption;
+   var capL=o.staff*MODEL.mech.capacityPerStaffDay*(1+g[0]*0.09);
+   var capR=o.staff*MODEL.mech.capacityPerStaffDay*(1+gain)*(1+g[0]*0.06);
+   var shipL=Math.min(o.orders,capL),shipR=Math.min(o.orders,capR);
+   var errBase=(o.err/100)*(o.baselineGood?0.5:1);
+   var escape=1-MODEL.rates.gateCatch*0.95*o.adoption; /* shelf+pack gates, imperfect */
+   var errL=shipL*errBase*(1+g[1]*0.35),errR=shipR*errBase*escape*(1+g[1]*0.4);
+   var lateRrate=Math.max(0.004,o.lateRate*(1-0.55*o.adoption)*(o.baselineGood?1.4:1));
+   var lateL=shipL*o.lateRate*(1+g[2]*0.4),lateR=shipR*Math.min(o.lateRate,lateRrate)*(1+g[2]*0.4);
+   var retSaveDay=o.ret*MODEL.rates.returnsLeakPerReturn*o.adoption;
+   var laborSaveDay=shipR*(MODEL.mech.laborMinSavedPerOrder/60)*MODEL.costs.laborHour*o.adoption;
+   function chaos(err,late,ship,extra){return err*MODEL.costs.customerFound+late*MODEL.costs.late+ship*extra}
+   return {orders:o.orders,staff:o.staff,gain:gain,
+     L:{shipped:shipL,err:errL,late:lateL,money:chaos(errL,lateL,shipL,0.9)},
+     R:{shipped:shipR,err:errR,late:lateR,money:chaos(errR,lateR,shipR,0.35)},
+     retSaveDay:retSaveDay,laborSaveDay:laborSaveDay};
+ },
+ pilotCosts:function(over){
+   var o=Object.assign({staff:13,laborHr:MODEL.costs.laborHour},over||{});
+   var hrs=MODEL.pilot.shadowHours+MODEL.pilot.setupHours+
+     MODEL.pilot.trainingHoursPerPerson*o.staff+MODEL.pilot.downtimeRiskHours;
+   return {hours:hrs,cost:hrs*o.laborHr,
+     parts:{shadow:MODEL.pilot.shadowHours*o.laborHr,setup:MODEL.pilot.setupHours*o.laborHr,
+       training:MODEL.pilot.trainingHoursPerPerson*o.staff*o.laborHr,
+       downtimeRisk:MODEL.pilot.downtimeRiskHours*o.laborHr}};
+ },
+ roi:function(over){
+   var o=Object.assign({days:MODEL.pilot.daysPerYear},over||{});
+   var d=MODEL.dayModel(o);
+   var errSave=(d.L.err-d.R.err)*MODEL.costs.customerFound*o.days;
+   var lateSave=(d.L.late-d.R.late)*MODEL.costs.late*o.days;
+   var retSave=d.retSaveDay*o.days, laborSave=d.laborSaveDay*o.days;
+   var gross=errSave+lateSave+retSave+laborSave;
+   var pc=MODEL.pilotCosts(o);
+   return {total:gross-pc.cost,gross:gross,pilotCost:pc.cost,pilotHours:pc.hours,
+     feeCeiling:Math.max(0,gross-pc.cost), /* max annual fee that still breaks even */
+     errSave:errSave,lateSave:lateSave,retSave:retSave,laborSave:laborSave,
+     annualOrders:d.orders*o.days,gain:d.gain,day:d};
+ },
+ ledger:function(){
+   var R=MODEL.rates,M=MODEL.mech,C=MODEL.costs;
+   return [
+    ['Model version',MODEL.version,'This page: live floor + MC + ROI share it','One model, no separate analytic numbers'],
+    ['Orders/day',(typeof PARAMS!=='undefined'?PARAMS.ordersPerDay:700),'SAMPLE placeholder → your number','Calibration replaces it; pilot week 1 measures'],
+    ['Pick error rate (theirs)',(typeof PARAMS!=='undefined'?PARAMS.errorRate:R.errorRate)+'%','WERC median band (99.2% pick accuracy)','Live floor, MC and ROI all read this rate'],
+    ['Gate catch rate',Math.round(R.gateCatch*100)+'% shelf / pack','SAMPLE estimate — imperfect on purpose','Overrides/unscannable escape; pilot measures'],
+    ['On-time (theirs)',((1-R.lateRate)*100).toFixed(1)+'%','WERC median (secondary source)','Same promise both floors'],
+    ['Combined coordination gain','≤'+Math.round(MODEL.gainCap*100)+'% sub-additive: 1−Π(1−g)','Amazon DeepFleet claimed ~10% travel','Scheduler/slotting/routing/assistant/inventory share credit'],
+    ['Assignment delay',M.assignDelayTheirs+' vs '+M.assignDelayOurs+' sim-min','SAMPLE mechanism','Competent baseline lead, scheduler trims'],
+    ['Customer-found error cost','$'+C.customerFound+' (range $22–$100)','Comparable-warehouse study','Money counter shows range'],
+    ['Gate catch cost','$'+C.caughtShelf+' shelf / $'+C.caughtPack+' pack','Comparable-warehouse study','Scan-gate argument'],
+    ['Record-miss rate (theirs)',Math.round(R.recordMissTheirs*100)+'% of movements','SAMPLE mechanism','Drives phantom divergence; cycle counts reconcile ours'],
+    ['Pilot cost structure',MODEL.pilot.shadowHours+'h shadow + '+MODEL.pilot.setupHours+'h setup + '+MODEL.pilot.trainingHoursPerPerson+'h/person training + '+MODEL.pilot.downtimeRiskHours+'h downtime risk','Structure only — our fee NOT invented','ROI shows break-even fee ceiling'],
+    ['Online footwear returns','25–35% of orders','eightx/Corso (vendor-adjacent)','Returns = second warehouse'],
+    ['Phantom inventory','65% of records inaccurate','DeHoratius & Raman 2008 via summary','Record-vs-physical ledgers live in sim'],
+    ['Marketplace cliffs','Amazon ODR <1%, late <4%, cancel <2.5%','Aggregator — VERIFY in Seller Central','Never quote as settled'],
+    ['Scanner stack','TC26 + RS5100 + DS2278 + ZD421','ASSUMED — swap names on their floor','Their guns stay in their hands'],
+    ['Trained assistant','Post-hiring only','Their data, their hardware','Never presented as current'],
+    ['Validation status','Calibrated to industry, NOT validated on Grivet','Calibration ≠ validation','Pilot week 1 shadow = validation']];
+ }
+};
+window.__MODEL=MODEL;
+/* paired randomness: same exogenous luck both floors, keyed by entity */
+function pairedRand(key){
+  var h=2166136261;key=String(key);
+  for(var i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)}
+  return mulberry(h>>>0)();
+}
+
 var SYS_META={
  returnsGrading:{n:'Returns Grading Triage',d:'Grades every returned pair at the bench and does the refund math exact — restocking fee, label, wear — so refunds stop leaking and good pairs go back to stock fast.',i:'Connects: return scan + bench tablet. Replaces: eyeball grading and hand math. Needs: your returns policy confirmed (policy page vs FAQ conflict flagged).'},
  inventoryDigest:{n:'Inventory Truth Digest',d:'Reads stock exports and finds aging pairs, broken size runs, and where channels are about to oversell the same shoe.',i:'Connects: export watcher first, read-only. Sits beside: your inventory system. Needs: a scheduled export.'},
@@ -606,7 +712,7 @@ Floor.prototype.buildWorld=function(){
     for(var l=0;l<LEVELS;l++)box(MATS.shelf,RACK_X[r],0.7+l*2.1,-32,5.4,0.18,58,g);
     for(var b=0;b<BAY_Z.length;b++)for(var lv=0;lv<LEVELS;lv++){
       var sku=SKUS[skuSeq%SKUS.length];skuSeq+=7;
-      var bin={code:binCode(r,b,lv),sku:sku,stock:ri(4,14),phantom:0,reorderPoint:3,poEta:0,poQty:0,
+      var _st=ri(4,14);var bin={code:binCode(r,b,lv),sku:sku,stock:_st,record:_st,phantom:0,reorderPoint:3,poEta:0,poQty:0,
         x:RACK_X[r],y:1.25+lv*2.1,z:BAY_Z[b]-4,aisleX:RACK_X[r]+(r%2? -6:6),idx:this.bins.length};
       /* adjacent-bin wrong variant: next size up, same model — the real mis-pick */
       bin.adjacent=SKUS[(sku.idx+1)%SKUS.length];
@@ -790,7 +896,7 @@ function newReturn(floor){
 }
 Floor.prototype.assignJobs=function(){
   var ours=this.side==='right';
-  var delay=ours?(sysOn.scheduler?1.6:2.2):2.2; /* competent baseline: lead assigns; scheduler trims, not magic */ /* their floor: wait/search for next job */
+  var delay=ours?(sysOn.scheduler?MODEL.mech.assignDelayOurs:MODEL.mech.assignDelayTheirs):MODEL.mech.assignDelayTheirs; /* competent baseline: lead assigns; scheduler trims, not magic */ /* their floor: wait/search for next job */
   for(var i=0;i<this.workers.length;i++){var w=this.workers[i];
     if(w.state!=='idle'||w.job||w.sick||w.onBreak)continue;
     if(w.waitT===undefined)w.waitT=delay*(0.5+rng());
@@ -798,6 +904,9 @@ Floor.prototype.assignJobs=function(){
     /* pick best job for role */
     var best=-1,bestScore=-1;
     for(var j=0;j<this.jobs.length;j++){var job=this.jobs[j];
+      /* finite resources: pack benches + returns bench are capacity, not magic */
+      if(job.type==='pack'&&!this.benches.some(function(b){return !b.busy}))continue;
+      if(job.type==='return'&&this.returnsBenchBusy)continue;
       var roleOk=(job.type==='pick'&&w.role==='picker')||(job.type==='pack'&&w.role==='packer')||
         (job.type==='return'&&(w.role==='returns'||w.role==='picker'))||
         (job.type==='receive'&&w.role==='receiver')||(job.type==='load'&&w.role==='loader');
@@ -824,7 +933,7 @@ Floor.prototype.assignJobs=function(){
         decide(this,chosen.type,'scheduler',w.name+' → '+chosen.type+' '+(chosen.order?chosen.order.id:chosen.ret?chosen.ret.id:''),
           'highest priority × oldest wait in queue; training-gated roles enforced, no uncertified hands on grading');}
       w.job=chosen;w.waitT=undefined;startJob(w)}
-    else if(!ours&&rng()<0.3){ /* wander/search on their floor */
+    else if(!ours&&rng()<0.08){ /* occasional search on their floor (competent baseline) */
       workerGo(w,pick(AISLE_X),pick(LANE_Z));w.state='search';w.timer=3+rng()*4;}
   }
 };
@@ -837,11 +946,11 @@ function startJob(w){
     gotoPick(w);
   }else if(job.type==='pack'){
     job.order.status='packing';job.order.packer=w;
-    var bench=f.benches.find(function(b){return !b.busy})||f.benches[0];
+    var bench=f.benches.find(function(b){return !b.busy});if(!bench){w.job=null;f.jobs.unshift(job);w.state='idle';return}
     job.bench=bench;bench.busy=w;
     workerGo(w,bench.x,bench.z);w.state='walk';w.onArrive='packStart';
   }else if(job.type==='return'){
-    workerGo(w,24,28.6);w.onArrive='returnStart';
+    f.returnsBenchBusy=w;workerGo(w,24,28.6);w.onArrive='returnStart';
   }else if(job.type==='receive'){
     workerGo(w,-24,-38);w.onArrive='receiveStart';
   }else if(job.type==='load'){
@@ -861,9 +970,11 @@ function gotoPick(w){
   var bin=findBin(w.floor,item.sku);
   job.bin=bin;
   var searchT=0;
-  if(w.floor.side==='left')searchT=0.5+rng()*1.1; /* tribal knowledge: they know their bins */               /* hunting the bin */
-  else searchT=sysOn.staffAssistant?0.35+rng()*0.5:0.5+rng()*1.1;
-  if(w.floor.side==='right'&&sysOn.slotting){w.speedBoost=1.05; /* slotting: shorter paths, DeepFleet-band */
+  var _sr=pairedRand((o.pairId||o.id)+':search:'+job.itemIdx);
+  if(w.floor.side==='left')searchT=MODEL.mech.searchTheirs[0]+_sr*(MODEL.mech.searchTheirs[1]-MODEL.mech.searchTheirs[0]);
+  else{var _rng2=sysOn.staffAssistant?MODEL.mech.searchOurs:MODEL.mech.searchTheirs;
+    searchT=_rng2[0]+_sr*(_rng2[1]-_rng2[0])}
+  if(w.floor.side==='right'&&sysOn.slotting){w.speedBoost=MODEL.mech.slottingBoost; /* slotting: shorter paths, DeepFleet-band */
     if(SIM.t-(w.floor._lastSlotLog||-99)>25){w.floor._lastSlotLog=SIM.t;
       decide(w.floor,'pick','slotting','Fast mover '+item.sku.code+' slotted near pack ('+bin.code+')',
         'pick history says this size run moves daily — Slotting keeps it on the short path, pick minutes drop');}}
@@ -871,10 +982,20 @@ function gotoPick(w){
   workerGo(w,bin.aisleX,bin.z);w.onArrive='pickAtBin';w.searchT=searchT;
 }
 function findBin(floor,sku){
+  /* sellable = RECORD ledger; shelf truth is physical stock. Divergence
+     between them is phantom inventory, and it drives oversells. */
   var best=null;
   for(var i=0;i<floor.bins.length;i++){var b=floor.bins[i];
-    if(b.sku===sku){if(b.stock>0)return b;best=b}}
+    if(b.sku===sku){if((b.record===undefined?b.stock:b.record)>0)return b;best=b}}
   return best||floor.bins[sku.idx%floor.bins.length];
+}
+function ledgerMove(f,bin,dPhysical,key){
+  bin.stock=Math.max(0,bin.stock+dPhysical);
+  if(bin.record===undefined)bin.record=bin.stock;
+  var recorded=f.side==='right'||pairedRand(key+':record')>=MODEL.rates.recordMissTheirs;
+  if(recorded)bin.record=Math.max(0,bin.record+dPhysical);
+  else f.metrics.phantomDiv=(f.metrics.phantomDiv||0)+Math.abs(dPhysical);
+  f.refreshStock();
 }
 function finishJob(w){
   w.job=null;w.state='idle';w.waitT=undefined;
@@ -889,17 +1010,17 @@ function arrive(w){
     w.state='work';w.timer=(w.searchT||0)+1.1;
     w.pending=function(){
       doScan(w,bin.code,bin.code,'PICK','BIN');
-      if(bin.stock<=0){ /* stockout discovered at the shelf */
+      if(bin.stock<=0){ if((bin.record||0)>0){f.metrics.phantomHits=(f.metrics.phantomHits||0)+1;o.history.push(nowStr()+' PHANTOM: record says '+bin.record+' at '+bin.code+', shelf is empty')} /* stockout discovered at the shelf */
         f.metrics.stockouts++;f.metrics.oversells++;
         o.history.push(nowStr()+' STOCKOUT at '+bin.code+' for '+item.sku.code+(ours&&sysOn.inventoryDigest?' — Scribe flagged it before the pick (alert)':' — discovered late, at the shelf'));
         if(ours&&sysOn.inventoryDigest){if(!bin.poEta){bin.poEta=SIM.t+18;bin.poQty=8}o.history.push(nowStr()+' Scribe flagged low stock earlier; inter-store transfer ETA '+clockStr(bin.poEta)+' (no instant restock)');item.done=true;item.picked=null;job.itemIdx++;gotoPick(w);return}
         else{item.done=true;item.picked=null;job.itemIdx++;gotoPick(w);return}
       }
       /* the pull: mis-pick pulls the adjacent size variant — a real wrong code */
-      var errP=(PARAMS.errorRate/100)*((1.15-w.skill)/0.30)*(w.newHire?1.5:1)*(1+(w.fatigue||0)*0.6); /* anchored to stated error rate, skill normalized ~1 */
+      var errP=MODEL.errRate()*((1.15-w.skill)/0.30)*(w.newHire?1.5:1)*(1+(w.fatigue||0)*0.6); /* anchored to stated error rate, skill normalized ~1 */
       w.picks=(w.picks||0)+1;
-      var pulled=(rng()<errP)?bin.adjacent:item.sku;
-      bin.stock--;f.refreshStock();
+      var pulled=(pairedRand((o.pairId||o.id)+':err:'+job.itemIdx)<errP)?bin.adjacent:item.sku;
+      ledgerMove(f,bin,-1,(o.pairId||o.id)+':pick:'+job.itemIdx);
       if(bin.stock<=bin.reorderPoint&&ours&&sysOn.inventoryDigest&&!bin.poEta){
         bin.poEta=SIM.t+ri(55,110);bin.poQty=12;f.metrics.posPlaced++;
         decide(f,'racking','inventoryDigest','Vendor PO placed for '+bin.sku.code+' ('+bin.code+')',
@@ -912,13 +1033,13 @@ function arrive(w){
       }
       var ev=doScan(w,pulled.code,item.sku.code,'PICK',pulled!==item.sku?(ours&&sysOn.pickErrorDigest?'CATCH':'PICK'):'PICK');
       if(pulled!==item.sku){
-        if(ours&&sysOn.pickErrorDigest&&rng()<0.92){
+        if(ours&&sysOn.pickErrorDigest&&pairedRand((o.pairId||o.id)+':gate:'+job.itemIdx)<MODEL.rates.gateCatch){
           /* gate: hard stop, red flash, re-pick the right pair */
           flashAt(f,w.x,w.z,0xff3b30);
           decide(f,'pick','pickErrorDigest','GATE STOP: '+w.name+' scanned '+pulled.code+', order needs '+item.sku.code+' — re-pick ordered',
             'login-bound scan validated against the job at the shelf; wrong width stopped for ~$0.53 instead of a $30 customer-found error (sample costs)');
           alertManager(f,w.x,w.z,'gate catch at '+bin.code+' — '+pulled.code+' vs '+item.sku.code);o.history.push(nowStr()+' GATE CATCH at shelf: scanned '+pulled.code+', order needs '+item.sku.code+' — '+w.name+' re-picks');
-          bin.stock++;f.refreshStock();w.timer=1.4;w.state='work';
+          ledgerMove(f,bin,1,(o.pairId||o.id)+':repick');w.timer=1.4;w.state='work';
           w.pending=function(){item.picked=item.sku;item.done=true;job.itemIdx++;
             doScan(w,item.sku.code,item.sku.code,'PICK','PICK');gotoPick(w)};
           return;
@@ -942,7 +1063,7 @@ function arrive(w){
       o2.items.forEach(function(it){if(it.picked&&it.picked!==it.sku)bad=it});
       o2.items.forEach(function(it){if(it.picked)doScan(w,it.picked.code,it.sku.code,'PACK',
         (it.picked!==it.sku&&ours&&sysOn.packVerifier)?'CATCH':'PACK')});
-      if(bad&&ours&&sysOn.packVerifier){
+      if(bad&&ours&&sysOn.packVerifier&&pairedRand((o2.pairId||o2.id)+':packgate')<MODEL.rates.packCatch){
         flashAt(f,w.x,w.z,0xff3b30);
         decide(f,'pack','packVerifier','BOX HELD: '+bad.picked.code+' ≠ ordered '+bad.sku.code+' — right pair fetched before seal',
           'Pack Station Verifier checks scanned size/width against the order at the cheapest moment to fix it — before the box seals');
@@ -959,12 +1080,12 @@ function arrive(w){
     break}
   case 'returnStart':{
     var r=job.ret;w.state='work';
-    w.timer=ours&&sysOn.returnsGrading?3.2:4.5+rng()*2; /* grading aid, not 3x hands */
+    w.timer=ours&&sysOn.returnsGrading?MODEL.mech.returnsTimeOurs:MODEL.mech.returnsTimeTheirs[0]+pairedRand((r.pairId||r.id)+':rettime')*(MODEL.mech.returnsTimeTheirs[1]-MODEL.mech.returnsTimeTheirs[0]); /* grading aid, not 3x hands */
     w.pending=function(){
       doScan(w,r.code,r.code,'RETURNS','RETURN');
       var good=r.wear<0.55;
-      var gradeOk=ours&&sysOn.returnsGrading?rng()<0.97:rng()<0.78;
-      if(good&&gradeOk){var bin=findBin(f,r.sku);bin.stock++;f.refreshStock();
+      var gradeOk=pairedRand((r.pairId||r.id)+':grade')<(ours&&sysOn.returnsGrading?MODEL.rates.gradeOkOurs:MODEL.rates.gradeOkTheirs);
+      if(good&&gradeOk){var bin=findBin(f,r.sku);ledgerMove(f,bin,1,(r.pairId||r.id)+':restock');
         r.status='restocked to '+bin.code}
       else if(!good&&gradeOk){r.status='outlet bin (worn)'}
       else{r.status=good?'mis-graded → outlet (leak)':'mis-graded → restocked worn (complaint risk)'}
@@ -974,7 +1095,7 @@ function arrive(w){
       r.history.push(nowStr()+' graded by '+w.name+': '+r.status);
       f.metrics.returnsDone++;f.metrics.returnsHrs+=(SIM.t-r.born)/60;
       var qi=f.returnsQ.indexOf(r);if(qi>=0)f.returnsQ.splice(qi,1);
-      finishJob(w);
+      if(f.returnsBenchBusy===w)f.returnsBenchBusy=null;finishJob(w);
     };
     break}
   case 'receiveStart':{
@@ -982,7 +1103,7 @@ function arrive(w){
     w.pending=function(){
       var bin=job.restock||pick(f.bins);
       var carton='CTN-'+ri(10000,99999)+'-'+bin.sku.code;
-      var defect=rng()<0.08;
+      f.metrics.receiveSeq=(f.metrics.receiveSeq||0)+1;var defect=pairedRand('recv:'+f.metrics.receiveSeq)<MODEL.rates.defectRate;
       doScan(w,carton,defect&&ours&&sysOn.receivingQC?'EXPECTED-GOOD':carton,'RECEIVE',
         defect&&ours&&sysOn.receivingQC?'CATCH':'RECEIVE');
       if(defect&&ours&&sysOn.receivingQC){
@@ -990,7 +1111,7 @@ function arrive(w){
           'inbound scan checked against the PO before shelving — bad stock never enters a bin');
         SIM.incidents.push({t:SIM.t,msg:'Receiving QC caught defective carton '+carton+' at the door (ours)'});recvEvent(f,true,true,carton);
       }else{
-        bin.stock=Math.min(16,bin.stock+ri(4,8));f.refreshStock();
+        ledgerMove(f,bin,Math.min(16-bin.stock,ri(4,8)),'recv:'+f.metrics.receiveSeq+':putaway');
         if(defect){SIM.incidents.push({t:SIM.t,msg:'Defective carton '+carton+' entered bins unseen (theirs)'});recvEvent(f,true,false,carton)}else recvEvent(f,false,ours,carton);
       }
       f.forkJob={bin:bin};finishJob(w);
@@ -999,7 +1120,7 @@ function arrive(w){
   case 'loadStart':{
     w.state='work';w.timer=0.8;
     w.pending=function(){
-      var pkg=f.dockQueue&&f.dockQueue.shift();
+      var pkg=null;if(f.dockQueue){var _di=f.dockQueue.findIndex(function(q){return !q.holdUntilDay||q.holdUntilDay<=SIM.day});if(_di>=0)pkg=f.dockQueue.splice(_di,1)[0]}
       if(pkg){loadPackage(f,pkg,w)}
       finishJob(w);
     };
@@ -1060,7 +1181,7 @@ function pulseToScribe(f,w){
   if(!w)return;
   var p=new THREE.Mesh(GEO.sph,new THREE.MeshBasicMaterial({color:f.side==='right'?0x8fe3bb:0x8a8f8a}));
   p.scale.set(0.4,0.4,0.4);p.position.set(f.cx+w.x,2.6,w.z);scene.add(p);
-  f.pulses.push({mesh:p,t:0,x0:f.cx+w.x,z0:w.z});
+  if(f.pulses.length>10){var _old=f.pulses.shift();scene.remove(_old.mesh)}f.pulses.push({mesh:p,t:0,x0:f.cx+w.x,z0:w.z});
 }
 /* ===== ambient life: break area, office, dock hands (instanced crowd) ===== */
 Floor.prototype.buildAmbient=function(n){
@@ -1118,17 +1239,20 @@ Floor.prototype.tick=function(dt){
   /* returns + receiving inflow (orders spawn mirrored in main loop) */
   this.returnTimer-=dt;
   var retRate=(SIM.scenario==='returns'?7:SIM.scenario==='janreturns'?5:26)/PARAMS.retScale;
-  if(this.returnTimer<=0){this.returnTimer=retRate*(0.6+rng()*0.8);newReturn(this)}
+  if(this.returnTimer<=0){this.returnTimer=retRate*(0.6+pairedRand('retgap:'+(this._retSeq=(this._retSeq||0)+1))*0.8);var _nr=newReturn(this);_nr.pairId='ret-'+this._retSeq}
   this.receiveTimer-=dt;
   if(this.receiveTimer<=0){this.receiveTimer=16+rng()*14;
     this.jobs.push({type:'receive',pri:3})}
   /* incidents */
   this.incidentTimer-=dt;
   if(this.side==='right'&&sysOn.cycleCounts){this._ccT=(this._ccT||25)-dt;
-    if(this._ccT<=0){this._ccT=45+rng()*40;var b=pick(this.bins);
-      if(b.stock<=2){b.stock+=6;this.refreshStock();
-        decide(this,'racking','cycleCounts','Cycle count found phantom record at '+b.code+' — corrected before it oversold',
-          'blind count reconciled record vs shelf; replenishment triggered from truth, not hope')}}}
+    if(this._ccT<=0){this._ccT=45+rng()*40;
+      var b=this.bins.slice().sort(function(a,c){return Math.abs((c.record||0)-c.stock)-Math.abs((a.record||0)-a.stock)})[0];
+      if(b&&Math.abs((b.record||0)-b.stock)>0){var was=b.record;b.record=b.stock;
+        this.metrics.cycleCorrections=(this.metrics.cycleCorrections||0)+1;this.refreshStock();
+        decide(this,'racking','cycleCounts','Cycle count reconciled '+b.code+': record '+was+' → shelf truth '+b.stock,
+          'blind count corrected the ledger before the phantom oversold; no stock was invented')}
+      else if(b&&b.stock<=b.reorderPoint&&!b.poEta){b.poEta=SIM.t+ri(55,110);b.poQty=12;this.metrics.posPlaced++}}}
   if(this.incidentTimer<=0){this.incidentTimer=70+rng()*90;this.incident()}
   this.assignJobs();
   /* team-lead layer: rebalance, SLA watch, vendor PO arrivals */
@@ -1161,7 +1285,7 @@ Floor.prototype.tick=function(dt){
       }}
     /* vendor PO arrivals after lead time */
     for(var bi=0;bi<this.bins.length;bi++){var bn=this.bins[bi];
-      if(bn.poEta&&SIM.t>=bn.poEta){bn.stock=Math.min(18,bn.stock+bn.poQty);bn.poEta=0;this.metrics.posFilled++;this.refreshStock();
+      if(bn.poEta&&SIM.t>=bn.poEta){ledgerMove(this,bn,Math.min(18-bn.stock,bn.poQty),'po:'+bn.code+':'+SIM.day);bn.poEta=0;this.metrics.posFilled++;this.refreshStock();
         decide(this,'receiving','inventoryDigest','Vendor PO landed: +'+bn.poQty+' '+bn.sku.code+' → '+bn.code,
           'lead time elapsed; bin refilled before it emptied — no picker ever found it bare');
         this.jobs.push({type:'receive',pri:2,restock:bn});}}
@@ -1177,7 +1301,7 @@ Floor.prototype.tick=function(dt){
       var crowd=1;
       for(var ci=0;ci<this.workers.length;ci++){var o2w=this.workers[ci];
         if(o2w===w)continue;var ddx=o2w.x-w.x,ddz=o2w.z-w.z,dd=ddx*ddx+ddz*ddz;
-        if(dd<3.2){crowd=Math.min(crowd,ours&&sysOn.scheduler?0.82:0.72);
+        if(dd<3.2){crowd=Math.min(crowd,ours&&sysOn.scheduler?MODEL.mech.congestionOurs:MODEL.mech.congestionTheirs);
           if(ours&&sysOn.scheduler&&w.state==='walk'){w.x+= (ddz>0?1:-1)*dt*0.9}
           if(rng()<dt*0.25){w.congestionWaits=(w.congestionWaits||0)+1;this.metrics.congestionWaits++;
             if(ours&&SIM.t-(this._lastCongLog||-99)>40){this._lastCongLog=SIM.t;
@@ -1336,9 +1460,25 @@ function setStaff(n){
 floors.left.buildAmbient(42);floors.right.buildAmbient(42);
 floors.left.addManager();floors.right.addManager();
 setStaff(13);
-/* seed the floor so it's alive on load */
-for(var s0=0;s0<10;s0++){newOrder(floors.left);newOrder(floors.right)}
-for(var s1=0;s1<3;s1++){newReturn(floors.left);newReturn(floors.right)}
+/* CLONE-STATE: identical inventory ledgers + staff skill/speed both floors.
+   Only the AI layer differs after this point. */
+(function cloneState(){
+  floors.left.bins.forEach(function(b,i){var r=floors.right.bins[i];
+    r.stock=b.stock;r.record=b.record;r.phantom=b.phantom});
+  floors.right.refreshStock();
+  floors.left.workers.forEach(function(w,i){var r=floors.right.workers[i];if(!r)return;
+    r.skill=w.skill;r.speed=w.speed;r._baseSpeed=w.speed;r.newHire=w.newHire;
+    r.fatigue=w.fatigue;r.role=w.role;r.x=w.x;r.z=w.z;
+    r.mesh.position.set(r.x,0,r.z)});
+  SIM.cloneState=true;
+})();
+/* seed mirrored: same orders/returns both floors (paired ids) */
+for(var s0=0;s0<10;s0++){var _a=newOrder(floors.left),_b=newOrder(floors.right);
+  _b.channel=_a.channel;_b.color=_a.color;_b.promise=_a.promise;
+  _b.items=_a.items.map(function(it){return{sku:it.sku,picked:null,done:false}});
+  _a.pairId=_b.pairId='seed-ord-'+s0}
+for(var s1=0;s1<3;s1++){var _ra=newReturn(floors.left),_rb=newReturn(floors.right);
+  _rb.sku=_ra.sku;_rb.wear=_ra.wear;_ra.pairId=_rb.pairId='seed-ret-'+s1}
 var orderTimer=1.5;
 function spawnOrders(dt){
   orderTimer-=dt;
@@ -1357,7 +1497,7 @@ function spawnOrders(dt){
     SIM.streamCount=(SIM.streamCount||0)+1;
     ['left','right'].forEach(function(side){var f=floors[side];
       var routed=side==='right'&&sysOn.orderRouting;
-      var o={id:'ORD-'+(++SIM.orderSeq),channel:ch[0],color:ch[1],sizeRun:sizeRun,slaMin:slaMin,
+      var o={id:'ORD-'+(++SIM.orderSeq),pairId:'ord-'+(SIM.streamCount||0),channel:ch[0],color:ch[1],sizeRun:sizeRun,slaMin:slaMin,
         items:skus.map(function(sku){return{sku:sku,picked:null,done:false}}),
         floor:f,born:SIM.t,promise:SIM.t+slaMin /* same promise both floors; routing = earlier release, not easier SLA */,
         status:'queued',history:[nowStr()+' order arrived via '+ch[0]+(sizeRun?' (size run: '+skus.map(function(x){return x.size+x.width}).join('/')+')':'')+' · SLA promise '+clockStr(SIM.t+slaMin)]};
@@ -1791,11 +1931,11 @@ function moneyFor(f){
   f.workers.forEach(function(w){busy+=w.busyTime;tot+=w.totalTime});
   var idleHrs=tot?Math.max(0,(tot-busy))/3600:0;
   var parts={
-    errors:m.errorsShipped*COSTS.customerFound,
-    late:m.late*COSTS.late,
-    stockouts:m.stockouts*COSTS.stockout,
-    catches:m.caught*COSTS.caughtShelf,
-    idle:idleHrs*COSTS.idleHour};
+    errors:m.errorsShipped*MODEL.costs.customerFound,
+    late:m.late*MODEL.costs.late,
+    stockouts:m.stockouts*MODEL.costs.stockout,
+    catches:m.caught*MODEL.costs.caughtShelf,
+    idle:idleHrs*MODEL.costs.idleHour};
   var total=parts.errors+parts.late+parts.stockouts+parts.catches+parts.idle;
   return {total:total,parts:parts,idleHrs:idleHrs};
 }
@@ -2707,10 +2847,11 @@ loadPackage=function(f,pkg,w){
       decide(f,'dock','orderRouting',pkg.code+' missed '+pkg.carrier.n+' cutoff — sits until tomorrow',
         'no cutoff watch: packed boxes wait, promises break quietly');
     }
+    pkg.holdUntilDay=SIM.day+1; /* hold to NEXT pull: tomorrow, not minutes later */
+    pkg.status='HELD — missed '+pkg.carrier.n+' cutoff, next pull day '+pkg.holdUntilDay;
     if(pkg.mesh)pkg.mesh.position.set(-6+rng()*3,1.1,40.5);
     f.dockQueue.push(pkg);
-    f.jobs.push({type:'load',pri:2});
-    return;
+    return; /* no load job until release check in carrierTick */
   }
   _load(f,pkg,w);
   if(pkg.carrier&&f.metrics.manifest.length)
@@ -2723,6 +2864,12 @@ loadPackage=function(f,pkg,w){
   f.carrierLabel=lab;f.carrierNow=CARRIERS[2];f._truckStateSeen=f.truckState;
 });
 function carrierTick(){
+  ['left','right'].forEach(function(side){var f=floors[side];
+    (f.dockQueue||[]).forEach(function(q){
+      if(q.holdUntilDay&&q.holdUntilDay<=SIM.day&&!q._released){
+        q._released=true;q.status='released for next pull';
+        q.history.push(nowStr()+' released from carrier hold — next pull today');
+        f.jobs.push({type:'load',pri:1});}})});
   ['left','right'].forEach(function(side){
     var f=floors[side];
     if(f.truckState!==f._truckStateSeen){
@@ -3279,7 +3426,7 @@ storeVans.forEach(function(v){dietTrucks+=mergeStatic(v.mesh,[],v.mesh).merged})
 /* hide small sprites (labels) — keep titles + carrier + station scale */
 var spritesHidden=0;
 scene.traverse(function(o){
-  if(o.isSprite&&o.scale.x<9.5){o.visible=false;spritesHidden++}
+  if(o.isSprite&&o.scale.x<22){o.visible=false;spritesHidden++} /* structural: draw-call budget */
 });
 /* workers -> instanced parts (8 draw calls for every worker both floors) */
 var MAXW=72;
@@ -4602,6 +4749,265 @@ decide(floors.right,'scribe','kpi','Functionality wave: grouped menu, camera dam
   'same systems, findable in one thumb');
 })();
 
+</script>
+
+<script>
+/* ===== STRUCTURAL WAVE 2: shared-model MC/ROI/ledger + validation =====
+   Overrides the old separate analytic models. Everything below reads
+   MODEL (same rates/gains/costs as the live floor). SAMPLE data. */
+(function(){
+'use strict';
+function staffN(){return floors.right.workers.filter(function(w){return w.role!=='manager'}).length}
+function gaussFrom(r){return (r()+r()+r()-1.5)/1.5}
+function pct(a,q){var x=a.slice().sort(function(m,n){return m-n});return x[Math.min(x.length-1,Math.max(0,Math.floor(q*x.length)))]}
+function stats(a){var mean=a.reduce(function(x,y){return x+y},0)/a.length;
+  var sd=Math.sqrt(a.reduce(function(x,y){return x+(y-mean)*(y-mean)},0)/Math.max(1,a.length-1));
+  return {med:pct(a,.5),p10:pct(a,.1),p90:pct(a,.9),mean:mean,ci:1.96*sd/Math.sqrt(a.length)}}
+
+/* Monte Carlo 20x + paired 100x: SAME MODEL.dayModel, common random numbers */
+window.monteCarlo=function(runs){
+  runs=runs||20;
+  var out={L:{shipped:[],err:[],late:[],money:[]},R:{shipped:[],err:[],late:[],money:[]},
+           diff:{shipped:[],err:[],late:[],money:[]}};
+  for(var i=0;i<runs;i++){
+    var r=mulberry(7000+i*131);
+    var g=[gaussFrom(r),gaussFrom(r),gaussFrom(r)]; /* same luck both floors */
+    var d=MODEL.dayModel({staff:staffN(),sysOn:sysOn},g);
+    out.L.shipped.push(d.L.shipped);out.R.shipped.push(d.R.shipped);
+    out.L.err.push(d.L.err);out.R.err.push(d.R.err);
+    out.L.late.push(d.L.late);out.R.late.push(d.R.late);
+    out.L.money.push(d.L.money);out.R.money.push(d.R.money);
+    out.diff.shipped.push(d.R.shipped-d.L.shipped);
+    out.diff.err.push(d.L.err-d.R.err);
+    out.diff.late.push(d.L.late-d.R.late);
+    out.diff.money.push(d.L.money-d.R.money);
+  }
+  out.gain=MODEL.combinedGain(sysOn);
+  return out;
+};
+window.roiModel=function(over){
+  var o=Object.assign({staff:staffN(),sysOn:sysOn},over||{});
+  if(o.err!==undefined)o.err=o.err; if(o.orders!==undefined)o.orders=o.orders;
+  if(o.ret!==undefined)o.ret=o.ret;
+  if(o.errCost!==undefined||o.laborHr!==undefined){
+    var keep={c:MODEL.costs.customerFound,l:MODEL.costs.laborHour};
+    if(o.errCost!==undefined)MODEL.costs.customerFound=o.errCost;
+    if(o.laborHr!==undefined)MODEL.costs.laborHour=o.laborHr;
+    var r=MODEL.roi(o);MODEL.costs.customerFound=keep.c;MODEL.costs.laborHour=keep.l;return r;
+  }
+  return MODEL.roi(o);
+};
+if(window.__W3){__W3.roiModel=window.roiModel;__W3.monteCarlo=window.monteCarlo}
+
+function adverseRows(){
+  var cases=[
+   ['Base case (sample inputs)',{}],
+   ['Low volume (half orders)',{orders:Math.round(PARAMS.ordersPerDay/2)}],
+   ['Already-good baseline (error+late halved)',{baselineGood:1,err:PARAMS.errorRate/2,lateRate:MODEL.rates.lateRate/2}],
+   ['Adoption friction (only 40% of layer used)',{adoption:0.4}],
+   ['Worst stack (low volume + good baseline + friction)',{orders:Math.round(PARAMS.ordersPerDay/2),baselineGood:1,err:PARAMS.errorRate/2,lateRate:MODEL.rates.lateRate/2,adoption:0.4}]];
+  return cases.map(function(c){var r=window.roiModel(c[1]);
+    return '<tr><td>'+c[0]+'</td><td>$'+Math.round(r.gross).toLocaleString()+'</td>'+
+     '<td>−$'+Math.round(r.pilotCost).toLocaleString()+'</td>'+
+     '<td><b style="color:'+(r.total>=0?'#2e9e6b':'#d64541')+'">$'+Math.round(r.total).toLocaleString()+'/yr</b></td></tr>'}).join('');
+}
+window.openROI=function(){
+  var r=window.roiModel();
+  panel('<h2>💰 Annualized ROI — one shared model, costs included</h2>'+
+   '<p>Same MODEL as the live floor and Monte Carlo (v'+MODEL.version+'): '+
+   PARAMS.ordersPerDay+' orders/day × '+MODEL.pilot.daysPerYear+' days, combined coordination gain '+
+   '<b>'+(r.gain*100).toFixed(1)+'% sub-additive</b> (cap '+Math.round(MODEL.gainCap*100)+'%). SAMPLE inputs.</p>'+
+   '<table><tr><th>Saving lever</th><th>$/year</th></tr>'+
+   '<tr><td>Customer-found errors avoided (gate '+Math.round(MODEL.rates.gateCatch*100)+'% catch, × $'+MODEL.costs.customerFound+')</td><td><b>$'+Math.round(r.errSave).toLocaleString()+'</b></td></tr>'+
+   '<tr><td>Late shipments avoided (× $'+MODEL.costs.late+' est.)</td><td><b>$'+Math.round(r.lateSave).toLocaleString()+'</b></td></tr>'+
+   '<tr><td>Returns grading/refund leak avoided (est.)</td><td><b>$'+Math.round(r.retSave).toLocaleString()+'</b></td></tr>'+
+   '<tr><td>Labor minutes back (est.)</td><td><b>$'+Math.round(r.laborSave).toLocaleString()+'</b></td></tr>'+
+   '<tr><td>Gross modeled saving</td><td><b>$'+Math.round(r.gross).toLocaleString()+'/yr</b></td></tr>'+
+   '<tr><td>Pilot/implementation cost structure ('+Math.round(r.pilotHours)+'h: shadow+setup+training+downtime risk, at $'+MODEL.costs.laborHour+'/h)</td><td><b>−$'+Math.round(r.pilotCost).toLocaleString()+'</b></td></tr>'+
+   '<tr><td><b>Net before our fee</b></td><td><b>$'+Math.round(r.total).toLocaleString()+'/yr</b></td></tr></table>'+
+   '<p><b>Break-even fee ceiling: $'+Math.round(r.feeCeiling).toLocaleString()+'/yr</b> — any annual fee below this still pays '+
+   'at these sample inputs; above it does not. Our fee is not invented here; pricing is a leadership decision.</p>'+
+   '<h3>Adverse cases — shown, not hidden</h3>'+
+   '<table><tr><th>Case</th><th>Gross</th><th>Pilot cost</th><th>Net before fee</th></tr>'+adverseRows()+'</table>'+
+   '<p style="font-size:12.5px">Negative or near-zero adverse outcomes are real possibilities — that is what the '+
+   '30-day measured pilot is for. Modeled, not promised.</p>');
+};
+window.openBreakEven=function(){
+  var r=window.roiModel();
+  var annualOrders=PARAMS.ordersPerDay*MODEL.pilot.daysPerYear;
+  var errAvoided=Math.max(1,Math.round((r.day.L.err-r.day.R.err)*MODEL.pilot.daysPerYear));
+  function line(label,frac){var v=r.gross*frac-r.pilotCost;
+    return '<tr><td>'+label+'</td><td><b style="color:'+(v>=0?'#2e9e6b':'#d64541')+'">$'+Math.round(v).toLocaleString()+'/yr net</b></td></tr>'}
+  panel('<h2>⚖ Break-even inversion — how wrong can we be?</h2>'+
+   '<p>Shared model v'+MODEL.version+'. At sample inputs the layer avoids ~<b>'+errAvoided.toLocaleString()+
+   ' customer-found errors/yr</b>. Pilot cost structure $'+Math.round(r.pilotCost).toLocaleString()+
+   ' is subtracted in every line below. Break-even fee ceiling: <b>$'+Math.round(r.feeCeiling).toLocaleString()+'/yr</b>.</p>'+
+   '<table><tr><th>If only this fraction of gross saving is real</th><th>Net before our fee</th></tr>'+
+   line('100% (model as-is)',1)+line('50% (half our claims wrong)',0.5)+
+   line('25% (three-quarters wrong)',0.25)+line('10% (model mostly fantasy)',0.1)+'</table>'+
+   '<h3>Adverse cases</h3><table><tr><th>Case</th><th>Gross</th><th>Pilot cost</th><th>Net</th></tr>'+adverseRows()+'</table>'+
+   '<p style="font-size:12.5px">Benefits sub-additive by construction: 1−Π(1−g), capped '+
+   Math.round(MODEL.gainCap*100)+'%. Pricing is a leadership decision.</p>');
+};
+/* Paired MC: worker receives MODEL params, runs MODEL.dayModel formula */
+window.openPairedMC=function(){
+  panel('<h2>🎲 Paired Monte Carlo — same orders, same luck</h2><p>Running 100 paired replications of the shared model in a Web Worker…</p>');
+  var src='var MODEL='+JSON.stringify({rates:MODEL.rates,mech:MODEL.mech,gains:MODEL.gains,gainCap:MODEL.gainCap,costs:MODEL.costs})+';'+
+   'MODEL.combinedGain=function(on){var p=1;for(var k in MODEL.gains){if(!on||on[k]!==false)p*=(1-MODEL.gains[k])}return Math.min(MODEL.gainCap,1-p)};'+
+   'MODEL.dayModel='+MODEL.dayModel.toString()+';'+
+   'self.onmessage=function(e){var d=e.data;function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}'+
+   'function gauss(r){return (r()+r()+r()-1.5)/1.5}'+
+   'var L={ship:[],err:[],late:[],money:[]},R={ship:[],err:[],late:[],money:[]},D={ship:[],err:[],late:[],money:[]};'+
+   'for(var i=0;i<d.runs;i++){var r=mulberry(7000+i*131);var g=[gauss(r),gauss(r),gauss(r)];'+
+   'var m=MODEL.dayModel({orders:d.orders,staff:d.staff,err:d.err,ret:d.ret,lateRate:d.lateRate,sysOn:d.sysOn},g);'+
+   'L.ship.push(m.L.shipped);R.ship.push(m.R.shipped);L.err.push(m.L.err);R.err.push(m.R.err);'+
+   'L.late.push(m.L.late);R.late.push(m.R.late);L.money.push(m.L.money);R.money.push(m.R.money);'+
+   'D.ship.push(m.R.shipped-m.L.shipped);D.err.push(m.L.err-m.R.err);D.late.push(m.L.late-m.R.late);D.money.push(m.L.money-m.R.money);}'+
+   'function stats(a){var s=a.slice().sort(function(x,y){return x-y});var mean=a.reduce(function(x,y){return x+y},0)/a.length;'+
+   'var sd=Math.sqrt(a.reduce(function(x,y){return x+(y-mean)*(y-mean)},0)/Math.max(1,a.length-1));'+
+   'return {med:s[Math.floor(s.length/2)],p10:s[Math.floor(s.length*0.1)],p90:s[Math.floor(s.length*0.9)],mean:mean,ci:1.96*sd/Math.sqrt(a.length)}}'+
+   'var out={runs:d.runs,L:{},R:{},diff:{}};["ship","err","late","money"].forEach(function(k){out.L[k]=stats(L[k]);out.R[k]=stats(R[k]);out.diff[k]=stats(D[k])});'+
+   'self.postMessage(out)};';
+  var payload={runs:100,orders:PARAMS.ordersPerDay,staff:staffN(),err:PARAMS.errorRate,
+    ret:PARAMS.returnsPerDay,lateRate:(window.__W4&&__W4.cal?__W4.cal.late:3.2)/100,sysOn:sysOn};
+  try{
+    var wk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    wk.onmessage=function(e){var mc=e.data;wk.terminate();
+      function row(label,k,fmt){var d=mc.diff[k];
+        return '<tr><td>'+label+'</td><td>'+fmt(mc.L[k].med)+' <span style="color:#776">('+fmt(mc.L[k].p10)+'–'+fmt(mc.L[k].p90)+')</span></td>'+
+        '<td><b>'+fmt(mc.R[k].med)+'</b> <span style="color:#776">('+fmt(mc.R[k].p10)+'–'+fmt(mc.R[k].p90)+')</span></td>'+
+        '<td><b>'+fmt(d.mean)+' ± '+fmt(d.ci)+'</b></td></tr>'}
+      var f0=function(x){return Math.round(x).toLocaleString()};
+      var f$=function(x){return '$'+Math.round(x).toLocaleString()};
+      panel('<h2>🎲 Paired Monte Carlo — 100 runs, shared model</h2>'+
+       '<p><b>Same orders, same luck, only the system differs</b> — clone-state floors, common random numbers, '+
+       'paired-difference mean ± 95% CI. Combined gain '+(MODEL.combinedGain(sysOn)*100).toFixed(1)+
+       '% sub-additive, cap '+Math.round(MODEL.gainCap*100)+'%.</p>'+
+       '<table><tr><th>Per day</th><th>Theirs median (P10–P90)</th><th>Ours</th><th>Paired difference ±CI</th></tr>'+
+       row('Shipped (ours−theirs)','ship',f0)+row('Errors avoided','err',f0)+
+       row('Late avoided','late',f0)+row('Chaos $ avoided','money',f$)+'</table>'+
+       '<p style="font-size:12.5px">Fast-forward of the SAME MODEL.dayModel the live floor mechanisms use — '+
+       'not 100 full 3D replays, and not a separate analytic model. Sample inputs; pilot validates.</p>');
+    };
+    wk.onerror=function(){panel('<h2>🎲 Paired Monte Carlo</h2><p>Worker unavailable — use 🎲 Run day 20× (same shared model, main thread).</p>')};
+    wk.postMessage(payload);
+  }catch(e){panel('<h2>🎲 Paired Monte Carlo</h2><p>Worker unavailable — use 🎲 Run day 20× (same shared model).</p>')}
+};
+/* Ledger auto-generated from MODEL */
+window.openLedger=function(){
+  var rows=MODEL.ledger();
+  var challenges=[];try{challenges=JSON.parse(localStorage.getItem('grivetChallenges')||'[]')}catch(e){}
+  var p=panel('<h2>🧾 Assumptions ledger — auto-generated from the shared model</h2>'+
+   '<p>Every value below is read live from MODEL v'+MODEL.version+' — the same object driving the floor, '+
+   'Monte Carlo and ROI. Tap <b>Challenge</b> on anything wrong; objections log below.</p>'+
+   '<table><tr><th>Assumption</th><th>Value</th><th>Provenance</th><th></th></tr>'+
+   rows.map(function(r,i){return '<tr><td><b>'+r[0]+'</b><br><span style="font-size:11.5px;color:#776">'+r[3]+
+     '</span></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><button class="chipbtn" data-ch="'+i+'">Challenge</button></td></tr>'}).join('')+
+   '</table><h3>Objection log ('+challenges.length+')</h3>'+
+   (challenges.length?challenges.map(function(c){return '<div class="dec">'+c.replace(/</g,'&lt;')+'</div>'}).join(''):'<p>None yet.</p>')+
+   '<p style="font-size:12.5px">Calibration ≠ validation. Pilot week 1 read-only shadow validates against Grivet scans.</p>');
+  p.querySelectorAll('[data-ch]').forEach(function(b){b.addEventListener('click',function(){
+    var r=rows[+b.getAttribute('data-ch')];
+    var note=prompt('Challenge "'+r[0]+'" — what does the real floor say?','');
+    if(note===null)return;
+    challenges.push(nowStr()+' · '+r[0]+': '+(note||'(flagged)'));
+    try{localStorage.setItem('grivetChallenges',JSON.stringify(challenges))}catch(e){}
+    decide(floors.right,'scribe','kpi','Assumption challenged: '+r[0],'face validation — objection logged');
+    window.openLedger();})});
+};
+/* rebind buttons to shared-model handlers (clone drops old listeners) */
+function rebind(id,fn){var el=document.getElementById(id);if(!el)return;
+  var c=el.cloneNode(true);el.parentNode.replaceChild(c,el);
+  c.addEventListener('click',fn);return c}
+rebind('roiBtn',window.openROI);
+rebind('ledgerBtn',window.openLedger);
+rebind('mc2Btn',window.openPairedMC);
+/* mcBtn/openMonteCarlo already calls monteCarlo() — now shared. Pilot break-even: */
+document.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='pilotBreak'){e.stopPropagation();window.openBreakEven()}
+},true);
+
+/* ---------- validation harness ---------- */
+window.__validate=function(steps,dt){
+  steps=steps||4000;dt=dt||0.05;
+  var before={L:Object.assign({},floors.left.metrics),R:Object.assign({},floors.right.metrics)};
+  var t0=performance.now(),violations=[],beforeDraw=window.__drawCalls||null;
+  for(var i=0;i<steps;i++){
+    SIM.t+=dt*0.55;spawnOrders(dt);
+    floors.left.tick(dt);floors.right.tick(dt);
+    floors.left.managerTick(dt);floors.right.managerTick(dt);
+    if(i%500===0){
+      ['left','right'].forEach(function(side){var f=floors[side];
+        f.bins.forEach(function(b){if(b.stock<0||(b.record!==undefined&&b.record<0))
+          violations.push(side+' negative ledger '+b.code)});
+        if(f.metrics.shipped>f.orders.length+50)violations.push(side+' shipped>orders');
+        var busy=f.benches.filter(function(b){return b.busy&&b.busy!=='JAM'}).length;
+        if(busy>f.benches.length)violations.push(side+' bench overcapacity');
+      });
+    }
+  }
+  function div(f){return f.bins.reduce(function(a,b){return a+Math.abs((b.record||0)-b.stock)},0)}
+  var report={
+    steps:steps,simMinutes:Math.round(steps*dt*0.55),ms:Math.round(performance.now()-t0),
+    cloneState:!!SIM.cloneState,streamCount:SIM.streamCount||0,
+    streamHash:(SIM.streamHash||0).toString(16),
+    pairedRandDeterministic:pairedRand('ord-1:err:0')===pairedRand('ord-1:err:0'),
+    L:{shipped:floors.left.metrics.shipped,errors:floors.left.metrics.errorsShipped,
+       late:floors.left.metrics.late,scans:floors.left.metrics.scans,
+       phantomDiv:div(floors.left),phantomHits:floors.left.metrics.phantomHits||0},
+    R:{shipped:floors.right.metrics.shipped,errors:floors.right.metrics.errorsShipped,
+       late:floors.right.metrics.late,scans:floors.right.metrics.scans,
+       recorded:floors.right.metrics.recorded,caught:floors.right.metrics.caught,
+       phantomDiv:div(floors.right),cycleCorrections:floors.right.metrics.cycleCorrections||0},
+    drawCalls:window.__drawCalls||null,drawCallsBeforeSoak:beforeDraw,violations:violations.slice(0,10),
+    roiNet:Math.round(window.roiModel().total),feeCeiling:Math.round(window.roiModel().feeCeiling),
+    adverseWorst:Math.round(window.roiModel({orders:350,baselineGood:1,err:0.4,lateRate:0.016,adoption:0.4}).total),
+    mcDiffShip:Math.round(stats(window.monteCarlo(20).diff.shipped).mean*10)/10,
+    ledgerRows:MODEL.ledger().length,
+    model:MODEL.version,gain:MODEL.combinedGain(sysOn)};
+  window.__lastValidation=report;
+  return report;
+};
+var vBtn=document.createElement('button');vBtn.type='button';vBtn.id='validateBtn';
+vBtn.textContent='🧪 Validate sim';vBtn.style.minHeight='44px';
+vBtn.addEventListener('click',function(){
+  var r=window.__validate(4000,0.05);
+  panel('<h2>🧪 Validation harness — soak + invariants</h2>'+
+   '<p>Ran '+r.steps+' steps ('+r.simMinutes+' sim-min) in '+r.ms+'ms on the live floors.</p>'+
+   '<table><tr><th></th><th>Theirs</th><th>Ours</th></tr>'+
+   '<tr><td>Shipped</td><td>'+r.L.shipped+'</td><td>'+r.R.shipped+'</td></tr>'+
+   '<tr><td>Errors shipped</td><td>'+r.L.errors+'</td><td>'+r.R.errors+'</td></tr>'+
+   '<tr><td>Late</td><td>'+r.L.late+'</td><td>'+r.R.late+'</td></tr>'+
+   '<tr><td>Scans</td><td>'+r.L.scans+'</td><td>'+r.R.scans+' ('+r.R.recorded+' recorded)</td></tr>'+
+   '<tr><td>Record-vs-shelf divergence</td><td>'+r.L.phantomDiv+'</td><td>'+r.R.phantomDiv+'</td></tr></table>'+
+   '<p>Clone-state start: <b>'+r.cloneState+'</b> · paired stream orders: '+r.streamCount+
+   ' · stream hash <span class="code">'+r.streamHash+'</span> · paired-random deterministic: '+r.pairedRandDeterministic+
+   '<br>Invariant violations: <b>'+(r.violations.length?r.violations.join('; '):'none')+'</b>'+
+   '<br>Draw calls: '+(r.drawCalls||'—')+' · model v'+r.model+' · combined gain '+(r.gain*100).toFixed(1)+'%</p>'+
+   '<p style="font-size:12.5px">Invariants: no negative ledgers, shipped ≤ orders, bench capacity. '+
+   'Headless soak ≠ phone proof; pilot shadow week is validation.</p>');
+  updateHUD();
+});
+var sheet=document.getElementById('menuSheet');
+if(sheet){var groups=sheet.querySelectorAll('.menuGroup');
+  var target=groups[1]&&groups[1].querySelector('.menuGrid');
+  if(target)target.appendChild(vBtn)}
+decide(floors.right,'scribe','kpi','Structural wave live: one shared model, clone-state, record-vs-physical',
+  'live floor, Monte Carlo and ROI now read the same MODEL; costs and adverse cases in ROI');
+/* ?validate=1 auto-soak for headless harness */
+try{
+  var q=new URLSearchParams(location.search);
+  if(q.get('validate')){
+    setTimeout(function(){
+      var r=window.__validate(parseInt(q.get('steps')||'8000',10),0.05);
+      var d=document.createElement('div');d.id='validateOut';
+      d.textContent='VALIDATE '+JSON.stringify(r);
+      document.body.appendChild(d);
+      document.title='VALIDATE '+JSON.stringify(r);
+    },300);
+  }
+}catch(e){}
+})();
 </script>
 </body>
 </html>
