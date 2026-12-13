@@ -75,6 +75,25 @@ select{font:inherit;background:#1b4234;color:#fff;border:1px solid rgba(255,255,
 @media (max-width:700px){#race{width:min(300px,calc(100vw - 16px))}#dock .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#dock .row>*{flex:none}#ticker{display:none}#ticker.open{display:block;top:auto;bottom:150px;right:8px}#race{font-size:11.5px;top:88px}#minimap{bottom:210px;width:130px;height:92px}#topbar nav{flex-wrap:nowrap;overflow-x:auto;max-width:100vw}#dock button{padding:7px 8px;font-size:12px;min-height:38px}}
 @media print{body>*{display:none!important}#printSheet{display:block!important;position:static;color:#000;background:#fff}}
 #printSheet{display:none}
+#bubbles{position:fixed;inset:0;z-index:14;pointer-events:none;overflow:hidden}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:rgba(247,243,236,.95);color:#10201a;
+ font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:10px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.bubble.ours{border:2px solid #2e9e6b}.bubble.theirs{border:2px solid #d64541}
+#storyCard{position:fixed;z-index:26;left:50%;transform:translateX(-50%);bottom:150px;width:min(640px,calc(100vw - 16px));
+ background:rgba(14,42,34,.96);color:#fff;border:2px solid var(--sand);border-radius:16px;padding:14px 16px;display:none}
+#storyCard.open{display:block}#storyCard h2{margin:0 0 4px;font-size:19px;color:var(--sand)}
+#storyCard p{margin:4px 0 10px;font-size:15px;line-height:1.5}
+#storyCard .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#storyCard .step{margin-left:auto;font-size:12px;color:#cdb}
+#replayBar{position:fixed;z-index:24;left:8px;right:8px;bottom:118px;background:rgba(10,32,25,.95);
+ border:2px solid var(--sand);border-radius:14px;padding:9px 12px;display:none}
+#replayBar.open{display:block}
+#replayWrap{position:relative;margin:6px 2px}
+#replayRange{width:100%;height:34px}
+#replayMarks{position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none}
+.rmark{position:absolute;top:0;width:11px;height:11px;min-height:11px;border-radius:50%;padding:0;transform:translateX(-50%);pointer-events:auto;border:2px solid #fff}
+.rmark.err{background:#d64541}.rmark.catch{background:#ffd166}
+#replayBar .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.panel input{font:inherit;border:1px solid #cbb894;border-radius:8px}
 </style>
 </head>
 <body>
@@ -101,6 +120,17 @@ select{font:inherit;background:#1b4234;color:#fff;border:1px solid rgba(255,255,
 </div>
 <canvas id="minimap" width="340" height="236"></canvas>
 <div id="walkPad"><span></span><button data-w="f" type="button">↑</button><span></span><button data-w="l" type="button">←</button><button data-w="b" type="button">↓</button><button data-w="r" type="button">→</button></div>
+<div id="bubbles" aria-hidden="true"></div>
+<div id="storyCard" role="dialog" aria-label="Guided story">
+  <h2 id="storyTitle"></h2><p id="storyText"></p>
+  <div class="row"><button id="storyPause" type="button">⏸ Pause story</button><button id="storyNext" type="button" class="primary">Next →</button><button id="storyExit" type="button">Exit story</button><span class="step" id="storyStep"></span></div>
+</div>
+<div id="replayBar" role="dialog" aria-label="Replay scrub bar">
+  <div class="row"><b style="color:var(--sand)">⏪ Replay scrub</b><span id="replayLbl" class="lbl"></span>
+  <button id="replayPlay" type="button">▶ Replay</button><button id="replayLive" type="button" class="primary">● LIVE</button>
+  <span class="lbl">🔴 error escaped · 🟡 gate catch</span></div>
+  <div id="replayWrap"><div id="replayMarks"></div><input id="replayRange" type="range" min="0" max="0" value="0" aria-label="Scrub replay timeline"></div>
+</div>
 <div id="dock">
   <div class="row">
     <button id="pauseBtn" type="button">⏸ Pause</button>
@@ -111,7 +141,7 @@ select{font:inherit;background:#1b4234;color:#fff;border:1px solid rgba(255,255,
     <select id="scenarioSel" aria-label="Scenario">
       <option value="normal">Normal day</option><option value="blackfriday">Black Friday</option>
       <option value="returns">Returns Monday</option><option value="understaffed">Understaffed</option>
-      <option value="newhire">New-hire day</option>
+      <option value="newhire">New-hire day</option><option value="rain">🌧 Memphis rain</option><option value="janreturns">↩ January returns flood</option><option value="marathon">🏃 Marathon week</option>
     </select>
     <button id="sysBtn" type="button" aria-expanded="false">⚙ Systems live</button>
     <button id="heatBtn" type="button">🌡 Heatmap</button>
@@ -123,6 +153,13 @@ select{font:inherit;background:#1b4234;color:#fff;border:1px solid rgba(255,255,
     <button id="scoreBtn" type="button">🧾 Scorecard</button>
     <button id="errBtn" type="button">⚠ Jump to error</button>
     <button id="tickerBtn" type="button">📟 Scans</button>
+    <button id="storyBtn" type="button" class="primary">🎬 Story (3 min)</button>
+    <button id="voicesBtn" type="button" class="on">💬 Voices</button>
+    <button id="numbersBtn" type="button">🔢 Your numbers</button>
+    <button id="storesBtn" type="button">🏬 8 Stores</button>
+    <button id="replayBtn" type="button">⏪ Replay</button>
+    <button id="exportBtn" type="button">🎥 Export clip</button>
+    <button id="moveBtn" type="button" class="primary">♟ Your move</button>
   </div>
   <div id="sysPanel"><p style="font-size:12.5px;margin:4px 2px">These flip <b>our floor (right) live, mid-sim</b> — watch errors, queues and late orders respond. Their floor (left) never has them. Assumed scanner stack (ASSUMED, swap names on your floor): TC26 guns + RS5100 rings, DS2278 at pack, ZD421 label printers. Your guns stay in your people's hands.</p><div class="grid" id="sysGrid"></div></div>
 </div>
@@ -618,7 +655,7 @@ function arrive(w){
         else{item.done=true;item.picked=null;job.itemIdx++;gotoPick(w);return}
       }
       /* the pull: mis-pick pulls the adjacent size variant — a real wrong code */
-      var errP=(1-w.skill)*0.52*(w.newHire?1.5:1);
+      var errP=(1-w.skill)*0.52*(w.newHire?1.5:1)*PARAMS.errScale;
       var pulled=(rng()<errP)?bin.adjacent:item.sku;
       bin.stock--;f.refreshStock();
       if(bin.stock===2&&ours&&sysOn.inventoryDigest){
@@ -692,10 +729,10 @@ function arrive(w){
       doScan(w,carton,defect&&ours&&sysOn.receivingQC?'EXPECTED-GOOD':carton,'RECEIVE',
         defect&&ours&&sysOn.receivingQC?'CATCH':'RECEIVE');
       if(defect&&ours&&sysOn.receivingQC){
-        SIM.incidents.push({t:SIM.t,msg:'Receiving QC caught defective carton '+carton+' at the door (ours)'});
+        SIM.incidents.push({t:SIM.t,msg:'Receiving QC caught defective carton '+carton+' at the door (ours)'});recvEvent(f,true,true,carton);
       }else{
         bin.stock=Math.min(16,bin.stock+ri(4,8));f.refreshStock();
-        if(defect)SIM.incidents.push({t:SIM.t,msg:'Defective carton '+carton+' entered bins unseen (theirs)'});
+        if(defect){SIM.incidents.push({t:SIM.t,msg:'Defective carton '+carton+' entered bins unseen (theirs)'});recvEvent(f,true,false,carton)}else recvEvent(f,false,ours,carton);
       }
       f.forkJob={bin:bin};finishJob(w);
     };
@@ -809,7 +846,7 @@ Floor.prototype.tick=function(dt){
   var ours=this.side==='right';
   /* returns + receiving inflow (orders spawn mirrored in main loop) */
   this.returnTimer-=dt;
-  var retRate=SIM.scenario==='returns'?7:26;
+  var retRate=(SIM.scenario==='returns'?7:SIM.scenario==='janreturns'?5:26)/PARAMS.retScale;
   if(this.returnTimer<=0){this.returnTimer=retRate*(0.6+rng()*0.8);newReturn(this)}
   this.receiveTimer-=dt;
   if(this.receiveTimer<=0){this.receiveTimer=16+rng()*14;
@@ -872,11 +909,11 @@ Floor.prototype.tick=function(dt){
       SIM.incidents.push({t:SIM.t,msg:'Truck departed '+(ours?'our':'their')+' dock with '+this.truckLoad+' packages on manifest'});
     }
   }else if(this.truckState==='departing'){
-    this.truck.position.z+=dt*9;
+    this.truck.position.z+=dt*9*WEATHER.truck;
     if(this.truckTimer<=0){this.truckState='arriving';this.truckLoad=0;
       this.truck.position.z=86}
   }else if(this.truckState==='arriving'){
-    this.truck.position.z-=dt*7;
+    this.truck.position.z-=dt*7*WEATHER.truck;
     if(this.truck.position.z<=52){this.truck.position.z=52;this.truckState='loading';this.truckTimer=0}
   }
   /* forklift: pallets receive -> racks */
@@ -967,7 +1004,7 @@ for(var s1=0;s1<3;s1++){newReturn(floors.left);newReturn(floors.right)}
 var orderTimer=1.5;
 function spawnOrders(dt){
   orderTimer-=dt;
-  var base=SIM.scenario==='blackfriday'?1.4:4.8;
+  var base=(SIM.scenario==='blackfriday'||SIM.scenario==='marathon'?1.4:4.8)/PARAMS.orderScale;
   if(SIM.t<SIM.surgeUntil)base=0.8;
   if(orderTimer<=0){orderTimer=base*(0.5+rng());
     /* identical stream: same channel/items both floors */
@@ -1178,7 +1215,7 @@ function updateHUD(){
   '<tr><td>Scans recorded</td><td>'+L.recorded+'/'+L.scans+'</td><td class="ours">'+R.recorded+'/'+R.scans+'</td></tr>'+
   '<tr><td>Queue depth</td><td>'+queue(floors.left)+'</td><td class="ours">'+queue(floors.right)+'</td></tr>'+
   '<tr><td>Worker utilization</td><td>'+util(floors.left)+'%</td><td class="ours">'+util(floors.right)+'%</td></tr>'+
-  '<tr><td>Returns graded</td><td>'+L.returnsDone+'</td><td class="ours">'+R.returnsDone+'</td></tr></table>'+
+  '<tr><td>Returns graded</td><td>'+L.returnsDone+'</td><td class="ours">'+R.returnsDone+'</td></tr>'+moneyHtml()+'</table>'+
   '<div style="font-size:11.5px;opacity:.9">Tap any worker, package, truck or station. Tap a scan code = its journey. <a href="#" id="scribeLink" style="color:var(--sand);font-weight:800">Ask the Scribe →</a></div>';
   var sl=$('scribeLink');if(sl)sl.addEventListener('click',function(e){e.preventDefault();openScribe()});
   $('clock').textContent='Day '+SIM.day+' · '+clockStr(SIM.t)+(SIM.t<SIM.surgeUntil?' · 🔥 SURGE':'');
@@ -1357,6 +1394,458 @@ addEventListener('resize',function(){
 var __qp=new URLSearchParams(location.search);
 if(__qp.get('speed'))SIM.speed=+__qp.get('speed');
 window.__SIM=SIM;window.__floors=floors;window.__sysOn=sysOn;
+
+/* ===== WAVE: 10 next-level upgrades (Pope, Dec 12 2026) =====
+   1 replay scrub · 2 their numbers · 3 money counter · 4 story mode
+   5 worker voices · 6 receiving dock · 7 store side · 8 weather/season
+   9 video export · 10 your-move ending. SAMPLE data, real logic. */
+var PARAMS={orderScale:1,errScale:1,retScale:1,ordersPerDay:700,errorRate:2,returnsPerDay:120};
+var WEATHER={mode:'clear',truck:1};
+var COSTS={customerFound:30,caughtPack:3.68,caughtShelf:0.53,late:6,stockout:12,idleHour:18};
+function moneyFor(f){
+  var m=f.metrics,busy=0,tot=0;
+  f.workers.forEach(function(w){busy+=w.busyTime;tot+=w.totalTime});
+  var idleHrs=tot?Math.max(0,(tot-busy))/3600:0;
+  var parts={
+    errors:m.errorsShipped*COSTS.customerFound,
+    late:m.late*COSTS.late,
+    stockouts:m.stockouts*COSTS.stockout,
+    catches:m.caught*COSTS.caughtShelf,
+    idle:idleHrs*COSTS.idleHour};
+  var total=parts.errors+parts.late+parts.stockouts+parts.catches+parts.idle;
+  return {total:total,parts:parts,idleHrs:idleHrs};
+}
+function moneyHtml(){
+  var L=moneyFor(floors.left),R=moneyFor(floors.right);
+  return '<tr id="moneyRow" style="cursor:pointer" title="Tap for breakdown"><td>💸 Cost of chaos (tap)</td>'+
+    '<td class="theirs"><b>$'+L.total.toFixed(2)+'</b></td><td class="ours"><b>$'+R.total.toFixed(2)+'</b></td></tr>';
+}
+function openMoney(){
+  var L=moneyFor(floors.left),R=moneyFor(floors.right);
+  function rows(x,f){var m=f.metrics;return ''+
+   '<tr><td>Customer-found errors × $30</td><td>'+m.errorsShipped+'</td><td>$'+x.parts.errors.toFixed(2)+'</td></tr>'+
+   '<tr><td>Late shipments × $6 (est.)</td><td>'+m.late+'</td><td>$'+x.parts.late.toFixed(2)+'</td></tr>'+
+   '<tr><td>Stockouts/oversells × $12 (est.)</td><td>'+m.stockouts+'</td><td>$'+x.parts.stockouts.toFixed(2)+'</td></tr>'+
+   '<tr><td>Gate catches × $0.53 shelf / $3.68 pack</td><td>'+m.caught+'</td><td>$'+x.parts.catches.toFixed(2)+'</td></tr>'+
+   '<tr><td>Idle/search time × $18/h (est.)</td><td>'+x.idleHrs.toFixed(2)+'h</td><td>$'+x.parts.idle.toFixed(2)+'</td></tr>'+
+   '<tr><td><b>Total this shift</b></td><td></td><td><b>$'+x.total.toFixed(2)+'</b></td></tr>'}
+  panel('<h2>💸 Money counter — arithmetic, inspectable</h2>'+
+   '<p>Studied estimates (comparable-warehouse study): a customer-found mis-pick ≈ <b>$30</b> '+
+   '(published range $22–$100), caught at pack ≈ <b>$3.68</b>, caught at shelf ≈ <b>$0.53</b> — '+
+   'the ~50× gap is the argument for scan gates. Late/stockout/idle rates are labeled estimates. '+
+   'SAMPLE data; Grivet prices its own errors from its own freight and labor in the pilot.</p>'+
+   '<h3>Their floor</h3><table>'+rows(L,floors.left)+'</table>'+
+   '<h3>Our floor</h3><table>'+rows(R,floors.right)+'</table>'+
+   '<p><b>Difference so far: $'+(L.total-R.total).toFixed(2)+'</b> — and it ticks with every scan.</p>');
+}
+document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#moneyRow'))openMoney();
+});
+/* ---- 2. their real numbers ---- */
+function openNumbers(){
+  var p=panel('<h2>🔢 Your numbers, our logic</h2>'+
+   '<p>Type Grivet’s real volumes. The sim reruns parameterized with <b>your inputs, sample logic</b> — '+
+   'same order stream both floors. Nothing is sent anywhere; it runs in this page.</p>'+
+   '<table>'+
+   '<tr><td>Orders / day</td><td><input id="numOrders" type="number" min="50" max="5000" value="'+PARAMS.ordersPerDay+'" style="width:110px;padding:8px"></td></tr>'+
+   '<tr><td>Staff per floor</td><td><input id="numStaff" type="number" min="6" max="22" value="'+floors.right.workers.filter(function(w){return w.role!=="manager"}).length+'" style="width:110px;padding:8px"></td></tr>'+
+   '<tr><td>Pick error rate %</td><td><input id="numErr" type="number" min="0.1" max="10" step="0.1" value="'+PARAMS.errorRate+'" style="width:110px;padding:8px"></td></tr>'+
+   '<tr><td>Returns / day</td><td><input id="numRet" type="number" min="0" max="2000" value="'+PARAMS.returnsPerDay+'" style="width:110px;padding:8px"></td></tr></table>'+
+   '<p><button class="chipbtn" id="numApply">▶ Run with these numbers</button>'+
+   '<button class="chipbtn" id="numReset">Reset to sample defaults</button></p>'+
+   '<p style="font-size:12.5px">Defaults (700 orders/day, 2% errors, 120 returns/day) are SAMPLE placeholders — replace them with the real floor.</p>');
+  p.querySelector('#numApply').addEventListener('click',function(){
+    var o=Math.max(50,Math.min(5000,+$('numOrders').value||700));
+    var st=Math.max(6,Math.min(22,+$('numStaff').value||13));
+    var er=Math.max(0.1,Math.min(10,+$('numErr').value||2));
+    var rt=Math.max(0,Math.min(2000,+$('numRet').value||120));
+    PARAMS.ordersPerDay=o;PARAMS.errorRate=er;PARAMS.returnsPerDay=rt;
+    PARAMS.orderScale=Math.max(0.15,Math.min(4,o/700));
+    PARAMS.errScale=Math.max(0.1,Math.min(3,er/2));
+    PARAMS.retScale=Math.max(0.05,Math.min(4,rt/120||0.05));
+    $('staffRange').value=st;setStaff(st);
+    toast('🔢 Running YOUR numbers: '+o+' orders/day · '+st+' staff · '+er+'% errors · '+rt+' returns/day (your inputs, sample logic)');
+    scribeSay('Leadership loaded real volumes: '+o+' orders/day, '+er+'% error rate. Sim re-parameterized.');
+    p.classList.remove('open');
+  });
+  p.querySelector('#numReset').addEventListener('click',function(){
+    PARAMS={orderScale:1,errScale:1,retScale:1,ordersPerDay:700,errorRate:2,returnsPerDay:120};
+    $('staffRange').value=13;setStaff(13);toast('Back to sample defaults');p.classList.remove('open');
+  });
+}
+/* ---- 1. replay scrub bar ---- */
+var REPLAY={snaps:[],active:false,idx:0,playing:false,timer:null};
+function takeSnap(){
+  if(SIM.paused||REPLAY.active)return;
+  function fs(f){return {m:JSON.parse(JSON.stringify(f.metrics,function(k,v){return k==='manifest'?undefined:v})),
+    w:f.workers.map(function(w){return [Math.round(w.x*10)/10,Math.round(w.z*10)/10,w.heading||0]}),
+    truckZ:Math.round(f.truck.position.z),q:f.jobs.length+f.returnsQ.length}}
+  REPLAY.snaps.push({t:SIM.t,day:SIM.day,L:fs(floors.left),R:fs(floors.right),
+    moneyL:moneyFor(floors.left).total,moneyR:moneyFor(floors.right).total});
+  if(REPLAY.snaps.length>900)REPLAY.snaps.shift();
+}
+setInterval(takeSnap,1000);
+function applySnap(i){
+  var s=REPLAY.snaps[i];if(!s)return;REPLAY.idx=i;
+  [['left',s.L],['right',s.R]].forEach(function(pair){
+    var f=floors[pair[0]],d=pair[1];
+    d.w.forEach(function(p,j){var w=f.workers[j];if(w)w.mesh.position.set(p[0],0,p[1]),w.mesh.rotation.y=p[2]});
+    f.truck.position.z=d.truckZ;
+  });
+  $('clock').textContent='⏪ REPLAY Day '+s.day+' · '+clockStr(s.t);
+  $('race').innerHTML='<div class="rhead"><span>⏪ Replay — recorded floor state</span><span>SAMPLE</span></div>'+
+   '<table><tr><th></th><th class="theirs">THEIRS</th><th class="ours">OURS</th></tr>'+
+   '<tr><td>Shipped</td><td>'+s.L.m.shipped+'</td><td class="ours">'+s.R.m.shipped+'</td></tr>'+
+   '<tr><td>Errors escaped</td><td>'+s.L.m.errorsShipped+'</td><td class="ours">'+s.R.m.errorsShipped+'</td></tr>'+
+   '<tr><td>Gate catches</td><td>—</td><td class="ours">'+s.R.m.caught+'</td></tr>'+
+   '<tr><td>💸 Cost of chaos</td><td>$'+s.moneyL.toFixed(2)+'</td><td class="ours">$'+s.moneyR.toFixed(2)+'</td></tr></table>'+
+   '<div style="font-size:11.5px">Drag the scrub bar. Red markers = errors escaped, gold = gate catches. ▶ plays forward; ● LIVE returns to now.</div>';
+  $('replayRange').value=i;$('replayLbl').textContent='Day '+s.day+' '+clockStr(s.t)+' ('+(i+1)+'/'+REPLAY.snaps.length+')';
+}
+function replayMarkers(){
+  var bar=$('replayMarks');bar.innerHTML='';
+  if(REPLAY.snaps.length<2)return;
+  var t0=REPLAY.snaps[0].t+(REPLAY.snaps[0].day-1)*1440,
+      t1=REPLAY.snaps[REPLAY.snaps.length-1].t+(REPLAY.snaps[REPLAY.snaps.length-1].day-1)*1440;
+  function mark(tt,cls,title){
+    var pct=t1>t0?((tt-t0)/(t1-t0)*100):0;if(pct<0||pct>100)return;
+    var d=document.createElement('button');d.className='rmark '+cls;d.title=title;
+    d.style.left=pct+'%';d.setAttribute('aria-label',title);
+    d.addEventListener('click',function(){
+      var best=0,bd=1e18;REPLAY.snaps.forEach(function(s,i){
+        var dd=Math.abs(s.t+(s.day-1)*1440-tt);if(dd<bd){bd=dd;best=i}});
+      applySnap(best);toast(title)});
+    bar.appendChild(d);
+  }
+  SIM.incidents.forEach(function(x){if(x.code)mark(x.t,'err','⚠ Error escaped '+x.code+' '+clockStr(x.t))});
+  SIM.scanLog.forEach(function(e){if(!e.ok&&e.kind==='CATCH')mark(e.t+(e.day-1)*1440,'catch','Gate catch '+e.code+' '+clockStr(e.t))});
+}
+function enterReplay(){
+  if(REPLAY.snaps.length<3){toast('Replay is recording — give the floor a few seconds, then scrub back.');return}
+  REPLAY.active=true;SIM.paused=true;$('inspectPanel').classList.remove('open');$('pauseBtn').textContent='▶ Play';
+  $('replayBar').classList.add('open');
+  $('replayRange').max=REPLAY.snaps.length-1;
+  replayMarkers();applySnap(REPLAY.snaps.length-1);
+}
+function exitReplay(){
+  REPLAY.active=false;REPLAY.playing=false;clearInterval(REPLAY.timer);
+  $('replayBar').classList.remove('open');
+  SIM.paused=false;$('pauseBtn').textContent='⏸ Pause';updateHUD();
+  toast('● LIVE — back to now');
+}
+/* ---- 5. worker voices ---- */
+var VOICES={on:true,pool:[],active:{}};
+function voiceLine(w){
+  var ours=w.floor.side==='right';
+  if(w.role==='manager')return ours?'Scribe flagged it — on my way.':'Where is everybody?';
+  if(w.state==='search')return pick(['Where’s the size 10?','This bin says empty…','Aisle A2 again?','Who moved these?']);
+  if(w.state==='idle'&&!w.job)return ours?'Scribe: next job incoming.':pick(['Waiting on a lead…','What’s next?','Anyone seen the pick list?']);
+  if(w.job&&w.job.type==='pick')return ours?pick(['Scan ✓ next bin →','Gate’s green. Moving.','Scribe has it logged.']):pick(['Hope this is the right width…','Beep. Done. Probably.']);
+  if(w.job&&w.job.type==='pack')return ours?'Verifier scan — box held if wrong.':'Seal it and ship it.';
+  if(w.job&&w.job.type==='return')return ours?'Grade: restock. Refund exact.':'Eyeball it… outlet, I guess.';
+  if(w.job&&w.job.type==='receive')return ours?'QC scan at the door.':'Cartons in. Shelve ’em.';
+  if(w.state==='break')return pick(['Coffee. Finally.','Back in five.']);
+  return null;
+}
+function initVoices(){
+  var layer=$('bubbles');
+  for(var i=0;i<6;i++){var d=document.createElement('div');d.className='bubble';d.style.display='none';
+    layer.appendChild(d);VOICES.pool.push(d)}
+  setInterval(function(){
+    if(!VOICES.on||SIM.paused)return;
+    var cands=[];
+    ['left','right'].forEach(function(s){floors[s].workers.forEach(function(w){
+      if(rng()<0.16)cands.push(w)})});
+    cands.slice(0,4).forEach(function(w,i){
+      var line=voiceLine(w);if(!line)return;
+      var d=VOICES.pool[i];d.textContent=(w.floor.side==='right'?'':'')+line;
+      d.className='bubble '+(w.floor.side==='right'?'ours':'theirs');
+      d.style.display='block';VOICES.active[i]={w:w,until:Date.now()+3400};
+    });
+  },2600);
+  (function proj(){
+    requestAnimationFrame(proj);
+    var v=new THREE.Vector3();
+    VOICES.pool.forEach(function(d,i){
+      var a=VOICES.active[i];
+      if(!a||Date.now()>a.until||!VOICES.on){d.style.display='none';return}
+      v.set(a.w.floor.cx+a.w.x,4.1,a.w.z).project(camera);
+      if(v.z>1){d.style.display='none';return}
+      d.style.display='block';
+      d.style.left=((v.x*0.5+0.5)*innerWidth)+'px';
+      d.style.top=((-v.y*0.5+0.5)*innerHeight)+'px';
+    });
+  })();
+}
+/* ---- 6. receiving dock alive: vendor trucks + pallets ---- */
+var RECV={};
+function buildReceiving(f){
+  var g=new THREE.Group();
+  box(MATS.white,0,3.1,0,7.6,6.2,16,g);box(MATS.orange,0,2.2,-11,6.8,4.4,5,g);
+  box(MATS.dark,-3,0.9,5,0.8,1.8,1.8,g);box(MATS.dark,3,0.9,5,0.8,1.8,1.8,g);
+  box(MATS.dark,-3,0.9,-5,0.8,1.8,1.8,g);box(MATS.dark,3,0.9,-5,0.8,1.8,1.8,g);
+  var lab=textSprite('VENDOR INBOUND','#F2B183',0.65);lab.position.set(0,7.6,0);g.add(lab);
+  g.position.set(-24,0,-78);f.group.add(g);
+  var pallets=[];
+  for(var i=0;i<4;i++){var p=box(MATS.boxAlt,-28+(i%2)*7,0.8,-44+Math.floor(i/2)*4,3.4,1.6,3.4,f.group);
+    p.visible=false;pallets.push(p)}
+  var sign=textSprite('RECEIVING QC','#F2B183',0.55);sign.position.set(-24,6,-42);f.group.add(sign);
+  RECV[f.side]={truck:g,pallets:pallets,state:'arriving',timer:4+rng()*8,shown:0};
+}
+function recvEvent(f,defect,ours,carton){
+  flashAt(f,-24,-40,defect?(ours?0xffd166:0xff3b30):0x2e9e6b);
+  if(defect&&ours)scribeSay('Receiving QC caught '+carton+' at the door — never entered a bin.');
+  if(defect&&!ours)toast('⚠ Their floor: defective carton shelved unseen — it becomes a customer problem later.');
+}
+function tickReceiving(dt){
+  ['left','right'].forEach(function(s){var r=RECV[s];if(!r)return;
+    r.timer-=dt;
+    if(r.state==='arriving'){r.truck.position.z+=dt*6*WEATHER.truck;
+      if(r.truck.position.z>=-56){r.truck.position.z=-56;r.state='unload';r.timer=9;r.shown=0}}
+    else if(r.state==='unload'){
+      var show=Math.min(4,Math.floor((9-r.timer)/2)+1);
+      r.pallets.forEach(function(p,i){p.visible=i<show});
+      if(r.timer<=0){r.state='depart';r.timer=3}}
+    else if(r.state==='depart'){r.truck.position.z-=dt*8*WEATHER.truck;
+      r.pallets.forEach(function(p){p.visible=false});
+      if(r.timer<=0){r.state='arriving';r.truck.position.z=-86;r.timer=6+rng()*10}}
+  });
+}
+/* ---- 7. store side: 8 locations ---- */
+var STORES=['Cooper Young','East Memphis','Germantown','Olive Branch','Bink’s Franklin','Bink’s Murfreesboro','Bink’s Hendersonville','Cumberland Transit Nashville'];
+var storeVans=[];
+function buildStores(){
+  STORES.forEach(function(name,i){
+    var x=-77+i*22,g=new THREE.Group();g.position.set(x,0,86);scene.add(g);
+    box(MATS.cab,0,3.4,0,17,6.8,9,g);box(MATS.orange,0,7.3,0,17.6,0.9,9.6,g);
+    box(new THREE.MeshBasicMaterial({color:0xffd9a8}),0,2.6,-4.6,13,3.6,0.3,g);
+    var lab=textSprite(name.toUpperCase(),'#F2B183',0.62);lab.position.set(0,10.4,0);g.add(lab);
+    var van=new THREE.Group();
+    box(MATS.white,0,1.5,0,3.4,2.6,6.4,van);box(MATS.cab,0,1.1,-4.4,3.2,1.8,2.4,van);
+    van.position.set(x,0,64);scene.add(van);
+    storeVans.push({mesh:van,x:x,phase:rng()*6.28,speed:0.14+rng()*0.1});
+  });
+  var t=textSprite('8 STORES — ONE STOCK TRUTH','#8fe3bb',0.9);t.position.set(0,15,86);scene.add(t);
+}
+function tickStores(dt){
+  storeVans.forEach(function(v){
+    v.phase+=dt*v.speed;
+    var k=(Math.sin(v.phase)+1)/2; /* warehouse dock <-> store */
+    v.mesh.position.z=52+k*26;
+    v.mesh.position.x=v.x*(0.25+0.75*k);
+    v.mesh.rotation.y=Math.cos(v.phase)>0?0:Math.PI;
+  });
+}
+function openStores(){
+  var p=panel('<h2>🏬 Store side — 8 locations, one stock truth</h2>'+
+   '<p>Transfer orders flow warehouse ↔ stores so the last pair is never sold twice. '+
+   'Watch the vans behind the docks. SAMPLE flows, real locations.</p>'+
+   '<table>'+STORES.map(function(s,i){
+     var stock=40+((i*37)%180),transfers=2+((i*13)%9);
+     return '<tr><td><b>'+s+'</b></td><td>'+stock+' pairs (sample)</td><td>'+transfers+' transfers today</td>'+
+      '<td>'+(i%3===0?'⚠ low on Ghost 10M — transfer queued':'✓ size run healthy')+'</td></tr>'}).join('')+'</table>'+
+   '<h3>Footbalance vignette</h3><p>Customer steps on the scanner → foot profile → right shoe, right width, first time. '+
+   'Fewer fit returns entering the warehouse queue.</p>'+
+   '<div style="background:#e8ded0;border-radius:10px;height:16px;overflow:hidden"><div id="fbBar" style="height:100%;width:8%;background:var(--good);transition:width .4s"></div></div>'+
+   '<p id="fbLbl" style="font-size:12.5px">Scanning… arch, length, width</p>'+
+   '<p><button class="chipbtn" id="raceDayBtn">🏃 Race-day rush at the stores</button>'+
+   '<button class="chipbtn" id="storesCam">🎥 See the 8 stores</button></p>');
+  var steps=[['Scanning… arch, length, width',35],['Profile matched: stability, 10.5W',68],['Right pair pulled from Cooper Young stock ✓',100]],si=0;
+  var iv=setInterval(function(){var b=$('fbBar'),l=$('fbLbl');
+    if(!b){clearInterval(iv);return}
+    if(si<steps.length){l.textContent=steps[si][0];b.style.width=steps[si][1]+'%';si++}
+    else clearInterval(iv)},1100);
+  p.querySelector('#raceDayBtn').addEventListener('click',function(){
+    SIM.surgeUntil=SIM.t+240;SIM.scenario='marathon';$('scenarioSel').value='marathon';
+    toast('🏃 Race-day rush: store transfers + online orders surge on BOTH floors');
+    scribeSay('Race-day: transfer planner pre-positioned size runs at Cooper Young and Germantown.');
+    p.classList.remove('open');flyTo(0,46,150,0,4,70);});
+  p.querySelector('#storesCam').addEventListener('click',function(){
+    p.classList.remove('open');flyTo(0,42,152,0,4,78);});
+}
+/* ---- 8. weather / season ---- */
+var rainPts=null;
+function buildRain(){
+  var n=1400,pos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){pos[i*3]=-90+rng()*180;pos[i*3+1]=rng()*46;pos[i*3+2]=-60+rng()*150}
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  rainPts=new THREE.Points(geo,new THREE.PointsMaterial({color:0x9fd8ff,size:0.55,transparent:true,opacity:0.75}));
+  rainPts.visible=false;scene.add(rainPts);
+}
+function tickWeather(dt){
+  if(rainPts&&rainPts.visible){
+    var a=rainPts.geometry.attributes.position;
+    for(var i=0;i<a.count;i++){var y=a.getY(i)-dt*34;if(y<0)y=46;a.setY(i,y)}
+    a.needsUpdate=true;
+  }
+}
+function applyScenarioExtra(v){
+  WEATHER.mode='clear';WEATHER.truck=1;if(rainPts)rainPts.visible=false;
+  if(v==='rain'){WEATHER.mode='rain';WEATHER.truck=0.5;if(rainPts)rainPts.visible=true;
+    toast('🌧 Memphis rain: trucks crawl, dock pulls slip — routing holds late-risk orders on our floor');
+    scribeSay('Rain cell over Memphis: carrier ETAs +40 min (sample). Late-risk orders re-sequenced.');}
+  if(v==='janreturns'){toast('↩ January returns flood: benches buried both floors — grading triage is the difference');
+    scribeSay('January returns flood: intake ×4. Returns grading holding cycle time.');}
+  if(v==='marathon'){SIM.surgeUntil=SIM.t+600;
+    toast('🏃 Marathon week: race-day demand across stores + online, both floors');
+    scribeSay('Marathon week: demand surge. Scheduler + slotting holding pack staffed.');}
+}
+/* ---- 4. guided story mode (~3 min, captioned) ---- */
+var STORY={on:false,i:0,timer:null,paused:false,steps:[
+ ['Two floors. Same orders. Same people.',20,[0,74,104,0,2,0],'Left: Grivet’s warehouse today. Right: the same building with our AI layer running inside the sim. Watch both for three minutes.'],
+ ['A mis-pick is born',22,[-52,18,26,-40,2,-6],'On their floor a picker pulls the adjacent size — a real wrong code. Nobody validates it. The beep ends at the beep.'],
+ ['The gate catches the same mistake',22,[58,18,34,52,2,10],'On our floor the scanner validates the code against the job. Red flash, hard stop, re-pick. Caught at the shelf: about fifty-three cents, not thirty dollars.'],
+ ['Packages really ship',22,[40,24,78,40,2,42],'Packed, labeled with its tracking code, conveyor, dock-gate scan, truck manifest. Tap any truck later and read exactly what left.'],
+ ['Receiving: caught at the door',20,[64,20,-20,16,2,-42],'Inbound is half the warehouse. Vendor truck, pallet breakdown, QC scan — defects caught at our door never enter a bin. Theirs get shelved unseen.'],
+ ['The Scribe sees everything',22,[40,26,-8,40,8,-42],'Every scan on our floor pulses into the Scribe: who, where, when, what code. Ask it how many errors today — it answers from the record, not from memory.'],
+ ['Managers: blind vs guided',20,[0,40,74,0,2,10],'Mgr Ray firefights blind. Mgr Dana gets Scribe alerts and walks straight to the problem. Same people — different information.'],
+ ['Eight stores, one stock truth',20,[0,42,152,0,4,78],'Cooper Young to Cumberland Transit Nashville: transfers flow so the last pair is never sold twice.'],
+ ['The scorecard',22,[0,84,112,0,2,0],'Same stream, same staff. Read the numbers the sim actually produced — then flip a system off and watch our floor become theirs. That is the layer. SAMPLE data, real logic.']
+]};
+function storyGo(i){
+  $('inspectPanel').classList.remove('open');
+  STORY.i=i;var s=STORY.steps[i];if(!s){storyEnd(true);return}
+  $('storyTitle').textContent=s[0];$('storyText').textContent=s[3];
+  $('storyStep').textContent=(i+1)+' / '+STORY.steps.length+' · ~3 min story';
+  $('storyCard').classList.add('open');
+  flyTo(s[2][0],s[2][1],s[2][2],s[2][3],s[2][4],s[2][5]);
+  clearTimeout(STORY.timer);
+  if(!STORY.paused)STORY.timer=setTimeout(function(){storyGo(i+1)},s[1]*1000);
+}
+function storyEnd(finished){
+  STORY.on=false;clearTimeout(STORY.timer);$('storyCard').classList.remove('open');
+  if(finished){toast('Story done — the floor is yours. Scorecard → Your Move when ready.');openYourMove()}
+}
+/* ---- 9. split-screen video export ---- */
+var EXPORT={rec:null,chunks:[],timer:null};
+function openExport(){
+  var supported=!!(renderer.domElement.captureStream&&window.MediaRecorder);
+  var p=panel('<h2>🎬 Export the race — 30s clip</h2>'+
+   '<p>One tap records both floors racing (the twin view <i>is</i> the split screen) at 4× speed '+
+   'for 30 seconds, then downloads a video file you can attach to an email.</p>'+
+   (supported?'<p><button class="chipbtn" id="expStart">● Start 30s recording</button>'+
+     '<button class="chipbtn" id="expStop" disabled>■ Stop &amp; download</button></p><p id="expStatus" style="font-size:12.5px">This browser supports canvas recording (WebM).</p>'
+    :'<p><b>This browser does not support canvas video recording</b> (common on iPhone Safari). '+
+     'Honest fallback: download a snapshot image instead, or open this page in Chrome/Android to record.</p>'+
+     '<p><button class="chipbtn" id="expPng">⬇ Download snapshot PNG</button></p>')+
+   '<p style="font-size:12.5px">SAMPLE data watermark stays in frame via the HUD. Nothing uploads anywhere — the file saves to your device.</p>');
+  if(supported){
+    p.querySelector('#expStart').addEventListener('click',function(){startExport(p)});
+    p.querySelector('#expStop').addEventListener('click',function(){stopExport()});
+  }else{
+    p.querySelector('#expPng').addEventListener('click',function(){
+      renderer.render(scene,camera);
+      var a=document.createElement('a');a.download='grivet-twin-floors.png';
+      a.href=renderer.domElement.toDataURL('image/png');a.click();
+      toast('Snapshot saved');});
+  }
+}
+function startExport(p){
+  try{
+    flyTo(0,74,104,0,2,0);
+    var prevSpeed=SIM.speed;SIM.speed=4;SIM.paused=false;
+    var stream=renderer.domElement.captureStream(30);
+    var mime=['video/webm;codecs=vp9','video/webm','video/mp4'].find(function(m){
+      return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})||'';
+    EXPORT.rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+    EXPORT.chunks=[];EXPORT.prevSpeed=prevSpeed;
+    EXPORT.rec.ondataavailable=function(e){if(e.data.size)EXPORT.chunks.push(e.data)};
+    EXPORT.rec.onstop=function(){
+      SIM.speed=EXPORT.prevSpeed||1;
+      var type=EXPORT.rec.mimeType||'video/webm';
+      var blob=new Blob(EXPORT.chunks,{type:type});
+      var a=document.createElement('a');
+      a.download='grivet-twin-floors-race.'+(type.indexOf('mp4')>=0?'mp4':'webm');
+      a.href=URL.createObjectURL(blob);a.click();
+      toast('🎬 Clip downloaded ('+(blob.size/1048576).toFixed(1)+' MB) — attach it to the email');
+      var st=$('expStatus');if(st)st.textContent='Done — clip downloaded.';
+    };
+    EXPORT.rec.start(500);
+    var left=30,st=$('expStatus'),stopB=$('expStop');
+    if(stopB)stopB.disabled=false;
+    EXPORT.timer=setInterval(function(){left--;
+      if(st)st.textContent='● Recording both floors… '+left+'s left';
+      if(left<=0)stopExport();},1000);
+    toast('● Recording 30s — both floors racing at 4×');
+  }catch(err){
+    toast('Recording blocked by this browser — use the snapshot fallback or Chrome.');
+  }
+}
+function stopExport(){
+  clearInterval(EXPORT.timer);
+  if(EXPORT.rec&&EXPORT.rec.state!=='inactive')EXPORT.rec.stop();
+}
+/* ---- 10. your move ending ---- */
+function openYourMove(){
+  SIM.paused=true;$('pauseBtn').textContent='▶ Play';
+  var L=floors.left.metrics,R=floors.right.metrics;
+  var mL=moneyFor(floors.left),mR=moneyFor(floors.right);
+  var p=panel('<h2>♟ Your move</h2>'+
+   '<p>The sim pauses here. Same orders, same people, same scanners — the layer is the difference:</p>'+
+   '<table><tr><th></th><th>Their floor</th><th>Our floor</th></tr>'+
+   '<tr><td>Shipped</td><td>'+L.shipped+'</td><td><b>'+R.shipped+'</b></td></tr>'+
+   '<tr><td>Errors escaped</td><td>'+L.errorsShipped+'</td><td><b>'+R.errorsShipped+'</b></td></tr>'+
+   '<tr><td>Gate catches</td><td>—</td><td><b>'+R.caught+'</b></td></tr>'+
+   '<tr><td>Scans recorded</td><td>'+L.recorded+'/'+L.scans+'</td><td><b>'+R.recorded+'/'+R.scans+'</b></td></tr>'+
+   '<tr><td>💸 Cost of chaos</td><td>$'+mL.total.toFixed(2)+'</td><td><b>$'+mR.total.toFixed(2)+'</b></td></tr></table>'+
+   '<h3>The pilot offer</h3>'+
+   '<p><b>30 days, measured.</b> Read-only first — export watcher before any integration. '+
+   '<b>Your scanners stay in your people’s hands</b> (assumed stack labeled ASSUMED; we swap names on your floor). '+
+   'Success criteria agreed up front from your own numbers; if the layer doesn’t move them, it comes off.</p>'+
+   '<p>Pricing structure is a leadership decision — options are on the pitch page, no invented numbers here. '+
+   'A trained-on-Grivet assistant comes only after hiring, on your data and your hardware.</p>'+
+   '<p><button class="chipbtn" id="moveCta">Start the 30-day pilot conversation</button>'+
+   '<button class="chipbtn" id="moveResume">▶ Resume the sim</button></p>'+
+   '<p style="font-size:12.5px">Placeholder button — nothing is sent or submitted from this page. SAMPLE data, real logic. 142 systems in the catalog.</p>');
+  p.querySelector('#moveCta').addEventListener('click',function(){
+    toast('Placeholder — the real next step is a conversation, not a form. Nothing sent.');});
+  p.querySelector('#moveResume').addEventListener('click',function(){
+    SIM.paused=false;$('pauseBtn').textContent='⏸ Pause';p.classList.remove('open');});
+}
+/* ---- wire controls + ambient tick ---- */
+function initUpgrades(){
+  buildReceiving(floors.left);buildReceiving(floors.right);
+  buildStores();buildRain();initVoices();
+  $('storyBtn').addEventListener('click',function(){
+    STORY.on=true;STORY.paused=false;SIM.paused=false;
+    $('storyPause').textContent='⏸ Pause story';storyGo(0);});
+  $('storyPause').addEventListener('click',function(){
+    STORY.paused=!STORY.paused;this.textContent=STORY.paused?'▶ Resume story':'⏸ Pause story';
+    if(STORY.paused)clearTimeout(STORY.timer);else storyGo(STORY.i);});
+  $('storyNext').addEventListener('click',function(){storyGo(STORY.i+1)});
+  $('storyExit').addEventListener('click',function(){storyEnd(false)});
+  $('voicesBtn').addEventListener('click',function(){
+    VOICES.on=!VOICES.on;this.classList.toggle('on',VOICES.on);
+    toast(VOICES.on?'💬 Worker voices on — contextual, from sim state':'Worker voices off');});
+  $('numbersBtn').addEventListener('click',openNumbers);
+  $('storesBtn').addEventListener('click',openStores);
+  $('replayBtn').addEventListener('click',enterReplay);
+  $('exportBtn').addEventListener('click',openExport);
+  $('moveBtn').addEventListener('click',openYourMove);
+  $('replayRange').addEventListener('input',function(){applySnap(+this.value)});
+  $('replayPlay').addEventListener('click',function(){
+    if(REPLAY.playing){REPLAY.playing=false;clearInterval(REPLAY.timer);this.textContent='▶ Replay';return}
+    REPLAY.playing=true;this.textContent='⏸ Replay';
+    var btn=this;
+    REPLAY.timer=setInterval(function(){
+      if(REPLAY.idx>=REPLAY.snaps.length-1){exitReplay();btn.textContent='▶ Replay';return}
+      applySnap(REPLAY.idx+1)},450);});
+  $('replayLive').addEventListener('click',exitReplay);
+  $('scenarioSel').addEventListener('change',function(){applyScenarioExtra(this.value)});
+  var last=performance.now();
+  (function upgLoop(now){
+    requestAnimationFrame(upgLoop);
+    var dt=Math.min(0.05,(now-last)/1000)*SIM.speed;last=now;
+    if(!SIM.paused){tickReceiving(dt);tickStores(dt);tickWeather(dt)}
+  })(performance.now());
+  window.__UPG={PARAMS:PARAMS,REPLAY:REPLAY,moneyFor:moneyFor,STORY:STORY,
+    enterReplay:enterReplay,openYourMove:openYourMove,openNumbers:openNumbers,
+    openStores:openStores,openExport:openExport,applyScenarioExtra:applyScenarioExtra};
+}
+initUpgrades();
+
+
 updateHUD();
 scribeSay('Scribe online. Ingesting every scan from our floor; their floor records nothing.');
 toast('Living sim: same orders both floors. Tap a worker, a package, a truck — or flip a system off and watch.');
