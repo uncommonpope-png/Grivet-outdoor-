@@ -241,7 +241,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 </div>
 <canvas id="minimap" width="340" height="236"></canvas>
 <div id="walkPad"><span></span><button data-w="f" type="button">↑</button><span></span><button data-w="l" type="button">←</button><button data-w="b" type="button">↓</button><button data-w="r" type="button">→</button></div>
-<div id="bubbles" aria-hidden="true"></div>
+<div id="bubbles" aria-hidden="true"></div><div id="mirrorBanner" style="display:none;position:fixed;left:50%;transform:translateX(-50%);top:52px;z-index:26;background:rgba(14,42,34,.94);color:#E8F3EC;border:2px solid #2e9e6b;border-radius:14px;padding:9px 14px;font-weight:700;font-size:13.5px;max-width:94vw;text-align:center">🪞 LIVE MIRROR — SAMPLE feed. In the real build these pings are your team&rsquo;s actual scans, and this is your actual floor, midday, on your phone.</div>
 <div id="storyCard" role="dialog" aria-label="Guided story">
   <h2 id="storyTitle"></h2><p id="storyText"></p>
   <div class="row"><button id="storyPause" type="button">⏸ Pause story</button><button id="storyNext" type="button" class="primary">Next →</button><button id="storyExit" type="button">Exit story</button><span class="step" id="storyStep"></span></div>
@@ -254,7 +254,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 </div>
 <div id="dock">
   <div class="row">
-    <button id="pauseBtn" type="button">⏸ Pause</button>
+    <button id="pauseBtn" type="button">⏸ Pause</button><button id="mirrorBtn" type="button" class="primary">🪞 Live Mirror</button>
     <span class="lbl">Speed</span>
     <button data-speed="1" type="button" class="spd on">1×</button><button data-speed="2" type="button" class="spd">2×</button><button data-speed="4" type="button" class="spd">4×</button><button data-speed="10" type="button" class="spd">10×</button>
     <button id="surgeBtn" type="button" class="primary">🔥 Order surge</button>
@@ -500,6 +500,9 @@ function scanEvent(floor,code,expected,worker,station,kind){
   if(floor.side==='right'&&sysOn.kpi!==false)floor.metrics.recorded++;
   if(floor.side==='left')floor.metrics.recorded+=0; /* beep ends at the beep */
   tickerPush(ev); pulseToScribe(floor,worker); beep(ok);
+  if(window.__MIRROR&&worker)flashAt(floor,worker.x,worker.z,ok?0x8fe3bb:0xffd166);
+  if(ev.kind==='SHIP'&&worker)flashAt(floor,worker.x,worker.z,0x8fe3bb);
+  if(!ok&&ev.kind==='CATCH'&&worker){flashAt(floor,worker.x,worker.z,0xffd166);if(window.__alertBubble)__alertBubble(worker,'⚠ Gate catch — wrong pair stopped in hand')}
   if(worker)worker.scans++;
   return ev;
 }
@@ -549,19 +552,19 @@ function decHtml(list){
 var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
 renderer.setSize(innerWidth,innerHeight);
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.36;
 if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('scene').appendChild(renderer.domElement);
 var scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1f18);
-scene.fog=new THREE.FogExp2(0x0e2a22,0.0028);
+scene.fog=new THREE.FogExp2(0x0e2a22,0.0021);
 var camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.1,500);
 camera.position.set(0,74,104);
 var sun=new THREE.DirectionalLight(0xffe3b8,1.5);sun.position.set(55,95,45);scene.add(sun);
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=110;sun.shadow.camera.bottom=-110;
 sun.shadow.camera.near=10;sun.shadow.camera.far=280;sun.shadow.bias=-0.0006;sun.shadow.radius=3;
-scene.add(new THREE.HemisphereLight(0xd8f0e2,0x2a3a2c,0.95));
+scene.add(new THREE.HemisphereLight(0xd8f0e2,0x2a3a2c,1.08));
 var fillLight=new THREE.DirectionalLight(0xbfe3ff,0.32);fillLight.position.set(-60,50,-40);scene.add(fillLight);
 /* canvas texture factory — cardboard, concrete, steel, shoeboxes, signage */
 function ctex(w,h,fn,rx,ry){var c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
@@ -583,7 +586,7 @@ var TEX={
  shoebox:ctex(256,256,function(g,w,h){var cols=['#e8e4da','#2e6da4','#E86A2C','#2e9e6b','#d64541','#f2c14e','#7b5ea7','#14342B'];
    for(var r=0;r<4;r++)for(var c=0;c<2;c++){g.fillStyle=cols[(r*2+c)%8];g.fillRect(c*128+3,r*64+3,122,58);
      g.fillStyle='rgba(255,255,255,.88)';g.fillRect(c*128+12,r*64+14,64,30);
-     g.fillStyle='#222';g.font='800 15px ui-monospace,monospace';g.fillText('US '+(8+r)+'.5',c*128+18,r*64+35);
+     g.fillStyle='#222';g.font='800 15px ui-monospace,monospace';g.fillText('US '+(8+r)+'.5',c*128+18,r*64+35);g.font='800 13px system-ui';g.fillStyle='rgba(255,255,255,.92)';g.fillText('RUN',c*128+92,r*64+52);
      g.fillRect(c*128+84,r*64+16,34,4);g.fillRect(c*128+84,r*64+25,26,4);g.fillRect(c*128+84,r*64+34,30,4)}
    noiseOver(g,w,h,1200,0.05)}),
  steel:ctex(128,256,function(g,w,h){g.fillStyle='#2c5f4a';g.fillRect(0,0,w,h);noiseOver(g,w,h,1500,0.1);
@@ -701,7 +704,7 @@ Floor.prototype.buildWorld=function(){
   LANE_Z.forEach(function(z){box(MATS.yellow,0,0.02,z,HALL.w-6,0.03,0.28,g)});
   AISLE_X.forEach(function(x){box(MATS.white,x,0.02,0,0.22,0.03,HALL.d-8,g)});
   var title=textSprite(side==='left'?'THEIR FLOOR — TODAY':'SAME FLOOR + OUR LAYER',side==='left'?'#ffb3ad':'#8fe3bb',1.25);
-  title.position.set(0,17,-44);g.add(title);
+  title.position.set(0,17,-44);title.scale.set(26,4.9,1);g.add(title);
   /* racks + bins (stock = instanced boxes, height by count) */
   var binCount=RACK_X.length*BAY_Z.length*LEVELS;
   this.stockMesh=new THREE.InstancedMesh(GEO.unit,MATS.boxAlt,binCount);
@@ -734,7 +737,7 @@ Floor.prototype.buildWorld=function(){
     ring.rotation.x=Math.PI/2;ring.position.set(p[0],0.25,p[1]);g.add(ring);
     var hit=box(new THREE.MeshBasicMaterial({visible:false}),p[0],2,p[1],7,5,7,g);
     hit.userData={kind:'station',station:k,floor:self};clickables.push(hit);
-    var lab=textSprite(k.toUpperCase(),'#F2B183',0.55);lab.position.set(p[0],6.4,p[1]);g.add(lab);
+    var lab=textSprite(k.toUpperCase(),'#F2B183',side==='right'?1.45:0.55);lab.position.set(p[0],6.4,p[1]);g.add(lab);
   });
   /* pack benches + conveyor to dock */
   this.benches=[];
@@ -763,6 +766,41 @@ Floor.prototype.buildWorld=function(){
   box(MATS.dark,0,5,-42,1.2,7,1.2,g);
   var cl=textSprite(side==='right'?'SCRIBE CORE':'NO RECORD','#F2B183',0.6);cl.position.set(0,14.6,-42);g.add(cl);
   this.pulses=[];
+
+  /* scene detail: zone paint, crosswalk, rack beams, bench kit, aisle numbers */
+  AISLE_X.forEach(function(x,i){if(side==='right'){var an=textSprite('AISLE '+(i+1),'#ffffff',1.45);an.position.set(x,8.6,-38);g.add(an)}});
+  for(var cw=0;cw<7;cw++)box(MATS.white,-6+cw*2,0.04,36.5,1.2,0.03,3.4,g); /* crosswalk to dock */
+  [[24,10,13,7],[24,26,11,7],[-24,-40,13,8],[0,41,16,7]].forEach(function(zn){
+    box(MATS.orange,zn[0]-zn[2]/2,0.04,zn[1],0.3,0.03,zn[3],g);box(MATS.orange,zn[0]+zn[2]/2,0.04,zn[1],0.3,0.03,zn[3],g);
+    box(MATS.orange,zn[0],0.04,zn[1]-zn[3]/2,zn[2],0.03,0.3,g);box(MATS.orange,zn[0],0.04,zn[1]+zn[3]/2,zn[2],0.03,0.3,g)});
+  RACK_X.forEach(function(rx){for(var l2=0;l2<LEVELS;l2++){
+    box(MATS.orange,rx,0.95+l2*2.1,-3.2,5.6,0.32,0.32,g);box(MATS.orange,rx,0.95+l2*2.1,-60.8,5.6,0.32,0.32,g)}});
+  this.benches.forEach(function(bn,i){
+    box(MATS.dark,bn.x-1.1,1.95,8.9,1.5,1.05,0.12,g); /* monitor */
+    box(new THREE.MeshBasicMaterial({color:0x9fe8c0}),bn.x-1.1,1.95,8.97,1.34,0.9,0.04,g);
+    box(MATS.white,bn.x+1.15,1.24,9.6,1.25,0.1,1.25,g); /* scale plate */
+    box(MATS.boxAlt,bn.x+0.9,1.55,11,1.5,0.55,1.1,g);box(MATS.box,bn.x-1.2,1.5,11.1,1.3,0.5,1.0,g);
+    box(MATS.yellow,bn.x+1.55,1.32,10.6,0.34,0.3,0.34,g)}); /* tape gun */
+  /* THE SCRIBE PC station — visible AI setup: desk, tower, 3 live monitors (right floor) */
+  if(side==='right'){
+    box(MATS.dark,11,1.02,-42,7.6,0.24,2.6,g);box(MATS.rack,8.2,0.5,-42,0.4,1,2.2,g);box(MATS.rack,13.8,0.5,-42,0.4,1,2.2,g);
+    box(MATS.dark,14.6,0.85,-42,1.1,1.7,2.2,g); /* PC tower */
+    box(new THREE.MeshBasicMaterial({color:0x8fe3bb}),14.6,1.35,-40.86,0.7,0.14,0.05,g); /* tower glow */
+    box(MATS.dark,11,0.55,-39.6,1.5,0.18,1.5,g);box(MATS.dark,11,1.25,-38.95,1.5,1.5,0.18,g); /* chair */
+    window.__scribeScreens=[];
+    ['CODE','LISTINGS','ERRORS'].forEach(function(kind,mi){
+      var cv=document.createElement('canvas');cv.width=512;cv.height=320;
+      var tx=new THREE.CanvasTexture(cv);if(THREE.SRGBColorSpace)tx.colorSpace=THREE.SRGBColorSpace;
+      var mx=8.6+mi*2.45;
+      box(MATS.dark,mx,2.15,-42.7,2.3,1.55,0.12,g);
+      var scr=new THREE.Mesh(new THREE.PlaneGeometry(2.14,1.4),new THREE.MeshBasicMaterial({map:tx}));
+      scr.position.set(mx,2.15,-42.62);g.add(scr);
+      window.__scribeScreens.push({kind:kind,cv:cv,tx:tx})});
+    var sp=textSprite('THE SCRIBE PC — LOCAL AI','#8fe3bb',1.45);sp.position.set(11,4.6,-42);g.add(sp);
+  }else{
+    box(MATS.dark,11,1.02,-42,7.6,0.24,2.6,g); /* same desk, dark — no record */
+    var sp2=textSprite('DESK — NO RECORD','#ffb3ad',0.55);sp2.position.set(11,4.6,-42);g.add(sp2);
+  }
   /* heatmap overlay (hidden) */
   var hc=document.createElement('canvas');hc.width=66;hc.height=92;this.heatCanvas=hc;
   this.heatTex=new THREE.CanvasTexture(hc);
@@ -795,7 +833,7 @@ Floor.prototype.makeForklift=function(){
   box(MATS.yellow,0,0.9,0,1.7,1.1,2.6,g);box(MATS.dark,0,2.1,-0.9,1.6,2.6,0.25,g);
   box(MATS.dark,-0.5,0.35,1.9,0.28,0.12,1.8,g);box(MATS.dark,0.5,0.35,1.9,0.28,0.12,1.8,g);
   box(MATS.dark,0,2.6,0.2,1.7,0.18,1.8,g);
-  var drv=box(MATS.orange,0,1.9,0.1,0.75,1.0,0.6,g);
+  box(MATS.dark,-0.72,2.0,1.55,0.18,4.0,0.18,g);box(MATS.dark,0.72,2.0,1.55,0.18,4.0,0.18,g);box(MATS.dark,0,3.9,1.55,1.6,0.22,0.2,g);box(new THREE.MeshBasicMaterial({color:0xffd166}),0,2.95,0.2,0.34,0.24,0.34,g);var drv=box(MATS.orange,0,1.9,0.1,0.75,1.0,0.6,g);
   var head=new THREE.Mesh(GEO.sph,MATS.skin);head.scale.set(0.62,0.62,0.62);head.position.set(0,2.75,0.1);g.add(head);
   g.position.set(-24,0,-36);this.group.add(g);
   g.userData={kind:'forklift',floor:this};
@@ -1458,7 +1496,7 @@ function setStaff(n){
   });
   $('staffVal').textContent=n;
 }
-floors.left.buildAmbient(42);floors.right.buildAmbient(42);
+floors.left.buildAmbient(56);floors.right.buildAmbient(56);
 floors.left.addManager();floors.right.addManager();
 setStaff(13);
 /* CLONE-STATE: identical inventory ledgers + staff skill/speed both floors.
@@ -1510,7 +1548,7 @@ function spawnOrders(dt){
   }
 }
 /* ===== camera: orbit / follow / walk ===== */
-var cam={theta:0,phi:0.9,dist:(innerWidth<innerHeight?225:118) /* portrait: both floors fit */,tx:0,ty:2,tz:0,mode:'orbit',follow:null,walkPos:new THREE.Vector3(0,3.2,60),walkYaw:Math.PI};
+var cam={theta:0,phi:0.96,dist:(innerWidth<innerHeight?212:118) /* portrait: both floors fit */,tx:0,ty:2,tz:0,mode:'orbit',follow:null,walkPos:new THREE.Vector3(0,3.2,60),walkYaw:Math.PI};
 function applyCam(){
   if(cam.mode==='follow'&&cam.follow){
     var e=cam.follow,fx,fz;
@@ -1673,7 +1711,7 @@ function openScribe(){
   '<p><button class="chipbtn" data-q="errors">How many errors today, who, when?</button>'+
   '<button class="chipbtn" data-q="late">What is late right now?</button>'+
   '<button class="chipbtn" data-q="queues">Where are the queues?</button>'+
-  '<button class="chipbtn" data-q="shift">End-of-shift summary</button></p>'+
+  '<button class="chipbtn" data-q="shift">End-of-shift summary</button>'+'<button class="chipbtn" data-q="weird">That package was weird — what happened?</button>'+'<button class="chipbtn" data-q="missed">What did we miss?</button>'+'<button class="chipbtn" data-q="better">What could we do better?</button></p>'+
   '<div id="scribeAnswer" style="font-size:14px;line-height:1.5"></div>'+
   '<h3>Scribe feed — alerts &amp; ingestion</h3><div id="scribeFeed" class="journey">'+
   scribeFeed.map(function(s){return '<div>'+s+'</div>'}).join('')+'</div>');
@@ -1692,7 +1730,11 @@ function openScribe(){
           ', pack queue '+f.jobs.filter(function(j){return j.type==='pack'}).length+
           ', returns waiting '+f.returnsQ.length+', dock queue '+(f.dockQueue?f.dockQueue.length:0)}
         a='Theirs: '+q(floors.left)+'.<br>Ours: '+q(floors.right)+'.';
-      }else{a=shiftSummary()}
+      }else if(q==='weird'){var last=SIM.scanLog.filter(function(e){return !e.ok}).slice(-1)[0];
+        a=last?('The weird one: <b>'+last.code+'</b> scanned by '+last.worker+' @'+last.station+' '+clockStr(last.t)+' — expected '+last.expected+'. '+(last.floor==='right'?'Gate caught it in hand; re-picked clean, never shipped.':'It escaped their floor — the customer finds it. That is the difference the record makes.')+' Source: scan log event, cited.'):'Nothing weird yet this shift — every code validated clean. Ask me again after the next catch.'}
+      else if(q==='missed'){a='Missed so far (SAMPLE): late theirs <b>'+L.late+'</b> vs ours <b>'+R.late+'</b>; errors escaped '+L.errorsShipped+' vs '+R.errorsShipped+'; returns waiting theirs '+floors.left.returnsQ.length+' vs ours '+floors.right.returnsQ.length+'. Named, owned, in the queue — not discovered by customers.'}
+      else if(q==='better'){a='Biggest lever (modeled, SAMPLE): golden-zone slotting for top size runs + cutoff-aware waves. Combined modeled gain 10.5%, capped — pilot week-1 shadow measures your real number. Test it in the mirror before moving a single box.'}
+      else{a=shiftSummary()}
       p.querySelector('#scribeAnswer').innerHTML=a;
     });});
 }
@@ -1729,6 +1771,7 @@ function updateHUD(){
   $('clock').textContent='Day '+SIM.day+' · '+clockStr(SIM.t)+(SIM.t<SIM.surgeUntil?' · 🔥 SURGE':'');
 }
 /* ===== controls ===== */
+$('mirrorBtn').addEventListener('click',function(){window.__MIRROR=!window.__MIRROR;this.classList.toggle('on',window.__MIRROR);$('mirrorBanner').style.display=window.__MIRROR?'block':'none';toast(window.__MIRROR?'🪞 Live Mirror ON — every scan pings its worker. SAMPLE feed; real build = your scanners feeding your floor.':'Live Mirror off — back to twin A/B');if(window.__MIRROR)scribeSay('Mirror live: owner view — floor, people, scans, as it happens.')});
 $('pauseBtn').addEventListener('click',function(){SIM.paused=!SIM.paused;
   this.textContent=SIM.paused?'▶ Play':'⏸ Pause'});
 document.querySelectorAll('.spd').forEach(function(b){
@@ -2102,6 +2145,52 @@ function initVoices(){
     });
   })();
 }
+
+/* ===== aliveness: Scribe PC screens, listing cards, alert bubbles, huddles ===== */
+window.__alertBubble=function(w,line){try{
+  var d=VOICES.pool[5];if(!d)return;d.textContent=line;d.className='bubble ours';d.style.display='block';
+  VOICES.active[5]={w:w,until:Date.now()+3600}}catch(e){}};
+var LISTING_LINES=['eBay listing ✓ US 10.5 D — QA passed','Listing QA: width taxonomy fixed','Promoted guardrail: margin ok @ $164','Shopify size run synced ✓','Amazon stranded-inventory check ✓','Walmart listing health ✓'];
+function drawScribeScreens(){
+  if(!window.__scribeScreens)return;
+  window.__scribeScreens.forEach(function(sc){
+    var g=sc.cv.getContext('2d');g.fillStyle='#0b1f18';g.fillRect(0,0,512,320);
+    g.fillStyle='#E86A2C';g.fillRect(0,0,512,44);g.fillStyle='#fff';g.font='800 26px system-ui';
+    g.fillText(sc.kind==='CODE'?'SCRIBE · CODING':sc.kind==='LISTINGS'?'SCRIBE · LISTINGS':'SCRIBE · ERRORS FOUND',18,32);
+    g.font='600 21px ui-monospace,monospace';
+    var lines=[];
+    if(sc.kind==='CODE')lines=['skill: returns_grading()','  scan -> grade A/B/C/D','  refund = policy_math()','skill: slotting_golden_zone()','  travel -18% modeled','142 skills · one agent','record: '+fmt(floors.right.metrics.recorded)+' scans','local PC · no cloud meter'];
+    else if(sc.kind==='LISTINGS')lines=LISTING_LINES.slice(0,6).concat(['human taps buy — always','fee cliff $150 checked']);
+    else{var errs=SIM.scanLog.filter(function(e){return !e.ok}).slice(-5);
+      lines=errs.length?errs.map(function(e){return (e.floor==='right'?'CAUGHT ':'ESCAPED ')+e.code+' @'+e.station}):['gate watching…','0 escaped on our floor'];
+      lines.push('catches: '+floors.right.metrics.caught,'escaped ours: '+floors.right.metrics.errorsShipped)}
+    lines.slice(0,8).forEach(function(ln,i){g.fillStyle=i%2?'#8fe3bb':'#E8F3EC';g.fillText(ln.slice(0,34),18,84+i*30)});
+    sc.tx.needsUpdate=true});
+}
+setInterval(drawScribeScreens,1400);setTimeout(drawScribeScreens,600);
+/* listing card sprite above eBay desk, cycling */
+(function(){var cv=document.createElement('canvas');cv.width=640;cv.height=200;var tx=new THREE.CanvasTexture(cv);
+  if(THREE.SRGBColorSpace)tx.colorSpace=THREE.SRGBColorSpace;
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));
+  sp.scale.set(17,5.3,1);sp.position.set(52,9,36);scene.add(sp);var li=0;
+  function draw(){var g=cv.getContext('2d');g.fillStyle='rgba(247,243,236,.97)';g.beginPath();g.roundRect(4,4,632,192,26);g.fill();
+    g.fillStyle='#14342B';g.font='800 34px system-ui';g.fillText('🛒 '+LISTING_LINES[li%LISTING_LINES.length].slice(0,30),28,82);
+    g.font='700 28px system-ui';g.fillStyle='#B84A12';g.fillText('SAMPLE · Scribe listing skill',28,140);tx.needsUpdate=true;li++}
+  draw();setInterval(draw,3200)})();
+/* manager huddles + warehouse rhythm events */
+setInterval(function(){try{
+  if(SIM.paused||!VOICES.on)return;
+  var side=Math.random()<0.62?'right':'left',f=floors[side],mgr=f.manager;if(!mgr)return;
+  var crew=f.workers.filter(function(w){return w.role!=='manager'&&!w.sick});
+  var w=crew[Math.floor(Math.random()*crew.length)];if(!w)return;
+  workerGo(mgr,w.x+1.8,w.z+1.8);mgr.state='walk';mgr.onArrive='mgrCheck';
+  var lines=side==='right'?['Scribe flagged pack queue — shifting you to bench 2.','Gate caught two widths today. Good scans.','Cutoff in 20 — dock first, then returns.','Your size run is slotted golden-zone now.']:
+    ['Where is everybody?','Just seal it, we are behind.','Anyone seen the pick list?'];
+  setTimeout(function(){window.__alertBubble(mgr,lines[Math.floor(Math.random()*lines.length)])},2600);
+}catch(e){}},17000);
+var RHYTHM=['🚚 Receiving truck at the dock','↩ Returns wave arriving','☕ Break rotation — floor covered','📦 Carrier pull in 15 — waves re-sequenced','🏃 Run-club pickup rush at stores dock','🔧 Label printer swapped, queue rerouted'];
+setInterval(function(){if(!SIM.paused)scribeSay(RHYTHM[Math.floor(Math.random()*RHYTHM.length)])},26000);
+
 /* ---- 6. receiving dock alive: vendor trucks + pallets ---- */
 var RECV={};
 function buildReceiving(f){
@@ -3447,6 +3536,11 @@ PARTS.armR=makePart(GEO.unit,0xffffff);
 PARTS.gun=makePart(GEO.unit,0x22282a);
 PARTS.beam=makePart(new THREE.CylinderGeometry(0.035,0.1,3.4,6),0xff3b30,true);
 PARTS.tote=makePart(GEO.unit,0x2e6da4);
+PARTS.cap=makePart(GEO.unit,0xffffff);
+PARTS.shoeL=makePart(GEO.unit,0xffffff);
+PARTS.shoeR=makePart(GEO.unit,0xffffff);
+PARTS.blob=makePart(new THREE.CircleGeometry(0.85,14),0x0a140f,true);
+PARTS.screen=makePart(GEO.unit,0x8fe3bb);
 var _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),
     _p=new THREE.Vector3(),_s=new THREE.Vector3(),_c=new THREE.Color();
 function setPart(im,i,bx,by,bz,heading,lx,ly,lz,swing,sx,sy,sz,colorHex){
@@ -3463,7 +3557,9 @@ function workerColors(w){
   w._cols={
     shirt:w.mesh.children[1].material.color.getHex(),
     skin:u.head.material.color.getHex(),
-    pants:u.legL.children[0].material.color.getHex()};
+    pants:u.legL.children[0].material.color.getHex(),
+    cap:[0x14342B,0xE86A2C,0x2e6da4,0x22282a,0xd64541][parseInt(w.id.slice(2),10)%5],
+    shoe:[0xE86A2C,0xf2c14e,0x2e9e6b,0xe8e4da,0xd64541,0x2e6da4][parseInt(w.id.slice(2),10)%6]};
   return w._cols;
 }
 var stretchEntries=[];
@@ -3515,6 +3611,12 @@ function updateInstancedWorkers(){
     }else setPart(PARTS.beam,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
     if(w.carryMesh)setPart(PARTS.tote,i,bx,bob,bz,heading,0,1.15,0.75,0,1.3,0.55,0.95);
     else setPart(PARTS.tote,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
+    setPart(PARTS.cap,i,bx,bob,bz,heading,0,2.78,0.08,0,0.76,0.2,0.9,cols.cap);
+    [-1,1].forEach(function(sd,li){var swing=li===0?lsw:-lsw;
+      var fy=1.08-0.98*Math.cos(swing),fz=-0.98*Math.sin(swing)+0.12;
+      setPart(li===0?PARTS.shoeL:PARTS.shoeR,i,bx,bob,bz,heading,sd*0.2,Math.max(0.09,fy),fz,0,0.38,0.17,0.66,cols.shoe)});
+    _p.set(bx,0.06,bz);_e.set(-Math.PI/2,0,0);_q.setFromEuler(_e);_s.set(1.25,1.25,1);_m.compose(_p,_q,_s);PARTS.blob.setMatrixAt(i,_m);
+    setPart(PARTS.screen,i,bx,bob,bz,heading,0.58,gy+0.1,gz-0.2,armR,0.2,0.26,0.05);
     /* travel meters (item 8) */
     var key=w.floor.side+w.id;
     if(W3.travel[key]){
@@ -3540,6 +3642,11 @@ function updateInstancedWorkers(){
     setPart(PARTS.gun,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
     setPart(PARTS.beam,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
     setPart(PARTS.tote,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
+    setPart(PARTS.cap,i,bx,0,bz,heading,0,2.78,0.08,0,0.76,0.2,0.9,s.shirt);
+    setPart(PARTS.shoeL,i,bx,0,bz,heading,-0.2,0.09,0.12,0,0.38,0.17,0.66,0xe8e4da);
+    setPart(PARTS.shoeR,i,bx,0,bz,heading,0.2,0.09,0.12,0,0.38,0.17,0.66,0xe8e4da);
+    _p.set(bx,0.06,bz);_e.set(-Math.PI/2,0,0);_q.setFromEuler(_e);_s.set(1.25,1.25,1);_m.compose(_p,_q,_s);PARTS.blob.setMatrixAt(i,_m);
+    setPart(PARTS.screen,i,bx,-5,bz,heading,0,0,0,0,0.01,0.01,0.01);
     i++;
   });
   Object.keys(PARTS).forEach(function(k){

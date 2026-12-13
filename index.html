@@ -41,7 +41,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
     <div class="hero-copy">
       <div class="brand">Grivet Outdoors · Memphis <span class="miles">Miles ahead</span></div>
       <h1>Your warehouse, with AI <span class="accent">switched on.</span> <span class="badge">SAMPLE DATA</span></h1>
-      <p class="lead">Grivet runs no AI today — so we built the before-and-after: a living warehouse sim and <b>142 working AI systems, each with a live demo</b>, built around the scanner. Every scan reports to one Scribe agent leadership can conversate with.</p>
+      <p class="lead">Grivet runs no AI today — so we built the before-and-after: a <b>live mirror of your floor</b> and <b>one Scribe agent with 142 skills</b>, each skill with a live demo, built around the scanner. Every scan your team already makes feeds the mirror — and leadership can ask the Scribe anything.</p>
       
       <div class="cta-row">
         <a class="cta cta-primary cta-big" href="warehouse-3d/index.html">▶ Watch the warehouse run</a>
@@ -121,7 +121,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
 
 
 <section class="demos-strip" aria-labelledby="demos-strip-h">
-  <h2 id="demos-strip-h">142 working systems — each with a live demo you can run</h2>
+  <h2 id="demos-strip-h">One Scribe. 142 skills. Each with a live demo you can run.</h2>
   <p class="sub">Not slides. Tap one and it runs in your browser on labeled SAMPLE data. Start with these four:</p>
   <div class="demo-cards">
     <a class="demo-card" href="systems/scanner-station/index.html"><h3>Scanner Station</h3><p>The gate every scan passes — wrong size or bin stops at scan time.</p><span class="run">▶ Run demo</span></a>
@@ -134,10 +134,11 @@ document.getElementById('orient-x').addEventListener('click',function(){document
 
 <nav class="menu" aria-label="Site">
   <a href="warehouse-3d/index.html">▶ Warehouse Sim</a>
-  <a class="nav-systems" href="systems/index.html">🧩 142 Systems — live demos</a>
+  <a class="nav-systems" href="systems/index.html">🧩 142 Skills — live demos</a>
   <a href="implementation.html">How It Installs</a>
   <a href="pitch.html">Pitch</a>
   <a href="#scanner">Scanner → Scribe</a>
+  <a href="#portal">Mirror · Ask · Skills</a>
   <a href="#scribe-pc">The Scribe PC</a>
   <a href="#pilot">Pilot</a>
   <a href="#honest">Honest Limits</a>
@@ -151,6 +152,41 @@ document.getElementById('orient-x').addEventListener('click',function(){document
   </ul>
 </div>
 
+
+
+<section id="portal" class="story" aria-labelledby="portal-h">
+  <div class="story-head">
+    <div class="kicker">The system, in one screen</div>
+    <h2 id="portal-h">Mirror. Ask. Skills. One PC. Never pay for AI again.</h2>
+    <p>This website is the portal that explains the system. The system itself lives on your floor.</p>
+  </div>
+  <div class="grid">
+    <div class="card" data-reveal><span class="phase-num">1 · LIVE MIRROR</span><h3>Open your phone midday. See your actual floor.</h3><p>Employees moving, scanners in hand, every scan they already do lighting up the twin — the same barcode logic FedEx uses to know where every package is. Not a cartoon of a warehouse: <b>your</b> warehouse, mirrored live. The simulation is the what-if layer on top of the same mirror: flip a system on and watch the day change before you change anything real.</p>
+    <div id="mirror-demo" aria-label="Sample live mirror demo" style="position:relative;height:150px;background:#0E2A22;border-radius:12px;overflow:hidden;margin-top:10px">
+      <div style="position:absolute;inset:10px;background:repeating-linear-gradient(90deg,rgba(247,245,240,.14) 0 2px,transparent 2px 46px),repeating-linear-gradient(0deg,rgba(247,245,240,.10) 0 2px,transparent 2px 34px);border-radius:8px"></div>
+      <div id="mirror-dots"></div>
+      <div id="mirror-feed" style="position:absolute;left:10px;bottom:8px;right:10px;color:#8fe3bb;font:700 12px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">MIRROR · SAMPLE FEED</div>
+    </div>
+    <p class="sub" style="margin-top:8px">Sample feed above. In the real build the dots are your people and the pings are their scans. <a href="warehouse-3d/index.html">Open the mirror in the sim →</a> (tap 🪞 Live Mirror)</p></div>
+    <div class="card" data-reveal><span class="phase-num">2 · ASK THE SCRIBE</span><h3>Any day. Any time. Plain words.</h3><p>&ldquo;That package was weird — what happened?&rdquo; &ldquo;Who scanned this, when?&rdquo; &ldquo;What did we miss today?&rdquo; &ldquo;Where are we losing money?&rdquo; The Scribe answers from the scan record, shows its source, and says &ldquo;I don&rsquo;t know&rdquo; instead of guessing. Try it — sample log, labeled:</p>
+    <div id="ask-demo">
+      <button type="button" class="ask-q" data-q="weird">That package was weird — what happened?</button>
+      <button type="button" class="ask-q" data-q="errors">What errors today, who, when?</button>
+      <button type="button" class="ask-q" data-q="missed">What did we miss?</button>
+      <button type="button" class="ask-q" data-q="better">What could we do better?</button>
+      <div id="ask-a" style="margin-top:10px;background:#0E2A22;color:#E8F3EC;border-radius:12px;padding:12px 14px;font-size:15px;min-height:64px">Tap a question. <span style="color:#F2B183">SAMPLE log — real answers come from your scans.</span></div>
+    </div></div>
+    <div class="card" data-reveal><span class="phase-num">3 · 142 SKILLS, ONE AGENT</span><h3>Not 142 tools. One Scribe, 142 skills.</h3><p>Returns grading, slotting, listing QA, cycle counts, the eBay desk — these are <b>skills inside one agent</b>, the way a great warehouse lead holds a hundred judgments in one head. You conversate with one Scribe; it calls the skill the moment needs. Every skill below has a live demo.</p><p><a class="open" href="systems/index.html">🧩 See all 142 skills</a></p></div>
+    <div class="card" data-reveal><span class="phase-num">4 · PROFILES</span><h3>Owner, managers, employees — each sees their floor.</h3><p>Sign in with your profile: leadership sees the whole board and asks anything; a manager sees their stations and alerts; an employee sees their next job, their scans, their training. Demo mock — no real login here:</p>
+    <div id="profile-demo">
+      <button type="button" class="prof-q" data-r="owner">👑 Owner</button>
+      <button type="button" class="prof-q" data-r="manager">🧭 Manager</button>
+      <button type="button" class="prof-q" data-r="employee">👟 Employee</button>
+      <div id="prof-a" style="margin-top:10px;background:#EFEBE0;border-radius:12px;padding:12px 14px;font-size:15px;min-height:64px">Pick a profile. <b>DEMO</b> — real profiles are created on your Scribe PC, on your network.</div>
+    </div></div>
+    <div class="card" data-reveal><span class="phase-num">5 · THE SCRIBE PC</span><h3>Never pay for an AI system again.</h3><p>One dedicated PC on your floor runs the Scribe and all 142 skills locally — constantly growing on your data, learning your warehouse, on the path to a model trained on your operation, on your hardware. No cloud subscription, no per-seat fees, no per-question meter. <a href="#scribe-pc">How the Scribe PC works ↓</a></p></div>
+  </div>
+</section>
 
 <section class="story" aria-labelledby="story-h">
   <div class="story-head">
@@ -346,5 +382,36 @@ document.getElementById('orient-x').addEventListener('click',function(){document
   <nav class="footnav" aria-label="Footer"><a href="warehouse-3d/index.html">▶ Warehouse Sim</a><a href="systems/index.html">🧩 142 Systems — live demos</a><a href="implementation.html">How It Installs</a><a href="pitch.html">Pitch</a><a href="creative-space.html">Explore (creative space)</a><a href="mock-warehouse/index.html">2D mock warehouse</a></nav>
   <p class="signoff">Built for <b>Grivet Outdoors</b> by Craig Jones — Miles ahead, local since 2015. Sample-data prototypes — not connected to any Grivet system.</p>
 </footer>
+
+<script>
+(function(){
+ var ANSWERS={
+  weird:'<b>Scribe:</b> Package <b>GRV-8417</b> (SAMPLE) — picked 10:42 by Dana @Aisle 3, gate caught a 10D where the order needed 10 2E, re-picked 10:47, packed 10:53, dock scan 11:20, on the FedEx manifest. The weird part was the width — caught in hand, never shipped. <span style="color:#F2B183">Source: 6 scan events.</span>',
+  errors:'<b>Scribe:</b> Today (SAMPLE): 3 gate catches, 0 escaped. Two were width swaps at pick (10:42, 13:15), one wrong bin at putaway (09:08). All caught before the box sealed. <span style="color:#F2B183">Source: gate log, cited per event.</span>',
+  missed:'<b>Scribe:</b> Two things (SAMPLE): a size-11 run broke at East Memphis while the listing still sold — oversell risk flagged 14:02; and 4 returns sat ungraded past the 2-day window. Both are in your queue with owners named. <span style="color:#F2B183">Source: inventory truth + returns bench.</span>',
+  better:'<b>Scribe:</b> Biggest lever this week (SAMPLE): move the top 20 size runs to the golden zone — modeled −18% pick travel on your order mix, tested in the mirror first. Second: wave release by carrier cutoff; 6 orders missed the 16:30 pull by under 10 minutes. <span style="color:#F2B183">Modeled, labeled — pilot measures the real number.</span>'};
+ document.querySelectorAll('.ask-q').forEach(function(b){b.style.cssText='margin:3px 3px 3px 0;padding:10px 12px;border-radius:999px;border:2px solid #14342B;background:#fff;font-weight:700;cursor:pointer;min-height:44px';
+  b.addEventListener('click',function(){document.getElementById('ask-a').innerHTML=ANSWERS[b.getAttribute('data-q')]})});
+ var PROFILES={
+  owner:'<b>Owner view (DEMO):</b> whole board — shipped, late, errors caught, money saved vs leaked, all 8 locations, ask the Scribe anything. The midday phone check.',
+  manager:'<b>Manager view (DEMO):</b> your stations, live queues, alerts walked straight to the problem, huddle brief, who needs help — no firefighting blind.',
+  employee:'<b>Employee view (DEMO):</b> your next job from the Scribe, scan gate that stops a wrong pair in hand, your training sign-offs, your numbers — seen, not surveilled.'};
+ document.querySelectorAll('.prof-q').forEach(function(b){b.style.cssText='margin:3px 3px 3px 0;padding:10px 12px;border-radius:999px;border:2px solid #14342B;background:#fff;font-weight:700;cursor:pointer;min-height:44px';
+  b.addEventListener('click',function(){document.getElementById('prof-a').innerHTML=PROFILES[b.getAttribute('data-r')]})});
+ /* sample mirror: dots move, scans ping */
+ var host=document.getElementById('mirror-dots'),feed=document.getElementById('mirror-feed');
+ if(host){var names=['Dana','Marcus','Priya','Jalen','Ruth','Theo'],stations=['PICK A3','PACK 2','RETURNS','RECEIVING','DOCK GATE','PUTAWAY'],dots=[];
+  for(var i=0;i<6;i++){var d=document.createElement('div');
+   d.style.cssText='position:absolute;width:14px;height:14px;border-radius:50%;background:#F2B183;border:2px solid #fff;transition:left 1.6s ease,top 1.6s ease,box-shadow .3s';
+   d.style.left=(8+Math.random()*84)+'%';d.style.top=(10+Math.random()*55)+'%';host.appendChild(d);dots.push(d)}
+  var seq=8410;
+  setInterval(function(){var i=Math.floor(Math.random()*6),d=dots[i];
+   d.style.left=(8+Math.random()*84)+'%';d.style.top=(10+Math.random()*55)+'%';
+   d.style.boxShadow='0 0 0 10px rgba(143,227,187,.45)';
+   setTimeout(function(){d.style.boxShadow='none'},450);
+   feed.textContent='MIRROR · SAMPLE · GRV-'+(++seq)+' scanned @'+stations[i]+' by '+names[i]+' ✓ → Scribe';
+  },1700)}
+})();
+</script>
 </body>
 </html>

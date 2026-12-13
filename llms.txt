@@ -51,3 +51,13 @@ Sim controls: 8 primary buttons (pause, speed, story, systems count, menu); all 
 - Hardware tiers ASSUMED: Tier 0 qualifying spare PC (32GB RAM/SSD) may cost zero; Tier 1 dedicated desktop + UPS; Tier 2 optional GPU 12-24GB VRAM. Running cost SAMPLE electricity ~$68-158/yr. Our fee still not quoted.
 - Record deepens daily (memory); fine-tuning on Grivet material post-hiring only, on their data/hardware, controlled tested batches. Backups nightly to Grivet-controlled storage, restore tested; PC failure = floor runs as today.
 - Field notes: Octopus Twin closest analogue; NVIDIA/Siemens/Dematic twins are robot-floor enterprise; MIT CTL Nov 2026 ~39%/36% of GenAI/agentic warehouse cases document significant gains; eBay $150 fee cliff verify in Seller Hub; government winnable lanes state/local/schools/subcontracting/cooperatives/exchanges, federal prime imported shoes Berry/TAA-blocked.
+
+## Portal system definition (Dec 13, 2026)
+
+- LIVE MIRROR: owner/manager opens phone midday, sees actual floor — employees moving/scanning, scanners in twin, every existing scan feeds mirror (FedEx barcode logic). Simulation = what-if layer on same mirror. Sim has Live Mirror mode (sample feed labeled).
+- PROFILES: owner/managers/employees sign in, see their floor/warehouse/store (demo mock on landing, labeled; real profiles on Scribe PC).
+- ASK SCRIBE ANYTHING: any day/time — weird package, employee actions, scan times, errors, misses, wrong shipments, where missing out, what to do better; plain answers grounded in scan log with sources, blind refusal.
+- 142 SYSTEMS = SKILLS of ONE Scribe agent (reframed site-wide), not separate tools.
+- SCRIBE PC headline: dedicated PC, local, constantly growing/learning their data, path to training their own LLM on their warehouse (memory daily; fine-tune post-hiring, their data/hardware, tested batches), NEVER pay for AI system again (no cloud/per-seat/per-question).
+- WEBSITE = PORTAL explaining system: Mirror / Ask / Skills / Scribe PC / Never pay again, with live-mirror sample, Ask demo, profile mock.
+- Scene aliveness: tracked packages pick->pack->label->dock->truck departing, managers walking to people with speech bubbles/huddles, visible Scribe PC station (desk, 3 live monitors: code/listings/errors), listing cards, gate-catch alert bubbles, varied rhythm events. Sample labeled.
