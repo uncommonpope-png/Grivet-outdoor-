@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grivet Outdoors — Living Warehouse Sim</title>
-<!-- GRIVET-10X v1 graphics+sim-depth+decision-stream -->
+<!-- GRIVET-10X v1 + WAVE2 sim-better: footprint carriers people cinema week whatif failures -->
 <meta name="description" content="A living simulation of Grivet's warehouse: workers with scanners, real scan codes on every package, orders picked, packed, manifested and shipped. Their floor vs the same floor with our AI layer. Sample data, real logic.">
 <meta property="og:title" content="Grivet Outdoors — Living Warehouse Sim">
 <meta property="og:description" content="Sim-warehouse: every worker an agent, every package a real scan code, every scan to the Scribe. Flip systems live and watch the floor respond. Sample data, real logic.">
@@ -2344,6 +2344,727 @@ initUpgrades();
     'leadership asked to see what the systems actually do; tap any station, or 🧠 Decisions live');
 })();
 
+
+
+/* ===== WAVE 2: simulation better (Pope Dec 12 2026 evening) =====
+   1 footprint · 2 product flow · 3 carriers · 4 people · 5 cinema
+   6 ambient · 7 sound bed · 8 week mode · 9 what-if lab · 10 failures
+   SAMPLE data, real logic. Nothing connected to Grivet. */
+(function(){
+'use strict';
+var W2={cinema:false,attract:false,lastInput:performance.now(),shot:0,shotT:0,
+  week:false,weekDay0:0,weekRows:[],weekSnap:null,fail:{},rolled:{left:0,right:0},
+  carrierIdx:0,lastCatchSeen:0,sickDone:false,notes:[],stretch:[],officeScreens:[]};
+window.__W2=W2;
+var css=document.createElement('style');
+css.textContent='#carrierBar{position:fixed;z-index:15;left:8px;bottom:118px;background:rgba(10,32,25,.92);'+
+ 'border:1px solid rgba(242,177,131,.55);border-radius:12px;padding:6px 10px;font-size:11.5px;max-width:min(520px,calc(100vw - 16px))}'+
+ '#weekBar{position:fixed;z-index:15;left:8px;bottom:158px;display:none;gap:4px;flex-wrap:wrap;max-width:calc(100vw - 16px)}'+
+ '#weekBar.open{display:flex}.wcell{background:rgba(10,32,25,.92);border:1px solid rgba(242,177,131,.5);'+
+ 'border-radius:10px;padding:5px 8px;font-size:11px}.wcell.done{border-color:#2e9e6b}.wcell.now{border-color:#E86A2C;font-weight:800}'+
+ '#cinemaChip{position:fixed;z-index:22;left:50%;transform:translateX(-50%);top:96px;display:none;'+
+ 'background:rgba(10,32,25,.9);border:1px solid var(--sand);color:var(--sand);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:800}'+
+ '#cinemaChip.open{display:block}.wiRow{display:grid;grid-template-columns:130px 1fr 64px;gap:8px;align-items:center;margin:10px 0;font-size:13.5px}'+
+ '.wiRow input{width:100%;height:34px}';
+document.head.appendChild(css);
+var carrierBar=document.createElement('div');carrierBar.id='carrierBar';document.body.appendChild(carrierBar);
+var weekBar=document.createElement('div');weekBar.id='weekBar';document.body.appendChild(weekBar);
+var cinemaChip=document.createElement('div');cinemaChip.id='cinemaChip';document.body.appendChild(cinemaChip);
+/* dock buttons */
+var dockRow=document.querySelector('#dock .row');
+function dockBtn(id,label,cls){var b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;
+  if(cls)b.className=cls;dockRow.appendChild(b);return b}
+var cinemaBtn=dockBtn('cinemaBtn','🎬 Cinema');
+var weekBtn=dockBtn('weekBtn','📅 Week mode');
+var whatifBtn=dockBtn('whatifBtn','🧪 What-if lab');
+var failBtn=dockBtn('failBtn','💥 Failures');
+
+/* ---------- 1+6. footprint + ambient build ---------- */
+function inst(geo,mat,items,parent,colors){
+  var im=new THREE.InstancedMesh(geo,mat,items.length);
+  var m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),c=new THREE.Color();
+  items.forEach(function(it,i){e.set(it.rx||0,it.ry||0,it.rz||0);q.setFromEuler(e);
+    m.compose(new THREE.Vector3(it.x,it.y,it.z),q,new THREE.Vector3(it.sx,it.sy,it.sz));
+    im.setMatrixAt(i,m);
+    if(colors){c.setHex(colors[i%colors.length]);im.setColorAt(i,c)}});
+  if(im.instanceColor)im.instanceColor.needsUpdate=true;
+  parent.add(im);return im}
+var BRAND_COLS=[0x2e6da4,0xE86A2C,0xf2c14e,0x2e9e6b,0xd64541,0x7b5ea7,0x4da3a0,0xe8e4da];
+function buildFootprint(f){
+  var g=f.group,ours=f.side==='right';
+  var steel=new THREE.MeshLambertMaterial({color:0x54655c});
+  var glass=new THREE.MeshLambertMaterial({color:0x9fd8ff,transparent:true,opacity:0.32});
+  /* mezzanine along west wall */
+  box(steel,-28.5,6.8,2,6.5,0.4,38,g);
+  box(new THREE.MeshLambertMaterial({color:ours?0x1d5c40:0x5c4a3a}),-28.5,7.05,2,6.5,0.12,38,g);
+  var posts=[],rail=[];
+  for(var z=-16;z<=20;z+=6){posts.push({x:-25.6,y:3.4,z:z,sx:0.35,sy:6.8,sz:0.35});
+    posts.push({x:-31.4,y:3.4,z:z,sx:0.35,sy:6.8,sz:0.35})}
+  for(var rz=-16;rz<=20;rz+=3)rail.push({x:-25.4,y:7.9,z:rz,sx:0.14,sy:1.8,sz:0.14});
+  inst(GEO.unit,steel,posts,g);inst(GEO.unit,MATS.orange,rail,g);
+  box(MATS.orange,-25.4,8.85,2,0.16,0.16,38,g);
+  var steps=[];for(var s=0;s<12;s++)steps.push({x:-28.5,y:0.4+s*0.55,z:27-s*0.85,sx:4.6,sy:0.22,sz:0.95});
+  inst(GEO.unit,steel,steps,g);
+  var mezzBoxes=[];for(var mb=0;mb<42;mb++)mezzBoxes.push({x:-30.6+(mb%3)*2.1,y:7.7+Math.floor(mb/21)*1.1,z:-14+(mb%21)*1.65,sx:1.8,sy:1.0,sz:1.4});
+  inst(GEO.unit,new THREE.MeshLambertMaterial({color:0xffffff}),mezzBoxes,g,BRAND_COLS);
+  var ml=textSprite('MEZZANINE — slow movers + apparel','#F2B183',0.55);ml.position.set(-28.5,10.6,2);g.add(ml);
+  /* bulk storage east wall */
+  var bulk=[];for(var b=0;b<30;b++)bulk.push({x:29.4,y:0.9+Math.floor(b/10)*1.85,z:-22+(b%10)*2.3,sx:4.6,sy:1.7,sz:2.0});
+  inst(GEO.unit,new THREE.MeshLambertMaterial({color:0xffffff}),bulk,g,[0xc9a06b,0xb98d54,0xd8b57e]);
+  var bl=textSprite('BULK STORAGE','#F2B183',0.55);bl.position.set(29.4,7.4,-12);g.add(bl);
+  /* shoe wall by brand, east wall south */
+  var wallBoxes=[];
+  BRANDS.forEach(function(br,bi){
+    var z0=4+bi*3.4;
+    box(new THREE.MeshLambertMaterial({color:BRAND_COLS[bi]}),32.2,3.6,z0,0.5,7.2,3.1,g);
+    var t=textSprite(br[1].toUpperCase(),'#ffffff',0.42);t.position.set(30.6,7.8,z0);g.add(t);
+    for(var r=0;r<5;r++)for(var c2=0;c2<2;c2++)
+      wallBoxes.push({x:31.4,y:1.1+r*1.25,z:z0-0.75+c2*1.5,sx:1.1,sy:1.0,sz:1.3});
+  });
+  inst(GEO.unit,new THREE.MeshLambertMaterial({color:0xffffff}),wallBoxes,g,BRAND_COLS);
+  var sw=textSprite('SHOE WALL — by brand / size run','#F2B183',0.55);sw.position.set(29,9.2,16);g.add(sw);
+  /* pack stations row extension */
+  [20,25,30].forEach(function(bx){
+    box(MATS.dark,bx,1.05,4,3.6,0.25,2.2,g);box(MATS.rack,bx,0.5,4,3.4,1,2,g);
+    box(new THREE.MeshBasicMaterial({color:ours?0x8fe3bb:0x5a6a62}),bx-1.1,2.15,3.3,1.5,0.95,0.08,g);
+    box(MATS.white,bx+1.25,1.5,4.6,0.9,0.55,0.9,g);
+  });
+  var pl=textSprite('PACK ROW','#F2B183',0.5);pl.position.set(25,4.6,4);g.add(pl);
+  /* returns cage */
+  var cagePosts=[{x:20.6,y:2.2,z:22.6},{x:27.6,y:2.2,z:22.6},{x:20.6,y:2.2,z:29.6},{x:27.6,y:2.2,z:29.6}]
+    .map(function(p){return{x:p.x,y:p.y,z:p.z,sx:0.22,sy:4.4,sz:0.22}});
+  inst(GEO.unit,steel,cagePosts,g);
+  box(glass,24.1,2.2,22.6,7.2,4.4,0.12,g);box(glass,20.6,2.2,26.1,0.12,4.4,7.2,g);
+  box(MATS.orange,24.1,4.5,26.1,7.4,0.22,7.4,g);
+  var cl=textSprite('RETURNS CAGE','#c792ea',0.5);cl.position.set(24,5.6,26);g.add(cl);
+  /* office with live Scribe screen, NW corner */
+  box(glass,-24,3.1,-43.6,13,6.2,0.25,g);box(glass,-30.6,3.1,-40,0.25,6.2,7.4,g);
+  box(glass,-17.4,3.1,-40,0.25,6.2,7.4,g);box(steel,-24,6.4,-40,13.4,0.35,7.8,g);
+  box(MATS.dark,-24,1.0,-41.5,7,0.25,2,g);
+  var oc=document.createElement('canvas');oc.width=512;oc.height=256;
+  var otex=new THREE.CanvasTexture(oc);
+  var scr=new THREE.Mesh(new THREE.PlaneGeometry(9.5,4.6),
+    new THREE.MeshBasicMaterial({map:otex}));
+  scr.position.set(-24,3.9,-43.35);g.add(scr);
+  W2.officeScreens.push({f:f,ctx:oc.getContext('2d'),tex:otex});
+  var ol=textSprite(ours?'OFFICE — SCRIBE LIVE':'OFFICE — no live record','#F2B183',0.55);
+  ol.position.set(-24,7.8,-40);g.add(ol);
+  /* office staff seated (ambient warmth) */
+  [-27,-24,-21].forEach(function(x){
+    box(new THREE.MeshLambertMaterial({color:pick(SHIRTS)}),x,1.55,-40.2,0.85,1.1,0.55,g);
+    var hd=new THREE.Mesh(GEO.sph,new THREE.MeshLambertMaterial({color:pick(SKIN_TONES)}));
+    hd.scale.set(0.62,0.7,0.62);hd.position.set(x,2.5,-40.2);g.add(hd);
+    box(new THREE.MeshBasicMaterial({color:ours?0x8fe3bb:0x5a6a62}),x,1.85,-41.15,1.25,0.8,0.07,g);
+  });
+  /* apparel soft-goods + accessories peg wall under mezzanine */
+  var soft=[];for(var sf=0;sf<24;sf++)soft.push({x:-29.5+(sf%2)*2.4,y:1.0+Math.floor(sf/8)*1.5,z:-12+(sf%8)*2.6,sx:2.0,sy:1.25,sz:2.2});
+  inst(GEO.unit,new THREE.MeshLambertMaterial({color:0xffffff}),soft,g,[0x7fb3d5,0xf2c14e,0xe5989b,0x95d5b2]);
+  var al=textSprite('APPAREL soft goods','#9fd8ff',0.45);al.position.set(-28.5,5.6,-3);g.add(al);
+  var pegs=[];for(var pg=0;pg<36;pg++)pegs.push({x:-31.8,y:1.2+Math.floor(pg/12)*1.3,z:10+(pg%12)*1.15,sx:0.5,sy:0.9,sz:0.8});
+  inst(GEO.unit,new THREE.MeshLambertMaterial({color:0xffffff}),pegs,g,BRAND_COLS);
+  var ag=textSprite('ACCESSORIES','#9fd8ff',0.45);ag.position.set(-30,5.4,16);g.add(ag);
+  /* break room warmth: sofa, cooler, radio at pack */
+  box(new THREE.MeshLambertMaterial({color:0x2e6da4}),-24,0.75,41.5,6.5,1.1,2.0,g);
+  box(new THREE.MeshLambertMaterial({color:0x245a8a}),-24,1.7,42.3,6.5,1.4,0.5,g);
+  var cooler=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,1.5,12),MATS.white);
+  cooler.position.set(-19.5,0.75,39);g.add(cooler);
+  var jug=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.9,12),
+    new THREE.MeshLambertMaterial({color:0x9fd8ff,transparent:true,opacity:0.75}));
+  jug.position.set(-19.5,1.95,39);g.add(jug);
+  var wl=textSprite('water-cooler debrief','#9fd8ff',0.4);wl.position.set(-19.5,3.4,39);g.add(wl);
+  box(MATS.dark,17.2,1.5,8.6,1.3,0.8,0.7,g); /* radio */
+  box(new THREE.MeshBasicMaterial({color:0xffd166}),17.2,1.55,8.22,0.9,0.4,0.06,g);
+  for(var nt=0;nt<3;nt++){
+    var note=textSprite('♪','#ffd166',0.5);
+    note.position.set(17.2,2.6+nt*0.9,8.6);g.add(note);
+    W2.notes.push({mesh:note,base:2.6,ph:nt*2.1,f:f});
+  }
+  /* stretch circle figures near dock */
+  for(var sc=0;sc<6;sc++){
+    var ang=sc/6*Math.PI*2;
+    var fig=makeWorkerMesh(pick(SHIRTS),'picker');
+    fig.position.set(-14+Math.cos(ang)*3.2,0,30+Math.sin(ang)*3.2);
+    fig.rotation.y=-ang+Math.PI/2;g.add(fig);
+    W2.stretch.push({mesh:fig,ph:sc});
+  }
+  var stl=textSprite('shift-start stretch','#8fe3bb',0.42);stl.position.set(-14,4.4,30);g.add(stl);
+}
+buildFootprint(floors.left);buildFootprint(floors.right);
+function drawOfficeScreens(){
+  W2.officeScreens.forEach(function(o){
+    var g=o.ctx,f=o.f,m=f.metrics,ours=f.side==='right';
+    g.fillStyle=ours?'#0e2a22':'#2a2118';g.fillRect(0,0,512,256);
+    g.fillStyle='#F2B183';g.font='800 30px system-ui';
+    g.fillText(ours?'SCRIBE — LIVE':'NO LIVE RECORD',22,42);
+    g.font='700 25px ui-monospace,monospace';g.fillStyle='#fff';
+    g.fillText('Day '+SIM.day+'  '+clockStr(SIM.t),22,84);
+    g.fillText('shipped '+m.shipped+'   late '+m.late,22,124);
+    g.fillText('errors '+m.errorsShipped+'   catches '+m.caught,22,164);
+    g.fillStyle=ours?'#8fe3bb':'#ff9d97';
+    g.fillText('scans recorded '+m.recorded+'/'+m.scans,22,204);
+    g.font='600 20px system-ui';g.fillStyle='#cdb';
+    g.fillText(ours?'every scan: who · where · when · code':'beeps end at the beep',22,238);
+    o.tex.needsUpdate=true;
+  });
+}
+drawOfficeScreens();
+
+/* ---------- 2. real product flow: demand curve by size/type ---------- */
+var SIZE_DEMAND={'8':0.55,'8.5':0.8,'9':1.25,'9.5':1.7,'10':2.6,'10.5':2.0,'11':1.35,'12':0.7};
+SKUS.forEach(function(sku,i){
+  sku.type=(i%10<7)?'shoe':(i%10<9?'apparel':'accessory');
+  sku.demand=(SIZE_DEMAND[sku.size]||1)*(sku.type==='shoe'?1:sku.type==='apparel'?0.55:0.4);
+});
+var _pick=pick;
+pick=function(arr){
+  if(arr===SKUS){
+    var tot=0,i;for(i=0;i<SKUS.length;i++)tot+=SKUS[i].demand;
+    var r=rng()*tot;
+    for(i=0;i<SKUS.length;i++){r-=SKUS[i].demand;if(r<=0)return SKUS[i]}
+    return SKUS[SKUS.length-1];
+  }
+  return _pick(arr);
+};
+var demandT=0;
+function demandTick(dt){
+  demandT-=dt;if(demandT>0)return;demandT=5;
+  ['left','right'].forEach(function(side){
+    var f=floors[side],ours=side==='right';
+    /* size 10/10.5 bins drain fastest — walk-in + store demand on top of picks */
+    var hot=f.bins.filter(function(b){return (b.sku.size==='10'||b.sku.size==='10.5')&&b.stock>0});
+    if(hot.length&&rng()<0.75){
+      var b=hot[Math.floor(rng()*hot.length)];
+      b.stock--;f.refreshStock();
+      if(b.stock===0){
+        flashAt(f,b.x,b.z,0xffd166);
+        if(ours&&sysOn.inventoryDigest){
+          if(!b.poEta){b.poEta=SIM.t+ri(35,70);b.poQty=14;f.metrics.posPlaced++}
+          decide(f,'racking','inventoryDigest','Size '+b.sku.size+' '+b.sku.label+' hit zero at '+b.code+' — transfer/PO already moving, ETA '+clockStr(b.poEta),
+            'demand curve says 10s sell first; Digest watches size-run depletion, not just total stock');
+          scribeSay('Size-run alert: '+b.sku.code+' empty at '+b.code+' — replenishment ETA '+clockStr(b.poEta)+'.');
+        }else{
+          f.metrics.stockouts++;
+          decide(f,'racking','inventoryDigest','Size '+b.sku.size+' run broken at '+b.code+' ('+b.sku.code+') — found empty',
+            'no size-run watch today: 10s deplete first and nobody sees the run break until an order fails');
+        }
+      }else if(b.stock<=2&&ours&&sysOn.inventoryDigest&&!b.poEta){
+        b.poEta=SIM.t+ri(45,90);b.poQty=14;f.metrics.posPlaced++;
+        decide(f,'racking','inventoryDigest','Size '+b.sku.size+' low ('+b.stock+') at '+b.code+' — PO placed before stockout',
+          '10/10.5 demand runs ~2.6× size 8 in the sample curve; reorder point is size-aware');
+      }
+    }
+  });
+}
+
+/* ---------- 3. carrier reality ---------- */
+var CARRIERS=[
+  {n:'USPS',cutoff:930,color:0x2e6da4,css:'#6db3f2'},
+  {n:'FedEx',cutoff:990,color:0x7b2d8b,css:'#c792ea'},
+  {n:'UPS',cutoff:1020,color:0x8a5a2b,css:'#F2B183'}];
+W2.carriers=CARRIERS;
+function carrierFor(channel){
+  if(channel==='Amazon')return CARRIERS[2];
+  if(channel==='eBay')return CARRIERS[0];
+  if(channel==='Walmart')return CARRIERS[1];
+  return CARRIERS[Math.floor(rng()*3)];
+}
+var _seal=sealPackage;
+sealPackage=function(w,o){
+  _seal(w,o);
+  var pkg=o.pkg;if(!pkg)return;
+  pkg.carrier=carrierFor(o.channel);
+  pkg.history.push(nowStr()+' carrier '+pkg.carrier.n+' · cutoff '+clockStr(pkg.carrier.cutoff)+' (sample)');
+  if(pkg.mesh)box(new THREE.MeshBasicMaterial({color:pkg.carrier.color}),0,0.62,0,1.56,0.14,1.21,pkg.mesh);
+};
+var _load=loadPackage;
+loadPackage=function(f,pkg,w){
+  /* missed cutoff: packed after its carrier cutoff -> rolls to tomorrow.
+     Ours: routing usually beats it; when missed, Scribe rebooks + tells
+     the customer before they ask. Theirs: discovered tomorrow. */
+  if(pkg.carrier&&SIM.t>pkg.carrier.cutoff&&!pkg.rolledOnce){
+    pkg.rolledOnce=true;W2.rolled[f.side]++;
+    pkg.status='HELD — missed '+pkg.carrier.n+' cutoff, rolls tomorrow';
+    pkg.history.push(nowStr()+' MISSED '+pkg.carrier.n+' cutoff '+clockStr(pkg.carrier.cutoff)+' → rolls to tomorrow');
+    if(f.side==='right'&&sysOn.orderRouting){
+      decide(f,'dock','orderRouting',pkg.code+' missed '+pkg.carrier.n+' cutoff — rebooked first pull tomorrow, customer told tonight',
+        'cutoff clock is in the routing logic; a miss becomes a message, not a surprise');
+      scribeSay('Cutoff miss '+pkg.code+' ('+pkg.carrier.n+') rebooked + customer notified.');
+    }else{
+      decide(f,'dock','orderRouting',pkg.code+' missed '+pkg.carrier.n+' cutoff — sits until tomorrow',
+        'no cutoff watch: packed boxes wait, promises break quietly');
+    }
+    if(pkg.mesh)pkg.mesh.position.set(-6+rng()*3,1.1,40.5);
+    f.dockQueue.push(pkg);
+    f.jobs.push({type:'load',pri:2});
+    return;
+  }
+  _load(f,pkg,w);
+  if(pkg.carrier&&f.metrics.manifest.length)
+    f.metrics.manifest[f.metrics.manifest.length-1].carrier=pkg.carrier.n;
+};
+/* trailer swaps: each arriving truck wears the next carrier */
+['left','right'].forEach(function(side){
+  var f=floors[side];
+  var lab=textSprite('UPS trailer','#F2B183',0.62);lab.position.set(0,8.6,2);f.truck.add(lab);
+  f.carrierLabel=lab;f.carrierNow=CARRIERS[2];f._truckStateSeen=f.truckState;
+});
+function carrierTick(){
+  ['left','right'].forEach(function(side){
+    var f=floors[side];
+    if(f.truckState!==f._truckStateSeen){
+      if(f.truckState==='arriving'){
+        W2.carrierIdx=(W2.carrierIdx+1)%3;
+        f.carrierNow=CARRIERS[W2.carrierIdx];
+        f.truck.remove(f.carrierLabel);
+        f.carrierLabel=textSprite(f.carrierNow.n+' trailer',f.carrierNow.css,0.62);
+        f.carrierLabel.position.set(0,8.6,2);f.truck.add(f.carrierLabel);
+        scribeSay('Trailer swap at '+(side==='right'?'our':'their')+' dock: '+f.carrierNow.n+' backing in.');
+        soundDock();
+      }
+      f._truckStateSeen=f.truckState;
+    }
+  });
+  var next=null;
+  CARRIERS.forEach(function(c){
+    var mins=c.cutoff-SIM.t;if(mins<0)mins+=1440;
+    if(!next||mins<next.mins)next={c:c,mins:mins};
+  });
+  carrierBar.innerHTML='🚚 Carrier cutoffs (sample): '+
+    CARRIERS.map(function(c){return '<b style="color:'+c.css+'">'+c.n+' '+clockStr(c.cutoff)+'</b>'}).join(' · ')+
+    ' · next <b>'+next.c.n+'</b> in '+Math.floor(next.mins/60)+'h '+Math.floor(next.mins%60)+'m'+
+    ' · rolled tomorrow: theirs <b>'+W2.rolled.left+'</b> vs ours <b>'+W2.rolled.right+'</b>';
+}
+
+/* ---------- 4. people depth ---------- */
+['left','right'].forEach(function(side){
+  floors[side].workers.forEach(function(w,i){
+    w.tenureYrs=w.role==='manager'?6+Math.floor(rng()*6):(w.newHire?0:1+Math.floor(rng()*9));
+    w.speedRating=Math.round(70+rng()*55);
+    w.errorHist=Math.max(0,Math.round((1-w.skill)*14+rng()*4));
+    w.homeRole=w.role;
+  });
+  /* new-hire shadowing a veteran */
+  var f=floors[side];
+  var vet=f.workers.filter(function(w){return w.role==='picker'&&!w.newHire})
+    .sort(function(a,b){return b.skill-a.skill})[0];
+  var rookie=f.workers.filter(function(w){return w.newHire})[0];
+  if(!rookie){rookie=f.workers.filter(function(w){return w.role==='picker'})[1];
+    if(rookie){rookie.newHire=true;rookie.skill=Math.min(rookie.skill,0.55);rookie.tenureYrs=0}}
+  if(vet&&rookie&&vet!==rookie){rookie.shadowOf=vet;vet.mentoring=rookie;
+    decide(f,'pick','training',rookie.name+' (new hire) shadowing '+vet.name+' ('+(vet.tenureYrs||3)+' yrs)',
+      side==='right'?'Training Hub pairs green hands with veterans; skill climbs faster, errors get caught by eyes before gates'
+        :'shadowing happens when someone remembers to arrange it');}
+});
+var _inspect=inspect;
+inspect=function(u){
+  _inspect(u);
+  if(u.kind==='worker'){
+    var w=u.worker,p=$('inspectPanel');
+    var extra=document.createElement('div');
+    extra.innerHTML='<h3>Person file (sample)</h3><table>'+
+      '<tr><td>Tenure</td><td>'+(w.tenureYrs===0?'new hire — first weeks':w.tenureYrs+' years')+'</td></tr>'+
+      '<tr><td>Speed rating</td><td>'+w.speedRating+' / 125</td></tr>'+
+      '<tr><td>Error history</td><td>'+w.errorHist+' logged before today · '+w.errors+' today</td></tr>'+
+      (w.shadowOf?'<tr><td>Shadowing</td><td>'+w.shadowOf.name+' (veteran)</td></tr>':'')+
+      (w.mentoring?'<tr><td>Mentoring</td><td>'+w.mentoring.name+' (new hire)</td></tr>':'')+
+      (w.sick?'<tr><td>Status</td><td>🤒 called out sick — back '+clockStr(w.sickUntil||0)+'</td></tr>':'')+
+      '</table>';
+    p.appendChild(extra);
+  }
+  if(u.kind==='package'&&u.pkg.carrier){
+    var d=document.createElement('p');
+    d.innerHTML='Carrier: <b>'+u.pkg.carrier.n+'</b> · cutoff '+clockStr(u.pkg.carrier.cutoff)+' (sample)';
+    $('inspectPanel').appendChild(d);
+  }
+};
+function sickCallout(){
+  ['left','right'].forEach(function(side){
+    var f=floors[side],ours=side==='right';
+    var cand=f.workers.filter(function(w){return w.role!=='manager'&&!w.sick&&!w.shadowOf});
+    if(!cand.length)return;
+    var w=cand[Math.floor(rng()*cand.length)];
+    if(w.job){f.jobs.unshift(w.job);w.job=null}
+    if(w.carryMesh){w.mesh.remove(w.carryMesh);w.carryMesh=null}
+    w.carry=null;w.sick=true;w.sickUntil=SIM.t+240;w.state='break';w.timer=9999;
+    workerGo(w,-24,40);w.state='walk';w.onArrive='breakSit';
+    if(ours&&sysOn.scheduler){
+      f.metrics.rebalances++;
+      f.workers.forEach(function(x){if(!x.sick)x.speedBoost=Math.max(x.speedBoost||1,1.12)});
+      decide(f,'pick','scheduler',w.name+' called out sick — Scheduler rebalanced queues + interleaving widened',
+        'absence is a scheduling input, not a surprise: training-gated roles stay covered, promises re-checked');
+      scribeSay('🤒 '+w.name+' out sick. Scheduler rebalanced; no queue orphaned.');
+    }else{
+      decide(f,'pick','scheduler',w.name+' called out sick — Mgr Ray scrambles, queue waits',
+        'no absence plan: work piles where it fell until someone notices');
+      alertManager(f,w.x,w.z,w.name+' called out sick');
+    }
+    toast('🤒 Sick callout both floors: '+w.name+' out — watch who absorbs it');
+  });
+  W2.sickDone=true;
+}
+function peopleTick(){
+  ['left','right'].forEach(function(side){
+    floors[side].workers.forEach(function(w){
+      if(w.sick&&SIM.t>=(w.sickUntil||0)){w.sick=false;w.state='idle';w.waitT=undefined;
+        scribeSay(w.name+' back on '+(side==='right'?'our':'their')+' floor.');}
+      /* shadowing: rookie drifts with veteran when not on own job */
+      if(w.shadowOf&&!w.job&&w.state==='idle'&&!w.sick){
+        var v=w.shadowOf,dx=v.x+1.6-w.x,dz=v.z+1.2-w.z,d=Math.hypot(dx,dz);
+        if(d>2.2){w.x+=dx/d*3.4*0.016*SIM.speed;w.z+=dz/d*3.4*0.016*SIM.speed;
+          w.heading=Math.atan2(dx,dz)}
+        if(side==='right'&&sysOn.training&&w.skill<0.9)w.skill=Math.min(0.9,w.skill+0.00002*SIM.speed);
+      }
+    });
+  });
+}
+
+/* ---------- 5. camera cinema ---------- */
+var SHOTS=[
+  {n:'🎬 Drone orbit — twin floors',tx:0,ty:2,tz:4,dist:150,phi:0.85,spin:0.045},
+  {n:'🎬 Dock tracking — trailers + manifest',tx:40,ty:2,tz:44,dist:52,phi:1.12,spin:0.09},
+  {n:'🎬 Pack row — the gate',tx:62,ty:2,tz:8,dist:34,phi:1.05,spin:0.07},
+  {n:'🎬 Their floor — searching',tx:-40,ty:2,tz:0,dist:58,phi:0.95,spin:-0.06},
+  {n:'🎬 Scribe core — every scan lands',tx:40,ty:8,tz:-42,dist:44,phi:1.0,spin:0.08}];
+function cinemaTick(rawDt){
+  if(!W2.cinema){cinemaChip.classList.remove('open');return}
+  var idleFor=performance.now()-W2.lastInput;
+  if(!W2.attract&&idleFor>12000){W2.attract=true;W2.shotT=0;
+    toast('🎬 Cinema attract mode — tap anywhere to take control')}
+  if(!W2.attract){cinemaChip.classList.remove('open');return}
+  cinemaChip.classList.add('open');
+  /* gate-catch push-in interrupts the rotation */
+  var catches=SIM.scanLog.filter(function(e){return !e.ok&&e.kind==='CATCH'});
+  if(catches.length>W2.lastCatchSeen){
+    W2.lastCatchSeen=catches.length;
+    var ev=catches[catches.length-1];
+    var f=ev.floor==='right'?floors.right:floors.left;
+    var wk=f.workers.filter(function(w){return w.name===ev.worker})[0];
+    if(wk){W2.pushIn={x:f.cx+wk.x,z:wk.z,t:4.5,code:ev.code}}
+  }
+  var target;
+  if(W2.pushIn&&W2.pushIn.t>0){
+    W2.pushIn.t-=rawDt;
+    target={tx:W2.pushIn.x,ty:2,tz:W2.pushIn.z,dist:16,phi:1.08,spin:0.12};
+    cinemaChip.textContent='🎬 Gate catch — '+W2.pushIn.code+' stopped at the scan';
+  }else{
+    W2.shotT+=rawDt;
+    if(W2.shotT>9){W2.shotT=0;W2.shot=(W2.shot+1)%SHOTS.length}
+    target=SHOTS[W2.shot];
+    cinemaChip.textContent=target.n+' · tap to take control';
+  }
+  cam.mode='orbit';
+  var k=Math.min(1,rawDt*1.6);
+  cam.tx+=(target.tx-cam.tx)*k;cam.ty+=(target.ty-cam.ty)*k;cam.tz+=(target.tz-cam.tz)*k;
+  cam.dist+=(target.dist-cam.dist)*k;cam.phi+=(target.phi-cam.phi)*k;
+  cam.theta+=target.spin*rawDt;
+}
+renderer.domElement.addEventListener('pointerdown',function(){
+  W2.lastInput=performance.now();
+  if(W2.attract){W2.attract=false;cinemaChip.classList.remove('open');
+    toast('🎬 You have control — cinema resumes after 12s idle')}
+});
+cinemaBtn.addEventListener('click',function(){
+  W2.cinema=!W2.cinema;this.classList.toggle('on',W2.cinema);
+  W2.lastInput=performance.now()-13000; /* start attract immediately */
+  toast(W2.cinema?'🎬 Cinema ON — drone shots + gate-catch push-ins; tap to take control':'Cinema off');
+});
+
+/* ---------- 7. sound bed (synthesized, off by default) ---------- */
+var BED={on:false,hum:null,humGain:null,tapeT:4};
+function noiseBuffer(ctx){
+  var len=ctx.sampleRate*1.2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+  return buf}
+function bedStart(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    if(BED.hum)return;
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sawtooth';o.frequency.value=58;g.gain.value=0.012;
+    var lp=audioCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;
+    o.connect(lp);lp.connect(g);g.connect(audioCtx.destination);o.start();
+    BED.hum=o;BED.humGain=g;BED.on=true;
+  }catch(e){}
+}
+function bedStop(){if(BED.hum){try{BED.hum.stop()}catch(e){}BED.hum=null}BED.on=false}
+function noiseBurst(dur,freq,vol,type){
+  if(!SIM.sound||!audioCtx)return;
+  try{
+    var src=audioCtx.createBufferSource();src.buffer=noiseBuffer(audioCtx);
+    var f=audioCtx.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;
+    var g=audioCtx.createGain();
+    g.gain.setValueAtTime(vol,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    src.connect(f);f.connect(g);g.connect(audioCtx.destination);
+    src.start();src.stop(audioCtx.currentTime+dur+0.05);
+  }catch(e){}
+}
+function soundDock(){noiseBurst(0.9,140,0.10,'lowpass')}      /* dock door rumble */
+function soundTape(){noiseBurst(0.16,2600,0.05,'highpass')}  /* tape gun rip */
+var _beep=beep;
+beep=function(ok){
+  if(!SIM.sound)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=ok?1320+Math.random()*520:210;o.type=ok?'sine':'square';
+    g.gain.setValueAtTime(0.035,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(ok?0.08:0.24));
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.3);
+    if(ok&&Math.random()<0.14)soundTape();
+  }catch(e){}
+};
+$('soundBtn').addEventListener('click',function(){
+  /* existing handler toggled SIM.sound first */
+  if(SIM.sound){bedStart();toast('🔊 Sound bed on — beeps, tape, conveyor hum, dock doors (synthesized, no files)')}
+  else bedStop();
+});
+window.__SOUND=BED;
+
+/* ---------- 8. week mode ---------- */
+var DAY_NAMES=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var DAY_PROFILES=[
+  {n:'Returns flood',scenario:'returns',ret:3,ord:1},
+  {n:'Normal',scenario:'normal',ret:1,ord:1},
+  {n:'Normal',scenario:'normal',ret:1,ord:1.1},
+  {n:'Race-week build',scenario:'marathon',ret:1,ord:1.35},
+  {n:'Friday surge',scenario:'blackfriday',ret:0.8,ord:1.8},
+  {n:'Store transfers',scenario:'normal',ret:0.6,ord:0.8},
+  {n:'Light Sunday',scenario:'normal',ret:0.4,ord:0.55}];
+function weekSnap(){
+  return {L:{shipped:floors.left.metrics.shipped,err:floors.left.metrics.errorsShipped,
+      late:floors.left.metrics.late,money:moneyFor(floors.left).total},
+    R:{shipped:floors.right.metrics.shipped,err:floors.right.metrics.errorsShipped,
+      late:floors.right.metrics.late,money:moneyFor(floors.right).total}};
+}
+function weekApplyDay(){
+  var idx=((SIM.day-1)%7+7)%7,prof=DAY_PROFILES[idx];
+  SIM.scenario=prof.scenario;
+  var sel=$('scenarioSel');if(sel)sel.value=prof.scenario;
+  PARAMS.retScale=Math.max(0.1,prof.ret);PARAMS.orderScale=Math.max(0.2,prof.ord);
+  if(prof.scenario==='blackfriday')SIM.surgeUntil=SIM.t+600;
+  scribeSay('📅 '+DAY_NAMES[idx]+' — '+prof.n+'. Both floors, same stream.');
+  toast('📅 Week mode: '+DAY_NAMES[idx]+' — '+prof.n);
+  renderWeekBar();
+}
+function renderWeekBar(){
+  if(!W2.week){weekBar.classList.remove('open');return}
+  weekBar.classList.add('open');
+  var idx=((SIM.day-1)%7+7)%7;
+  weekBar.innerHTML=DAY_NAMES.map(function(d,i){
+    var row=W2.weekRows[i];
+    var cls=row?'done':(i===idx?'now':'');
+    return '<span class="wcell '+cls+'">'+d+' · '+DAY_PROFILES[i].n+
+      (row?'<br>ship T'+row.L.shipped+'/O'+row.R.shipped+' · err T'+row.L.err+'/O'+row.R.err:'')+'</span>';
+  }).join('')+'<span class="wcell">SAMPLE week</span>';
+}
+function weekTick(rawDt){
+  if(!W2.week||SIM.paused)return;
+  SIM.t+=rawDt*17; /* compressed day: ~7 days in ~7 minutes at 1x */
+  var idx=((SIM.day-1)%7+7)%7;
+  if(W2.weekDaySeen===undefined){W2.weekDaySeen=SIM.day;W2.weekSnap=weekSnap();weekApplyDay()}
+  if(SIM.day!==W2.weekDaySeen){
+    var prevIdx=((W2.weekDaySeen-1)%7+7)%7,now=weekSnap(),base=W2.weekSnap;
+    W2.weekRows[prevIdx]={
+      L:{shipped:now.L.shipped-base.L.shipped,err:now.L.err-base.L.err,late:now.L.late-base.L.late},
+      R:{shipped:now.R.shipped-base.R.shipped,err:now.R.err-base.R.err,late:now.R.late-base.R.late}};
+    W2.weekDaySeen=SIM.day;W2.weekSnap=now;
+    if(W2.weekRows.filter(Boolean).length>=7){
+      var tL={s:0,e:0},tR={s:0,e:0};
+      W2.weekRows.forEach(function(r){tL.s+=r.L.shipped;tL.e+=r.L.err;tR.s+=r.R.shipped;tR.e+=r.R.err});
+      panel('<h2>📅 Week scorecard — 7 days, same stream</h2>'+
+        '<table><tr><th>Day</th><th>Profile</th><th>Shipped T/O</th><th>Errors T/O</th><th>Late T/O</th></tr>'+
+        DAY_NAMES.map(function(d,i){var r=W2.weekRows[i];
+          return '<tr><td>'+d+'</td><td>'+DAY_PROFILES[i].n+'</td><td>'+r.L.shipped+' / <b>'+r.R.shipped+
+          '</b></td><td>'+r.L.err+' / <b>'+r.R.err+'</b></td><td>'+r.L.late+' / <b>'+r.R.late+'</b></td></tr>'}).join('')+
+        '<tr><td><b>Week</b></td><td></td><td><b>'+tL.s+' / '+tR.s+'</b></td><td><b>'+tL.e+' / '+tR.e+'</b></td><td></td></tr></table>'+
+        '<p>'+shiftSummary()+'</p><p style="font-size:12.5px">SAMPLE week, real sim events. Week mode stays on — toggle 📅 to stop.</p>');
+      W2.weekRows=[];
+    }
+    weekApplyDay();
+  }
+  renderWeekBar();
+}
+weekBtn.addEventListener('click',function(){
+  W2.week=!W2.week;this.classList.toggle('on',W2.week);
+  if(W2.week){W2.weekRows=[];W2.weekDaySeen=undefined;SIM.paused=false;
+    toast('📅 Week mode: 7 days in ~7 minutes — Mon returns, Fri surge, weekend transfers')}
+  else{weekBar.classList.remove('open');SIM.scenario='normal';
+    PARAMS.retScale=1;PARAMS.orderScale=1;toast('Week mode off — back to a normal day')}
+});
+
+/* ---------- 9. what-if lab ---------- */
+function openWhatIf(){
+  var staff=floors.right.workers.filter(function(w){return w.role!=='manager'}).length;
+  var p=panel('<h2>🧪 What-if lab — drag, watch both floors</h2>'+
+   '<p>Sliders re-parameterize <b>both floors live</b> as you drag (same stream). '+
+   'Your inputs, sample logic. Nothing sent anywhere.</p>'+
+   '<div class="wiRow"><label>Staff / floor</label><input id="wiStaff" type="range" min="6" max="22" step="1" value="'+staff+'"><b id="wiStaffV">'+staff+'</b></div>'+
+   '<div class="wiRow"><label>Error rate %</label><input id="wiErr" type="range" min="0.1" max="10" step="0.1" value="'+PARAMS.errorRate+'"><b id="wiErrV">'+PARAMS.errorRate+'%</b></div>'+
+   '<div class="wiRow"><label>Orders / day</label><input id="wiOrd" type="range" min="50" max="3000" step="50" value="'+PARAMS.ordersPerDay+'"><b id="wiOrdV">'+PARAMS.ordersPerDay+'</b></div>'+
+   '<div class="wiRow"><label>Returns / day</label><input id="wiRet" type="range" min="0" max="1200" step="20" value="'+PARAMS.returnsPerDay+'"><b id="wiRetV">'+PARAMS.returnsPerDay+'</b></div>'+
+   '<div id="wiLive" style="font-size:13.5px;line-height:1.55"></div>'+
+   '<p><button class="chipbtn" id="wiReset">Reset sample defaults</button></p>');
+  var deb=null;
+  function apply(){
+    clearTimeout(deb);
+    deb=setTimeout(function(){
+      var st=+$('wiStaff').value,er=+$('wiErr').value,ord=+$('wiOrd').value,rt=+$('wiRet').value;
+      $('wiStaffV').textContent=st;$('wiErrV').textContent=er+'%';
+      $('wiOrdV').textContent=ord;$('wiRetV').textContent=rt;
+      PARAMS.errorRate=er;PARAMS.ordersPerDay=ord;PARAMS.returnsPerDay=rt;
+      PARAMS.errScale=Math.max(0.1,Math.min(3,er/2));
+      PARAMS.orderScale=Math.max(0.15,Math.min(4,ord/700));
+      PARAMS.retScale=Math.max(0.05,Math.min(4,(rt||1)/120));
+      $('staffRange').value=st;setStaff(st);
+      scribeSay('🧪 What-if: '+st+' staff · '+er+'% errors · '+ord+' orders/day · '+rt+' returns/day.');
+    },250);
+  }
+  ['wiStaff','wiErr','wiOrd','wiRet'].forEach(function(id){
+    p.querySelector('#'+id).addEventListener('input',apply)});
+  p.querySelector('#wiReset').addEventListener('click',function(){
+    PARAMS={orderScale:1,errScale:1,retScale:1,ordersPerDay:700,errorRate:2,returnsPerDay:120};
+    $('staffRange').value=13;setStaff(13);openWhatIf();toast('What-if reset to sample defaults')});
+  clearInterval(window._wiTimer);
+  window._wiTimer=setInterval(function(){
+    var el=$('wiLive');
+    if(!el||!$('inspectPanel').classList.contains('open')){clearInterval(window._wiTimer);return}
+    var L=floors.left.metrics,R=floors.right.metrics;
+    el.innerHTML='Live now — shipped theirs <b>'+L.shipped+'</b> vs ours <b>'+R.shipped+'</b> · '+
+      'errors '+L.errorsShipped+' vs '+R.errorsShipped+' · late '+L.late+' vs '+R.late+'<br>'+
+      '💸 Cost of chaos theirs <b>$'+moneyFor(floors.left).total.toFixed(2)+'</b> vs ours <b>$'+
+      moneyFor(floors.right).total.toFixed(2)+'</b> · queues '+(floors.left.jobs.length)+' vs '+(floors.right.jobs.length);
+  },900);
+}
+whatifBtn.addEventListener('click',openWhatIf);
+
+/* ---------- 10. failure injection ---------- */
+var FAILURES={
+  wifi:{n:'📶 Wi-Fi down',mins:45,
+    ours:'Wi-Fi down — guns buffer scans locally, Scribe syncs on reconnect; floor keeps moving',
+    theirs:'Wi-Fi down — scans stop recording (they never did), pickers hunt paper lists',
+    sys:'staffAssistant'},
+  printer:{n:'🖨 Printer dies',mins:40,
+    ours:'Pack printer died — Scribe rerouted labels to bench 2/3, queue barely blinked',
+    theirs:'Pack printer died — two benches stall while someone finds a spare',
+    sys:'packVerifier'},
+  forklift:{n:'🔋 Forklift battery out',mins:50,
+    ours:'Forklift battery out — charged spare swapped in minutes, putaway re-sequenced',
+    theirs:'Forklift battery out — pallets block the aisle, putaway stops',
+    sys:'slotting'},
+  amazon:{n:'📦 Amazon policy change',mins:90,
+    ours:'Amazon policy change mid-shift — Listing QA flagged affected SKUs, labels updated before cutoff',
+    theirs:'Amazon policy change mid-shift — nobody sees it; chargeback risk ships tonight',
+    sys:'orderRouting'}};
+function triggerFailure(kind){
+  var F=FAILURES[kind];if(!F)return;
+  W2.fail[kind]={until:SIM.t+F.mins};
+  ['left','right'].forEach(function(side){
+    var f=floors[side],ours=side==='right';
+    decide(f,kind==='printer'?'pack':kind==='forklift'?'receiving':'pick',F.sys,
+      ours?F.ours:F.theirs,
+      ours?'graceful degradation by named system, narrated by the Scribe with a record'
+        :'no system watching — handled by whoever notices, whenever they notice');
+    SIM.incidents.push({t:SIM.t,msg:F.n+' — '+(ours?F.ours:F.theirs)});
+    if(kind==='printer'&&!ours){
+      f.benches[0].busy='JAM';f.benches[1].busy='JAM';
+    }
+    if(kind==='printer'&&ours){f.benches[0].busy='JAM'}
+    if(kind==='forklift'){f.forklift._saveSpeed=f.forklift.speed;
+      f.forklift.speed=ours?3.5:0.4}
+    if(kind==='wifi'&&!ours){
+      f.workers.forEach(function(w){if(w.state==='idle')w.waitT=(w.waitT||0)+6});
+    }
+    if(kind==='amazon'&&!ours){
+      f.workers.forEach(function(w){w._saveSkill=w.skill;w.skill*=0.82});
+    }
+    if(kind==='amazon'&&ours){
+      SIM.surgeUntil=Math.max(SIM.surgeUntil,SIM.t+60);
+    }
+  });
+  scribeSay('💥 '+F.n+' injected both floors. Ours: '+F.ours);
+  toast('💥 '+F.n+' — same failure both floors. Watch who degrades gracefully.');
+  soundDock();
+}
+function failureTick(){
+  Object.keys(W2.fail).forEach(function(kind){
+    if(SIM.t>=W2.fail[kind].until){
+      delete W2.fail[kind];
+      ['left','right'].forEach(function(side){
+        var f=floors[side];
+        f.benches.forEach(function(b){if(b.busy==='JAM')b.busy=null});
+        if(f.forklift._saveSpeed)f.forklift.speed=f.forklift._saveSpeed;
+        f.workers.forEach(function(w){if(w._saveSkill){w.skill=w._saveSkill;w._saveSkill=null}});
+      });
+      scribeSay('✓ Recovered: '+FAILURES[kind].n+' cleared both floors.');
+      toast('✓ '+FAILURES[kind].n+' recovered');
+    }
+  });
+}
+function openFailures(){
+  var p=panel('<h2>💥 Failure injection — same failure, both floors</h2>'+
+   '<p>Break something on purpose. Ours degrades gracefully via named systems; theirs stalls. '+
+   'Scribe narrates every step. SAMPLE scenario, real sim effects.</p>'+
+   '<p>'+Object.keys(FAILURES).map(function(k){
+     return '<button class="chipbtn" data-fail="'+k+'">'+FAILURES[k].n+'</button>'}).join('')+
+   '<button class="chipbtn" data-fail="sick">🤒 Sick callout</button></p>'+
+   '<h3>Incident log</h3><div class="decStream" id="failLog"></div>');
+  function render(){
+    var el=$('failLog');if(!el)return;
+    el.innerHTML=SIM.incidents.slice(-14).reverse().map(function(x){
+      return '<div class="dec"><span class="when">'+clockStr(x.t)+'</span> '+x.msg+'</div>'}).join('')||
+      '<div class="dec">No incidents yet.</div>';
+  }
+  render();
+  p.querySelectorAll('[data-fail]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-fail');
+      if(k==='sick')sickCallout();else triggerFailure(k);
+      setTimeout(render,300);
+    })});
+  clearInterval(window._failTimer);
+  window._failTimer=setInterval(function(){
+    if(!$('failLog')||!$('inspectPanel').classList.contains('open')){
+      clearInterval(window._failTimer);return}render()},1800);
+}
+failBtn.addEventListener('click',openFailures);
+
+/* ---------- wave tick ---------- */
+var lastW=performance.now(),officeT=0,carrierT=0,sickAt=SIM.t+210;
+function waveLoop(now){
+  requestAnimationFrame(waveLoop);
+  var rawDt=Math.min(0.05,(now-lastW)/1000);lastW=now;
+  cinemaTick(rawDt);
+  if(SIM.paused)return;
+  var dt=rawDt*SIM.speed;
+  demandTick(dt);peopleTick();failureTick();weekTick(rawDt);
+  carrierT-=rawDt;if(carrierT<=0){carrierT=0.8;carrierTick()}
+  officeT-=rawDt;if(officeT<=0){officeT=1;drawOfficeScreens()}
+  if(!W2.sickDone&&SIM.t>=sickAt)sickCallout();
+  /* ambient animation: radio notes float, stretch circle arms */
+  W2.notes.forEach(function(n){
+    n.mesh.position.y=n.base+Math.sin(SIM.t*1.8+n.ph)*0.45;
+    n.mesh.material.opacity=0.55+0.45*Math.sin(SIM.t*2.2+n.ph);
+    n.mesh.material.transparent=true;
+  });
+  var stretchPhase=Math.sin(SIM.t*0.9);
+  W2.stretch.forEach(function(s){
+    var u=s.mesh.userData;
+    u.armL.rotation.x=Math.PI+stretchPhase*0.35;
+    u.armR.rotation.x=Math.PI-stretchPhase*0.35;
+    s.mesh.position.y=Math.abs(Math.sin(SIM.t*0.9+s.ph))*0.06;
+  });
+  if(SIM.sound){BED.tapeT-=dt;
+    if(BED.tapeT<=0){BED.tapeT=3+Math.random()*5;soundTape()}}
+}
+requestAnimationFrame(waveLoop);
+W2.triggerFailure=triggerFailure;W2.sickCallout=sickCallout;
+W2.openWhatIf=openWhatIf;W2.openFailures=openFailures;
+decide(floors.right,'scribe','kpi','Simulation deepened: footprint, carriers, people, cinema, week, what-if, failures live',
+  'leadership asked for a better simulation — mezzanine to carrier cutoffs, every layer still SAMPLE-labeled and toggleable');
+scribeSay('Sim deepened: full footprint, carrier cutoffs, named people, cinema, week mode, what-if lab, failure injection.');
+})();
 
 updateHUD();
 scribeSay('Scribe online. Ingesting every scan from our floor; their floor records nothing.');
