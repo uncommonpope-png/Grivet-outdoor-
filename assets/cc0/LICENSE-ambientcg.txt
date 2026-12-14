@@ -1,0 +1,15 @@
+ambientCG Concrete034 — CC0
+
+Floor textures in this folder:
+- floorColor.jpg  (color)
+- floorNormal.jpg (normalGL)
+- floorRough.jpg  (roughness)
+
+Source: ambientCG Concrete034 1K JPG set (ambientcg.com).
+License: CC0 / public domain, as stated on the ambientCG asset page
+(per proto README, ~/workspace/proactivity/grivet-proto-2026-12-14/README.md,
+"CC0 pass Dec 14" section).
+
+The color, normalGL, and roughness maps were downscaled to 512px and
+embedded as base64 in proto.html; the files here are extracted from that
+embedded ASSETS object.
