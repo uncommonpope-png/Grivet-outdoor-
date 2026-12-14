@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bring your day — Grivet Outdoors Scribe tool</title>
+<meta name="description" content="Paste or upload one day of scans, orders, returns, or inventory. The Scribe works it in your browser — errors, late orders, phantom inventory, returns, rate-shop, eBay drafts — cited to your rows. Nothing uploaded.">
+<meta name="theme-color" content="#14342B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%2314342B%27/%3E%3Crect x=%2712%27 y=%2712%27 width=%2710%27 height=%2740%27 fill=%27none%27 stroke=%27%23F2B183%27 stroke-width=%274%27/%3E%3Crect x=%2727%27 y=%2712%27 width=%2710%27 height=%2740%27 fill=%27none%27 stroke=%27%23F2B183%27 stroke-width=%274%27/%3E%3Crect x=%2742%27 y=%2712%27 width=%2710%27 height=%2740%27 fill=%27none%27 stroke=%27%23F2B183%27 stroke-width=%274%27/%3E%3Crect x=%2727%27 y=%2716%27 width=%2710%27 height=%2710%27 fill=%27%23E86A2C%27/%3E%3C/svg%3E">
+<style>
+:root{--green:#14342B;--deep:#0E2A22;--mid:#1D4A3C;--line2:#2C5A4C;--cream:#F7F5F0;--cream2:#EFEBE0;--peach:#F2B183;--orange:#E86A2C;--orangeink:#B84A12;--ink:#1C2420;--muted:#3C4741;--line:#E2DED3;--red:#A4261B;--amber:#8A5A00;--ok:#1D6B4A;--radius:18px;--shadow:0 1px 2px rgba(14,42,34,.06),0 10px 30px -12px rgba(14,42,34,.22)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{background:linear-gradient(155deg,#1B4638,var(--green) 45%,var(--deep));color:#fff;padding:28px 18px 24px}
+.wrap{max-width:760px;margin:0 auto}
+.brand{letter-spacing:.16em;font-size:13px;text-transform:uppercase;color:var(--peach);font-weight:800}
+.brand .miles{color:#fff}
+h1{margin:10px 0 8px;font-size:clamp(32px,9vw,48px);line-height:1.05;letter-spacing:-.015em}
+h1 .accent{color:var(--peach)}
+header p{margin:0 0 10px;color:#DCE8E1;max-width:620px}
+.badge{display:inline-block;background:var(--orangeink);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.09em;padding:5px 12px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.badge.yours{background:var(--peach);color:var(--deep)}
+.privacy{background:rgba(247,245,240,.08);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;color:#EDF3EF;font-size:15.5px}
+.privacy b{color:var(--peach)}
+main{padding:18px 14px 40px}
+section.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 16px;margin:0 0 16px}
+.kicker{font-size:12.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--orangeink);margin:0 0 4px}
+h2{margin:0 0 8px;font-size:24px;line-height:1.15;color:var(--deep)}
+h3{margin:0 0 6px;font-size:19px;color:var(--deep)}
+p.sub{margin:0 0 14px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:13px 20px;border-radius:14px;font-weight:800;font-size:17px;border:2px solid var(--green);background:#fff;color:var(--deep);cursor:pointer;text-decoration:none;text-align:center;flex:1 1 150px}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--orangeink);border-color:var(--orangeink);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+textarea{width:100%;min-height:130px;border:2px solid var(--line);border-radius:14px;padding:12px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--cream);color:var(--ink)}
+input[type=text]{width:100%;min-height:56px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;background:var(--cream);color:var(--ink)}
+label{font-weight:800;display:block;margin:14px 0 6px;color:var(--deep)}
+.hint{font-size:14.5px;color:var(--muted);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--cream2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13.5px;font-weight:700}
+.chip b{color:var(--orangeink)}
+/* process log + code */
+.log{background:var(--deep);color:#DCE8E1;border-radius:14px;padding:12px 14px;font:13.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.log .t{color:var(--peach)} .log .rule{color:#9FD8B4;font-weight:700} .log .id{color:#fff;font-weight:700}
+.code{background:#10231C;color:#C9D8CF;border-radius:14px;padding:12px 0;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;margin-top:10px}
+.code div{padding:1px 14px;white-space:pre}
+.code div.on{background:rgba(242,177,131,.22);color:#fff;border-left:4px solid var(--orange)}
+.code div.done{color:#7FA08E}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.step{flex:1 1 30%;text-align:center;font-size:13px;font-weight:800;padding:9px 4px;border-radius:10px;background:var(--cream2);color:var(--muted);border:1px solid var(--line)}
+.step.on{background:var(--green);color:#fff}.step.done{background:#DDEBE2;color:var(--ok)}
+/* results */
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.count{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.count .n{display:block;font-size:30px;font-weight:850;color:var(--deep);line-height:1.05;font-variant-numeric:tabular-nums}
+.count .l{font-size:13px;font-weight:700;color:var(--muted)}
+.count.hot .n{color:var(--red)} .count.warm .n{color:var(--amber)}
+.finding{border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:11px 13px;margin:8px 0;background:#fff}
+.finding.crit{border-left-color:var(--red)} .finding.good{border-left-color:var(--ok)} .finding.info{border-left-color:var(--mid)}
+.finding .ft{font-weight:800;color:var(--deep)}
+.finding .fd{color:var(--muted);font-size:15px;margin-top:2px}
+.cite{font:12.5px ui-monospace,Menlo,monospace;background:var(--cream2);border-radius:6px;padding:1px 7px;font-weight:700;white-space:nowrap}
+.empty{background:var(--cream);border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tscroll{overflow-x:auto}
+.answer{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px;white-space:pre-wrap;margin-top:12px}
+.answer .at{font-weight:850;color:var(--deep);margin-bottom:6px}
+.askchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.askchips button{min-height:48px;padding:10px 14px;border-radius:999px;border:2px solid var(--green);background:#fff;font-weight:700;font-size:15px;cursor:pointer;color:var(--deep)}
+footer{padding:8px 18px 36px;color:var(--muted);font-size:14.5px}
+footer .wrap{border-top:1px solid var(--line);padding-top:16px}
+[hidden]{display:none!important}
+@media(min-width:640px){.counts{grid-template-columns:repeat(6,1fr)}}
+@media print{
+ header{padding:14px} .noprint{display:none!important} body{background:#fff;font-size:13px}
+ section.card{box-shadow:none;border:none;padding:8px 0;margin:0 0 10px;break-inside:avoid}
+ .log{max-height:none;background:#fff;color:#000;border:1px solid #999}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand">Grivet Outdoors · Memphis <span class="miles">Miles ahead</span></div>
+  <h1>Bring your day. <span class="accent">Watch the Scribe work it.</span></h1>
+  <p>One day of scans, orders, returns, or inventory — pasted or uploaded — and the Scribe works the record in front of you: errors caught, late orders, phantom inventory, returns routed, labels rate-shopped, eBay drafts written. Every answer cited to a row in the file.</p>
+  <p><span class="badge" id="mode-badge">SAMPLE</span> <span id="mode-text">No file yet — run the sample day, or bring your own.</span></p>
+  <div class="privacy"><b>Private by construction:</b> your file is processed in your browser, nothing uploaded. This page makes no network calls with your data — that is the same one-PC idea in miniature: the record stays home.</div>
+ </div>
+</header>
+<main><div class="wrap">
+
+<section class="card noprint" id="bring">
+ <p class="kicker">Step 1 · Bring the day</p>
+ <h2>Drop in a CSV you already have</h2>
+ <p class="sub">Scan log, order export (Shopify / ShipStation style), returns list, or inventory snapshot. Column names don't have to match ours — the Scribe maps what it recognizes and tells you what it mapped.</p>
+ <div class="row">
+  <button class="btn primary" id="btn-sample" type="button">▶ Use sample day</button>
+  <a class="btn" href="assets/sample-day.csv" download>⬇ Download sample CSV</a>
+ </div>
+ <label for="file">…or upload your CSV</label>
+ <input type="file" id="file" accept=".csv,text/csv,text/plain" style="min-height:56px;width:100%;font-size:16px">
+ <label for="paste">…or paste CSV text</label>
+ <textarea id="paste" placeholder="record_type,record_id,timestamp,order_id,sku,status&#10;scan,S-1,2026-12-13 08:02,ORD-1,SHOE-TRAIL-10,scanned" aria-label="Paste CSV text"></textarea>
+ <div class="row"><button class="btn green" id="btn-paste" type="button">Run pasted CSV</button></div>
+ <p class="hint">Recognized columns include: record type/id, timestamp, order id, expected/scanned SKU, SKU, product, size, quantities (expected / scanned / on hand / counted / allocated), picker, station, status, promise &amp; ship time, carrier, weight, zone, shipping paid, return reason, condition, tags, box, channel, price — plus common aliases (Order #, Item SKU, Qty, On Hand, Ship Date…).</p>
+ <div id="mapping" hidden><h3>Columns mapped</h3><div class="chips" id="mapping-chips"></div><p class="hint" id="mapping-note"></p></div>
+</section>
+
+<section class="card" id="work" hidden>
+ <p class="kicker">Step 2 · The Scribe at work</p>
+ <h2>Processing, live</h2>
+ <div class="steps" id="steps" aria-hidden="true">
+  <div class="step" data-step="parse">1 Parse</div><div class="step" data-step="classify">2 Classify</div>
+  <div class="step" data-step="errors">3 Errors</div><div class="step" data-step="late">4 Late</div>
+  <div class="step" data-step="phantom">5 Phantom</div><div class="step" data-step="returns">6 Returns</div>
+  <div class="step" data-step="rates">7 Rate-shop</div><div class="step" data-step="ebay">8 eBay drafts</div>
+  <div class="step" data-step="done">9 Done</div>
+ </div>
+ <div class="log" id="log" aria-live="polite" aria-label="Live process log"></div>
+ <div class="code" id="code" aria-label="Rules executing">
+  <div data-step="parse">// parseCSV(text) — quoted cells, CRLF, tolerant headers</div>
+  <div data-step="classify">classifyImport(headers) + mapColumns() — alias → field</div>
+  <div data-step="errors">if (scanned_sku !== expected_sku) flag("wrong item")</div>
+  <div data-step="errors">if (qty_scanned !== qty_expected) flag("quantity mismatch")</div>
+  <div data-step="errors">if (same order+SKU scanned twice ≤5 min) flag("duplicate scan")</div>
+  <div data-step="late">if (ship_time &gt; promise_time) late("shipped late")</div>
+  <div data-step="late">if (!ship_time &amp;&amp; promise_time &lt; last timestamp) late("still not shipped")</div>
+  <div data-step="phantom">if (on_hand &gt; 0 &amp;&amp; counted === 0) phantom("system says yes, shelf says no")</div>
+  <div data-step="phantom">if (allocated &gt; on_hand) phantom("promised units we don't have")</div>
+  <div data-step="returns">gradeReturn(condition, tags, box) → restock / eBay / quarantine</div>
+  <div data-step="rates">quote = SAMPLE_RATES[carrier].base + perLb × weight  // SAMPLE rates</div>
+  <div data-step="ebay">draftListing(grade B/C return) — human reviews, human taps buy/list</div>
+  <div data-step="done">answerQuestion() — cited to row IDs, or "not in your file"</div>
+ </div>
+</section>
+
+<section class="card" id="results" hidden>
+ <p class="kicker">Step 3 · What the Scribe found</p>
+ <h2 id="results-title">Results</h2>
+ <div class="counts" id="counts"></div>
+ <div class="row noprint">
+  <button class="btn green" id="btn-export" type="button">⬇ Export results CSV</button>
+  <button class="btn" id="btn-print" type="button">🖨 Print</button>
+ </div>
+ <div id="sections"></div>
+</section>
+
+<section class="card noprint" id="ask" hidden>
+ <p class="kicker">Step 4 · Ask the Scribe</p>
+ <h2>Ask about this file</h2>
+ <p class="sub">Answers come only from the rows just processed, cited by record ID. Ask about anything outside the file and the Scribe says so — it does not guess.</p>
+ <div class="askchips" id="ask-chips">
+  <button type="button">How many errors, and who?</button>
+  <button type="button">Which orders are late?</button>
+  <button type="button">What looks like phantom inventory?</button>
+  <button type="button">Where do the returns go?</button>
+  <button type="button">How much could rate-shopping save?</button>
+  <button type="button">What revenue did we make?</button>
+ </div>
+ <label for="q">Your question</label>
+ <input type="text" id="q" placeholder="e.g. What happened with ORD-1002?">
+ <div class="row"><button class="btn primary" id="btn-ask" type="button">Ask Scribe</button></div>
+ <div class="answer" id="answer" hidden></div>
+</section>
+
+</div></main>
+<footer><div class="wrap">
+ <p><b>Honest labels.</b> The sample day is SAMPLE data with deliberate errors planted so you can watch the rules fire. Rate-shop quotes use SAMPLE rates (Carrier A/B/C), not live carrier pricing — your real account rates are what a pilot would plug in. eBay drafts are drafts: a human reviews, prices, lists, and always taps buy — nothing is bought or listed automatically. This tool counts what is in a file; it makes no gain claim. (The pilot model elsewhere: 10.5% combined gain, capped at 15%, sample-data directional — a shadow week on your own baseline is the proof.)</p>
+ <p>One Scribe, one PC in your building, every scan your team already makes feeding one true record — this page is that loop, running on one day, in your browser. Nothing here was sent anywhere.</p>
+</div></footer>
+
+<script>
+"use strict";
+/*LOGIC-START*/
+/* Pure logic — no DOM, no network. Patterns reused from systems/scribe-agent:
+   parseCSV (quoted-cell parser), classifyImport (header/filename heuristics),
+   detectAnomalies-style threshold rules, answerQuestion (cited answers,
+   blind refusal outside the data). */
+var SAMPLE_CSV = "record_type,record_id,timestamp,order_id,expected_sku,scanned_sku,sku,product,size,qty_expected,qty_scanned,qty_on_hand,qty_counted,allocated,picker,station,status,promise_time,ship_time,carrier,weight_lb,zone,shipping_paid,return_reason,condition,tags,box,channel,price\nscan,S-001,2026-12-13 08:02,ORD-1001,SHOE-TRAIL-10,SHOE-TRAIL-10,SHOE-TRAIL-10,Trail Runner,10,1,1,,,,Maya,Pick A,scanned,,,,,,,,,,,online,\nscan,S-002,2026-12-13 08:07,ORD-1002,SHOE-TRAIL-10,SHOE-TRAIL-11,SHOE-TRAIL-11,Trail Runner,10,1,1,,,,Maya,Pick A,scanned,,,,,,,,,,,online,\nscan,S-003,2026-12-13 08:11,ORD-1003,SOCK-MERINO-M,SOCK-MERINO-M,SOCK-MERINO-M,Merino Sock,M,2,1,,,,Jordan,Pick B,scanned,,,,,,,,,,,online,\nscan,S-004,2026-12-13 08:19,ORD-1004,JACKET-RAIN-L,,JACKET-RAIN-L,Rain Jacket,L,1,0,,,,Jordan,Pick B,missing item,,,,,,,,,,,online,\nscan,S-005,2026-12-13 09:03,ORD-1005,JACKET-RAIN-L,,JACKET-RAIN-L,Rain Jacket,L,1,0,,,,Priya,Pick B,missing item,,,,,,,,,,,online,\nscan,S-006,2026-12-13 08:03,ORD-1001,SHOE-TRAIL-10,SHOE-TRAIL-10,SHOE-TRAIL-10,Trail Runner,10,1,1,,,,Maya,Pick A,scanned,,,,,,,,,,,online,\nscan,S-007,2026-12-13 09:14,ORD-1006,PACK-DAY-20,PACK-DAY-20,PACK-DAY-20,Day Pack,20L,1,1,,,,Priya,Pick A,scanned,,,,,,,,,,,online,\nscan,S-008,2026-12-13 09:22,ORD-1007,HAT-CAP-OS,HAT-BEANIE-OS,HAT-BEANIE-OS,Cap,OS,1,1,,,,Sam,Pick C,scanned,,,,,,,,,,,online,\nscan,S-009,2026-12-13 09:31,ORD-1008,TENT-2P,TENT-2P,TENT-2P,2-Person Tent,2P,1,1,,,,Sam,Pick C,scanned,,,,,,,,,,,online,\nscan,S-010,2026-12-13 09:44,ORD-1009,BOTTLE-32,BOTTLE-32,BOTTLE-32,Insulated Bottle,32oz,1,2,,,,Maya,Pack 1,scanned,,,,,,,,,,,online,\nscan,S-011,2026-12-13 10:05,ORD-1010,SHOE-ROAD-9,SHOE-ROAD-9,SHOE-ROAD-9,Road Runner,9,1,1,,,,Jordan,Pick A,scanned,,,,,,,,,,,online,\nscan,S-012,2026-12-13 10:18,ORD-1011,, , ,Unknown item,,1,1,,,,Sam,Pack 2,scanned,,,,,,,,,,,online,\norder,O-101,2026-12-13 11:00,ORD-1001,,,SHOE-TRAIL-10,Trail Runner,10,,,,,,,Pack 1,shipped,2026-12-13 12:00,2026-12-13 11:00,Carrier A,2.4,4,18.90,,,,,online,129.99\norder,O-102,2026-12-13 13:20,ORD-1002,,,SHOE-TRAIL-10,Trail Runner,10,,,,,,,Pack 1,shipped,2026-12-13 12:00,2026-12-13 13:20,Carrier A,2.4,4,18.90,,,,,online,129.99\norder,O-103,2026-12-13 14:05,ORD-1003,,,SOCK-MERINO-M,Merino Sock,M,,,,,,,Pack 2,shipped,2026-12-13 12:00,2026-12-13 14:05,Carrier B,0.6,6,14.25,,,,,online,24.00\norder,O-104,2026-12-13 15:00,ORD-1006,,,PACK-DAY-20,Day Pack,20L,,,,,,,Pack 1,shipped,2026-12-13 16:00,2026-12-13 15:00,Carrier C,3.1,3,11.40,,,,,online,89.00\norder,O-105,2026-12-13 15:30,ORD-1007,,,HAT-CAP-OS,Cap,OS,,,,,,,Pack 2,packed,2026-12-13 14:00,,Carrier A,0.8,5,13.75,,,,,online,35.00\norder,O-106,2026-12-13 15:30,ORD-1008,,,TENT-2P,2-Person Tent,2P,,,,,,,Pack 1,packed,2026-12-13 15:00,,Carrier B,7.5,7,34.60,,,,,online,299.00\norder,O-107,2026-12-13 16:10,ORD-1010,,,SHOE-ROAD-9,Road Runner,9,,,,,,,Pack 1,shipped,2026-12-13 17:00,2026-12-13 16:10,Carrier A,2.2,2,9.85,,,,,online,119.99\norder,O-108,2026-12-13 16:40,ORD-1012,,,POLE-CARBON,Carbon Trekking Poles,120cm,,,,,,,Pack 2,shipped,2026-12-13 16:00,2026-12-13 16:40,Carrier C,1.8,8,21.30,,,,,online,149.00\ninventory,I-201,2026-12-13 07:30,,,,JACKET-RAIN-L,Rain Jacket,L,,,6,0,4,,Stockroom,counted,,,,,,,,,,,,\ninventory,I-202,2026-12-13 07:32,,,,SHOE-TRAIL-10,Trail Runner,10,,,3,3,5,,Stockroom,counted,,,,,,,,,,,,\ninventory,I-203,2026-12-13 07:35,,,,PACK-DAY-20,Day Pack,20L,,,10,2,2,,Stockroom,counted,,,,,,,,,,,,\ninventory,I-204,2026-12-13 07:37,,,,SOCK-MERINO-M,Merino Sock,M,,,48,47,6,,Stockroom,counted,,,,,,,,,,,,\ninventory,I-205,2026-12-13 07:40,,,,TENT-2P,2-Person Tent,2P,,,4,4,1,,Stockroom,counted,,,,,,,,,,,,\ninventory,I-206,2026-12-13 07:42,,,,BOTTLE-32,Insulated Bottle,32oz,,,0,0,2,,Stockroom,counted,,,,,,,,,,,,\ninventory,I-207,2026-12-13 07:45,,,,HAT-CAP-OS,Cap,OS,,,12,12,3,,Stockroom,counted,,,,,,,,,,,,\nreturn,R-301,2026-12-13 10:40,ORD-0901,,,SHOE-ROAD-8,Road Runner,8,,,,,,,Returns,received,,,,,,,changed mind,new,yes,yes,online,119.99\nreturn,R-302,2026-12-13 11:15,ORD-0902,,,SHOE-TRAIL-9,Trail Runner,9,,,,,,,Returns,received,,,,,,,size too small,like new,no,yes,online,129.99\nreturn,R-303,2026-12-13 11:50,ORD-0903,,,JACKET-INSUL-M,Insulated Jacket,M,,,,,,,Returns,received,,,,,,,worn on trip,worn,missing,yes,online,179.00\nreturn,R-304,2026-12-13 12:20,ORD-0904,,,BOOT-HIKE-11,Hiking Boot,11,,,,,,,Returns,received,,,,,,,sole separating,defective,no,yes,online,189.00\nreturn,R-305,2026-12-13 13:05,ORD-0905,,,PACK-DAY-20,Day Pack,20L,,,,,,,Returns,received,,,,,,,duplicate gift,new,yes,yes,online,89.00\nreturn,R-306,2026-12-13 13:40,ORD-0906,,,TENT-2P,2-Person Tent,2P,,,,,,,Returns,received,,,,,,,box crushed,like new,yes,crushed,online,299.00\nreturn,R-307,2026-12-13 14:15,ORD-0907,,,SOCK-MERINO-L,Merino Sock,L,,,,,,,Returns,received,,,,,,,worn,worn,no,no,online,24.00\nreturn,R-308,2026-12-13 14:50,ORD-0908,,,SHOE-TRAIL-10,Trail Runner,10,,,,,,,Returns,received,,,,,,,runs narrow,new,yes,yes,online,129.99\n";
+
+/* SAMPLE carrier rates — illustrative only, never live quotes. */
+var SAMPLE_RATES = {
+ "Carrier A":{base:7.50,perLb:2.20,perZone:1.10},
+ "Carrier B":{base:6.80,perLb:1.90,perZone:1.30},
+ "Carrier C":{base:8.40,perLb:1.60,perZone:0.90}
+};
+function sampleQuote(carrier,weightLb,zone){
+ var r=SAMPLE_RATES[carrier]; if(!r) return null;
+ var w=Math.max(1,Math.ceil(+weightLb||0)), z=Math.max(2,Math.min(8,+zone||2));
+ return Math.round((r.base+r.perLb*w+r.perZone*(z-2))*100)/100;
+}
+
+function parseCSV(text){
+ var rows=[],row=[],cell="",inQ=false,i,c;
+ text=String(text||"").replace(/^\uFEFF/,"");
+ for(i=0;i<text.length;i++){c=text[i];
+  if(inQ){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else inQ=false;}else cell+=c;}
+  else if(c==='"')inQ=true;
+  else if(c===","){row.push(cell);cell="";}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);cell="";if(row.length>1||row[0]!=="")rows.push(row);row=[];}
+  else cell+=c;}
+ if(cell!==""||row.length){row.push(cell);rows.push(row);}
+ if(!rows.length)return{headers:[],rows:[]};
+ var headers=rows[0].map(function(h){return h.trim();});
+ return{headers:headers,rows:rows.slice(1).filter(function(r){return r.some(function(x){return String(x).trim()!=="";});})
+  .map(function(r){var o={};headers.forEach(function(h,ix){o[h]=(r[ix]==null?"":String(r[ix])).trim();});return o;})};
+}
+
+var FIELD_ALIASES={
+ record_type:["record_type","record type","type","event","event_type","kind"],
+ record_id:["record_id","record id","id","scan_id","scan id","row_id","ref","reference"],
+ timestamp:["timestamp","time","datetime","date","scan_time","scan time","created_at","created"],
+ order_id:["order_id","order id","order","order #","order number","order_number","order_no"],
+ expected_sku:["expected_sku","expected sku","expected","ordered_sku","ordered sku"],
+ scanned_sku:["scanned_sku","scanned sku","scanned","picked_sku","picked sku"],
+ sku:["sku","item sku","item_sku","variant sku","product sku","item","barcode","upc"],
+ product:["product","product name","title","item name","name","description"],
+ size:["size","variant","option"],
+ qty_expected:["qty_expected","qty expected","expected qty","ordered qty","quantity ordered"],
+ qty_scanned:["qty_scanned","qty scanned","scanned qty","picked qty","qty picked"],
+ qty_on_hand:["qty_on_hand","qty on hand","on hand","on_hand","inventory","stock","available"],
+ qty_counted:["qty_counted","qty counted","counted","count","physical","cycle count"],
+ allocated:["allocated","allocation","reserved","committed"],
+ picker:["picker","employee","person","who","operator","user","staff","packer"],
+ station:["station","location","bin","zone_name","area"],
+ status:["status","state","error type","error_type","result","outcome"],
+ promise_time:["promise_time","promise time","promise","due","due_time","ship_by","ship by","cutoff"],
+ ship_time:["ship_time","ship time","shipped_at","shipped","ship date","shipped date"],
+ carrier:["carrier","service","shipper"],
+ weight_lb:["weight_lb","weight lb","weight","lbs","weight (lb)"],
+ zone:["zone","shipping zone"],
+ shipping_paid:["shipping_paid","shipping paid","shipping cost","postage","label cost","shipping"],
+ return_reason:["return_reason","return reason","reason"],
+ condition:["condition","grade","item condition"],
+ tags:["tags","tag","tags attached"],
+ box:["box","box condition","packaging"],
+ channel:["channel","source","marketplace"],
+ price:["price","retail price","item price","amount","value"]
+};
+function normHeader(h){return String(h||"").trim().toLowerCase().replace(/[_-]+/g," ").replace(/\s+/g," ");}
+function mapColumns(headers){
+ var map={},used={},normed=headers.map(normHeader);
+ Object.keys(FIELD_ALIASES).forEach(function(field){
+  var aliases=FIELD_ALIASES[field].map(normHeader);
+  for(var i=0;i<headers.length;i++){
+   if(used[headers[i]])continue;
+   if(aliases.indexOf(normed[i])>-1){map[field]=headers[i];used[headers[i]]=1;break;}
+  }});
+ return map;
+}
+function classifyImport(filename,headers,rows){
+ var f=String(filename||"").toLowerCase(),h=(headers||[]).join(" ").toLowerCase();
+ var types={};
+ (rows||[]).forEach(function(r){var t=String(r.record_type||"").toLowerCase();if(t)types[t]=1;});
+ var kinds=Object.keys(types);
+ if(kinds.length>1)return"mixed day ("+kinds.join(" + ")+")";
+ if(kinds.length===1)return kinds[0]+" file";
+ if(/return|grading/.test(h)||/return/.test(f))return"returns file";
+ if(/qty on hand|on hand|alloc|counted/.test(h)||/inventory/.test(f))return"inventory file";
+ if(/promise|ship|carrier|weight/.test(h)||/order|ship/.test(f))return"orders file";
+ if(/scan|picker|station/.test(h)||/scan/.test(f))return"scan log";
+ return"records file";
+}
+function num(v){if(v==null||v==="")return null;var n=parseFloat(String(v).replace(/[$,]/g,""));return isNaN(n)?null:n;}
+function parseTime(v){
+ if(!v)return null;var s=String(v).trim();
+ var m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
+ if(m)return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime();
+ m=s.match(/^(\d{1,2}):(\d{2})/); if(m)return (+m[1])*60+(+m[2]); /* minutes, time-only */
+ var d=Date.parse(s); return isNaN(d)?null:d;
+}
+function minutesBetween(a,b){ /* b-a in minutes, either epoch-ms or minutes */
+ if(a==null||b==null)return null;
+ var d=b-a; return (Math.abs(a)>1e11||Math.abs(b)>1e11)?Math.round(d/60000):Math.round(d);
+}
+function normalizeRecords(parsed,map){
+ return parsed.rows.map(function(r,ix){
+  var rec={_row:ix+2};
+  Object.keys(FIELD_ALIASES).forEach(function(f){rec[f]=map[f]!=null?(r[map[f]]||""):"";});
+  rec.record_id=rec.record_id||("row-"+(ix+2));
+  rec.sku=(rec.sku||rec.scanned_sku||rec.expected_sku||"").trim();
+  var t=String(rec.record_type||"").toLowerCase();
+  if(!t){
+   if(rec.return_reason||rec.condition)t="return";
+   else if(rec.qty_on_hand!==""||rec.qty_counted!==""||rec.allocated!=="")t="inventory";
+   else if(rec.promise_time||rec.ship_time||rec.shipping_paid)t="order";
+   else t="scan";
+  }
+  rec.kind=/return/.test(t)?"return":/invent|stock|count/.test(t)?"inventory":/order|ship/.test(t)?"order":"scan";
+  return rec;
+ });
+}
+
+function gradeReturn(r){
+ var cond=String(r.condition||"").toLowerCase(),tags=String(r.tags||"").toLowerCase(),
+     box=String(r.box||"").toLowerCase(),reason=String(r.return_reason||"").toLowerCase(),
+     sku=String(r.sku||"").toLowerCase();
+ if(/defect|damag|broken|separat|fault/.test(cond)||/defect|separat|broken/.test(reason))
+  return{grade:"Q",disposition:"Quarantine — vendor/RTV claim, do not resell",route:"quarantine",why:"condition/reason says defective"};
+ if(/sock|underwear|swim|hygiene/.test(sku)&&/worn|used/.test(cond))
+  return{grade:"Q",disposition:"Do not resell (hygiene) — human decides donate/dispose per policy",route:"quarantine",why:"worn hygiene item"};
+ if((cond==="new"||cond==="")&&/yes|attached|present/.test(tags)&&!/crush|damag|missing|no/.test(box))
+  return{grade:"A",disposition:"Restock as new"+(/size|narrow|fit|small|large/.test(reason)?" + write the fit note this return is asking for":""),route:"restock",why:"new, tags on, box good"};
+ if(/like new|open/.test(cond)||/crush/.test(box))
+  return{grade:"B",disposition:"eBay / open-box draft (human reviews condition copy)",route:"ebay",why:cond==="like new"?"like new but not new":"box damaged, item sellable"};
+ if(/worn|used|fair/.test(cond))
+  return{grade:"C",disposition:"eBay as-is draft with honest wear photos (human reviews)",route:"ebay",why:"worn but sellable"};
+ return{grade:"B",disposition:"Hold for human grade — condition not clear in file",route:"hold",why:"condition missing/unclear"};
+}
+
+function analyze(records){
+ var log=[],errors=[],late=[],phantom=[],returnsQ=[],rates=[],ebay=[];
+ function fire(step,rule,ids,msg){log.push({step:step,rule:rule,ids:ids||[],msg:msg});}
+ var scans=records.filter(function(r){return r.kind==="scan";}),
+     orders=records.filter(function(r){return r.kind==="order";}),
+     inv=records.filter(function(r){return r.kind==="inventory";}),
+     rets=records.filter(function(r){return r.kind==="return";});
+ var times=[];records.forEach(function(r){[r.timestamp,r.ship_time].forEach(function(v){var x=parseTime(v);if(x!=null)times.push(x);});});
+ var lastTime=times.length?Math.max.apply(null,times):null;
+
+ /* --- errors --- */
+ var seenScan={};
+ scans.forEach(function(r){
+  var exp=(r.expected_sku||"").trim(),got=(r.scanned_sku||"").trim(),st=String(r.status||"").toLowerCase();
+  if(/missing|not found|short/.test(st)){
+   errors.push({id:r.record_id,order:r.order_id,sku:r.sku||exp,type:"missing item",severity:"crit",
+    detail:"Picker reported "+(r.sku||exp||"item")+" missing"+(r.station?" at "+r.station:"")+(r.picker?" ("+r.picker+")":"")+" — shelf or record is wrong.",
+    rule:"status ~ missing"});fire("errors","missing-item",[r.record_id],r.record_id+" "+(r.sku||exp)+" reported missing");
+  }else if(exp&&got&&exp!==got){
+   errors.push({id:r.record_id,order:r.order_id,sku:got,type:"wrong item",severity:"crit",
+    detail:"Expected "+exp+", scanned "+got+(r.picker?" by "+r.picker:"")+(r.station?" at "+r.station:"")+". Caught before it ships.",
+    rule:"scanned_sku !== expected_sku"});fire("errors","wrong-item",[r.record_id],r.record_id+" expected "+exp+" got "+got);
+  }else if(!exp&&!got&&!r.sku){
+   errors.push({id:r.record_id,order:r.order_id,sku:"",type:"unidentified scan",severity:"warn",
+    detail:"Scan with no SKU in the file"+(r.station?" at "+r.station:"")+" — cannot verify what moved.",
+    rule:"no SKU on scan"});fire("errors","unidentified",[r.record_id],r.record_id+" has no SKU");
+  }
+  var qe=num(r.qty_expected),qs=num(r.qty_scanned);
+  if(qe!=null&&qs!=null&&qe!==qs&&!/missing/.test(st)){
+   errors.push({id:r.record_id,order:r.order_id,sku:r.sku,type:"quantity mismatch",severity:"warn",
+    detail:"Expected "+qe+", scanned "+qs+" of "+(r.sku||"item")+(r.picker?" ("+r.picker+")":"")+".",
+    rule:"qty_scanned !== qty_expected"});fire("errors","qty-mismatch",[r.record_id],r.record_id+" qty "+qs+" vs expected "+qe);
+  }
+  if(r.order_id&&(got||r.sku)){
+   var key=r.order_id+"|"+(got||r.sku),t=parseTime(r.timestamp),prev=seenScan[key];
+   if(prev&&t!=null&&prev.t!=null&&Math.abs(minutesBetween(prev.t,t))<=5&&prev.id!==r.record_id){
+    errors.push({id:r.record_id,order:r.order_id,sku:got||r.sku,type:"duplicate scan",severity:"warn",
+     detail:"Same order + SKU as "+prev.id+" within 5 minutes — double-pick or double-beep; verify before pack.",
+     rule:"duplicate order+SKU ≤5min"});fire("errors","duplicate",[prev.id,r.record_id],r.record_id+" duplicates "+prev.id);
+   }else if(!prev)seenScan[key]={id:r.record_id,t:t};
+  }
+ });
+ if(!errors.length)fire("errors","errors-clean",[],"no error rule fired on "+scans.length+" scan(s)");
+
+ /* --- late orders --- */
+ orders.forEach(function(r){
+  var promise=parseTime(r.promise_time),ship=parseTime(r.ship_time);
+  if(promise==null)return;
+  if(ship!=null&&minutesBetween(promise,ship)>0){
+   late.push({id:r.record_id,order:r.order_id,sku:r.sku,type:"shipped late",severity:"warn",
+    detail:"Promised "+r.promise_time+", shipped "+r.ship_time+" ("+minutesBetween(promise,ship)+" min late).",
+    rule:"ship_time > promise_time"});fire("late","shipped-late",[r.record_id],r.record_id+" shipped "+minutesBetween(promise,ship)+"m past promise");
+  }else if(ship==null&&lastTime!=null&&minutesBetween(promise,lastTime)>0&&!/shipped|delivered|cancel/.test(String(r.status).toLowerCase())){
+   late.push({id:r.record_id,order:r.order_id,sku:r.sku,type:"not shipped past promise",severity:"crit",
+    detail:"Promised "+r.promise_time+", status \""+(r.status||"unknown")+"\" and no ship time in file ("+minutesBetween(promise,lastTime)+" min past promise at last timestamp).",
+    rule:"!ship_time && promise < last timestamp"});fire("late","unshipped-late",[r.record_id],r.record_id+" unshipped past promise");
+  }
+ });
+ if(!late.length)fire("late","late-clean",[],"no late rule fired on "+orders.length+" order(s)");
+
+ /* --- phantom inventory --- */
+ var missingBySku={};
+ errors.filter(function(e){return e.type==="missing item"&&e.sku;}).forEach(function(e){missingBySku[e.sku]=(missingBySku[e.sku]||0)+1;});
+ inv.forEach(function(r){
+  var oh=num(r.qty_on_hand),ct=num(r.qty_counted),al=num(r.allocated),reasons=[];
+  if(oh!=null&&oh>0&&ct===0)reasons.push("system says "+oh+" on hand, count found 0");
+  else if(oh!=null&&ct!=null&&oh>=4&&ct<oh/2)reasons.push("counted "+ct+" of "+oh+" on hand");
+  if(oh!=null&&al!=null&&al>oh)reasons.push("allocated "+al+" against "+oh+" on hand ("+(al-oh)+" promised units don't exist)");
+  if(missingBySku[r.sku]>=2)reasons.push(missingBySku[r.sku]+" missing-item picks on this SKU");
+  if(reasons.length){
+   phantom.push({id:r.record_id,sku:r.sku,product:r.product,type:"phantom suspect",
+    severity:(ct===0||(al!=null&&oh!=null&&al>oh))?"crit":"warn",
+    detail:reasons.join("; ")+". Recount second-person, check neighbor slots, zero only with lead approval.",
+    rule:"phantom rules"});fire("phantom","phantom",[r.record_id],r.record_id+" "+r.sku+": "+reasons[0]);
+  }
+ });
+ Object.keys(missingBySku).forEach(function(sku){
+  if(missingBySku[sku]>=2&&!phantom.some(function(p){return p.sku===sku;})){
+   var ids=errors.filter(function(e){return e.sku===sku;}).map(function(e){return e.id;});
+   phantom.push({id:ids.join("+"),sku:sku,product:"",type:"phantom suspect (no inventory row)",severity:"warn",
+    detail:missingBySku[sku]+" missing-item picks and no inventory row in file to check against — count this SKU.",
+    rule:"≥2 missing picks, no inventory row"});fire("phantom","phantom-picks",ids,sku+" missing "+missingBySku[sku]+"x, no inventory row");
+  }});
+ if(!phantom.length)fire("phantom","phantom-clean",[],"no phantom rule fired on "+inv.length+" inventory row(s)");
+
+ /* --- returns + eBay drafts --- */
+ rets.forEach(function(r){
+  var g=gradeReturn(r);
+  returnsQ.push({id:r.record_id,order:r.order_id,sku:r.sku,product:r.product,size:r.size,
+   reason:r.return_reason,condition:r.condition,grade:g.grade,disposition:g.disposition,route:g.route,why:g.why,price:num(r.price)});
+  fire("returns","grade-"+g.grade,[r.record_id],r.record_id+" → Grade "+g.grade+": "+g.disposition);
+  if(g.route==="ebay"){
+   var title=((r.product||r.sku||"Item")+(r.size?" — size "+r.size:"")+" ("+(g.grade==="B"?"Open box / like new":"Used — see photos")+")").slice(0,140);
+   ebay.push({id:r.record_id,sku:r.sku,grade:g.grade,title:title,
+    conditionLine:g.grade==="B"?"Open box / like new — inspected, honest photos required":"Used — wear shown in photos, sold as described",
+    priceNote:num(r.price)!=null?("Price in file: $"+num(r.price).toFixed(2)+" — human confirms before listing"):"No price in file — human sets price",
+    detail:"Draft only. A human reviews photos/copy, sets price, and taps list. Nothing auto-lists; buying is always human-tap."});
+   fire("ebay","draft",[r.record_id],"draft written for "+r.record_id+" ("+title+")");
+  }
+ });
+ if(!rets.length){fire("returns","returns-none",[],"no return rows in file");fire("ebay","ebay-none",[],"no eBay drafts — no sellable returns in file");}
+ else if(!ebay.length)fire("ebay","ebay-none",[],"no Grade B/C returns — no eBay drafts");
+
+ /* --- rate-shop (SAMPLE rates) --- */
+ var totalPaid=0,totalBest=0,rateRows=0;
+ orders.forEach(function(r){
+  var paid=num(r.shipping_paid),w=num(r.weight_lb),z=num(r.zone);
+  if(paid==null||w==null)return;
+  var quotes=Object.keys(SAMPLE_RATES).map(function(c){return{carrier:c,quote:sampleQuote(c,w,z)};})
+   .sort(function(a,b){return a.quote-b.quote;});
+  var best=quotes[0],saving=Math.round((paid-best.quote)*100)/100;
+  rateRows++;totalPaid+=paid;totalBest+=Math.min(paid,best.quote);
+  rates.push({id:r.record_id,order:r.order_id,carrier:r.carrier||"(not in file)",paid:paid,
+   bestCarrier:best.carrier,bestQuote:best.quote,saving:saving>0?saving:0,weight:w,zone:z,
+   detail:saving>0?("SAMPLE rates: "+best.carrier+" $"+best.quote.toFixed(2)+" vs paid $"+paid.toFixed(2)+" → $"+saving.toFixed(2)+" on this label.")
+                   :("SAMPLE rates: paid $"+paid.toFixed(2)+" already at/under best sample quote $"+best.quote.toFixed(2)+".")});
+  fire("rates","rate-shop",[r.record_id],r.record_id+" paid $"+paid.toFixed(2)+", best SAMPLE $"+best.quote.toFixed(2)+" ("+best.carrier+")");
+ });
+ if(!rateRows)fire("rates","rates-none",[],"no order rows with shipping paid + weight — nothing to rate-shop");
+ var rateSaving=Math.round((totalPaid-totalBest)*100)/100;
+
+ return{records:records,scans:scans,orders:orders,inventory:inv,returnsIn:rets,
+  errors:errors,late:late,phantom:phantom,returnsQ:returnsQ,rates:rates,ebay:ebay,log:log,
+  summary:{rows:records.length,scans:scans.length,orders:orders.length,inventory:inv.length,returns:rets.length,
+   errorCount:errors.length,lateCount:late.length,phantomCount:phantom.length,
+   returnsCount:returnsQ.length,ebayCount:ebay.length,rateRows:rateRows,
+   rateSaving:rateSaving,totalPaid:Math.round(totalPaid*100)/100}};
+}
+
+function buildExportCSV(state,mode){
+ function esc(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+ var lines=[["section","record_id","order_id","sku","finding","detail","rule_or_route","data_mode"].join(",")];
+ function add(section,id,order,sku,finding,detail,rule){lines.push([section,id,order,sku,finding,detail,rule,mode].map(esc).join(","));}
+ state.errors.forEach(function(e){add("errors",e.id,e.order,e.sku,e.type,e.detail,e.rule);});
+ state.late.forEach(function(e){add("late_orders",e.id,e.order,e.sku,e.type,e.detail,e.rule);});
+ state.phantom.forEach(function(e){add("phantom_inventory",e.id,"",e.sku,e.type,e.detail,e.rule);});
+ state.returnsQ.forEach(function(e){add("returns_queue",e.id,e.order,e.sku,"Grade "+e.grade,e.disposition+" ("+e.why+")",e.route);});
+ state.rates.forEach(function(e){add("rate_shop_SAMPLE_rates",e.id,e.order,"","saving $"+e.saving.toFixed(2),e.detail,"SAMPLE rates");});
+ state.ebay.forEach(function(e){add("ebay_drafts_human_lists",e.id,"",e.sku,e.title,e.conditionLine+". "+e.priceNote+". "+e.detail,"human taps list/buy");});
+ return lines.join("\n")+"\n";
+}
+
+function answerQuestion(state,question,mode){
+ var q=String(question||"").toLowerCase().trim();
+ var label=mode==="sample"?"SAMPLE day":"Your file";
+ function ans(title,text,cites){return{title:title,text:text,citations:cites||[]};}
+ if(!state)return ans("No file yet","Run the sample day or bring a CSV first — I answer only from a processed file.",[]);
+ if(!q)return ans("Ask me something","Errors, late orders, phantom inventory, returns, rate-shop savings, or a specific order/SKU/record ID from the file.",[]);
+ if(/revenue|sales total|profit|earnings|income|payroll|wages|salary|how much money/.test(q))
+  return ans("Not in your file","That's not in your file — no revenue, profit, or payroll rows were processed, and I won't invent a number. What is in the file: "+state.summary.rows+" rows ("+state.summary.scans+" scans, "+state.summary.orders+" orders, "+state.summary.inventory+" inventory, "+state.summary.returns+" returns). Ask about errors, late orders, phantom inventory, returns, or rate-shop savings and I'll answer cited to rows.",[]);
+ /* specific ID / order / SKU lookup */
+ var token=(String(question).match(/[A-Za-z]{1,6}[-_][A-Za-z0-9][A-Za-z0-9\-_]*/g)||[])
+   .filter(function(t){return !/^(how|what|which|where|when)$/i.test(t);})[0];
+ if(token&&!/error|late|phantom|return|rate|ebay|save|saving/.test(q)){
+  var hits=state.records.filter(function(r){
+   return [r.record_id,r.order_id,r.sku,r.expected_sku,r.scanned_sku].some(function(v){
+    return String(v||"").toLowerCase()===token.toLowerCase();});});
+  if(hits.length){
+   var lines=hits.map(function(r){
+    return r.record_id+" ("+r.kind+") "+(r.timestamp||"")+" order "+(r.order_id||"—")+" SKU "+(r.sku||"—")+
+     " status "+(r.status||"—")+(r.picker?" picker "+r.picker:"")+(r.station?" at "+r.station:"")+
+     (r.promise_time?" promise "+r.promise_time:"")+(r.ship_time?" shipped "+r.ship_time:"")+
+     (r.return_reason?" reason: "+r.return_reason:"")+(r.condition?" condition: "+r.condition:"");});
+   var flags=[].concat(state.errors,state.late,state.phantom).filter(function(e){
+    return hits.some(function(h){return e.id===h.record_id||e.order===h.order_id;});});
+   if(flags.length)lines.push("Flags: "+flags.map(function(f){return f.type+" ["+f.id+"]";}).join("; ")+".");
+   return ans(token+" — from the file",label+":\n"+lines.join("\n"),hits.map(function(h){return h.record_id;}));
+  }
+  return ans("Not in your file","\""+token+"\" is not in your file — no row carries that ID, order, or SKU. I won't guess at it.",[]);
+ }
+ if(/error|mistake|wrong|missing|duplicate/.test(q)){
+  if(!state.errors.length)return ans("Errors","No error rule fired on the "+state.summary.scans+" scan row(s) in this file. That's the honest count.",[]);
+  var byType={},byWho={};
+  state.errors.forEach(function(e){byType[e.type]=(byType[e.type]||0)+1;});
+  state.records.forEach(function(r){if(state.errors.some(function(e){return e.id===r.record_id;})&&r.picker)byWho[r.picker]=(byWho[r.picker]||0)+1;});
+  return ans("Errors caught — "+state.errors.length,
+   label+": "+state.errors.length+" error(s) on "+state.summary.scans+" scans. By type: "+
+   Object.keys(byType).map(function(k){return k+" ×"+byType[k];}).join(", ")+"."+
+   (Object.keys(byWho).length?" By picker (as recorded): "+Object.keys(byWho).map(function(k){return k+" ×"+byWho[k];}).join(", ")+".":"")+
+   "\n"+state.errors.map(function(e){return "• "+e.type+" ["+e.id+"] "+e.detail;}).join("\n"),
+   state.errors.map(function(e){return e.id;}));
+ }
+ if(/late|behind|promise|ship/.test(q)){
+  if(!state.late.length)return ans("Late orders","No late rule fired on the "+state.summary.orders+" order row(s) in this file.",state.orders.map(function(o){return o.record_id;}));
+  return ans("Late orders — "+state.late.length,
+   label+":\n"+state.late.map(function(e){return "• "+(e.order||e.id)+" ["+e.id+"] "+e.detail;}).join("\n"),
+   state.late.map(function(e){return e.id;}));
+ }
+ if(/phantom|inventory|stock|on hand|count/.test(q)){
+  if(!state.phantom.length)return ans("Phantom inventory","No phantom rule fired on the "+state.summary.inventory+" inventory row(s) in this file.",[]);
+  return ans("Phantom inventory suspects — "+state.phantom.length,
+   label+":\n"+state.phantom.map(function(e){return "• "+e.sku+" ["+e.id+"] "+e.detail;}).join("\n"),
+   state.phantom.map(function(e){return e.id;}));
+ }
+ if(/return|grade|restock|quarantine/.test(q)){
+  if(!state.returnsQ.length)return ans("Returns","No return rows in this file — nothing to grade.",[]);
+  return ans("Returns queue — "+state.returnsQ.length,
+   label+":\n"+state.returnsQ.map(function(e){return "• Grade "+e.grade+" "+(e.product||e.sku)+" ["+e.id+"] → "+e.disposition;}).join("\n"),
+   state.returnsQ.map(function(e){return e.id;}));
+ }
+ if(/rate|shipping|label|save|saving|carrier/.test(q)){
+  if(!state.rates.length)return ans("Rate-shop","No order rows with shipping paid + weight in this file — nothing to rate-shop.",[]);
+  return ans("Rate-shop (SAMPLE rates)",
+   "On SAMPLE rates only (not live carrier pricing): $"+state.summary.rateSaving.toFixed(2)+" across "+state.rates.length+
+   " label(s), paid $"+state.summary.totalPaid.toFixed(2)+" total in file. Real account rates are a pilot input.\n"+
+   state.rates.filter(function(r){return r.saving>0;}).map(function(r){return "• ["+r.id+"] "+r.detail;}).join("\n"),
+   state.rates.map(function(r){return r.id;}));
+ }
+ if(/ebay|listing|draft|resale|sell/.test(q)){
+  if(!state.ebay.length)return ans("eBay drafts","No Grade B/C returns in this file, so no eBay drafts. Drafts only ever come from graded returns here.",[]);
+  return ans("eBay listing drafts — "+state.ebay.length,
+   state.ebay.map(function(e){return "• ["+e.id+"] "+e.title+" — "+e.priceNote;}).join("\n")+
+   "\nDrafts only: a human reviews, prices, and taps list. Buying is always human-tap, never automatic.",
+   state.ebay.map(function(e){return e.id;}));
+ }
+ if(/how many|count|summary|total|rows|overview|what.*found/.test(q)){
+  var s=state.summary;
+  return ans("Summary",label+": "+s.rows+" rows ("+s.scans+" scans, "+s.orders+" orders, "+s.inventory+" inventory, "+s.returns+" returns). "+
+   s.errorCount+" errors, "+s.lateCount+" late, "+s.phantomCount+" phantom suspects, "+s.returnsCount+" returns graded, "+
+   s.ebayCount+" eBay drafts, $"+s.rateSaving.toFixed(2)+" rate-shop saving on SAMPLE rates.",
+   state.records.slice(0,6).map(function(r){return r.record_id;}));
+ }
+ return ans("Not in your file","That's not in your file — I can only answer from the "+state.summary.rows+" processed rows. Try: errors, late orders, phantom inventory, returns, rate-shop savings, eBay drafts, or a specific order/SKU/record ID.",[]);
+}
+/*LOGIC-END*/
+</script>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var state=null,mode="sample",sourceName="sample-day.csv";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function clock(){var d=new Date();return d.toTimeString().slice(0,8);}
+function sleep(ms){return new Promise(function(r){setTimeout(r,window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?0:ms);});}
+function setMode(m,name){
+ mode=m;sourceName=name;
+ var b=$("mode-badge");
+ if(m==="sample"){b.textContent="SAMPLE";b.className="badge";$("mode-text").textContent="Showing the sample day — deliberate errors planted. Bring your file and this badge flips to YOUR DATA.";}
+ else{b.textContent="YOUR DATA";b.className="badge yours";$("mode-text").textContent=name+" — processed in your browser, nothing uploaded.";}
+}
+function logLine(html){var el=$("log");el.innerHTML+=html+"\n";el.scrollTop=el.scrollHeight;}
+function setStep(step){
+ document.querySelectorAll("#steps .step").forEach(function(el){
+  var order=["parse","classify","errors","late","phantom","returns","rates","ebay","done"];
+  el.className="step"+(el.dataset.step===step?" on":order.indexOf(el.dataset.step)<order.indexOf(step)?" done":"");});
+ document.querySelectorAll("#code div").forEach(function(el){
+  var order=["parse","classify","errors","late","phantom","returns","rates","ebay","done"];
+  el.className=el.dataset.step===step?"on":order.indexOf(el.dataset.step)<order.indexOf(step)?"done":"";});
+}
+async function run(text,name,m){
+ setMode(m,name);
+ $("work").hidden=false;$("results").hidden=true;$("ask").hidden=true;$("answer").hidden=true;
+ $("log").innerHTML="";
+ $("work").scrollIntoView({behavior:"smooth",block:"start"});
+ setStep("parse");await sleep(260);
+ var parsed=parseCSV(text);
+ logLine('<span class="t">'+clock()+'</span> <span class="rule">parseCSV</span> '+esc(name)+": "+parsed.rows.length+" data row(s), "+parsed.headers.length+" column(s)");
+ if(!parsed.rows.length){logLine('<span class="t">'+clock()+'</span> No data rows found — check the CSV has a header row plus data.');return;}
+ setStep("classify");await sleep(300);
+ var map=mapColumns(parsed.headers);
+ var records=normalizeRecords(parsed,map);
+ var kind=classifyImport(name,parsed.headers,records);
+ logLine('<span class="t">'+clock()+'</span> <span class="rule">classifyImport</span> → '+esc(kind)+"; mapped "+Object.keys(map).length+" of "+parsed.headers.length+" columns");
+ var unmapped=parsed.headers.filter(function(h){return Object.keys(map).every(function(k){return map[k]!==h;});});
+ if(unmapped.length)logLine('<span class="t">'+clock()+'</span> unmapped (kept aside, not guessed): '+esc(unmapped.join(", ")));
+ $("mapping").hidden=false;
+ $("mapping-chips").innerHTML=Object.keys(map).map(function(k){return '<span class="chip">'+esc(map[k])+' → <b>'+esc(k)+"</b></span>";}).join("");
+ $("mapping-note").textContent="Classified as: "+kind+". "+(unmapped.length?"Unmapped columns: "+unmapped.join(", ")+".":"Every column mapped.");
+ state=analyze(records);
+ var steps=["errors","late","phantom","returns","rates","ebay"];
+ for(var i=0;i<steps.length;i++){
+  setStep(steps[i]);await sleep(340);
+  var evs=state.log.filter(function(e){return e.step===steps[i];});
+  if(!evs.length)logLine('<span class="t">'+clock()+'</span> <span class="rule">'+steps[i]+"</span> no rows of this kind in file");
+  evs.forEach(function(e){
+   logLine('<span class="t">'+clock()+'</span> <span class="rule">'+esc(e.rule)+"</span> "+
+    (e.ids.length?e.ids.map(function(id){return '<span class="id">['+esc(id)+"]</span>";}).join(" ")+" ":"")+esc(e.msg));});
+ }
+ setStep("done");await sleep(220);
+ var s=state.summary;
+ logLine('<span class="t">'+clock()+'</span> <span class="rule">done</span> '+s.rows+" rows → "+s.errorCount+" errors, "+s.lateCount+" late, "+s.phantomCount+" phantom, "+s.returnsCount+" returns graded, "+s.ebayCount+" eBay drafts, $"+s.rateSaving.toFixed(2)+" SAMPLE rate-shop saving");
+ render();
+}
+function findingHTML(e,extra){
+ return '<div class="finding '+(e.severity==="crit"?"crit":e.severity==="warn"?"":"info")+'"><span class="ft">'+esc(extra||e.type)+'</span> <span class="cite">'+esc(e.id)+'</span><div class="fd">'+esc(e.detail)+"</div></div>";
+}
+function section(title,count,body,emptyMsg){
+ return "<h3 style=\"margin-top:22px\">"+esc(title)+" ("+count+")</h3>"+(count?body:'<div class="empty">'+esc(emptyMsg)+"</div>");
+}
+function render(){
+ var s=state.summary;
+ $("results").hidden=false;$("ask").hidden=false;
+ $("results-title").textContent=(mode==="sample"?"Sample day results ":"Your data results ")+"— "+sourceName;
+ var counts=[[s.rows,"rows",""],[s.errorCount,"errors caught","hot"],[s.lateCount,"late orders","warm"],
+  [s.phantomCount,"phantom suspects","hot"],[s.returnsCount,"returns graded",""],["$"+s.rateSaving.toFixed(0),"SAMPLE rate saving",""]];
+ $("counts").innerHTML=counts.map(function(c){return '<div class="count '+c[2]+'"><span class="n">'+esc(c[0])+'</span><span class="l">'+esc(c[1])+"</span></div>";}).join("");
+ var html="";
+ html+=section("Errors caught",s.errorCount,state.errors.map(function(e){return findingHTML(e,e.type+(e.order?" · "+e.order:""));}).join(""),
+  "No error rule fired on the scan rows in this file.");
+ html+=section("Late orders",s.lateCount,state.late.map(function(e){return findingHTML(e,e.type+(e.order?" · "+e.order:""));}).join(""),
+  "No late rule fired on the order rows in this file.");
+ html+=section("Phantom inventory suspects",s.phantomCount,state.phantom.map(function(e){return findingHTML(e,e.sku+(e.product?" · "+e.product:""));}).join(""),
+  "No phantom rule fired on the inventory rows in this file.");
+ html+=section("Returns queue — disposition",s.returnsCount,
+  '<div class="tscroll"><table><thead><tr><th>Record</th><th>Item</th><th>Reason / condition</th><th>Grade</th><th>Disposition</th></tr></thead><tbody>'+
+  state.returnsQ.map(function(r){return "<tr><td><span class=\"cite\">"+esc(r.id)+"</span></td><td>"+esc((r.product||r.sku)+(r.size?" · "+r.size:""))+"</td><td>"+esc((r.reason||"—")+" / "+(r.condition||"—"))+"</td><td><b>"+esc(r.grade)+"</b></td><td>"+esc(r.disposition)+"</td></tr>";}).join("")+
+  "</tbody></table></div>","No return rows in this file.");
+ html+=section("Rate-shop savings — SAMPLE rates",state.rates.length,
+  '<p class="hint">SAMPLE Carrier A/B/C rates, not live quotes. Total SAMPLE saving: <b>$'+s.rateSaving.toFixed(2)+"</b> on $"+s.totalPaid.toFixed(2)+" shipping paid in file.</p>"+
+  state.rates.map(function(r){return '<div class="finding '+(r.saving>0?"good":"info")+'"><span class="ft">'+esc(r.order||r.id)+" — paid $"+r.paid.toFixed(2)+" ("+esc(r.carrier)+")</span> <span class=\"cite\">"+esc(r.id)+'</span><div class="fd">'+esc(r.detail)+"</div></div>";}).join(""),
+  "No order rows with shipping paid + weight in this file.");
+ html+=section("eBay listing drafts — human lists, human taps buy",s.ebayCount,
+  state.ebay.map(function(e){return '<div class="finding good"><span class="ft">'+esc(e.title)+'</span> <span class="cite">'+esc(e.id)+'</span><div class="fd">'+esc(e.conditionLine)+". "+esc(e.priceNote)+". "+esc(e.detail)+"</div></div>";}).join(""),
+  "No Grade B/C returns in this file — no drafts written.");
+ $("sections").innerHTML=html;
+ $("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("btn-sample").addEventListener("click",function(){$("paste").value=SAMPLE_CSV;run(SAMPLE_CSV,"sample-day.csv","sample");});
+$("btn-paste").addEventListener("click",function(){
+ var t=$("paste").value;
+ if(!t.trim()){$("paste").focus();return;}
+ run(t,"pasted CSV",t.trim()===SAMPLE_CSV.trim()?"sample":"yours");});
+$("file").addEventListener("change",function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var reader=new FileReader();
+ reader.onload=function(){run(String(reader.result||""),f.name,/sample-day/i.test(f.name)?"sample":"yours");};
+ reader.readAsText(f);});
+$("btn-export").addEventListener("click",function(){
+ if(!state)return;
+ var blob=new Blob([buildExportCSV(state,mode==="sample"?"SAMPLE":"YOUR DATA")],{type:"text/csv"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="bring-your-day-results.csv";document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);});
+$("btn-print").addEventListener("click",function(){window.print();});
+function ask(q){
+ var a=answerQuestion(state,q,mode),el=$("answer");
+ el.hidden=false;
+ el.innerHTML='<div class="at">'+esc(a.title)+"</div>"+esc(a.text)+
+  (a.citations.length?'<div style="margin-top:8px">Cited rows: '+a.citations.map(function(c){return '<span class="cite">'+esc(c)+"</span>";}).join(" ")+"</div>":"");
+ el.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("btn-ask").addEventListener("click",function(){ask($("q").value);});
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter")ask(this.value);});
+$("ask-chips").addEventListener("click",function(e){
+ if(e.target.tagName==="BUTTON"){$("q").value=e.target.textContent;ask(e.target.textContent);}});
+</script>
+</body>
+</html>
