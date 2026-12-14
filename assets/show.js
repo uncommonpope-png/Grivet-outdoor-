@@ -120,7 +120,7 @@ var CODE={gate:gateCheck,slot:slotRoute,rate:rateShop,pack:packVerify};
 /* ---------- UI: camera bar, caption, progress rail, under-the-hood ---------- */
 var css=el('style');css.textContent=[
 '#showCam{position:fixed;top:76px;right:8px;z-index:52;display:flex;flex-direction:column;gap:4px;align-items:flex-end}',
-'#showCam button{min-height:44px;padding:6px 10px;border-radius:12px;font-weight:850;font-size:12px;background:rgba(10,32,25,.94);color:#E8F3EC;border:2px solid rgba(242,177,131,.6)}',
+'#showCam button{min-height:36px;padding:4px 9px;border-radius:12px;font-weight:850;font-size:12px;background:rgba(10,32,25,.94);color:#E8F3EC;border:2px solid rgba(242,177,131,.6)}',
 '#showCam button.on{background:#2e9e6b;border-color:#2e9e6b;color:#fff}',
 '#showCaption{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:51;background:rgba(10,32,25,.95);border:2px solid #2e9e6b;border-radius:16px;padding:9px 13px;color:#fff;pointer-events:none}',
 '#showCaption .act{font-size:17px;font-weight:900;line-height:1.2}',
@@ -233,7 +233,7 @@ function runSkill(s){
 
 /* ---------- one order, every system acting ---------- */
 var STEPS=[
- {rail:'Order',pos:[0,-38],theta:0.2,act:'Order lands. Scribe assigns it instantly — no paper, no waiting.',
+ {rail:'Order',pos:[0,-18],theta:0.12,act:'Order lands. Scribe assigns it instantly — no paper, no waiting.',
   skill:'Skill: Order routing · one Scribe agent, 142 skills',code:'slot',
   io:'IN order #1042 (sample) → OUT picker + bin + route',
   run:function(){drawRoute([[0,-38],[-10,-38],[-10,-12]],0xffd166);
@@ -403,7 +403,7 @@ function tickTraining(dt,now){
   cam.tz+=(TRAIN_POS[1]+hz-cam.tz)*0.055;
   cam.ty=2.2;camTheta+=(-0.45-camTheta)*0.03;cam.theta=camTheta;
   cam.dist+=((innerWidth<innerHeight?23:20)-cam.dist)*0.06;
-  cam.phi+=(0.98-cam.phi)*0.05;
+  cam.phi+=(0.95-cam.phi)*0.05;
 }
 
 /* journey clock + follow camera (smooth lerp, look-ahead, auto-cut angle) */
@@ -430,13 +430,13 @@ function tick(now){
   if(mode==='follow'){
     cam.mode='orbit';
     var ahead=2.2;
-    cam.tx+=(CX+x+Math.sin(hero.rotation.y)*ahead-cam.tx)*0.16;
-    cam.tz+=(z+Math.cos(hero.rotation.y)*ahead-cam.tz)*0.16;
+    var _gx=CX+x+Math.sin(hero.rotation.y)*ahead;cam.tx+=(_gx-cam.tx)*(Math.abs(_gx-cam.tx)>25?1:0.16);
+    var _gz=z+Math.cos(hero.rotation.y)*ahead;cam.tz+=(_gz-cam.tz)*(Math.abs(_gz-cam.tz)>25?1:0.16);
     cam.ty=2.2;
     camTheta+=(s.theta-camTheta)*0.03;cam.theta=camTheta;
-    var targetDist=innerWidth<innerHeight?32:26;
+    var targetDist=innerWidth<innerHeight?15.5:14;
     cam.dist+=(targetDist-cam.dist)*0.05;
-    cam.phi+=(0.72-cam.phi)*0.08;
+    cam.phi+=(0.88-cam.phi)*0.08;
   }
 }
 requestAnimationFrame(tick);
@@ -451,7 +451,7 @@ function syncCamBtns(){
 function setMode(m){
   mode=m;
   if(m==='follow'){if(train.on){train.on=false;railSteps()}if(!audio)try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-    caption.style.display='';rail.style.display='';if(cam.dist>40){cam.dist=32;cam.tx=hero.position.x;cam.tz=hero.position.z;cam.phi=0.72}goStep(stepI<0?0:stepI);
+    caption.style.display='';rail.style.display='';if(cam.dist>40){cam.dist=15.5;cam.tx=hero.position.x;cam.tz=hero.position.z;cam.phi=0.88}goStep(stepI<0?0:stepI);
     if(window.__DECLUTTER)__DECLUTTER.setMode('Following one order');}
   if(m==='free'){caption.style.display='none';rail.style.display='none';
     if(window.__DECLUTTER)__DECLUTTER.setMode('Free camera — drag to look');}
@@ -520,6 +520,8 @@ if(sysPanel){
   sysPanel.appendChild(wrap);
 }
 
+/* first-3-seconds: snap straight onto hero, no overview drift */
+hero.position.set(CX,0,-18);fromPos=[0,-18];cam.tx=CX;cam.tz=-18;cam.ty=2.2;cam.dist=innerWidth<innerHeight?15.5:14;cam.phi=0.88;camTheta=0.2;cam.theta=0.2;
 setMode('follow');
 logProc('SHOW layer live — following order #'+orderNo+' on our floor');
 window.__SHOW={state:function(){return{mode:mode,step:stepI,rail:STEPS[stepI]&&STEPS[stepI].rail,
