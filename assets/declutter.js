@@ -135,7 +135,7 @@ if(sheet){
     b.addEventListener('click',function(){fn(b)});tools.grid.appendChild(b);return b}
   toggleBtn('Carrier cutoffs on/off',function(){var c=byId('carrierBar');if(c)c.classList.toggle('show')});
   toggleBtn('Scribe avatar on/off',function(){var a=byId('scribeAvatar');if(a)a.classList.toggle('hideAv')});
-  [['All 142 skills — live demos','../systems/index.html'],['How it installs','../implementation.html'],
+  [['Bring your day — test with your data','../bring-your-day.html'],['All 142 skills — live demos','../systems/index.html'],['How it installs','../implementation.html'],
    ['The pitch','../pitch.html'],['Home','../index.html']].forEach(function(l){
     var b=el('button',null,l[0]);b.type='button';
     b.addEventListener('click',function(){location.href=l[1]});tools.grid.appendChild(b)});
