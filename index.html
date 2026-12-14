@@ -41,11 +41,11 @@ document.getElementById('orient-x').addEventListener('click',function(){document
     <div class="hero-copy">
       <div class="brand">Grivet Outdoors · Memphis <span class="miles">Miles ahead</span></div>
       <h1>Your warehouse, with AI <span class="accent">switched on.</span> <span class="badge">SAMPLE DATA</span></h1>
-      <p class="lead">Grivet runs no AI today — so we built the before-and-after: a <b>live mirror of your floor</b> and <b>one Scribe agent with 142 skills</b>, each skill with a live demo, built around the scanner. Every scan your team already makes feeds the mirror — and leadership can ask the Scribe anything.</p>
+      <p class="lead">Grivet runs no AI today — so we built the before-and-after: a <b>live mirror of your floor</b> and <b>one Scribe agent</b> built around the scanner. Start with the <b>12 floor systems</b> you can flip on the twin — pick-error gate · pack verifier · inventory truth · returns grading · slotting · scheduler · training · receiving QC · cycle counts · staff assistant · order routing · KPI visibility. The full 142-skill catalog sits behind the drilldown, each with a live demo, for when you want depth. Every scan your team already makes feeds the mirror — and leadership can ask the Scribe anything.</p>
       
       <div class="cta-row">
         <a class="cta cta-primary cta-big" href="warehouse-3d/index.html">▶ Watch the warehouse run</a>
-        <a class="cta cta-systems cta-big" href="systems/index.html">🧩 See all 142 systems — live demos</a>
+        <a class="cta cta-systems cta-big" href="systems/index.html">🧩 Drill down: all 142 systems — live demos</a>
       </div>
       <p>Flip systems on and off and watch the flow change. Nothing here touches your real data; every number is labeled sample until you say otherwise.</p>
       <p class="hero-micro">Built to keep a word given <b>Dec 2</b> · Local since 2015 · Sample data, real logic</p>
@@ -121,11 +121,11 @@ document.getElementById('orient-x').addEventListener('click',function(){document
 
 
 <section class="demos-strip" aria-labelledby="demos-strip-h">
-  <h2 id="demos-strip-h">One Scribe. 142 skills. Each with a live demo you can run.</h2>
-  <p class="sub">Not slides. Tap one and it runs in your browser on labeled SAMPLE data. Start with these four:</p>
+  <h2 id="demos-strip-h">Start with 12 floor systems. Drill down to 142.</h2>
+  <p class="sub"><b>The 12 live floor toggles:</b> pick-error gate · pack verifier · inventory truth · returns grading · slotting · scheduler · training · receiving QC · cycle counts · staff assistant · order routing · KPI visibility. Flip them on the twin floors — same orders, common random numbers, so the difference is the layer, not luck. The other 130 are catalog depth behind the drilldown link, not the headline. Not slides: tap one and it runs in your browser on labeled SAMPLE data. Start with these four:</p>
   <div class="demo-cards">
     <a class="demo-card" href="systems/scanner-station/index.html"><h3>Scanner Station</h3><p>The gate every scan passes — wrong size or bin stops at scan time.</p><span class="run">▶ Run demo</span></a>
-    <a class="demo-card" href="systems/scribe-agent/index.html"><h3>The Scribe</h3><p>One agent leadership can ask: &ldquo;How many errors today, who, when?&rdquo;</p><span class="run">▶ Run demo</span></a>
+    <a class="demo-card" href="systems/scribe-agent/index.html"><h3>The Scribe</h3><p>One agent leadership can ask: &ldquo;Where are errors clustering today, and why?&rdquo;</p><span class="run">▶ Run demo</span></a>
     <a class="demo-card" href="systems/returns-grading-triage/index.html"><h3>Returns Grading</h3><p>Grade a return A/B/C/D, route it, refund math line by line.</p><span class="run">▶ Run demo</span></a>
     <a class="demo-card" href="systems/ebay-arbitrage-scanner/index.html"><h3>eBay Buy-Side Scanner</h3><p>Find underpriced pairs in the market Grivet already sells in. A human taps buy — never automated.</p><span class="run">▶ Run demo</span></a>
   </div>
@@ -146,7 +146,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
 </nav>
 
 <div class="company-strip" aria-label="About Grivet Outdoors">
-  <div class="strip-head"><b>Grivet Outdoors — Miles ahead.</b><span>Local since 2015 · Memphis-born · CP Retail LLC, a private company · 8 locations</span></div>
+  <div class="strip-head"><b>Grivet Outdoors — Miles ahead.</b><span>Local since 2015 · Memphis-born · CP Retail LLC, a private company · 8 locations across three banners: 4 Memphis-area Grivet Outdoors (Cooper Young, East Memphis, Germantown, Olive Branch) + 3 Bink's Outfitters around Nashville (Franklin, Murfreesboro, Hendersonville) + 1 Cumberland Transit (Nashville) — Grivet's own count, labeled by banner so nobody has to guess</span></div>
   <ul class="locations">
     <li>Cooper Young</li><li>East Memphis</li><li>Germantown</li><li>Olive Branch</li>
     <li>Bink's Franklin</li><li>Bink's Murfreesboro</li><li>Bink's Hendersonville</li><li>Cumberland Transit Nashville</li>
@@ -192,16 +192,16 @@ document.getElementById('orient-x').addEventListener('click',function(){document
       <div id="mirror-dots"></div>
       <div id="mirror-feed" style="position:absolute;left:10px;bottom:8px;right:10px;color:#8fe3bb;font:700 12px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">MIRROR · SAMPLE FEED</div>
     </div>
-    <p class="sub" style="margin-top:8px">Sample feed above. In the real build the dots are your people and the pings are their scans. <a href="warehouse-3d/index.html">Open the mirror in the sim →</a> (tap 🪞 Live Mirror)</p></div>
-    <div class="card" data-reveal><span class="phase-num">2 · ASK THE SCRIBE</span><h3>Any day. Any time. Plain words.</h3><p>&ldquo;That package was weird — what happened?&rdquo; &ldquo;Who scanned this, when?&rdquo; &ldquo;What did we miss today?&rdquo; &ldquo;Where are we losing money?&rdquo; The Scribe answers from the scan record, shows its source, and says &ldquo;I don&rsquo;t know&rdquo; instead of guessing. Try it — sample log, labeled:</p>
+    <p class="sub" style="margin-top:8px"><b>How the phone sees it — exact network path, no contradiction:</b> on site, the phone joins <b>your warehouse Wi-Fi / LAN</b> and talks directly to the Scribe PC — nothing leaves the building. Off site is <b>optional and off by default</b>: if leadership enables it, the Scribe PC itself opens an <b>outbound-only, authenticated relay tunnel</b> (no inbound ports, nothing listening on the internet) and the phone views through that tunnel; turn it off and the mirror is LAN-only again. Offline still holds: if the internet drops, the floor, the record, and the LAN mirror keep running — only the optional off-site view pauses.</p><p class="sub" style="margin-top:8px">Sample feed above. In the real build the dots are your people and the pings are their scans. <a href="warehouse-3d/index.html">Open the mirror in the sim →</a> (tap 🪞 Live Mirror)</p></div>
+    <div class="card" data-reveal><span class="phase-num">2 · ASK THE SCRIBE</span><h3>Any day. Any time. Plain words.</h3><p>&ldquo;That package was weird — what happened?&rdquo; &ldquo;Where are errors clustering today?&rdquo; &ldquo;What did we miss today?&rdquo; &ldquo;Where are we losing money?&rdquo; The Scribe answers from the scan record, shows its source, and says &ldquo;I don&rsquo;t know&rdquo; instead of guessing. Try it — sample log, labeled:</p>
     <div id="ask-demo">
       <button type="button" class="ask-q" data-q="weird">That package was weird — what happened?</button>
-      <button type="button" class="ask-q" data-q="errors">What errors today, who, when?</button>
+      <button type="button" class="ask-q" data-q="errors">What errors today, where, why?</button>
       <button type="button" class="ask-q" data-q="missed">What did we miss?</button>
       <button type="button" class="ask-q" data-q="better">What could we do better?</button>
       <div id="ask-a" style="margin-top:10px;background:#0E2A22;color:#E8F3EC;border-radius:12px;padding:12px 14px;font-size:15px;min-height:64px">Tap a question. <span style="color:#F2B183">SAMPLE log — real answers come from your scans.</span></div>
-    </div></div>
-    <div class="card" data-reveal><span class="phase-num">3 · 142 SKILLS, ONE AGENT</span><h3>Not 142 tools. One Scribe, 142 skills.</h3><p>Returns grading, slotting, listing QA, cycle counts, the eBay desk — these are <b>skills inside one agent</b>, the way a great warehouse lead holds a hundred judgments in one head. You conversate with one Scribe; it calls the skill the moment needs. Every skill below has a live demo.</p><p><a class="open" href="systems/index.html">🧩 See all 142 skills</a></p></div>
+    <p class="sub" style="margin-top:8px"><b>Accountability without surveillance:</b> by default the Scribe summarizes errors by <b>station, SKU family, and size-run confusion</b> (10D pulled for 10 2E) — the process, not the person. Individual names sit behind <b>manager / coaching views only</b>, for coaching a new hire, never a public leaderboard. Owner accountability and floor trust, both.</p></div></div>
+    <div class="card" data-reveal><span class="phase-num">3 · 12 FLOOR SYSTEMS FIRST, 142 IN THE CATALOG</span><h3>Not 142 tools to maintain. 12 floor systems up front.</h3><p>pick-error gate · pack verifier · inventory truth · returns grading · slotting · scheduler · training · receiving QC · cycle counts · staff assistant · order routing · KPI visibility — those twelve are the conversation. Behind them, the full 142-skill catalog (listing QA, the eBay desk, and the rest) lives as <b>skills inside one agent</b>, the way a great warehouse lead holds a hundred judgments in one head; you conversate with one Scribe and it calls the skill the moment needs. Catalog depth when you ask for it, not buyer fatigue up front. Every skill has a live demo.</p><p><a class="open" href="systems/index.html">🧩 See all 142 skills</a></p></div>
     <div class="card" data-reveal><span class="phase-num">4 · PROFILES</span><h3>Owner, managers, employees — each sees their floor.</h3><p>Sign in with your profile: leadership sees the whole board and asks anything; a manager sees their stations and alerts; an employee sees their next job, their scans, their training. Demo mock — no real login here:</p>
     <div id="profile-demo">
       <button type="button" class="prof-q" data-r="owner">👑 Owner</button>
@@ -209,7 +209,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
       <button type="button" class="prof-q" data-r="employee">👟 Employee</button>
       <div id="prof-a" style="margin-top:10px;background:#EFEBE0;border-radius:12px;padding:12px 14px;font-size:15px;min-height:64px">Pick a profile. <b>DEMO</b> — real profiles are created on your Scribe PC, on your network.</div>
     </div></div>
-    <div class="card" data-reveal><span class="phase-num">5 · THE SCRIBE PC</span><h3>Never pay for an AI system again.</h3><p>One dedicated PC on your floor runs the Scribe and all 142 skills locally — constantly growing on your data, learning your warehouse, on the path to a model trained on your operation, on your hardware. No cloud subscription, no per-seat fees, no per-question meter. <a href="#scribe-pc">How the Scribe PC works ↓</a></p></div>
+    <div class="card" data-reveal><span class="phase-num">5 · THE SCRIBE PC</span><h3>Never pay for an AI system again.</h3><p>One dedicated PC on your floor runs the Scribe locally — the 12 floor systems first, the 142-skill catalog behind them — constantly growing on your data, learning your warehouse, on the path to a model trained on your operation, on your hardware. No cloud subscription, no per-seat fees, no per-question meter. <a href="#scribe-pc">How the Scribe PC works ↓</a></p></div>
   </div>
 </section>
 
@@ -222,7 +222,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
   <div class="chapters">
     <article class="chapter" data-reveal><div class="no">01</div><div>
       <div class="when">Dec 2 · The word</div><h3>&ldquo;We&rsquo;ll build the AI systems.&rdquo;</h3>
-      <p>Grivet runs no AI today; the systems that grew it from about 3 people to about 200 across 8 locations were built in-house. The promise was never to replace them — it was to build the layer that sits on top. This site is that word, kept in working code.</p>
+      <p>Grivet runs no AI today; the systems that grew it from about 3 people to about 200 across 8 locations (4 Grivet + 3 Bink's + 1 Cumberland Transit) were built in-house. The promise was never to replace them — it was to build the layer that sits on top. This site is that word, kept in working code.</p>
       <a class="open" href="pitch.html">Read the pitch</a></div></article>
     <article class="chapter" data-reveal><div class="no">02</div><div>
       <div class="when">The twin floors</div><h3>Same orders. Two warehouses. Race them.</h3>
@@ -335,12 +335,12 @@ document.getElementById('orient-x').addEventListener('click',function(){document
 
   <section id="scanner" aria-labelledby="scanner-h">
     <h2 id="scanner-h">Built around the scanner <span class="badge">SAMPLE DATA</span></h2>
-    <p class="sub">The warehouse already moves by scan — receive, put away, pick, pack, grade, count. Today each scan proves one step and then disappears. In this build, <b>every scan reports to the Scribe</b>: who scanned, what pair, which size and width, where, and when. The Scribe keeps the record, the systems read it, and leadership asks it plain questions — "how many errors today, who made them, when?" — answered from scans, with citations.</p>
+    <p class="sub">The warehouse already moves by scan — receive, put away, pick, pack, grade, count. Today each scan proves one step and then disappears. In this build, <b>every scan reports to the Scribe</b>: who scanned, what pair, which size and width, where, and when. The Scribe keeps the record, the systems read it, and leadership asks it plain questions — "where are errors clustering today, and why?" — answered by station, SKU family, and size-run confusion by default (names manager/coaching-gated), from scans, with citations.</p>
     <div class="scanflow">
       <div class="scanstep" data-reveal><div class="kicker">Station scans</div><b>Receive · Putaway · Pick · Pack</b><p>Each scan verifies the exact model, size and width before the pair moves — a 10D never fills a 10 2E.</p></div>
       <div class="scanstep" data-reveal><div class="kicker">Bench scans</div><b>Returns grade · Cycle count</b><p>Grading and counts scan in too, so refunds, restocks and stock truth come from the same record.</p></div>
       <div class="scanstep" data-reveal><div class="kicker">One record</div><b>Every scan → the Scribe</b><p>One timestamped trail per pair, per person, per station. Nothing reconstructed later from memory.</p></div>
-      <div class="scanstep" data-reveal><div class="kicker">Ask it</div><b>Leadership conversates</b><p>Errors by who and when, locations falling behind, counts gone stale — asked in plain words, answered from the scan record.</p></div>
+      <div class="scanstep" data-reveal><div class="kicker">Ask it</div><b>Leadership conversates</b><p>Errors by station and cause, locations falling behind, counts gone stale — asked in plain words, answered from the scan record.</p></div>
     </div>
     <p class="sub">In the mock warehouse (seed 222, 7 sample days, 700 orders/day) the toggle is the demo: scans recorded to the Scribe go 0 → 11,370, gate catches 0 → 23, scan mismatches shipped 38 → 0 — blindness versus sight on identical sample demand. Honest line: the scanners and printers themselves are hardware to buy, not build — we'd recommend the right ones. What we build is the layer that makes every scan count. Try the station flow on sample scans:</p>
     <p class="linkrow"><a class="open" href="systems/scanner-station/index.html">Open the scanner station</a> <a class="open" href="creative-space.html#scan">Scan → Scribe in the creative space</a> <a class="open" href="creative-space.html#catalog">Star &amp; rank all 142</a> <a class="open" href="creative-space.html#ebay">eBay buy side</a></p>
@@ -349,7 +349,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
 
   <section id="scribe-pc" aria-labelledby="scribe-pc-h">
     <h2 id="scribe-pc-h">The Scribe PC — one computer on your floor, and the AI runs on it <span class="badge">LOCAL · YOUR HARDWARE</span></h2>
-    <p class="sub">Give the Scribe <b>one dedicated PC in your building</b> and the whole layer runs there: the master Scribe and the 142 systems, on your hardware, on your network. <b>No cloud subscription. No per-seat fees. No per-question metering.</b> Your scan record never leaves the building, and the floor keeps running if the internet goes down. It is not &ldquo;open source&rdquo; as a slogan — it is <b>local</b>: your machine, your data, your system.</p>
+    <p class="sub">Give the Scribe <b>one dedicated PC in your building</b> and the whole layer runs there: the master Scribe — 12 floor systems up front, 142-skill catalog behind the drilldown — on your hardware, on your network. <b>No cloud subscription. No per-seat fees. No per-question metering.</b> Your scan record never leaves the building, and the floor keeps running if the internet goes down. It is not &ldquo;open source&rdquo; as a slogan — it is <b>local</b>: your machine, your data, your system.</p>
     <div class="scanflow">
       <div class="scanstep" data-reveal><div class="kicker">Runs local, always</div><b>The record + the rules</b><p>Every scan event, the gate checks, slotting, returns grading math, digests, alerts — deterministic systems that never needed a cloud in the first place. They run on the Scribe PC whether the internet is up or not.</p></div>
       <div class="scanstep" data-reveal><div class="kicker">Runs local, on the PC</div><b>The Scribe conversation</b><p>Plain-word questions answered from your own scan record by an open-weight language model running on the PC itself (Ollama / llama.cpp class tooling) — grounded in the log, cited, and refusing to guess outside it. No question, and no scan, is sent to anybody&rsquo;s cloud to be answered.</p></div>
@@ -363,6 +363,9 @@ document.getElementById('orient-x').addEventListener('click',function(){document
     </div>
     <p class="sub"><b>It grows with your warehouse — honestly.</b> Every scan makes the record deeper, so the Scribe&rsquo;s answers get sharper: it remembers your size runs, your error patterns, your peak weeks. That is memory growing daily. Training a model on Grivet&rsquo;s own material is the deeper step, and it stays where we put it from the start: <b>post-hiring only, on your material, on your hardware</b> — the Scribe PC is exactly that home. And it happens in controlled, tested batches, never a model quietly rewriting itself on your floor.</p>
     <p class="sub"><b>Versus the cloud version of this pitch:</b> per-seat subscriptions that grow with headcount, per-question API metering, your operational record living on a vendor&rsquo;s servers, and a floor that stops thinking when the connection drops. The Scribe PC inverts all four. What it does not do: remove the need for backups (nightly, to a drive or NAS you control), updates (scheduled, tested, reversible), or a human who owns it. Those are in the implementation plan, named.</p>
+    <p class="sub"><b>How the phone sees it — exact network path, no contradiction:</b> on site, the phone joins <b>your warehouse Wi-Fi / LAN</b> and talks directly to the Scribe PC — nothing leaves the building. Off site is <b>optional and off by default</b>: if leadership enables it, the Scribe PC itself opens an <b>outbound-only, authenticated relay tunnel</b> (no inbound ports, nothing listening on the internet) and the phone views through that tunnel; turn it off and the mirror is LAN-only again. Offline still holds: if the internet drops, the floor, the record, and the LAN mirror keep running — only the optional off-site view pauses.</p>
+    <p class="sub"><b>If the Scribe PC reboots or dies — zero dock stoppage:</b> the pilot is <b>read-only first</b> and nothing is ripped out, so scanners (assumed stack: TC26 guns + RS5100 rings, DS2278 at pack, ZD421 label printers — <b>ASSUMED</b>, swapped for your real names on the floor) <b>fall straight back to native WMS operation</b> exactly as today. The Scribe is a layer beside your system, never in series with it: its failure loses the mirror and the answers, never a shipment. Nightly backup to a drive/NAS you control, UPS ride-through, clean auto-restart, and restore onto a replacement machine are in the plan.</p>
+    <p class="sub"><b>Accountability without surveillance:</b> by default the Scribe summarizes errors by <b>station, SKU family, and size-run confusion</b> (10D pulled for 10 2E) — the process, not the person. Individual names sit behind <b>manager / coaching views only</b>, for coaching a new hire, never a public leaderboard. Owner accountability and floor trust, both.</p>
     <p class="linkrow"><a class="open" href="implementation.html#scribe-pc">How the Scribe PC installs</a> <a class="open" href="pitch.html#scribe-pc">The Scribe PC in the pitch</a> <a class="open" href="systems/scribe-agent/index.html">Run the Scribe demo</a></p>
   </section>
 
@@ -441,7 +444,7 @@ document.getElementById('orient-x').addEventListener('click',function(){document
 
   <section id="pilot" aria-labelledby="pilot-h">
     <h2 id="pilot-h">The pilot path</h2>
-    <p class="sub">Small first, proof in your numbers, then expand. No big-bang replacement of anything.</p>
+    <p class="sub">Small first, proof in your numbers, then expand. No big-bang replacement of anything. <b>The offer, plainly: a 30-day, read-only-first baseline pilot</b> — your scanners and WMS stay exactly as they are, we measure against your baseline on the same order mix (common random numbers in the twin; paired Monte Carlo, 100 runs, with adverse break-even cases — low volume, already-good baseline, adoption friction — shown, not hidden), and kill criteria are agreed before anything switches on.</p>
     <div class="grid">
       <div class="card" data-reveal><span class="phase-num">PHASE 1</span><h3>Staff assistant pilot</h3><p>Your SOPs and policies become a question-answering assistant for the floor, with an honest "I don't know — ask a lead" and a log showing leadership where training breaks. Needs: your real SOPs and an hour or two with a warehouse lead.</p></div>
       <div class="card" data-reveal><span class="phase-num">PHASE 2</span><h3>Returns + inventory truth</h3><p>Grading triage with consistent refund math, and a digest that finds aging stock, broken size runs and oversell risk from your own exports. Needs: the governing returns policy and a recurring inventory export.</p></div>
@@ -461,6 +464,8 @@ document.getElementById('orient-x').addEventListener('click',function(){document
         <li>The eBay buy-side scanner alerts and prepares; <b>a human taps buy — no automated buying, ever</b>. Nothing on this site is wired into your operation.</li>
         <li>Returns logic follows your published policy page and flags where your FAQ reads differently. You'd confirm which promise governs before anything goes live.</li>
         <li>Thresholds and assumptions are study-derived defaults, shown in the open, ready to be replaced by your real numbers.</li>
+        <li>Location count, labeled: 8 locations across three banners: 4 Memphis-area Grivet Outdoors (Cooper Young, East Memphis, Germantown, Olive Branch) + 3 Bink's Outfitters around Nashville (Franklin, Murfreesboro, Hendersonville) + 1 Cumberland Transit (Nashville) — Grivet's own count, labeled by banner so nobody has to guess.</li>
+        <li>Error reporting defaults to station / SKU family / size-run confusion; individual names are manager/coaching-gated, never a floor leaderboard.</li>
       </ul>
     </div>
   </section>
@@ -474,14 +479,14 @@ document.getElementById('orient-x').addEventListener('click',function(){document
 (function(){
  var ANSWERS={
   weird:'<b>Scribe:</b> Package <b>GRV-8417</b> (SAMPLE) — picked 10:42 by Dana @Aisle 3, gate caught a 10D where the order needed 10 2E, re-picked 10:47, packed 10:53, dock scan 11:20, on the FedEx manifest. The weird part was the width — caught in hand, never shipped. <span style="color:#F2B183">Source: 6 scan events.</span>',
-  errors:'<b>Scribe:</b> Today (SAMPLE): 3 gate catches, 0 escaped. Two were width swaps at pick (10:42, 13:15), one wrong bin at putaway (09:08). All caught before the box sealed. <span style="color:#F2B183">Source: gate log, cited per event.</span>',
+  errors:'<b>Scribe:</b> Today (SAMPLE), by station and cause: 3 gate catches, 0 escaped. Pick station: two width swaps (10D for 10 2E, 10:42 and 13:15 — same size-run confusion). Putaway: one wrong bin (09:08). All caught before the box sealed. Names are in the manager/coaching view, not this summary. <span style="color:#F2B183">Source: gate log, cited per event.</span>',
   missed:'<b>Scribe:</b> Two things (SAMPLE): a size-11 run broke at East Memphis while the listing still sold — oversell risk flagged 14:02; and 4 returns sat ungraded past the 2-day window. Both are in your queue with owners named. <span style="color:#F2B183">Source: inventory truth + returns bench.</span>',
   better:'<b>Scribe:</b> Biggest lever this week (SAMPLE): move the top 20 size runs to the golden zone — modeled −18% pick travel on your order mix, tested in the mirror first. Second: wave release by carrier cutoff; 6 orders missed the 16:30 pull by under 10 minutes. <span style="color:#F2B183">Modeled, labeled — pilot measures the real number.</span>'};
  document.querySelectorAll('.ask-q').forEach(function(b){b.style.cssText='margin:3px 3px 3px 0;padding:10px 12px;border-radius:999px;border:2px solid #14342B;background:#fff;font-weight:700;cursor:pointer;min-height:44px';
   b.addEventListener('click',function(){document.getElementById('ask-a').innerHTML=ANSWERS[b.getAttribute('data-q')]})});
  var PROFILES={
-  owner:'<b>Owner view (DEMO):</b> whole board — shipped, late, errors caught, money saved vs leaked, all 8 locations, ask the Scribe anything. The midday phone check.',
-  manager:'<b>Manager view (DEMO):</b> your stations, live queues, alerts walked straight to the problem, huddle brief, who needs help — no firefighting blind.',
+  owner:'<b>Owner view (DEMO):</b> whole board — shipped, late, errors caught by station/cause, money saved vs leaked, all 8 locations (4 Grivet + 3 Bink\'s + 1 Cumberland Transit), ask the Scribe anything. The midday phone check — on warehouse Wi-Fi, or the optional outbound relay if you enable it.',
+  manager:'<b>Manager view (DEMO):</b> your stations, live queues, alerts walked straight to the problem, huddle brief, who needs coaching — names live here, gated, for coaching not blame.',
   employee:'<b>Employee view (DEMO):</b> your next job from the Scribe, scan gate that stops a wrong pair in hand, your training sign-offs, your numbers — seen, not surveilled.'};
  document.querySelectorAll('.prof-q').forEach(function(b){b.style.cssText='margin:3px 3px 3px 0;padding:10px 12px;border-radius:999px;border:2px solid #14342B;background:#fff;font-weight:700;cursor:pointer;min-height:44px';
   b.addEventListener('click',function(){document.getElementById('prof-a').innerHTML=PROFILES[b.getAttribute('data-r')]})});

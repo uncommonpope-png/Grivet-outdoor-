@@ -1,6 +1,6 @@
 /* Grivet Scribe PWA shell — cache-first for the demo shell so the mirror
    opens in warehouse dead zones. Sample data; no Grivet data stored. */
-const CACHE = 'grivet-scribe-v3-perf20261214';
+const CACHE = 'grivet-scribe-v5-clean20261214';
 const SHELL = [
   './', './index.html', './pitch.html', './implementation.html',
   './warehouse-3d/index.html', './warehouse-3d/vendor/three.min.js',
