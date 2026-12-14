@@ -24,7 +24,7 @@ scene.background=new THREE.Color(0xcfe0d8);
 scene.fog=new THREE.Fog(0xd8e4da,130,420);
 scene.traverse(function(o){
   if(o.isDirectionalLight&&o.castShadow){o.intensity=2.3;o.color.set(0xffe7c4);
-    o.shadow.mapSize.set(2048,2048);
+    o.shadow.mapSize.set(512,512);
     if(o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}}
   else if(o.isDirectionalLight){o.intensity=0.55;o.color.set(0xbcd9ff)}
   if(o.isHemisphereLight){o.color.set(0xeaf4ff);o.groundColor.set(0x8a7a5f);o.intensity=1.3}
@@ -34,7 +34,7 @@ scene.traverse(function(o){
 function ctex(w,h,fn,rx,ry){var c=document.createElement('canvas');c.width=w;c.height=h;
   fn(c.getContext('2d'),w,h);var t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);
-  if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+  if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=2;return t}
 function noise(g,w,h,n,a){for(var i=0;i<n;i++){
   g.fillStyle='rgba('+(Math.random()<0.5?'40,45,40':'255,255,255')+','+(Math.random()*a)+')';
   g.fillRect(Math.random()*w,Math.random()*h,2,2)}}
@@ -240,7 +240,7 @@ st.textContent=
  '#leapVig{position:fixed;inset:0;pointer-events:none;z-index:3;'+
  'background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(10,24,18,.34) 100%)}'+
  '#showCam button{padding:7px 10px!important;font-size:12px!important;'+
- 'background:rgba(16,34,27,.72)!important;backdrop-filter:blur(3px)}';
+ 'background:rgba(16,34,27,.72)!important;}';
 document.head.appendChild(st);
 var vig=document.createElement('div');vig.id='leapVig';document.body.appendChild(vig);
 

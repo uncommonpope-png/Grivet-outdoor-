@@ -11,7 +11,7 @@ function ready(fn){var n=0;(function go(){
 ready(function(){
 var THREE=window.THREE,scene=window.__scene,renderer=window.__renderer,
     floors=window.__floors,cam=window.__cam,camera=window.__camera;
-var CX=40, V='?v=firstload20261214';
+var CX=40, V='?v=perf20261214';
 var BASE='../assets/cc0/';
 
 /* ---------- CSS + UI ---------- */
@@ -67,10 +67,8 @@ panel.querySelector('#protoClose').addEventListener('click',function(){panel.cla
 try{
   var tl=new THREE.TextureLoader();
   function tex(f,srgb){var t=tl.load(BASE+f+V);t.wrapS=t.wrapT=THREE.RepeatWrapping;
-    t.repeat.set(16,22);t.anisotropy=8;if(srgb&&THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;return t}
-  var floorMat=new THREE.MeshStandardMaterial({map:tex('floorColor.jpg',true),
-    normalMap:tex('floorNormal.jpg',false),roughnessMap:tex('floorRough.jpg',false),
-    roughness:.92,metalness:0});
+    t.repeat.set(16,22);t.anisotropy=2;if(srgb&&THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;return t}
+  var floorMat=new THREE.MeshLambertMaterial({map:tex('floorColor.jpg',true)});
   var fl=new THREE.Mesh(new THREE.PlaneGeometry(66,92),floorMat);
   fl.rotation.x=-Math.PI/2;fl.position.set(CX,0.015,0);fl.receiveShadow=true;
   fl.userData.protoFloor=1;scene.add(fl);
@@ -79,16 +77,13 @@ try{
 /* ---------- adaptive grade (filmic + vignette; governor steps down) ---------- */
 var gradeLevel=0,fpsAcc=0,fpsN=0;
 try{renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.34;
-  if(renderer.domElement)renderer.domElement.style.filter='saturate(1.14) contrast(1.05)';
+  if(renderer.domElement)renderer.domElement.style.filter='none';var _vg=document.getElementById('protoVig');if(_vg)_vg.style.display='none';renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));renderer.shadowMap.enabled=false;
 }catch(e){}
 function governor(dt){
   fpsAcc+=dt;fpsN++;
-  if(fpsAcc>=2.5){var fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;window.__protoFps=Math.round(fps);
-    if(fps<30&&gradeLevel<2){gradeLevel++;
-      if(gradeLevel===1&&renderer.domElement)renderer.domElement.style.filter='saturate(1.05)';
-      if(gradeLevel===2){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
-        if(renderer.domElement)renderer.domElement.style.filter='none';
-        var v=document.getElementById('protoVig');if(v)v.style.display='none'}}}
+  if(fpsAcc>=1.2){var fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;window.__protoFps=Math.round(fps);
+    if(fps<42&&gradeLevel<3){gradeLevel++;
+      renderer.setPixelRatio([1,0.85,0.72,0.62][gradeLevel])}}
 }
 
 /* ---------- CC0 cast following real right-floor workers ---------- */
@@ -98,7 +93,7 @@ var cast=[],castReady=0;
 var colormap=tl.load(BASE+'colormap.png'+V);
 if(THREE.SRGBColorSpace)colormap.colorSpace=THREE.SRGBColorSpace;
 colormap.flipY=false;
-var castMat=new THREE.MeshStandardMaterial({map:colormap,roughness:.82});
+var castMat=new THREE.MeshLambertMaterial({map:colormap});
 function vestShell(torsoNode,color){
   var vm=new THREE.MeshStandardMaterial({color:color,roughness:.75,emissive:color,emissiveIntensity:.14});
   var stripe=new THREE.MeshStandardMaterial({color:0xeef4ea,roughness:.4,emissive:0xffffff,emissiveIntensity:.25});
@@ -114,8 +109,8 @@ function loadCast(i){
   if(!THREE.GLTFLoader)return;
   new THREE.GLTFLoader().load(BASE+key+'.glb'+V,function(gltf){
     var model=gltf.scene;model.scale.setScalar(CAST_SCALE);
-    model.traverse(function(o){if(o.isMesh){o.material=castMat;o.castShadow=true;
-      o.receiveShadow=true;o.frustumCulled=false}});
+    model.traverse(function(o){if(o.isMesh){o.material=castMat;o.castShadow=false;
+      o.receiveShadow=false;o.frustumCulled=true}});
     var nodes={};model.traverse(function(o){if(o.name)nodes[o.name]=o});
     if(nodes.torso)vestShell(nodes.torso,CAST[i][1]);
     var mixer=new THREE.AnimationMixer(model),actions={};
@@ -161,9 +156,8 @@ function project(elm,x,y,z){
   if(!camera){elm.style.display='none';return}
   _v.set(x,y,z).project(camera);
   if(_v.z>1||_v.x<-1.05||_v.x>1.05||_v.y<-1.05||_v.y>1.05){elm.style.display='none';return}
-  elm.style.display='block';
-  elm.style.left=Math.max(112,Math.min(innerWidth-112,(_v.x*0.5+0.5)*innerWidth))+'px';
-  elm.style.top=((-_v.y*0.5+0.5)*innerHeight)+'px';
+  elm.style.display='block';elm.style.left='0';elm.style.top='0';
+  elm.style.transform='translate3d('+Math.max(112,Math.min(innerWidth-112,(_v.x*0.5+0.5)*innerWidth))+'px,'+((-_v.y*0.5+0.5)*innerHeight)+'px,0) translate(-50%,-100%)';
 }
 
 /* ---------- five testable scenarios: physical queue stacks on our floor ---------- */
@@ -309,10 +303,10 @@ setTimeout(function(){clearInterval(lowCam)},45000);
 })();
 
 /* ---------- main proto tick ---------- */
-var last=performance.now(),scoreT=0;
+var last=performance.now(),scoreT=0,frameNo=0;
 function tick(now){
   requestAnimationFrame(tick);
-  var dt=Math.min(.05,(now-last)/1000);last=now;governor(dt);
+  var dt=Math.min(.05,(now-last)/1000);last=now;frameNo++;if(document.hidden)return;governor(dt);
   var workers=rightWorkers(),leftN=(floors.left&&floors.left.workers.length)||0;
   hideIdx={};
   for(var i=0;i<CAST.length;i++){
@@ -340,11 +334,12 @@ function tick(now){
       'interact-right':scanning&&!carrying?1:0,'pick-up':0};
     var k=Math.min(1,dt*7);
     for(var name in c.weights){c.weights[name]+=(tgt[name]-c.weights[name])*k;
-      var a=c.actions[name];if(a)a.setEffectiveWeight(c.weights[name])}
+      var a=c.actions[name];if(a){a.enabled=c.weights[name]>0.02;a.setEffectiveWeight(c.weights[name])}}
     if(c.actions.walk)c.actions.walk.timeScale=1.15;
-    c.mixer.update(dt);
-    c.bub.textContent=CAST[i][2]+' · '+(i===0?'📦 carrying the order':i<3?'👋 on the crew':thoughtFor(w));
-    project(c.bub,c.px,i===0?4.1:3.3,c.pz);
+    if(i<3||(frameNo%2===0))c.mixer.update(i<3?dt:dt*2);
+    if(i<3){var bt=CAST[i][2]+' · '+(i===0?'📦 carrying the order':'👋 on the crew');
+      if(c.bub._t!==bt){c.bub._t=bt;c.bub.textContent=bt}
+      project(c.bub,c.px,i===0?4.1:3.3,c.pz)}else c.bub.style.display='none';
   }
   agvs.forEach(function(a,i){if(a.visible){
     var t=now/1000*.25+i*2.1;

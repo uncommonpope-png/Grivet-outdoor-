@@ -15,7 +15,7 @@
 :root{--pine:#0E2A22;--pine2:#14342B;--sand:#F2B183;--orange:#E86A2C;--ink:#10201a;--paper:#f7f3ec;--good:#2e9e6b;--bad:#d64541}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1f18;color:#fff}
 #scene{position:fixed;inset:0;touch-action:none}canvas{display:block}
-.bar{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(180deg,rgba(10,32,25,.94),rgba(10,32,25,.78));backdrop-filter:blur(6px)}
+.bar{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(180deg,rgba(10,32,25,.94),rgba(10,32,25,.78));}
 #topbar{top:0;flex-wrap:wrap}
 #topbar .brand{font-weight:800;color:var(--sand);white-space:nowrap;font-size:15px}
 #topbar nav{display:flex;gap:6px;flex-wrap:wrap}
@@ -553,7 +553,7 @@ function decHtml(list){
 }
 /* ===== three.js world ===== */
 var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1));
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.36;
 if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -1942,12 +1942,12 @@ function loop(now){
   requestAnimationFrame(loop);
   var realDt=(now-lastT)/1000;var rawDt=Math.min(0.05,realDt);lastT=now;
   fpsAcc+=realDt;fpsN++;
-  if(fpsAcc>=2.5){var fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;
-    if(fps<26&&quality>0.55){quality-=0.15;renderer.setPixelRatio(Math.max(0.8,Math.min(devicePixelRatio||1,1.5)*quality));
+  if(fpsAcc>=1.2){var fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;
+    if(fps<45&&quality>0.65){quality-=0.15;renderer.setPixelRatio(Math.max(0.65,Math.min(devicePixelRatio||1,1)*quality));
       if(fps<24&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;
         scene.traverse(function(o){if(o.material)o.material.needsUpdate=true});
         window.__shadowsOff=true}}
-    else if(fps>52&&quality<1){quality+=0.1;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)*quality)}
+    else if(fps>58&&quality<1){quality+=0.1;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1)*quality)}
     window.__simFps=Math.round(fps);}
   if(!SIM.paused){
     var dt=rawDt*SIM.speed;          /* sim-seconds per real second at 1x */
@@ -2533,8 +2533,8 @@ function initUpgrades(){
   $('replayLive').addEventListener('click',exitReplay);
   $('scenarioSel').addEventListener('change',function(){applyScenarioExtra(this.value)});
   var last=performance.now();
-  (function upgLoop(now){
-    requestAnimationFrame(upgLoop);
+  var _uf=0;(function upgLoop(now){
+    requestAnimationFrame(upgLoop);if(++_uf%2)return;
     var dt=Math.min(0.05,(now-last)/1000)*SIM.speed;last=now;
     if(!SIM.paused){tickReceiving(dt);tickStores(dt);tickWeather(dt)}
   })(performance.now());
@@ -3468,8 +3468,8 @@ failBtn.addEventListener('click',openFailures);
 
 /* ---------- wave tick ---------- */
 var lastW=performance.now(),officeT=0,carrierT=0,sickAt=SIM.t+210;
-function waveLoop(now){
-  requestAnimationFrame(waveLoop);
+var _wf=0;function waveLoop(now){
+  requestAnimationFrame(waveLoop);if(++_wf%2)return;
   var rawDt=Math.min(0.05,(now-lastW)/1000);lastW=now;
   cinemaTick(rawDt);
   if(SIM.paused)return;
@@ -4600,7 +4600,7 @@ function governorTick(){
   var fps=window.__simFps||60;
   if(fps<30)W4.gov.thermal=Math.min(3,W4.gov.thermal+1);
   else if(fps>50)W4.gov.thermal=Math.max(0,W4.gov.thermal-1);
-  var cap=W4.gov.thermal>=2?1.0:W4.gov.thermal===1?1.25:1.5; /* DPR cap 1.5 max, thermal step-down */
+  var cap=W4.gov.thermal>=2?0.72:W4.gov.thermal===1?0.85:1; /* DPR cap 1.5 max, thermal step-down */
   if(cap!==W4.gov.dprCap){W4.gov.dprCap=cap;
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,cap));
     decide(floors.right,'scribe','kpi','Performance governor: render scale cap '+cap+'×',
@@ -4698,8 +4698,8 @@ try{if(window.__UPG&&__UPG.STORY&&__UPG.STORY.steps&&__UPG.STORY.steps.length>6)
 
 /* ---------- wave 4 loop ---------- */
 var lastW4=performance.now(),clashT=20,govT=0.5;
-function wave4Loop(now){
-  requestAnimationFrame(wave4Loop);
+var _w4f=0;function wave4Loop(now){
+  requestAnimationFrame(wave4Loop);if(++_w4f%2)return;
   var rawDt=Math.min(0.05,(now-lastW4)/1000);lastW4=now;
   if(SIM.paused){altRender();return}
   var dt=rawDt*SIM.speed;
@@ -4724,7 +4724,7 @@ updateHUD();
 scribeSay('Scribe online. Ingesting every scan from our floor; their floor records nothing.');
 toast('Living sim: same orders both floors. Tap a worker, a package, a truck — or flip a system off and watch.');
 /* STRICT-EYE: pre-warm mid-shift so first 10s is alive, not zeros */
-try{for(var _pw=0;_pw<900;_pw++){var _dt=0.05;SIM.t+=_dt*0.55;spawnOrders(_dt);
+try{for(var _pw=0;_pw<150;_pw++){var _dt=0.05;SIM.t+=_dt*0.55;spawnOrders(_dt);
   floors.left.tick(_dt);floors.right.tick(_dt);floors.left.managerTick(_dt);floors.right.managerTick(_dt)}
   updateHUD();}catch(e){}
 var _lo=document.getElementById('loadingOverlay');if(_lo)_lo.remove();
@@ -5202,12 +5202,12 @@ try{
 }catch(e){}
 })();
 </script>
-<script src="../assets/research-builds.js?v=firstload20261214" defer></script>
-<script src="../assets/npc-alive.js?v=firstload20261214" defer></script>
-<script src="../assets/declutter.js?v=firstload20261214" defer></script>
-<script src="../assets/show.js?v=firstload20261214" defer></script>
-<script src="../assets/people.js?v=firstload20261214" defer></script>
-<script src="../assets/leap.js?v=firstload20261214" defer></script>
-<script src="../assets/proto-direction.js?v=firstload20261214" defer></script>
+<script src="../assets/research-builds.js?v=perf20261214" defer></script>
+<script src="../assets/npc-alive.js?v=perf20261214" defer></script>
+<script src="../assets/declutter.js?v=perf20261214" defer></script>
+<script src="../assets/show.js?v=perf20261214" defer></script>
+<script src="../assets/people.js?v=perf20261214" defer></script>
+<script src="../assets/leap.js?v=perf20261214" defer></script>
+<script src="../assets/proto-direction.js?v=perf20261214" defer></script>
 </body>
 </html>
